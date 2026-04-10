@@ -1,0 +1,51 @@
+version: "0.2"
+ignorePaths: []
+dictionaryDefinitions: []
+dictionaries: []
+words:
+  - Dataverse
+  - OData
+  - Entra
+  - MSAL
+  - ADAL
+  - FluentUI
+  - makeStyles
+  - Griffel
+  - sitemap
+  - WCAG
+  - powerplatform
+  - publisherid
+  - customizationprefix
+  - EntityDefinitions
+  - AttributeMetadata
+  - RelationshipDefinitions
+  - PublishXml
+  - FetchXml
+  - FormXml
+  - systemforms
+  - savedqueries
+  - sitemaps
+  - appmodules
+  - plugintypes
+  - pluginassemblies
+  - customapis
+  - odata
+  - Vite
+  - Zustand
+  - subagent
+  - subagents
+  - wireframe
+  - wireframes
+  - runbook
+  - runbooks
+  - preflight
+  - JSONC
+  - frontmatter
+  - refactoring
+ignoreWords:
+  - datamodel
+  - importexportxml
+  - webapi
+  - powerAppsApi
+  - useFormValidation
+import: []

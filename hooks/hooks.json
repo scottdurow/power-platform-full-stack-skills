@@ -1,0 +1,15 @@
+{
+  "hooks": {
+    "SessionStart": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "cat \"C:/repos/power-platform-full-stack-skills/hooks/session-context.md\""
+          }
+        ]
+      }
+    ]
+  }
+}
+

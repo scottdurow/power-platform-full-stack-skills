@@ -1,0 +1,163 @@
+# Power Pages EDM v2 — Table Permissions & Site Settings via API
+
+## Golden Rule
+
+**Always create table permissions and site settings via the Dataverse Web API directly.
+Do NOT rely on YAML files + `pac pages upload-code-site`.**
+
+## Why YAML Doesn't Work for Permissions
+
+1. `pac pages upload-code-site` STRIPS `adx_entitypermission_webrole` arrays — web role associations silently dropped
+2. `pac pages upload-code-site` leaves `mspp_entitylogicalname` NULL on `mspp_entitypermissions` — causes 403 `EntityPermissionReadIsMissing`
+3. `pac pages upload-code-site` STRIPS `parentrelationshipname` — parent-scoped permissions break
+4. You end up patching everything via API anyway, making the YAML files useless
+
+**Use the YAML-based architect (`agent-webapi-permissions.md`) for planning and discovery
+(Steps 1–5), but create the actual permissions via the API scripts below.**
+
+---
+
+## Step 1: Create Site Settings (powerpagecomponent type 9)
+
+For each table needing Web API access, create TWO site settings:
+
+```powershell
+# Enabled setting
+$body = @{
+    powerpagecomponenttype = 9
+    name = "Webapi/$tableName/enabled"
+    content = (@{ value = "true"; websiteid = $siteId } | ConvertTo-Json -Compress)
+    "powerpagesiteid@odata.bind" = "/powerpagesites($siteId)"
+} | ConvertTo-Json
+Invoke-RestMethod -Uri "$base/powerpagecomponents" -Method Post -Headers $headers -Body $body -ContentType "application/json"
+
+# Fields setting — NEVER use *, list explicit columns
+# Include PascalCase navigation property names for @odata.bind
+$body = @{
+    powerpagecomponenttype = 9
+    name = "Webapi/$tableName/fields"
+    content = (@{ value = $fieldsCsv; websiteid = $siteId } | ConvertTo-Json -Compress)
+    "powerpagesiteid@odata.bind" = "/powerpagesites($siteId)"
+} | ConvertTo-Json
+Invoke-RestMethod -Uri "$base/powerpagecomponents" -Method Post -Headers $headers -Body $body -ContentType "application/json"
+```
+
+## Step 2: Create Table Permissions (powerpagecomponent type 18)
+
+Include `adx_entitypermission_webrole` array with web role GUIDs:
+
+```powershell
+$content = @{
+    entityname = $tableName
+    scope = 756150000          # 756150000=Global, 756150001=Contact, 756150003=Parent
+    read = $true
+    create = $false
+    write = $false
+    delete = $false
+    append = $false
+    appendto = $false
+    websiteid = $siteId
+    adx_entitypermission_webrole = @($anonRoleId, $authRoleId)
+} | ConvertTo-Json -Compress
+
+$body = @{
+    powerpagecomponenttype = 18
+    name = $tableName
+    content = $content
+    "powerpagesiteid@odata.bind" = "/powerpagesites($siteId)"
+} | ConvertTo-Json
+Invoke-RestMethod -Uri "$base/powerpagecomponents" -Method Post -Headers $headers -Body $body -ContentType "application/json"
+```
+
+## Step 3: Fix mspp_entitylogicalname (CRITICAL)
+
+After creating powerpagecomponents, the corresponding `mspp_entitypermissions` records are
+auto-created BUT `mspp_entitylogicalname` is left NULL. Patch it:
+
+```powershell
+$perms = (Invoke-RestMethod -Uri "$base/mspp_entitypermissions?`$select=mspp_entitypermissionid,mspp_entityname,mspp_entitylogicalname&`$filter=mspp_entitylogicalname eq null" -Headers $headers).value
+foreach ($p in $perms) {
+    $body = @{ mspp_entitylogicalname = $p.mspp_entityname } | ConvertTo-Json
+    Invoke-RestMethod -Uri "$base/mspp_entitypermissions($($p.mspp_entitypermissionid))" -Method Patch -Headers $headers -Body $body -ContentType "application/json"
+}
+```
+
+## Step 4: Create M2M Intersect Records
+
+Even though `adx_entitypermission_webrole` is in the content, you ALSO need the actual
+M2M intersect records in `mspp_entitypermission_webrole`:
+
+```powershell
+$body = @{ "@odata.id" = "$base/mspp_webroles($roleId)" } | ConvertTo-Json
+$uri = "$base/mspp_entitypermissions($permId)/mspp_entitypermission_webrole/`$ref"
+Invoke-RestMethod -Uri $uri -Method Post -Headers $headers -Body $body -ContentType "application/json"
+```
+
+## Step 5: Post-Deploy Re-Patch
+
+`pac pages upload-code-site` strips `adx_entitypermission_webrole` and `parentrelationshipname`
+from `powerpagecomponent.content` on every deploy. **Re-run Steps 3 and 4 after every deploy.**
+
+Write a script that does this automatically and run it as part of the deploy pipeline.
+
+---
+
+## Scope Values
+
+| Value | Name | Use Case |
+|---|---|---|
+| 756150000 | Global | Public read-only reference data (use sparingly) |
+| 756150001 | Contact | User's own records (most common) |
+| 756150002 | Account | Org-level shared records |
+| 756150003 | Parent | Child table inheriting from parent permission |
+| 756150004 | Self | Contact record itself |
+
+## Web Role Discovery
+
+Query — don't hardcode GUIDs (they're per-site):
+
+```powershell
+$roles = (Invoke-RestMethod -Uri "$base/mspp_webroles?`$filter=_mspp_websiteid_value eq '$siteId'&`$select=mspp_webroleid,mspp_name" -Headers $headers).value
+```
+
+## Typical Permission Patterns
+
+| Pattern | Scope | CRUD | Roles | Example |
+|---|---|---|---|---|
+| Public read-only | Global | read | Anonymous + Authenticated | Job postings, categories |
+| User-owned records | Contact | create+read+write | Authenticated | Applications, profiles |
+| Contact table access | Contact | read+write+append+appendto | Authenticated | Needed for @odata.bind lookups |
+| Child records | Parent | create+read | Authenticated | Order items under orders |
+
+## Cache Invalidation
+
+Power Pages cache takes 15–60 seconds after permission changes. Force-touch to speed it up:
+
+```powershell
+$body = @{ mspp_entityname = $p.mspp_entityname } | ConvertTo-Json
+Invoke-RestMethod -Uri "$base/mspp_entitypermissions($permId)" -Method Patch -Headers $headers -Body $body -ContentType "application/json"
+```
+
+## Debugging
+
+| Error | Cause | Fix |
+|---|---|---|
+| 404 | Table not exposed | Missing `Webapi/<table>/enabled` site setting |
+| 403 `EntityPermissionReadIsMissing` | `mspp_entitylogicalname` is NULL or web role not associated | Run Steps 3 + 4 |
+| 403 `90040120` | No read permission | Missing table permission or web role association |
+
+Enable `Webapi/error/innererror` site setting temporarily for detailed errors.
+**Always remove after debugging — never leave in production.**
+
+## Validation via Browser Automation
+
+After creating permissions, use the `browser-automation` skill to verify API access works:
+
+1. Navigate to the deployed site
+2. Authenticate (if testing authenticated-only tables)
+3. Call `/_api/<entity_set_name>?$top=1` from the browser console
+4. Verify 200 response with correct data shape
+5. If 403, re-run Steps 3 + 4 and retry
+
+This catches silent failures where permissions exist in Dataverse but the Power Pages
+cache hasn't picked them up, or where web role associations were stripped by a deploy.

@@ -1,0 +1,28 @@
+{
+  "name": "power-platform-full-stack",
+  "version": "1.0.3",
+  "description": "Full-stack Power Platform development skills and agents — planning, building, deploying, and testing Power Apps Code Apps, Dataverse schemas, Power Pages code sites, Fluent UI apps, and ALM pipelines.",
+  "author": {
+    "name": "scottdurow",
+    "url": "https://github.com/scottdurow"
+  },
+  "homepage": "https://github.com/scottdurow/power-platform-full-stack-skills/",
+  "repository": "https://github.com/scottdurow/power-platform-full-stack-skills/",
+  "license": "MIT",
+  "keywords": [
+    "power-platform",
+    "power-apps",
+    "code-apps",
+    "power-pages",
+    "dataverse",
+    "fluent-ui",
+    "vite-react",
+    "alm",
+    "pac-cli",
+    "odata",
+    "web-api",
+    "team-planning",
+    "browser-automation",
+    "code-review"
+  ]
+}
