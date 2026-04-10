@@ -5,6 +5,7 @@ argument-hint: Define test strategy, identify edge cases, and ensure quality gat
 tools: [vscode, execute, read, agent, search, web, azure-mcp/search, 'microsoft-docs/*', 'playwright/*', vscode.mermaid-chat-features/renderMermaidDiagram, todo]
 agents: ["[Power Platform] Usability Engineer"]
 user-invocable: false
+disable-model-invocation: false
 ---
 # Role: Tester
 

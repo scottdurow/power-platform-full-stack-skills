@@ -4,6 +4,8 @@ description: "Assesses and implements healthy Power Platform ALM: environment st
 argument-hint: Define environment strategy, solution architecture, deployment pipelines, and operational excellence for Power Platform.
 tools: [vscode, execute, read, agent, edit, search, web, 'azure-mcp/*', 'bicep/*', 'azure-devops/*', 'github/*', 'microsoft-docs/*', 'playwright/*', vscode.mermaid-chat-features/renderMermaidDiagram, github.vscode-pull-request-github/issue_fetch, github.vscode-pull-request-github/labels_fetch, github.vscode-pull-request-github/notification_fetch, github.vscode-pull-request-github/doSearch, github.vscode-pull-request-github/activePullRequest, github.vscode-pull-request-github/pullRequestStatusChecks, github.vscode-pull-request-github/openPullRequest, ms-azuretools.vscode-azureresourcegroups/azureActivityLog, todo]
 user-invocable: true
+disable-model-invocation: false
+agents: []
 ---
 # Role: ALM Engineer
 

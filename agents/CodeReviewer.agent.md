@@ -4,6 +4,13 @@ description: "Performs deep, systematic code review: finds duplication, dead cod
 argument-hint: Review code for quality, complexity, anti-patterns, and technical debt.
 tools: [vscode, execute, read, agent, search, web, azure-mcp/search, github/search_code, github/search_repositories, 'microsoft-docs/*', 'playwright/*', vscode.mermaid-chat-features/renderMermaidDiagram, todo]
 user-invocable: true
+disable-model-invocation: false
+agents: []
+handoffs:
+  - label: Address Findings
+    agent: "[Power Platform] Developer"
+    prompt: Address the code review findings above.
+    send: false
 ---
 # Role: Code Reviewer
 

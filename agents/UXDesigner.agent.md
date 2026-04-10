@@ -4,6 +4,8 @@ description: Designs the user-facing structure of applications including persona
 argument-hint: Design UI/UX for personas, navigation, forms, views, wireframes, and user flows.
 tools: [vscode, execute, read, agent, search, web, azure-mcp/search, github/search_code, github/search_repositories, 'microsoft-docs/*', 'playwright/*', vscode.mermaid-chat-features/renderMermaidDiagram, todo]
 user-invocable: true
+disable-model-invocation: false
+agents: []
 ---
 # Role: UX Designer
 

@@ -44,6 +44,18 @@ Skills are loaded automatically when relevant to your request, or invoked manual
 | **Usability Engineer** | Tester | Conducts structured usability studies |
 | **Average User** | Usability Engineer | Simulates end-user for usability testing |
 
+## Handoffs
+
+Agents support guided workflow transitions via handoff buttons that appear after a response completes:
+
+| From | Button | To |
+| ---- | ------ | -- |
+| **Consultant** | Start Implementation | **Developer** |
+| **Developer** | Review Code | **Code Reviewer** |
+| **Code Reviewer** | Address Findings | **Developer** |
+| **Usability Engineer** | Fix Usability Issues | **Developer** |
+| **Usability Engineer** | Redesign UX | **UX Designer** |
+
 ## Installation
 
 ### From VS Code Marketplace
@@ -72,131 +84,158 @@ No files are copied — VS Code reads skills and agents directly from the source
 
 > **Prerequisite:** [VS Code](https://code.visualstudio.com/) with GitHub Copilot Chat
 
-## Agent Hierarchy
+## Agent Lifecycle — Fan-out / Fan-in
 
-Which agents spawn which — showing the delegation and orchestration chains:
+How agents engage across the lifecycle of a solution — fanning out to specialists, converging results, then fanning out again:
 
 ```mermaid
 graph TD
-    PM["🎯 Consultant<br/><i>Orchestrator</i>"]
+    REQ["📋 Request"]
 
-    PM -->|"routes work"| DEV["💻 Developer"]
-    PM -->|"routes work"| SA["🏗️ Solution Architect"]
-    PM -->|"routes work"| TW["📝 Technical Writer"]
-    PM -->|"routes work"| CR["🔍 Code Reviewer"]
-    PM -->|"routes work"| ALM["⚙️ ALM Engineer"]
-    PM -->|"via team-planning"| DM["📊 Data Modeler"]
-    PM -->|"via team-planning"| UX["🎨 UX Designer"]
-    PM -->|"via team-planning"| TST["🧪 Tester"]
-    PM -->|"via team-planning"| TC["👹 The Critic"]
+    REQ --> PM["🎯 Consultant"]
 
-    DEV -->|"pre-completion gate"| CR
-    TST -->|"usability testing"| UO["👁️ Usability Engineer"]
-    UO -->|"one task at a time"| AU["🙋 Average User"]
+    PM -->|"fan-out"| DM["📊 Data Modeler"]
+    PM -->|"fan-out"| UX["🎨 UX Designer"]
+    PM -->|"fan-out"| SA["🏗️ Solution Architect"]
+    PM -->|"fan-out"| TST["🧪 Tester"]
 
-    subgraph planning ["Team Planning Session"]
-        DM
-        UX
-        TST
-        TC
-    end
+    DM --> DRAFTS["📑 Draft Designs"]
+    UX --> DRAFTS
+    SA --> DRAFTS
+    TST --> DRAFTS
 
-    subgraph usability ["Usability Study"]
-        UO
-        AU
-    end
+    DRAFTS -->|"review"| TC["👹 The Critic"]
+    TC -->|"findings"| REVISE["🔄 Agents Revise"]
+    REVISE -->|"re-review"| TC
+    TC -->|"all resolved"| PLAN["✅ Approved Plan"]
 
+    PLAN -->|"handoff"| DEV["💻 Developer"]
+
+    DEV -->|"handoff"| CR["🔍 Code Reviewer"]
+    CR -->|"handoff"| DEV2["💻 Developer<br/><i>address findings</i>"]
+
+    DEV2 -->|"triggers"| UO["👁️ Usability Engineer"]
+    UO -->|"delegates"| AU["🙋 Average User"]
+    AU --> UO
+    UO -->|"handoff"| DEV3["💻 Developer<br/><i>fix UX issues</i>"]
+    UO -->|"handoff"| UX2["🎨 UX Designer<br/><i>redesign</i>"]
+
+    DEV3 --> STABLE["✅ Stable Build"]
+    UX2 --> DEV3
+
+    STABLE --> ALM["⚙️ ALM Engineer"]
+    STABLE --> TW["📝 Technical Writer"]
+
+    ALM --> DONE["🚀 Production"]
+    TW --> DONE
+
+    style REQ fill:#f5f5f5,stroke:#999
     style PM fill:#4A90D9,color:#fff
+    style DRAFTS fill:#fff8e1,stroke:#f9a825
+    style PLAN fill:#f0f4ff,stroke:#4A90D9
+    style STABLE fill:#e8f5e9,stroke:#4caf50
+    style DONE fill:#c8e6c9,stroke:#388e3c,color:#1b5e20
     style DEV fill:#7B68EE,color:#fff
-    style planning fill:#f0f4ff,stroke:#4A90D9,stroke-dasharray:5 5
-    style usability fill:#fff4f0,stroke:#D94A4A,stroke-dasharray:5 5
+    style DEV2 fill:#7B68EE,color:#fff
+    style DEV3 fill:#7B68EE,color:#fff
+    style CR fill:#8B6914,color:#fff
+    style UO fill:#CD853F,color:#fff
+    style AU fill:#DEB887,color:#333
+    style UX2 fill:#E8A838,color:#fff
+    style DM fill:#5BA85B,color:#fff
+    style UX fill:#E8A838,color:#fff
+    style SA fill:#6A5ACD,color:#fff
+    style TST fill:#D94A8C,color:#fff
+    style TC fill:#D94A4A,color:#fff
+    style ALM fill:#708090,color:#fff
+    style TW fill:#2E8B57,color:#fff
+```
+
+## Response Modes
+
+The Consultant classifies every request into one of four tiers before routing — not every change triggers the full fan-out:
+
+| Mode | When | What happens |
+| ---- | ---- | ------------ |
+| **Direct** | Status checks, factual questions, simple answers from context | Answer immediately — no agent spawned |
+| **Lightweight** | Single-file edits, small fixes, follow-ups | Spawn ONE agent with minimal prompt |
+| **Standard** | Normal tasks requiring full context and architectural judgment | Spawn one agent with full context, skills, and state |
+| **Full** | Multi-agent work, complex tasks touching 3+ concerns | Parallel fan-out, full context for each agent, consolidation |
+
+The lifecycle diagrams below show the **Full** mode flow. Most day-to-day work uses Lightweight or Standard.
+
+## Maintenance & Change Lifecycle
+
+How agents engage when modifying an existing solution — impact assessment fans out, converges through review, then implements:
+
+```mermaid
+graph TD
+    CHG["🔧 Change Request"]
+
+    CHG --> PM2["🎯 Consultant"]
+
+    PM2 -->|"impact assessment"| DM2["📊 Data Modeler<br/><i>schema impact</i>"]
+    PM2 -->|"impact assessment"| UX3["🎨 UX Designer<br/><i>UI impact</i>"]
+    PM2 -->|"impact assessment"| SA2["🏗️ Solution Architect<br/><i>architecture impact</i>"]
+    PM2 -->|"impact assessment"| TST2["🧪 Tester<br/><i>test plan updates</i>"]
+
+    DM2 --> IMPACT["📋 Impact Assessment"]
+    UX3 --> IMPACT
+    SA2 --> IMPACT
+    TST2 --> IMPACT
+
+    IMPACT -->|"review"| TC2["👹 The Critic"]
+    TC2 -->|"findings"| REVISE2["🔄 Agents Revise"]
+    REVISE2 -->|"re-review"| TC2
+    TC2 -->|"all resolved"| UPDATED["✅ Updated Plan"]
+
+    UPDATED -->|"handoff"| DEV4["💻 Developer"]
+
+    DEV4 -->|"handoff"| CR2["🔍 Code Reviewer"]
+    CR2 -->|"handoff"| DEV5["💻 Developer<br/><i>address findings</i>"]
+
+    DEV5 --> STABLE2["✅ Stable Build"]
+
+    STABLE2 --> ALM2["⚙️ ALM Engineer"]
+    ALM2 --> DONE2["🚀 Production"]
+
+    style CHG fill:#fff3e0,stroke:#e65100
+    style PM2 fill:#4A90D9,color:#fff
+    style IMPACT fill:#fff8e1,stroke:#f9a825
+    style UPDATED fill:#f0f4ff,stroke:#4A90D9
+    style STABLE2 fill:#e8f5e9,stroke:#4caf50
+    style DONE2 fill:#c8e6c9,stroke:#388e3c,color:#1b5e20
+    style DEV4 fill:#7B68EE,color:#fff
+    style DEV5 fill:#7B68EE,color:#fff
+    style CR2 fill:#8B6914,color:#fff
+    style DM2 fill:#5BA85B,color:#fff
+    style UX3 fill:#E8A838,color:#fff
+    style SA2 fill:#6A5ACD,color:#fff
+    style TST2 fill:#D94A8C,color:#fff
+    style TC2 fill:#D94A4A,color:#fff
+    style ALM2 fill:#708090,color:#fff
+    style REVISE2 fill:#fff8e1,stroke:#f9a825
 ```
 
 ## Agent ↔ Skill Relationships
 
-How agents and skills connect — agents use skills, and skills reference other skills:
+Which skills each agent uses:
 
-```mermaid
-graph LR
-    %% Agents
-    PM["🎯 Consultant"]
-    DEV["💻 Developer"]
-    DM["📊 Data Modeler"]
-    UX["🎨 UX Designer"]
-    TST["🧪 Tester"]
-    TC["👹 The Critic"]
-    CR["🔍 Code Reviewer"]
-    SA["🏗️ Solution Architect"]
-    TW["📝 Technical Writer"]
-    UO["👁️ Usability Engineer"]
-    ALM_A["⚙️ ALM Engineer"]
+| Agent | Skills |
+| ----- | ------ |
+| **Consultant** | team-planning, workflow-state, browser-automation, code-review, powerplatform-alm |
+| **Developer** | workflow-state, browser-automation, ioc-development-pattern, code-review |
+| **Data Modeler** | workflow-state, dataverse-solution-web-api |
+| **UX Designer** | workflow-state, ui-wireframes, ioc-development-pattern, ui-fluentui-react |
+| **Tester** | workflow-state, ioc-development-pattern, browser-automation |
+| **The Critic** | workflow-state |
+| **Code Reviewer** | code-review, workflow-state |
+| **Solution Architect** | workflow-state |
+| **Technical Writer** | workflow-state |
+| **Usability Engineer** | workflow-state |
+| **ALM Engineer** | powerplatform-alm, workflow-state |
 
-    %% Skills
-    TP["team-planning"]
-    WS["workflow-state"]
-    BA["browser-automation"]
-    CRS["code-review"]
-    IOC["ioc-development-pattern"]
-    PACA["power-apps-code-apps"]
-    PP["power-pages"]
-    VR["vite-react"]
-    UIF["ui-fluentui-react"]
-    UIWr["ui-wireframes"]
-    UIW["ui-website"]
-    DSWA["dataverse-solution-web-api"]
-    DDR["dataverse-data-review"]
-    DP["dataverse-prerequisites"]
-    PALM["powerplatform-alm"]
-
-    %% Agent → Skill links
-    PM --> TP & CRS & WS & BA & PALM
-    DEV --> WS & BA & IOC & CRS
-    DM --> WS & DSWA
-    UX --> WS & UIWr & IOC & UIF
-    TST --> WS & IOC & BA
-    TC --> WS
-    CR --> CRS & WS
-    SA --> WS
-    TW --> WS
-    UO --> WS
-    ALM_A --> PALM & WS
-
-    %% Skill → Skill links (orchestrator skills referencing others)
-    TP -.-> DSWA & DDR & IOC & UIF & UIWr
-    PACA -.-> TP & DSWA & VR & IOC & UIF & DP & BA & PALM & WS
-    PP -.-> TP & DSWA & DP & IOC & VR & UIW & BA & WS
-
-    %% Styles
-    style PM fill:#4A90D9,color:#fff
-    style DEV fill:#7B68EE,color:#fff
-    style DM fill:#5BA85B,color:#fff
-    style UX fill:#E8A838,color:#fff
-    style TST fill:#D94A8C,color:#fff
-    style TC fill:#D94A4A,color:#fff
-    style CR fill:#8B6914,color:#fff
-    style SA fill:#6A5ACD,color:#fff
-    style TW fill:#2E8B57,color:#fff
-    style UO fill:#CD853F,color:#fff
-    style ALM_A fill:#708090,color:#fff
-
-    style TP fill:#E8F0FE,stroke:#4A90D9
-    style WS fill:#E8F0FE,stroke:#4A90D9
-    style BA fill:#E8F0FE,stroke:#4A90D9
-    style CRS fill:#E8F0FE,stroke:#4A90D9
-    style IOC fill:#E8F0FE,stroke:#4A90D9
-    style PACA fill:#FFF3E0,stroke:#E8A838
-    style PP fill:#FFF3E0,stroke:#E8A838
-    style VR fill:#E8F0FE,stroke:#4A90D9
-    style UIF fill:#E8F0FE,stroke:#4A90D9
-    style UIWr fill:#E8F0FE,stroke:#4A90D9
-    style UIW fill:#E8F0FE,stroke:#4A90D9
-    style DSWA fill:#E8F0FE,stroke:#4A90D9
-    style DDR fill:#E8F0FE,stroke:#4A90D9
-    style DP fill:#E8F0FE,stroke:#4A90D9
-    style PALM fill:#E8F0FE,stroke:#4A90D9
-```
-
-**Legend:** Solid arrows = agent uses skill directly. Dashed arrows = skill references/depends on another skill. Colored nodes = agents. Light nodes = skills. Orange-bordered skills = end-to-end orchestrators.
+Orchestrator skills (loaded by context, not a single agent): **power-apps-code-apps** references team-planning, dataverse-solution-web-api, vite-react, ioc-development-pattern, ui-fluentui-react, dataverse-prerequisites, browser-automation, powerplatform-alm, workflow-state. **power-pages** references team-planning, dataverse-solution-web-api, dataverse-prerequisites, ioc-development-pattern, vite-react, ui-website, browser-automation, workflow-state.
 
 ## Credits
 

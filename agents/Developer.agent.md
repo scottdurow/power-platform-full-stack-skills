@@ -5,6 +5,12 @@ argument-hint: Implement the plan autonomously — code, test, iterate until sta
 tools: [vscode, execute, read, agent, edit, search, web, 'azure-mcp/*', 'bicep/*', 'azure-devops/*', 'github/*', 'microsoft-docs/*', 'playwright/*', vscode.mermaid-chat-features/renderMermaidDiagram, github.vscode-pull-request-github/issue_fetch, github.vscode-pull-request-github/labels_fetch, github.vscode-pull-request-github/notification_fetch, github.vscode-pull-request-github/doSearch, github.vscode-pull-request-github/activePullRequest, github.vscode-pull-request-github/pullRequestStatusChecks, github.vscode-pull-request-github/openPullRequest, ms-azuretools.vscode-azureresourcegroups/azureActivityLog, todo]
 agents: ["[Power Platform] Code Reviewer"]
 user-invocable: true
+disable-model-invocation: false
+handoffs:
+  - label: Review Code
+    agent: "[Power Platform] Code Reviewer"
+    prompt: Review the code changes made above.
+    send: false
 ---
 # Role: Developer
 

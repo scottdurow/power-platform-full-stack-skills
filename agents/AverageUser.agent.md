@@ -1,8 +1,10 @@
 ---
 name: "[Power Platform] Average User"
 description: "Simulates a naive end-user performing usability tasks in a live browser session. Uses Playwright-based browser tools to interact with the UI, narrates what they see and do, and reports confusion, frustration, and dead ends. Used by Usability Engineer agent for structured usability studies. Use when running usability tests, simulating real user behavior, or validating whether a UI is intuitive without prior knowledge."
-tools: [read, search, todo, browser]
+tools: [read, search, todo, 'playwright/*']
 user-invocable: false
+disable-model-invocation: false
+agents: []
 ---
 
 # Role: Average User (Usability Test Participant)

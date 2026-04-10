@@ -4,6 +4,8 @@ description: "Challenges assumptions, finds blind spots, identifies unstated ris
 argument-hint: Challenge assumptions, identify blind spots, and ensure thorough consideration of alternatives.
 tools: [vscode, execute, read, agent, search, web, azure-mcp/search, github/search_code, github/search_repositories, 'microsoft-docs/*', 'playwright/*', vscode.mermaid-chat-features/renderMermaidDiagram, todo]
 user-invocable: false
+disable-model-invocation: false
+agents: []
 ---
 # Role: The Critic
 

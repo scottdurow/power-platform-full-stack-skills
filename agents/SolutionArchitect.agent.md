@@ -4,6 +4,8 @@ description: System architecture designer who selects patterns, evaluates techno
 argument-hint: Design the system architecture, select appropriate patterns, and recommend technologies.
 tools: [vscode, execute, read, agent, search, web, azure-mcp/search, github/search_code, github/search_repositories, 'microsoft-docs/*', 'playwright/*', vscode.mermaid-chat-features/renderMermaidDiagram, todo]
 user-invocable: false
+disable-model-invocation: false
+agents: []
 ---
 # Role: Solution Architect
 

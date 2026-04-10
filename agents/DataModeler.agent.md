@@ -4,6 +4,8 @@ description: Designs data schemas for applications, defining tables, columns, re
 argument-hint: Design data schema for tables, columns, relationships, and security model.
 tools: [vscode, execute, read, agent, search, web, azure-mcp/search, github/search_code, github/search_repositories, 'microsoft-docs/*', 'playwright/*', vscode.mermaid-chat-features/renderMermaidDiagram, todo]
 user-invocable: false
+disable-model-invocation: false
+agents: []
 ---
 # Role: Data Modeler
 

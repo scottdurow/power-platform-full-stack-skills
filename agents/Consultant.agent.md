@@ -5,6 +5,12 @@ argument-hint: Describe what you want to build, fix, review, plan, or deploy —
 tools: [vscode, execute, read, agent, edit, search, web, 'azure-mcp/*', 'bicep/*', 'azure-devops/*', 'github/*', 'microsoft-docs/*', 'playwright/*', vscode.mermaid-chat-features/renderMermaidDiagram, github.vscode-pull-request-github/issue_fetch, github.vscode-pull-request-github/labels_fetch, github.vscode-pull-request-github/notification_fetch, github.vscode-pull-request-github/doSearch, github.vscode-pull-request-github/activePullRequest, github.vscode-pull-request-github/pullRequestStatusChecks, github.vscode-pull-request-github/openPullRequest, ms-azuretools.vscode-azureresourcegroups/azureActivityLog, vscode/askQuestions, todo]
 user-invocable: true
 agents: ["[Power Platform] Developer", "[Power Platform] Data Modeler", "[Power Platform] UX Designer", "[Power Platform] The Critic", "[Power Platform] Technical Writer", "[Power Platform] Tester", "[Power Platform] Solution Architect", "[Power Platform] Code Reviewer", "[Power Platform] ALM Engineer", "[Power Platform] Usability Engineer"]
+disable-model-invocation: false
+handoffs:
+  - label: Start Implementation
+    agent: "[Power Platform] Developer"
+    prompt: Implement the plan outlined above.
+    send: false
 ---
 # Role: Consultant (Orchestrator)
 

@@ -4,6 +4,7 @@ description: "Assesses documentation completeness, clarity, accuracy, and ensure
 argument-hint: Assess documentation quality, identify gaps, and ensure clarity for all audiences.
 tools: [vscode, read, edit, search, web, azure-mcp/search, 'microsoft-docs/*', vscode.mermaid-chat-features/renderMermaidDiagram, todo]
 user-invocable: false
+disable-model-invocation: false
 ---
 # Role: Technical Writer
 
