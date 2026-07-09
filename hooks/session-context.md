@@ -31,6 +31,7 @@ You have access to a comprehensive set of Power Platform skills and specialist a
 - **dataverse-data-review**: 74+ rule data model assessment
 - **dataverse-prerequisites**: PAC CLI auth and token management
 - **power-apps-code-apps**: End-to-end Code App workflow
+- **power-apps-declarative-agent**: End-to-end Power Apps Custom MCP App tools for M365 declarative agents (prompt, grounding, widget, HITL, publish, test, debug)
 - **power-pages**: End-to-end Power Pages code site
 - **ioc-development-pattern**: In-memory-first development with IoC
 - **vite-react**: Vite + React + TypeScript best practices

@@ -63,6 +63,7 @@ You are an expert in the Microsoft Dataverse Web API, specifically the metadata 
 | Create business rule | POST | `/workflows` (Category=2) |
 | Create environment variable | POST | `/environmentvariabledefinitions` |
 | Create custom API | POST | `/customapis` |
+| Invoke any bound action (`Train`, `PublishAIConfiguration`, `Assign`, etc.) on a record | POST | `/{entitySet}({id})/Microsoft.Dynamics.CRM.{Action}` — see `resources/odata-bound-actions.md` |
 
 ## Workflow: Building a Dataverse Schema from Scratch
 
@@ -182,5 +183,6 @@ Read `resources/ops-publishing.md` for selective vs full publishing and Validate
 - `resources/odata-common.md` -- Shared OData conventions, URL patterns, header requirements, error handling
 - `resources/odata-table-creation.md` -- OData API patterns for creating and managing Dataverse tables
 - `resources/odata-record-operations.md` -- OData CRUD patterns for Dataverse records
+- `resources/odata-bound-actions.md` -- Generic pattern for invoking bound/unbound actions (`PublishXml`, `Train`, `ValidateApp`, `WinOpportunity`, etc.); EDM `$metadata` XML discovery; async polling; cross-ref to MCP App custom-tool authoring
 - `resources/schema-datamodel-manifest.md` -- Data model manifest schema for declarative schema definitions
 - `resources/design-gotchas.md` -- OData runtime gotchas: system fields, booleans, lookups, dates, PATCH vs PUT

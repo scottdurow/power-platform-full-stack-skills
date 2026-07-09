@@ -1,0 +1,584 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>MCP Widget Test Harness</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: 'Segoe UI', -apple-system, BlinkMacSystemFont, Roboto, sans-serif;
+      font-size: 14px;
+      display: flex;
+      height: 100vh;
+      background: #1e1e1e;
+      color: #ccc;
+    }
+    .sidebar {
+      width: 320px; min-width: 320px; background: #252526;
+      border-right: 1px solid #333; display: flex; flex-direction: column; overflow: hidden;
+    }
+    .sidebar-header {
+      padding: 12px 16px; font-size: 11px; font-weight: 600;
+      text-transform: uppercase; letter-spacing: 0.5px; color: #888; border-bottom: 1px solid #333;
+    }
+    .controls {
+      padding: 12px 16px; display: flex; flex-direction: column; gap: 10px; border-bottom: 1px solid #333;
+    }
+    .control-row { display: flex; align-items: center; gap: 8px; }
+    .control-row label { font-size: 12px; color: #aaa; min-width: 50px; }
+    select, button, input[type=text] {
+      font-family: inherit; font-size: 12px; background: #3c3c3c; color: #ccc;
+      border: 1px solid #555; border-radius: 4px; padding: 4px 8px; cursor: pointer;
+    }
+    select:hover, button:hover { background: #4c4c4c; }
+    button.primary { background: #0078d4; border-color: #0078d4; color: #fff; }
+    button.primary:hover { background: #1a8ae8; }
+    .json-editor { flex: 1; display: flex; flex-direction: column; overflow: hidden; }
+    .json-editor label {
+      padding: 8px 16px 4px; font-size: 11px; font-weight: 600;
+      text-transform: uppercase; letter-spacing: 0.5px; color: #888;
+    }
+    textarea {
+      flex: 1; margin: 0 8px 8px; padding: 8px;
+      font-family: 'Cascadia Code', 'Fira Code', 'Consolas', monospace;
+      font-size: 12px; line-height: 1.5; background: #1e1e1e; color: #d4d4d4;
+      border: 1px solid #333; border-radius: 4px; resize: none; tab-size: 2;
+    }
+    textarea:focus { outline: 1px solid #0078d4; border-color: #0078d4; }
+    .preview { flex: 1; display: flex; flex-direction: column; overflow: hidden; }
+    .preview-header {
+      padding: 8px 16px; font-size: 11px; font-weight: 600;
+      text-transform: uppercase; letter-spacing: 0.5px; color: #888;
+      border-bottom: 1px solid #333; display: flex; align-items: center; justify-content: space-between;
+    }
+    .preview-bg { flex: 1; display: flex; align-items: flex-start; justify-content: center; padding: 24px; overflow: auto; }
+    .preview-bg.light { background: #f5f5f5; }
+    .preview-bg.dark { background: #1a1a1a; }
+    iframe {
+      width: 100%; max-width: 960px;
+      border: 1px solid #444; border-radius: 8px; background: transparent;
+    }
+    .log-panel {
+      height: 160px; min-height: 80px; background: #1e1e1e; border-top: 1px solid #333;
+      overflow-y: auto; padding: 8px 16px;
+      font-family: 'Cascadia Code', 'Consolas', monospace; font-size: 11px; line-height: 1.6;
+    }
+    .log-entry { color: #888; }
+    .log-entry.send { color: #569cd6; }
+    .log-entry.recv { color: #4ec9b0; }
+    .log-entry.error { color: #f44747; }
+    .log-time { color: #666; margin-right: 8px; }
+    .debug-info {
+      display: none; padding: 8px 16px; border-bottom: 1px solid #333;
+      font-size: 11px; line-height: 1.6; max-height: 180px; overflow-y: auto;
+    }
+    .debug-info.visible { display: block; }
+    .debug-info .meta-row { display: flex; gap: 6px; }
+    .debug-info .meta-label { color: #888; min-width: 80px; flex-shrink: 0; }
+    .debug-info .meta-value { color: #4ec9b0; word-break: break-all; }
+    .debug-info .meta-value.warn { color: #cca700; }
+    .debug-info .section-title { color: #569cd6; font-weight: 600; margin-top: 4px; }
+    .no-widget {
+      display: flex; align-items: center; justify-content: center;
+      flex: 1; color: #888; font-size: 16px; text-align: center; padding: 40px;
+    }
+    .no-widget code { background: #333; padding: 2px 6px; border-radius: 3px; color: #4ec9b0; }
+  </style>
+</head>
+<body>
+  <div class="sidebar">
+    <div class="sidebar-header" id="sidebarTitle">MCP Widget Test Harness</div>
+    <div class="controls">
+      <div class="control-row">
+        <label>Theme</label>
+        <select id="themeSelect">
+          <option value="light">Light</option>
+          <option value="dark" selected>Dark</option>
+        </select>
+      </div>
+      <div class="control-row">
+        <label>Display</label>
+        <select id="displaySelect">
+          <option value="inline">Inline</option>
+          <option value="fullscreen" selected>Fullscreen</option>
+        </select>
+      </div>
+      <div class="control-row">
+        <label>Data</label>
+        <select id="dataSelect">
+          <option value="__custom__">Custom (editor)</option>
+          <option value="__m365debug__">Raw M365 Debug (paste JSON)</option>
+        </select>
+      </div>
+      <div class="control-row" style="gap: 6px">
+        <button class="primary" id="sendBtn" style="flex:1">Send Tool Result</button>
+        <button id="reloadBtn">Reload</button>
+      </div>
+      <div class="control-row" id="debugFileRow" style="display:none">
+        <label>File</label>
+        <input type="file" id="debugFileInput" accept=".json" style="font-size:11px;color:#ccc;flex:1" />
+      </div>
+      <div class="control-row" id="parseRow" style="display:none; gap:6px">
+        <button id="parseDebugBtn" style="flex:1; background:#4a3c00; border-color:#6d5a00; color:#ffcc00">⚡ Parse M365 Debug</button>
+      </div>
+    </div>
+    <div class="debug-info" id="debugInfo"></div>
+    <div class="json-editor">
+      <label id="editorLabel">structuredContent JSON</label>
+      <textarea id="jsonEditor" spellcheck="false"></textarea>
+    </div>
+  </div>
+
+  <div class="preview">
+    <div class="preview-header">
+      <span>Preview</span>
+      <span id="statusIndicator" style="font-size:10px">⏳ waiting for widget…</span>
+    </div>
+    <div class="preview-bg dark" id="previewBg">
+      <div class="no-widget" id="noWidget">Select a widget to begin</div>
+      <iframe id="appFrame" style="display:none"></iframe>
+    </div>
+    <div class="log-panel" id="logPanel"></div>
+  </div>
+
+  <script>
+    // ── Convention ──────────────────────────────────────────────────────────────
+    //
+    //   customtools/
+    //     test-harness.html           ← this file (open with ?widget=<name>)
+    //     <widget-name>/
+    //       tool.html                  ← the widget under test
+    //       test-data/
+    //         index.json               ← ["file1.json", "file2.json", …]
+    //         file1.json               ← sample structuredContent payload
+    //         file2.json
+    //       example-output.json        ← legacy fallback (single sample)
+    //
+    // ────────────────────────────────────────────────────────────────────────────
+
+    const $ = id => document.getElementById(id);
+    const frame       = $('appFrame');
+    const noWidget    = $('noWidget');
+    const jsonEditor  = $('jsonEditor');
+    const themeSelect = $('themeSelect');
+    const displaySelect = $('displaySelect');
+    const dataSelect  = $('dataSelect');
+
+    const sendBtn     = $('sendBtn');
+    const reloadBtn   = $('reloadBtn');
+    const previewBg   = $('previewBg');
+    const logPanel    = $('logPanel');
+    const statusIndicator = $('statusIndicator');
+    const debugInfo   = $('debugInfo');
+    const debugFileRow = $('debugFileRow');
+    const parseRow    = $('parseRow');
+    const parseDebugBtn = $('parseDebugBtn');
+    const debugFileInput = $('debugFileInput');
+    const editorLabel = $('editorLabel');
+    const sidebarTitle = $('sidebarTitle');
+
+    let connected = false;
+    let activeWidget = null;           // current widget folder name
+    let sampleDataCache = {};          // { filename: json }
+
+    // ── URL param ──────────────────────────────────────────────────────────────
+    const params = new URLSearchParams(location.search);
+    const requestedWidget = params.get('widget');
+
+
+
+    // ── Load a widget ──────────────────────────────────────────────────────────
+    async function loadWidget(name) {
+      if (!name) {
+        frame.style.display = 'none';
+        noWidget.style.display = 'flex';
+        sidebarTitle.textContent = 'MCP Widget Test Harness';
+        statusIndicator.textContent = '⏳ waiting for widget…';
+        activeWidget = null;
+        return;
+      }
+      activeWidget = name;
+      connected = false;
+      sampleDataCache = {};
+      const label = name.replace(/_/g, ' ').replace(/\b\w/g, c => c.toUpperCase());
+      sidebarTitle.textContent = `${label} — Test Harness`;
+      document.title = `${label} — Test Harness`;
+      statusIndicator.textContent = '⏳ waiting for connect…';
+
+      // Update URL without reload
+      const url = new URL(location);
+      url.searchParams.set('widget', name);
+      history.replaceState(null, '', url);
+
+      // Load test data index
+      await loadTestDataIndex(name);
+
+      // Load iframe
+      noWidget.style.display = 'none';
+      frame.style.display = '';
+      frame.style.height = '800px';
+      frame.src = `${name}/tool.html`;
+    }
+
+    async function loadTestDataIndex(widgetName) {
+      // Remove old data options (keep __custom__ and __m365debug__)
+      while (dataSelect.options.length > 2) dataSelect.remove(0);
+
+      // Try test-data/index.json first
+      let files = [];
+      try {
+        const resp = await fetch(`${widgetName}/test-data/index.json`);
+        if (resp.ok) files = await resp.json();
+      } catch { /* not available */ }
+
+      // Fallback: try example-output.json
+      if (!files.length) {
+        try {
+          const resp = await fetch(`${widgetName}/example-output.json`);
+          if (resp.ok) {
+            files = ['../example-output.json'];
+            sampleDataCache['../example-output.json'] = await resp.json();
+          }
+        } catch { /* not available */ }
+      }
+
+      // Populate dropdown (insert before the custom/debug options)
+      const customOpt = dataSelect.querySelector('option[value="__custom__"]');
+      for (const f of files) {
+        const opt = document.createElement('option');
+        opt.value = f;
+        // Display name: strip .json, convert hyphens/underscores to spaces, title-case
+        opt.textContent = f.replace(/\.\.\//, '').replace(/\.json$/, '').replace(/[-_]/g, ' ').replace(/\b\w/g, c => c.toUpperCase());
+        dataSelect.insertBefore(opt, customOpt);
+      }
+
+      // Auto-select first data option and load it
+      if (files.length) {
+        dataSelect.value = files[0];
+        await loadAndShowData(files[0], widgetName);
+      } else {
+        jsonEditor.value = '{}';
+      }
+    }
+
+    async function loadAndShowData(filename, widgetName) {
+      widgetName = widgetName || activeWidget;
+      if (!widgetName) return;
+
+      if (sampleDataCache[filename]) {
+        jsonEditor.value = JSON.stringify(sampleDataCache[filename], null, 2);
+        return;
+      }
+
+      // Resolve path: files from index.json are relative to test-data/
+      const path = filename.startsWith('../')
+        ? `${widgetName}/${filename.substring(3)}`
+        : `${widgetName}/test-data/${filename}`;
+
+      try {
+        const resp = await fetch(path);
+        if (resp.ok) {
+          const data = await resp.json();
+          sampleDataCache[filename] = data;
+          jsonEditor.value = JSON.stringify(data, null, 2);
+        } else {
+          log('error', `Failed to load ${path}: ${resp.status}`);
+        }
+      } catch (e) {
+        log('error', `Failed to load ${path}: ${e.message}`);
+      }
+    }
+
+    // ── Logging ────────────────────────────────────────────────────────────────
+    function log(type, msg) {
+      const el = document.createElement('div');
+      el.className = `log-entry ${type}`;
+      const ts = new Date().toLocaleTimeString('en-GB', { hour12: false });
+      const arrow = type === 'send' ? '→' : type === 'recv' ? '←' : '●';
+      el.innerHTML = `<span class="log-time">${ts}</span>${arrow} ${esc(msg)}`;
+      logPanel.appendChild(el);
+      logPanel.scrollTop = logPanel.scrollHeight;
+    }
+    function esc(s) { return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;'); }
+
+    // ── JSON-RPC helpers ───────────────────────────────────────────────────────
+    function rpcResponse(id, result) { return { jsonrpc: '2.0', id, result }; }
+    function rpcNotification(method, params) { return { jsonrpc: '2.0', method, params }; }
+
+    // ── Handle messages from iframe ────────────────────────────────────────────
+    window.addEventListener('message', (event) => {
+      if (event.source !== frame.contentWindow) return;
+      const msg = event.data;
+      if (!msg || msg.jsonrpc !== '2.0') return;
+      if (msg.method && msg.id !== undefined) {
+        log('recv', `REQ [${msg.id}] ${msg.method} ${msg.params ? JSON.stringify(msg.params).substring(0, 120) : ''}`);
+        handleRequest(msg);
+      } else if (msg.method && msg.id === undefined) {
+        log('recv', `NOTIFY ${msg.method} ${msg.params ? JSON.stringify(msg.params).substring(0, 120) : ''}`);
+        handleNotification(msg);
+      }
+    });
+
+    function handleRequest(msg) {
+      if (msg.method === 'ui/initialize') {
+        sendToFrame(rpcResponse(msg.id, {
+          protocolVersion: '2026-01-26',
+          hostInfo: { name: 'test-harness', version: '1.0.0' },
+          hostCapabilities: { structuredContent: {} },
+          hostContext: { theme: themeSelect.value, displayMode: displaySelect.value }
+        }));
+        connected = true;
+        statusIndicator.textContent = '✅ connected';
+        setTimeout(() => sendToolResult(), 200);
+
+      } else if (msg.method === 'ui/requestDisplayMode' || msg.method === 'ui/request-display-mode') {
+        const mode = msg.params?.mode || 'inline';
+        displaySelect.value = mode;
+        sendToFrame(rpcResponse(msg.id, { mode }));
+        log('info', `Display mode → ${mode}`);
+
+      } else if (msg.method === 'tools/call') {
+        const name = msg.params?.name || '(unknown)';
+        const args = msg.params?.arguments ? JSON.stringify(msg.params.arguments).substring(0, 200) : '';
+        log('recv', `tools/call: ${name} ${args}`);
+        // Generic mock — return empty result with standard _meta shape
+        sendToFrame(rpcResponse(msg.id, {
+          isError: false,
+          content: [{ type: 'text', text: 'Mock: no server tools in test harness' }],
+          _meta: { records: {}, sortedRecordIds: [], totalResultCount: 0 }
+        }));
+
+      } else if (msg.method === 'ui/message') {
+        const text = msg.params?.content?.[0]?.text || JSON.stringify(msg.params);
+        log('recv', `sendMessage: "${text.substring(0, 150)}"`);
+        sendToFrame(rpcResponse(msg.id, {}));
+
+      } else {
+        log('info', `Unhandled: ${msg.method}`);
+        sendToFrame(rpcResponse(msg.id, {}));
+      }
+    }
+
+    function handleNotification(msg) {
+      if (msg.method === 'ui/notifications/initialized') {
+        log('info', 'App initialized');
+      } else if (msg.method === 'ui/notifications/size-changed') {
+        const p = msg.params || {};
+        if (p.height) frame.style.height = Math.min(p.height, 900) + 'px';
+        log('info', `Size: ${p.width}×${p.height}`);
+      }
+    }
+
+    function sendToFrame(msg) {
+      const label = msg.method ? `NOTIFY ${msg.method}` : `RESP [${msg.id}]`;
+      log('send', label);
+      frame.contentWindow.postMessage(msg, '*');
+    }
+
+    // ── Send tool result ───────────────────────────────────────────────────────
+    function sendToolResult() {
+      let data;
+      try { data = JSON.parse(jsonEditor.value); }
+      catch (e) { log('error', 'Invalid JSON: ' + e.message); return; }
+      sendToFrame(rpcNotification('ui/notifications/tool-result', {
+        content: [{ type: 'text', text: 'Tool result' }],
+        structuredContent: data
+      }));
+    }
+
+    // ── Controls ───────────────────────────────────────────────────────────────
+    dataSelect.addEventListener('change', () => {
+      const key = dataSelect.value;
+      const isDebug = key === '__m365debug__';
+      debugFileRow.style.display = isDebug ? 'flex' : 'none';
+      parseRow.style.display = isDebug ? 'flex' : 'none';
+      if (!isDebug) {
+        debugInfo.classList.remove('visible');
+        editorLabel.textContent = 'structuredContent JSON';
+      }
+      if (key === '__custom__' || key === '__m365debug__') return;
+      loadAndShowData(key);
+    });
+
+    themeSelect.addEventListener('change', () => {
+      previewBg.className = `preview-bg ${themeSelect.value}`;
+      if (connected) {
+        sendToFrame(rpcNotification('ui/notifications/host-context-changed', { theme: themeSelect.value }));
+      }
+    });
+
+    displaySelect.addEventListener('change', () => {
+      if (connected) {
+        sendToFrame(rpcNotification('ui/notifications/host-context-changed', { displayMode: displaySelect.value }));
+      }
+    });
+
+    sendBtn.addEventListener('click', () => sendToolResult());
+
+    reloadBtn.addEventListener('click', () => {
+      connected = false;
+      statusIndicator.textContent = '⏳ waiting for connect…';
+      frame.src = frame.src;
+    });
+
+    debugFileInput.addEventListener('change', (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => { jsonEditor.value = reader.result; editorLabel.textContent = 'Raw M365 Debug JSON (click Parse)'; };
+      reader.readAsText(file);
+    });
+
+    parseDebugBtn.addEventListener('click', () => parseM365Debug());
+
+    // ── M365 Debug Parser (generic — works for any widget) ─────────────────────
+    function parseM365Debug() {
+      let raw;
+      try { raw = JSON.parse(jsonEditor.value); }
+      catch (e) { log('error', 'Invalid JSON: ' + e.message); return; }
+
+      let structuredContent = null;
+      let toolExec = null;
+
+      const pdi = raw.pluginDeveloperInfo;
+      if (pdi) {
+        const found = findToolResult(raw);
+        if (found.structuredContent) structuredContent = found.structuredContent;
+        if (found.toolExec) toolExec = found.toolExec;
+      }
+
+      // Fallback: if raw itself looks like structuredContent (has any object keys)
+      if (!structuredContent && typeof raw === 'object' && !raw.pluginDeveloperInfo && !raw.agentMetaData) {
+        structuredContent = raw;
+      }
+
+      if (!structuredContent) {
+        log('error', 'Could not find structuredContent in the debug JSON');
+        return;
+      }
+
+      // Build metadata display
+      const meta = raw.agentMetaData || {};
+      const caps = (raw.capabilitiesDeveloperInfo?.enabledCapabilities || []).map(c => c.capabilityName);
+      const plugins = (pdi?.enabledPlugins || []).map(p => `${p.name} v${p.version}`);
+      const matched = (pdi?.matchedFunctionCandidates || []).map(c => c.functionDisplayName || '(unknown)');
+
+      let html = '';
+      if (meta.agentName) {
+        html += '<div class="section-title">Agent</div>';
+        html += metaRow('Name', meta.agentName);
+        if (meta.agentVersion) html += metaRow('Version', meta.agentVersion);
+        if (meta.conversationId) html += metaRow('Conversation', meta.conversationId);
+        if (meta.requestId) html += metaRow('Request ID', meta.requestId);
+      }
+      if (toolExec) {
+        html += '<div class="section-title">Tool Execution</div>';
+        if (toolExec.toolName) html += metaRow('Tool', toolExec.toolName);
+        if (toolExec.arguments) html += metaRow('Arguments', JSON.stringify(toolExec.arguments));
+        if (toolExec.serverUrl) html += metaRow('MCP Server', toolExec.serverUrl);
+        if (toolExec.latency !== undefined) html += metaRow('Latency', toolExec.latency + 'ms', toolExec.latency > 10000 ? 'warn' : '');
+        if (toolExec.invokeStart) html += metaRow('Start', toolExec.invokeStart);
+        if (toolExec.invokeEnd) html += metaRow('End', toolExec.invokeEnd);
+        if (toolExec.status !== undefined) html += metaRow('HTTP Status', String(toolExec.status));
+      }
+      if (caps.length) {
+        html += '<div class="section-title">Capabilities (' + caps.length + ')</div>';
+        html += metaRow('Enabled', caps.join(', '));
+      }
+      if (plugins.length) {
+        html += '<div class="section-title">Plugins</div>';
+        plugins.forEach(p => { html += metaRow('Plugin', p); });
+      }
+      if (matched.length) {
+        html += '<div class="section-title">Matched Tools (' + matched.length + ')</div>';
+        html += metaRow('Tools', matched.join(', '));
+      }
+
+      // Generic data summary — show top-level keys and array counts
+      html += '<div class="section-title">Extracted Data</div>';
+      for (const [k, v] of Object.entries(structuredContent)) {
+        if (Array.isArray(v)) html += metaRow(k, `${v.length} items`);
+        else if (v && typeof v === 'object') html += metaRow(k, JSON.stringify(v).substring(0, 120));
+        else html += metaRow(k, String(v));
+      }
+
+      debugInfo.innerHTML = html;
+      debugInfo.classList.add('visible');
+
+      jsonEditor.value = JSON.stringify(structuredContent, null, 2);
+      editorLabel.textContent = 'structuredContent (extracted from debug)';
+      log('info', `✅ Parsed M365 debug — ${Object.keys(structuredContent).length} top-level keys from ${meta.agentName || 'unknown agent'}`);
+
+      if (connected) sendToolResult();
+    }
+
+    function metaRow(label, value, cls) {
+      return `<div class="meta-row"><span class="meta-label">${label}</span><span class="meta-value ${cls || ''}">${esc(String(value))}</span></div>`;
+    }
+
+    function findToolResult(obj, depth) {
+      if (depth === undefined) depth = 0;
+      if (depth > 15 || !obj || typeof obj !== 'object') return {};
+      let result = {};
+
+      // Check for any structuredContent object
+      if (obj.structuredContent && typeof obj.structuredContent === 'object') {
+        result.structuredContent = obj.structuredContent;
+      }
+
+      // Extract tool execution metadata
+      if (obj.additionalRequestMetadata) {
+        const arm = obj.additionalRequestMetadata;
+        result.toolExec = result.toolExec || {};
+        if (arm['Tool Arguments']) result.toolExec.arguments = arm['Tool Arguments'];
+        if (arm['MCP Server Name']) result.toolExec.toolName = arm['MCP Server Name'];
+        if (arm['MCP Server Url']) result.toolExec.serverUrl = arm['MCP Server Url'];
+      }
+      if (obj.invokeStart !== undefined) {
+        result.toolExec = result.toolExec || {};
+        result.toolExec.invokeStart = obj.invokeStart;
+        result.toolExec.invokeEnd = obj.invokeEnd;
+        result.toolExec.latency = obj.latency;
+      }
+      if (obj.responseMetadata?.responseStatus !== undefined) {
+        result.toolExec = result.toolExec || {};
+        result.toolExec.status = obj.responseMetadata.responseStatus;
+      }
+
+      // Recurse
+      const entries = Array.isArray(obj) ? obj.map((v, i) => [i, v]) : Object.entries(obj);
+      for (const [, v] of entries) {
+        if (v && typeof v === 'object') {
+          const sub = findToolResult(v, depth + 1);
+          if (sub.structuredContent && !result.structuredContent) result.structuredContent = sub.structuredContent;
+          if (sub.toolExec) result.toolExec = { ...(result.toolExec || {}), ...sub.toolExec };
+        }
+      }
+
+      // Try parsing responseContent string
+      if (typeof obj.responseContent === 'string' && !result.structuredContent) {
+        try {
+          const parsed = JSON.parse(obj.responseContent);
+          if (parsed.structuredContent) {
+            result.structuredContent = parsed.structuredContent;
+          } else {
+            const sub2 = findToolResult(parsed, depth + 1);
+            if (sub2.structuredContent) result.structuredContent = sub2.structuredContent;
+          }
+        } catch { /* not JSON */ }
+      }
+
+      return result;
+    }
+
+    // ── Auto-load widget from URL param ────────────────────────────────────────
+    if (requestedWidget) {
+      loadWidget(requestedWidget);
+    } else {
+      noWidget.textContent = 'No widget specified. Use ?widget=<name> in the URL.';
+    }
+  </script>
+</body>
+</html>

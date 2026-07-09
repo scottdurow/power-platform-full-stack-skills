@@ -11,16 +11,30 @@ This resource defines the conventions for creating low-fidelity clickable HTML w
 
 ## File Structure
 
-All wireframes live in a `docs/wireframes/` directory:
+All wireframes live under `docs/wireframes/` in a subfolder that indicates the **app type** and **purpose**:
 
 ```text
 docs/wireframes/
-  index.html          ← Home / Dashboard / Landing
-  requests.html       ← List view
-  request-detail.html ← Detail/edit view
-  admin.html          ← Admin-only screens
-  ...
+  power-pages/external-portal/
+    index.html          ← Home / Dashboard / Landing
+    listings.html       ← List view
+    listing-detail.html ← Detail/edit view
+    ...
+  code-apps/admin-app/
+    index.html          ← Admin dashboard
+    users.html          ← User management
+    settings.html       ← Configuration
+    ...
 ```
+
+The subfolder path is `<app-type>/<purpose>` where:
+
+- **`<app-type>`** is the Power Platform app type: `power-pages`, `code-apps`, `genpage`, or `model-driven`
+- **`<purpose>`** is a short kebab-case label for what the app does: `external-portal`, `admin-app`, `staff-dashboard`, `volunteer-hub`, etc.
+
+All `<a href>` links between pages within the same app use relative paths (just the filename). Cross-app links use relative paths with `../` prefixes.
+
+> **Why subfolders?** Projects often have multiple apps (e.g., a public Power Pages portal + an internal Code Apps admin tool). Flat `docs/wireframes/` causes filename collisions and makes it impossible to tell which app a screen belongs to.
 
 ### File Naming Rules
 

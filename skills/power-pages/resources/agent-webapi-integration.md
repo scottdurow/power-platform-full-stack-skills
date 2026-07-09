@@ -194,7 +194,7 @@ Create `src/shared/powerPagesApi.ts` — a centralized fetch wrapper shared by a
 
 Read the complete file template:
 
-Reference: `resources/webapi-core-client.md`
+Reference: `webapi-core-client.md`
 
 ---
 
@@ -202,7 +202,7 @@ Reference: `resources/webapi-core-client.md`
 
 Create TypeScript type definitions for the target table. Place them following existing project conventions. If no convention exists, use `src/types/<tableName>.ts`. Define the raw OData entity interface, clean domain type, option set constants, create/update input types, and an entity-to-domain mapper function. Follow the lookup property rules for retrieval (`_value` GUID property in `$select`, Navigation Property in `$expand`) vs mutation (`@odata.bind` on Navigation Property).
 
-Reference: `resources/webapi-service-patterns.md` — see "Entity Types (Step 4)" section.
+Reference: `webapi-service-patterns.md` — see "Entity Types (Step 4)" section.
 
 ---
 
@@ -210,7 +210,20 @@ Reference: `resources/webapi-service-patterns.md` — see "Entity Types (Step 4)
 
 Create a service module with CRUD operations for the target table. Place it following project conventions. Default: `src/shared/services/<tableName>Service.ts`. Implement list (paginated with `$top` + `@odata.nextLink`), get by ID, create (POST with `Prefer: return=representation` + Location header fallback), update (PATCH with `If-Match: *`), delete, and optionally M:N sync, count, aggregation, and file/image column operations.
 
-Reference: `resources/webapi-service-patterns.md` — see "Service Layer (Step 5)" section.
+### 5.1 Server-Side Operations
+
+If the parent workflow specifies **server-side operations** for this table, do NOT implement those as direct `/_api/` CRUD calls. Instead:
+
+1. **Check for `src/shared/serverLogicClient.ts`** — if it doesn't exist, create it using the wrapper pattern from `serverlogic-overview.md` (see "Calling Server Logic from a React SPA").
+2. **Create a service function** that calls `/_api/serverlogics/<name>` via `callServerLogic()` for each server-side operation.
+3. **Name the server logic** based on the operation (e.g., `purchase-product`, `reserve-booking`). Document the expected server logic name so it can be created in Power Pages Design Studio.
+4. **Add a TODO comment** at the top of the service file listing which server logic endpoints need to be created and what they should do — the actual server-side JavaScript must be authored separately via `serverlogic-overview.md`.
+
+If the operation requires **Custom API plugin** for atomic transactions, the service function should still call `/_api/serverlogics/<name>` — the server logic JavaScript will delegate to `InvokeCustomApi` internally. Document this in the TODO comment.
+
+Reference: `serverlogic-overview.md` for the full server logic API and patterns.
+
+Reference: `webapi-service-patterns.md` — see "Service Layer (Step 5)" section.
 
 ---
 
@@ -218,7 +231,7 @@ Reference: `resources/webapi-service-patterns.md` — see "Service Layer (Step 5
 
 Create React custom hooks for reactive data fetching (+ DataverseImage component for image columns).
 
-Reference: `resources/webapi-service-patterns.md` — see "Framework Hooks (Step 6)" section.
+Reference: `webapi-service-patterns.md` — see "Framework Hooks (Step 6)" section.
 
 ---
 

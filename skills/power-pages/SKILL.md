@@ -1,6 +1,6 @@
 ---
 name: power-pages
-description: Expert guidance for creating, deploying, and managing Power Pages code sites. Uses React with Vite for the frontend, with Dataverse integration, Web API access, authentication, server logic, and deployment. For website design and theming, use the `ui-website` skill. Triggers on "power pages", "code site", "create a portal", "deploy site", "activate site", "power pages web api", "table permissions", "web roles", "site settings", "power pages auth", "power pages seo", "power pages datamodel", "power pages sample data", "local dev power pages", "connect localhost to dataverse", "server logic", "server-side code", "backend logic", "elevated privileges", "bypass cache", "power pages transactional", "call external API from server", "client api", "$pages", "form controls", "client script", "copilot agent api", "pages agent", "SendActivity", "onPagesClientApiReady".
+description: Expert guidance for creating, deploying, and managing Power Pages code sites. Uses React with Vite for the frontend, with Dataverse integration, Web API access, authentication, server logic, and deployment. For website design and theming, use the `ui-website` skill. Triggers on "power pages", "code site", "create a portal", "deploy site", "activate site", "power pages web api", "table permissions", "web roles", "site settings", "power pages auth", "power pages seo", "power pages datamodel", "power pages sample data", "local dev power pages", "connect localhost to dataverse", "server logic", "server-side code", "backend logic", "elevated privileges", "bypass cache", "power pages transactional", "call external API from server", "audit permissions", "check permissions", "validate permissions", "permission audit", "403 error", "client api", "$pages", "form controls", "client script", "copilot agent api", "pages agent", "SendActivity", "onPagesClientApiReady".
 user-invocable: true
 ---
 
@@ -69,7 +69,7 @@ You are an expert in creating, deploying, and managing Power Pages code sites us
 
 ## Skill Workflows
 
-This skill covers 11 workflows. Read the appropriate resource for the user's request:
+This skill covers 12 workflows. Read the appropriate resource for the user's request:
 
 ### Site Lifecycle
 
@@ -100,6 +100,7 @@ This skill covers 11 workflows. Read the appropriate resource for the user's req
 | Workflow | Trigger | Resource |
 |---|---|---|
 | Integrate Web API | "integrate web api", "connect to dataverse", "add CRUD" | `resources/webapi-integrate.md` |
+| Audit permissions | "audit permissions", "check permissions", "validate permissions", "permission audit", "403 error", "review table permissions" | `resources/audit-permissions.md` |
 
 ### Server-Side Logic
 
@@ -131,6 +132,7 @@ These documents define autonomous agent behaviors for complex multi-step operati
 | Auth security hardening | Method selection, hardening checklist, OIDC/SAML config | `resources/auth-security-hardening.md` |
 | Authorization reference | Role-based access, React components | `resources/auth-authorization-reference.md` |
 | Server logic reference | Server-side JS, Dataverse ops, HttpClient, debugging, deployment | `resources/serverlogic-overview.md` |
+| Audit permissions | Permission audit checklist (A–K), cross-table validation, schema checks | `resources/audit-permissions.md` |
 | Azure AD app setup | App registration for local dev auth | `resources/auth-azure-ad-app-setup.md` |
 | Workflow state persistence (shared) | Shared persistence/resume rules across all skills | `../workflow-state/SKILL.md` |
 
@@ -188,4 +190,5 @@ The React template is in `assets/react/`. It contains `__PLACEHOLDER__` tokens t
 8. **Create web roles** → `resources/auth-create-webroles.md`
 9. **Set up auth** → `resources/auth-setup.md`
 10. **Add SEO** → `resources/site-add-seo.md`
-10. **Activate** → `resources/site-activate.md`
+11. **Audit permissions** → `resources/audit-permissions.md` (mandatory before go-live — queries Dataverse to verify permissions are correct)
+12. **Activate** → `resources/site-activate.md`

@@ -24,6 +24,7 @@ Skills are loaded automatically when relevant to your request, or invoked manual
 | **ui-website** | Website design: CSS theming, typography, color palettes, accessibility |
 | **code-review** | Deep code audit + multi-perspective technical decision review |
 | **power-apps-genpage** | Generative pages for model-driven apps: React v17 + Fluent UI V9 single-file pages |
+| **power-apps-declarative-agent** | End-to-end Power Apps Custom MCP App tools for M365 declarative agents: prompt, Dataverse grounding, widget HTML, HITL writes, publish, test, debug |
 | **browser-automation** | Interactive browser automation and visual validation via Playwright MCP |
 | **powerplatform-alm** | Environment strategy, solution architecture, CI/CD pipelines, managed deployments |
 

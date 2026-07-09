@@ -61,10 +61,14 @@ Produce or validate a **wireframe file plan table**:
 
 | File | Screen | Purpose | Links To | Access |
 |---|---|---|---|---|
-| `docs/wireframes/index.html` | Home/Dashboard | Landing page with nav | `requests.html`, `settings.html` | All roles |
-| `docs/wireframes/requests.html` | Request List | Browse/filter requests | `request-detail.html`, `index.html` | All roles |
-| `docs/wireframes/request-detail.html` | Request Detail | View/edit single request | `requests.html` | All roles |
-| `docs/wireframes/admin.html` | Admin Panel | System configuration | `index.html` | Admin only |
+| `docs/wireframes/power-pages/external-portal/index.html` | Home/Dashboard | Landing page with nav | `requests.html`, `settings.html` | All roles |
+| `docs/wireframes/power-pages/external-portal/requests.html` | Request List | Browse/filter requests | `request-detail.html`, `index.html` | All roles |
+| `docs/wireframes/power-pages/external-portal/request-detail.html` | Request Detail | View/edit single request | `requests.html` | All roles |
+| `docs/wireframes/code-apps/admin-app/index.html` | Admin Dashboard | Admin landing page | `users.html` | Admin only |
+
+The subfolder path uses `<app-type>/<purpose>` where:
+- **`<app-type>`** is the Power Platform app type: `power-pages`, `code-apps`, `genpage`, or `model-driven`
+- **`<purpose>`** is a short kebab-case label for what the app does (e.g., `external-portal`, `admin-app`, `staff-dashboard`)
 
 ### Phase 2 — Create HTML Wireframes
 
@@ -124,6 +128,6 @@ This skill can be used outside of the planning team workflow. When invoked direc
 2. Derive a screen inventory from the requirements
 3. Produce the wireframe file plan table
 4. Get user confirmation on the file plan
-5. Generate all HTML wireframes into `docs/wireframes/`
+5. Generate all HTML wireframes into `docs/wireframes/<app-type>/<purpose>/`
 6. Generate Mermaid diagrams
 7. Run the validation checklist
