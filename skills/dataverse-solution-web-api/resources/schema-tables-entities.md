@@ -146,6 +146,46 @@ Content-Type: application/json; charset=utf-8
 }
 ```
 
+## Table Icons (SVG Web Resource + IconVectorName)
+
+Custom tables show a generic default icon until you assign one. To give each table a distinct
+vector icon, upload an SVG **web resource** and set the table's `IconVectorName` to that web
+resource's name.
+
+**Step 1 — create the SVG web resource** (`webresourcetype` 11 = SVG; `content` is base64 of the SVG bytes):
+
+```http
+POST [org-url]/api/data/v9.2/webresourceset
+MSCRM.SolutionUniqueName: ContosoHRModule
+Content-Type: application/json; charset=utf-8
+
+{
+  "name": "cnt_/icons/cnt_project.svg",
+  "displayname": "Project icon",
+  "webresourcetype": 11,
+  "content": "<base64-encoded SVG bytes>"
+}
+```
+
+**Step 2 — point the table at it** via `IconVectorName` (the web resource `name`):
+
+```http
+PUT [org-url]/api/data/v9.2/EntityDefinitions(LogicalName='cnt_project')
+Content-Type: application/json; charset=utf-8
+
+{ "IconVectorName": "cnt_/icons/cnt_project.svg" }
+```
+
+**Step 3 — publish** the table so the icon appears in the app and sitemap (see `ops-publishing.md`).
+
+Notes:
+
+- Keep the SVG small with a `viewBox` (e.g. `0 0 32 32`) and a single accent fill so it renders
+  cleanly at nav-rail and grid sizes.
+- Add the web resource to the **same solution** as the table so it travels with your export.
+- `IconVectorName` drives the Unified Interface (vector) icon; the legacy `IconSmallName` /
+  `IconMediumName` raster (PNG) fallbacks are optional.
+
 ## Localization
 
 The `Label` complex type supports multiple languages simultaneously:

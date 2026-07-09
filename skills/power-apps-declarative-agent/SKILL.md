@@ -139,6 +139,7 @@ Before Phase 0: load `../workflow-state/SKILL.md`, initialise state persistence,
 | [`phase-6-debug.md`](resources/phase-6-debug.md) | Developer Mode + Activity panel; live `app` introspection |
 | [`phase-7-verify.md`](resources/phase-7-verify.md) | Dataverse `read_query` verification; option-set integer matching; UTF-8 PATCH verification |
 | [`web-api-authoring.md`](resources/web-api-authoring.md) | **Advanced fast path.** Author / promote / bulk-create custom tools via pure Dataverse Web API (no PA Studio Lexical editor). Verified 7-step CREATE chain including the `Train` + `PublishAIConfiguration` bound actions that set the active run config |
+| [`m365-graph-tools.md`](resources/m365-graph-tools.md) | **Beyond Dataverse.** Wiring M365/Graph capabilities into the agent — Outlook Mail (send report), User Profile (resolve recipient), Work IQ — and the "act, then report" orchestration pattern (autonomous vs HITL writes) |
 
 ## Scripts
 

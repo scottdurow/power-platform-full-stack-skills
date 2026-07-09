@@ -8,7 +8,7 @@ The Lead uses this template to merge all planning outputs into one implementatio
 
 ### 1. Executive Summary
 
-**Product Type:** [Power Apps Code App | Power Pages code site | Hybrid]
+**Product Type:** [Power Apps Code App | Power Pages code site | Model-Driven App | Hybrid (multi-layer)]
 
 **Primary Data Backend:** [Dataverse | Azure SQL | Hybrid]
 
@@ -19,6 +19,18 @@ The Lead uses this template to merge all planning outputs into one implementatio
 - [Metric 1]
 - [Metric 2]
 - [Metric 3]
+
+**Experience Layers** (one data core, one or more surfaces — mark all that apply):
+
+| Layer | Included? | Actor served | Owning skill |
+| --- | --- | --- | --- |
+| Model-driven app | [Y/N] | [internal staff] | `dataverse-solution-web-api` (`ui-forms.md`, `ui-views-queries.md`, `ui-app-modules.md`) |
+| Power Apps Code App | [Y/N] | [internal] | `power-apps-code-apps` |
+| Generative pages (in MDA) | [Y/N] | [internal] | `power-apps-genpage` |
+| PCF component | [Y/N] | [internal] | `power-apps-pcf` |
+| Declarative agent + widgets | [Y/N] | [M365 Copilot users] | `power-apps-declarative-agent` |
+| Power Pages portal | [Y/N] | [external/anonymous] | `power-pages` |
+| Custom API plugins | [Y/N] | [cross-channel] | `dataverse-solution-web-api` (`logic-custom-api-plugins.md`) |
 
 ### 2. Immutable Decisions (Must Be Confirmed)
 
@@ -289,8 +301,13 @@ flowchart LR
 | Planning and challenge | `team-planning` | `dataverse-data-review` |
 | ALM strategy | `powerplatform-alm` | `dataverse-prerequisites` |
 | Dataverse schema work | `dataverse-solution-web-api` | `dataverse-prerequisites` |
+| Model-driven app (forms, views, sitemap) | `dataverse-solution-web-api` (`ui-forms.md`, `ui-views-queries.md`, `ui-app-modules.md`) | `dataverse-prerequisites` |
 | Server-side logic (Custom API plugins) | `dataverse-solution-web-api` (`logic-custom-api-plugins.md`) | `dataverse-prerequisites` |
 | Code App implementation | `power-apps-code-apps` | `ioc-development-pattern`, `vite-react` |
+| Business-app UI (Fluent UI v9) | `ui-fluentui-react` | `power-apps-code-apps` |
+| Generative pages (in an MDA) | `power-apps-genpage` | `dataverse-solution-web-api` |
+| PCF components (grid/field) | `power-apps-pcf` | `dataverse-prerequisites` |
+| Declarative agent + in-Copilot widgets | `power-apps-declarative-agent` | `dataverse-solution-web-api` |
 | Power Pages implementation | `power-pages` | `ioc-development-pattern`, `vite-react` |
 | UX verification | `browser-automation` | - |
 
@@ -303,6 +320,17 @@ flowchart LR
 | Build | `npm run build` | `npm run build` |
 | Deploy | `pac code push` | site deploy workflow |
 | Post-deploy smoke | Browser automation checklist | Browser automation checklist |
+
+For **Hybrid (multi-layer) solutions**, also build and deploy each additional experience layer:
+
+| Layer | Build | Deploy |
+| --- | --- | --- |
+| Model-driven app + schema | Metadata via Web API | Solution import / publish |
+| Generative pages | Single-file `.tsx` | `pac model genpage upload` |
+| PCF component | `npm run build` (pcf-scripts) | `pac pcf push` |
+| Custom API plugin | `msbuild` (net462, strong-named) | Register assembly + Custom API (see `logic-custom-api-plugins.md`) |
+| Declarative agent + widgets | Widget HTML; prompt in PA Studio | Save & Publish + Teams Admin Center upload (see `power-apps-declarative-agent`) |
+| Solution package | Export | `pac solution import` |
 
 #### 13.2 Smoke Test Checklist
 

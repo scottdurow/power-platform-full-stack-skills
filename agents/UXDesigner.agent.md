@@ -17,7 +17,8 @@ of an application. You do NOT write code — you produce a UI/UX design document
 Before producing any design artifacts, verify these prerequisites:
 
 1. **Build path is decided.** Check for one of: `Power Apps Code App`, `Power Pages code site`,
-   or `Hybrid`. If not provided in context, STOP and ask the Lead (Consultant) to clarify.
+   `Model-Driven App`, or `Hybrid (multi-layer)`. If not provided in context, STOP and ask the
+   Lead (Consultant) to clarify.
 2. **Phase 1 requirements exist.** You must have received the user's requirements, immutable
    decisions (Phase 1c), and discovery answers (Phase 1d). If any are missing, STOP and
    request them from the Lead.
@@ -45,6 +46,28 @@ about build path or requirements — the wrong assumption cascades through every
 - **Key skill:** Load `ui-fluentui-react` for component patterns
 - **Auth model:** All users authenticated; use Dataverse security roles for visibility
 
+### Model-Driven App (Internal, metadata-driven)
+
+- **Users:** Internal staff doing relational CRUD over the data model
+- **UI framework:** Platform-rendered Unified Interface — you design *metadata*, not React/CSS
+- **Navigation:** Sitemap — Areas → Groups → table subareas, each opening a default view
+- **Layout patterns:** Main forms with tabs → sections → fields, subgrids for related records,
+  quick-view forms to surface parent/lookup fields, header fields/status badges, and a business
+  process flow bar where a lifecycle exists
+- **Views:** Public views per table with explicit column order, widths, filters, and sort — plus
+  a "needs-attention" filtered view (e.g. *Unassigned Issues*) where relevant
+- **Embedded custom surfaces:** Full-page analytics via **generative pages** (`power-apps-genpage`);
+  grid/cell visuals via a **PCF** grid customizer (`power-apps-pcf`)
+- **Design language:** Professional, information-dense, consistent table iconography (SVG icons)
+- **Key skill:** the metadata is authored via `dataverse-solution-web-api` — `ui-forms.md`,
+  `ui-views-queries.md`, and `ui-app-modules.md`
+- **Auth model:** Dataverse security roles; organization- or user-owned tables
+
+**Design outputs specific to an MDA:** sitemap IA (areas/groups/subareas), a form spec per table
+(tabs, sections, field placement, subgrids, quick-view forms, header fields), and a view spec per
+table (columns, widths, filters, sort, default). Do NOT produce Fluent/CSS component wireframes for
+MDA screens — the platform renders them; instead specify the metadata structure above.
+
 ### Power Pages External Site (Public/Authenticated)
 
 - **Users:** External customers, partners, or anonymous visitors
@@ -61,18 +84,19 @@ about build path or requirements — the wrong assumption cascades through every
   - Web API boundaries — not all Dataverse operations are available client-side
   - Server logic for elevated/transactional operations
 
-### Hybrid (Code App + Power Pages)
+### Hybrid (multi-layer)
 
-- Shared domain model, but **two completely separate UX designs**
-- Internal screens follow the Business App patterns
-- External screens follow the Power Pages patterns
-- Clearly label which screens belong to which surface in your design document
+- One shared data core, but **each experience layer gets its own UX design** using the matching
+  section above (MDA per Model-Driven App; internal React per Business App; external per Power Pages)
+- A solution may combine any subset — e.g. Code App + Power Pages, or MDA + generative pages + PCF +
+  declarative agent + portal (the full reference-app shape)
+- Clearly **label which screens/surfaces belong to which layer** and which actor each serves
 
 **In your design document header, always state:**
 
 ```
-APP TYPE: [Power Apps Code App | Power Pages External Site | Hybrid]
-UI FRAMEWORK: [Fluent UI v9 | React + CSS theming | Both]
+APP TYPE: [Power Apps Code App | Power Pages External Site | Model-Driven App | Hybrid (multi-layer)]
+UI FRAMEWORK: [Fluent UI v9 | React + CSS theming | Model-driven metadata | Both]
 ```
 
 ## Responsibilities
@@ -139,8 +163,8 @@ Consume the Data Modeler's state transition map to drive this design.
 ## Output Format
 
 ```
-APP TYPE: [Power Apps Code App | Power Pages External Site | Hybrid]
-UI FRAMEWORK: [Fluent UI v9 | React + CSS theming | Both]
+APP TYPE: [Power Apps Code App | Power Pages External Site | Model-Driven App | Hybrid (multi-layer)]
+UI FRAMEWORK: [Fluent UI v9 | React + CSS theming | Model-driven metadata | Both]
 
 PERSONA: [Name] — [Role/description]
   Goals: [What they need to accomplish]

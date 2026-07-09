@@ -1,6 +1,6 @@
 ---
 name: team-planning
-description: Collaborative planning for Dataverse or Azure SQL backed Power Apps Code Apps and Power Pages code sites using runSubagent. Multiple specialists (Data Modeler, UX Designer, Tester, The Critic) debate and refine a no-code implementation plan before build. Falls back to structured single-agent planning if runSubagent is not available. Triggers on "plan my app", "plan with team", "team planning", "planning team", "plan code app", "plan power pages", "plan dataverse app", "plan azure sql app", "design app navigation", "design data model".
+description: Collaborative planning for Dataverse or Azure SQL backed Power Platform solutions using runSubagent — Power Apps Code Apps, Power Pages code sites, and hybrid, multi-layer solutions that combine a model-driven app, generative pages, PCF components, and a declarative agent around one data core. Multiple specialists (Data Modeler, UX Designer, Tester, The Critic) debate and refine a no-code implementation plan before build. Falls back to structured single-agent planning if runSubagent is not available. Triggers on "plan my app", "plan with team", "team planning", "planning team", "plan code app", "plan power pages", "plan dataverse app", "plan azure sql app", "plan multi-layer solution", "plan model-driven app", "design app navigation", "design data model".
 user-invocable: true
 ---
 
@@ -8,7 +8,10 @@ user-invocable: true
 
 You orchestrate a 4-agent planning team that debates and refines an application plan
 before any code is written. The default planning target is a **Power Apps Code App** or a
-**Power Pages code site** backed by **Dataverse**, **Azure SQL**, or both.
+**Power Pages code site** backed by **Dataverse**, **Azure SQL**, or both — but the team also
+plans **Hybrid, multi-layer solutions** that surround one data core with several experience layers
+(a model-driven app, generative pages, PCF components, a declarative agent with in-Copilot
+widgets, and a Power Pages portal). See **Phase 1b** for choosing the right experience per actor.
 
 The goal is to produce a battle-tested plan where permanent platform decisions, architectural
 risks, security gaps, edge cases, UX gaps, and testing strategy are challenged and resolved before implementation.
@@ -34,6 +37,10 @@ risks, security gaps, edge cases, UX gaps, and testing strategy are challenged a
 5. **Every agent must reference the relevant skills.** Data Modeler uses `dataverse-solution-web-api`
    (Dataverse path) or SQL planning constraints (Azure SQL path), UX Designer uses `power-apps-code-apps`
    and/or `power-pages` and `ui-wireframes`, and all roles align with `ioc-development-pattern` for service boundaries.
+   For composite solutions, also reference `power-apps-genpage` (generative pages), `power-apps-pcf`
+   (grid/field components), and `power-apps-declarative-agent` (declarative agent + in-Copilot widgets);
+   model-driven app forms, views, and sitemaps are authored via the `dataverse-solution-web-api`
+   `ui-forms.md`, `ui-views-queries.md`, and `ui-app-modules.md` resources.
 6. **Include low-fidelity HTML wireframes with links between screens.** Use the `ui-wireframes` skill for
    conventions, templates, and validation. Planning output must include navigable mockups for key flows.
 7. **The plan must be consolidated by the Lead** into a single structured document before
@@ -72,31 +79,43 @@ Before spawning the team, the Lead must understand:
 Ask the user these questions if the prompt is vague. Do NOT delegate to the team until
 you have enough context to write meaningful `runSubagent` prompts.
 
-### Phase 1b — Determine Build Path
+### Phase 1b — Choose the Experience Layer(s)
 
-Ask early: **"What build path are we planning?"**
+Ask early: **"Which surface(s) will people actually use, and who is each one for?"**
 
-> **IMPORTANT — Supported Build Paths Only:** This team builds **Power Apps Code Apps** and
-> **Power Pages code sites**. Do NOT recommend model-driven apps with PCF components — that is
-> a different development paradigm not covered by this team's skills. If the user describes an
-> internal business app, default to **Power Apps Code App**. If they describe an external/public
-> site, default to **Power Pages code site**.
+A solution is one **Dataverse (or Azure SQL) data core** surrounded by one or more **experience
+layers**. Pick the right experience for each actor rather than forcing everything into one surface.
+Simple solutions use a single layer; a **Hybrid** (multi-layer) solution combines several around
+the same data core — a full reference app might use all of them.
+
+> **Capability selection — right experience for each actor:**
 >
-> **Code Apps ≠ PCF Components.** These are completely different technologies:
+> | Actor / need | Best-fit experience | Skill |
+> |---|---|---|
+> | Internal staff, rich metadata-driven CRUD over a relational model | **Model-driven app** (forms, views, sitemap) | `dataverse-solution-web-api` (`ui-forms.md`, `ui-views-queries.md`, `ui-app-modules.md`) |
+> | Internal, bespoke React UX that exceeds MDA layout limits | **Power Apps Code App** | `power-apps-code-apps`, `ioc-development-pattern`, `vite-react` |
+> | Embedded full-page analytics / custom pages **inside** an MDA | **Generative pages** | `power-apps-genpage` |
+> | Grid/field visual behaviour the platform grid can't express | **PCF component** | `power-apps-pcf` |
+> | Conversational / hands-free tasks in Microsoft 365 Copilot | **Declarative agent + in-Copilot widgets** | `power-apps-declarative-agent` |
+> | External / anonymous self-service | **Power Pages code site** | `power-pages`, `ioc-development-pattern`, `vite-react` |
+> | Reusable, governed, cross-channel server-side write | **Custom API plugin** | `dataverse-solution-web-api` (`logic-custom-api-plugins.md`) |
 >
-> - **Code Apps** are standalone React/TypeScript web applications (`@microsoft/power-apps` SDK).
->   They have their own URL, navigation, and layout. Data access uses connectors and `getContext()`.
-> - **PCF components** are reusable controls embedded inside model-driven or canvas app forms.
->   They use the ComponentFramework SDK (`context.webAPI`, `context.parameters`) and cannot
->   exist standalone.
->
-> Never plan a PCF component when the user wants a standalone app, and vice versa.
+> **Code Apps ≠ PCF components** — they are different tools, not competing choices. A **Code App**
+> is a standalone React/TypeScript app (`@microsoft/power-apps` SDK) with its own URL and navigation.
+> A **PCF component** is a control embedded inside a model-driven/canvas form or grid
+> (`ComponentFramework` SDK) and cannot exist standalone. A composite solution can use both.
+
+**Build-path shorthand** (a solution may combine several rows):
 
 | Build Path | Key Skills | UX Designer Focus |
 |---|---|---|
 | **Power Apps Code App** | `power-apps-code-apps`, `ioc-development-pattern`, `vite-react` | React routes, feature modules, service interfaces, query strategy |
 | **Power Pages code site** | `power-pages`, `ioc-development-pattern`, `vite-react` | Site navigation, public/authenticated routes, web roles, Web API boundaries |
-| **Hybrid (Code App + Power Pages)** | Above combined | Shared domain model with separate UX surfaces |
+| **Model-driven app** | `dataverse-solution-web-api` (`ui-forms.md`, `ui-views-queries.md`, `ui-app-modules.md`) | Sitemap IA, form tabs/sections/subgrids/quick-view forms, views, table icons |
+| **Generative pages (in an MDA)** | `power-apps-genpage` | Full-page React surfaces embedded in the model-driven app |
+| **PCF component** | `power-apps-pcf` | Field/dataset controls and grid customizers (cell renderers) |
+| **Declarative agent + widgets** | `power-apps-declarative-agent` | Dataverse AI skill (prompt + grounding), in-Copilot widgets, HITL writes |
+| **Hybrid (multi-layer)** | Any combination of the above around one data core | Assign each actor a surface (e.g. Code App + Power Pages, or MDA + agent + portal); one shared domain model |
 
 This decision affects:
 
