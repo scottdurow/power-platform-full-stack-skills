@@ -12,6 +12,7 @@
 - [Custom Scrollbar Styling](#custom-scrollbar-styling)
 - [Loading Skeleton Shimmer](#loading-skeleton-shimmer)
 - [Responsive Grid Collapse](#responsive-grid-collapse)
+- [Mobile Overflow Patterns](#mobile-overflow-patterns)
 
 > **No `Stack` component in v9.** Use CSS `display: flex` / `display: grid` with `gap` via `makeStyles`.
 
@@ -105,11 +106,19 @@ const useStyles = makeStyles({
 const useStyles = makeStyles({
   grid: {
     display: "grid",
-    gridTemplateColumns: "repeat(auto-fill, minmax(280px, 1fr))",
+    // Use min(280px, 100%) — NOT a bare 280px — for the track minimum.
+    gridTemplateColumns: "repeat(auto-fill, minmax(min(280px, 100%), 1fr))",
     gap: tokens.spacingHorizontalL,
   },
 });
 ```
+
+> **Phone overflow gotcha:** a bare `minmax(280px, 1fr)` forces every track to be at least
+> 280px wide. On a ~314px-content phone (viewport minus page padding) that 280px floor plus
+> the grid gap exceeds the container, so the grid overflows horizontally and the page grows
+> a stray horizontal scrollbar. Capping the minimum with `min(280px, 100%)` lets the track
+> shrink to the container width on narrow screens while still giving multi-column layouts on
+> wide ones. Verified on a 390px viewport in the Power Apps player.
 
 ## Page Layout (Header + Scrollable Content)
 
@@ -327,3 +336,76 @@ const useStyles = makeStyles({
 | > 1024px | 3 columns | Desktop full-width forms |
 | 641–1024px | 2 columns | Tablet / narrow desktop |
 | ≤ 640px | 1 column | Mobile / side panel forms |
+
+---
+
+## Mobile Overflow Patterns
+
+Several Fluent v9 components do NOT handle horizontal overflow on their own. On phone widths
+they either squish their content to unreadable widths or push past the viewport. Wrap each in
+a horizontal-scroll container so the rest of the page layout stays intact.
+
+### Tables / DataGrid — horizontal scroll wrapper
+
+Fluent v9 `<Table>` rows are flex containers; on a narrow screen the cells compress toward
+zero width instead of scrolling. Wrap the table in an `overflowX: auto` container with an
+inner min-width so it scrolls horizontally instead of squishing.
+
+```tsx
+const useStyles = makeStyles({
+  tableScroll: {
+    overflowX: "auto",          // horizontal scroll on narrow screens
+    width: "100%",
+  },
+  tableInner: {
+    minWidth: "760px",          // below this the table scrolls instead of squishing
+  },
+});
+
+// <div className={styles.tableScroll}>
+//   <div className={styles.tableInner}><Table>...</Table></div>
+// </div>
+```
+
+### TabList — horizontal scroll for many tabs
+
+Fluent v9 `<TabList>` does not auto-overflow; a long row of tabs pushes past the viewport.
+Constrain it and let it scroll.
+
+```tsx
+const useStyles = makeStyles({
+  tabs: {
+    overflowX: "auto",
+    maxWidth: "100%",
+  },
+});
+
+// <TabList className={styles.tabs}>...</TabList>
+```
+
+### Kanban / board columns — one column at a time on phones
+
+A multi-column board that is a `1fr` grid on desktop becomes unusable on a phone. Switch to
+fixed-width columns plus horizontal scroll (Trello-style) at the mobile breakpoint.
+
+```tsx
+const useStyles = makeStyles({
+  board: {
+    display: "grid",
+    gridTemplateColumns: "repeat(3, 1fr)",
+    gap: tokens.spacingHorizontalL,
+    "@media (max-width: 720px)": {
+      gridTemplateColumns: "repeat(3, 80vw)",  // each column ~80% of viewport
+      overflowX: "auto",
+    },
+  },
+});
+```
+
+**Rules:**
+
+- Any table, tab strip, or board that can exceed the viewport width MUST live in an
+  `overflowX: auto` container — never let it push the page wider than the viewport.
+- Give scroll wrappers an inner `minWidth` (tables) or fixed column width (boards) so the
+  content keeps a usable size while the wrapper scrolls.
+- Verify at a real phone width (≤430px) — a desktop resize to 800px will NOT reveal these.

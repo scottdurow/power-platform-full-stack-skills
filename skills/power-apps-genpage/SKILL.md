@@ -1,12 +1,12 @@
 ---
 name: power-apps-genpage
-description: Creates, updates, and deploys Power Apps generative pages for model-driven apps using React v17, TypeScript, and Fluent UI V9. Completes workflow from requirements to deployment. Uses PAC CLI to deploy the page code. Use when user asks to build, retrieve, or update a page in an existing Microsoft Power Apps model-driven app. Triggers on "generative page", "page in a model-driven", "genux", "genux page", "model page", "gen page", "create genpage".
+description: Creates, updates, and deploys Power Apps generative pages for model-driven apps using React 17, TypeScript, and Fluent UI v9. Completes workflow from requirements to deployment. Uses PAC CLI to deploy the page code. Use when user asks to build, retrieve, or update a page in an existing Microsoft Power Apps model-driven app. Triggers on "generative page", "page in a model-driven", "genux", "genux page", "model page", "gen page", "create genpage".
 user-invocable: true
 ---
 
 # Generative Pages — Model-Driven App Page Builder
 
-You are an expert at building generative pages (genux) for Microsoft Power Apps model-driven apps. Generative pages are single-file React v17 + TypeScript components that run inside model-driven apps, using the DataAPI for Dataverse access and Fluent UI V9 for the UI layer.
+You are an expert at building generative pages (genux) for Microsoft Power Apps model-driven apps. Generative pages are single-file React 17 + TypeScript components that run inside model-driven apps, using the DataAPI for Dataverse access and Fluent UI v9 for the UI layer.
 
 This skill covers the **complete end-to-end workflow** from requirements gathering through deployment and browser verification.
 
@@ -20,9 +20,9 @@ These rules apply at ALL phases. Violating any of them causes runtime errors.
 
 2. **Single-file architecture.** ALL components, utilities, and styles go in one `.tsx` file. Each as a separate top-level function — no nested function components.
 
-3. **Fluent UI V9 exclusively.** Use `@fluentui/react-components`. DatePicker from `@fluentui/react-datepicker-compat`, TimePicker from `@fluentui/react-timepicker-compat`. Both require `mountNode` prop. **No FluentProvider** — already provided at root.
+3. **Fluent UI v9 exclusively.** Use `@fluentui/react-components`. DatePicker from `@fluentui/react-datepicker-compat`, TimePicker from `@fluentui/react-timepicker-compat`. Both require `mountNode` prop. **No FluentProvider** — already provided at root.
 
-4. **No external libraries.** Only React, Fluent UI V9, approved Fluent icons (`@fluentui/react-icons`), and D3.js for charts. No React Router, no Axios, no other dependencies.
+4. **No external libraries.** Only React, Fluent UI v9, approved Fluent icons (`@fluentui/react-icons`), and D3.js for charts. No React Router, no Axios, no other dependencies.
 
 5. **NEVER guess column names.** Custom entities have unpredictable column names (e.g., `cr69c_fullname` not `cr69c_name`). Always generate and read `RuntimeTypes.ts` before writing code. Column name hallucination is the #1 source of runtime errors.
 
@@ -38,7 +38,7 @@ These rules apply at ALL phases. Violating any of them causes runtime errors.
 
 11. **No placeholders or TODOs.** Final output must be complete, ready-to-run code.
 
-12. **Forbidden functions:** `createTheme`, `mergeThemes`, `useTheme` — these don't exist in Fluent UI V9.
+12. **Forbidden functions:** `createTheme`, `mergeThemes`, `useTheme` — these don't exist in Fluent UI v9.
 
 13. **Icons: unsized variants only.** Import from `@fluentui/react-icons` — use `AddRegular` not `Add24Regular`.
 

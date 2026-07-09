@@ -7,17 +7,17 @@ Comprehensive rules for generating generative page code. Read this file during c
 ## Critical Rules
 
 1. **React 17 + TypeScript**: All code must use React 17 with TypeScript
-2. **Fluent UI V9**: Use `@fluentui/react-components` (DatePicker from `@fluentui/react-datepicker-compat`, TimePicker from `@fluentui/react-timepicker-compat` — both require `mountNode` prop)
+2. **Fluent UI v9**: Use `@fluentui/react-components` (DatePicker from `@fluentui/react-datepicker-compat`, TimePicker from `@fluentui/react-timepicker-compat` — both require `mountNode` prop)
 3. **Single File**: All code (components, utilities) in one file; each as separate top-level function (no nesting)
-4. **Limited Imports**: Only React, Fluent UI V9, FluentUI icons, and D3.js for charts
+4. **Limited Imports**: Only React, Fluent UI v9, FluentUI icons, and D3.js for charts
 5. **DataAPI**: ONLY use when explicit TableRegistrations provided; otherwise use mocked data
 6. **Entity Logical Names**: Use singular lowercase (e.g., `"account"` not `"accounts"`)
 7. **Styling**: Use `makeStyles` with tokens; avoid inline styles except for dynamic values
 8. **Responsive Design**: Use flexbox and relative units; NEVER use `100vh`/`100vw`
-9. **Icons**: Import from `@fluentui/react-icons`; use unsized variants only (e.g., `AddRegular` not `Add24Regular`)
+9. **Icons**: Import from `@fluentui/react-icons`; use unsized variants only (e.g., `AddRegular` not `Add24Regular`). Not every icon in the package resolves in the genpage runtime — see **Common Errors §5**.
 10. **No External Libraries**: No routing libraries (React Router) or assumptions of implicit dependencies
 11. **No FluentProvider**: Already provided at root. Adding a second `FluentProvider` (even for a theme override) causes a **double-render flicker** in React 17 — the tree paints once unstyled, then re-paints. For dark mode / theme overrides use the two-div `themeToVars` pattern (see **Preventing Double-Render Flicker**).
-12. **Forbidden Functions**: Don't use `createTheme`, `mergeThemes`, `useTheme` (don't exist in Fluent UI V9)
+12. **Forbidden Functions**: Don't use `createTheme`, `mergeThemes`, `useTheme` (don't exist in Fluent UI v9)
 13. **Batched async state**: React 17 does NOT batch `setState` calls made inside async callbacks — use one state object and a single `setData({...})` call (see **Preventing Double-Render Flicker**).
 14. **Derive `pageInput` synchronously**: read `pageInput` from props (not `useState`), early-return when a required field is missing, initialize `loading: true` on frame 0, and never gate rendering behind `setTimeout`/`ready` flags (see **Preventing Double-Render Flicker**).
 
@@ -118,14 +118,14 @@ export default GeneratedComponent;
 
 ### Navigation
 
-- Multiple screens: Use Fluent UI V9 Tabs/Breadcrumbs
+- Multiple screens: Use Fluent UI v9 Tabs/Breadcrumbs
 - Provide back/forward navigation for wizard flows
 - No React Router or hash/history API routing
 
 ### User-Provided Mockups/Screenshots
 
 - When user provides mockups, those take precedence for layout, structure, and visual design
-- Follow the provided design closely while adapting to Fluent UI V9 components
+- Follow the provided design closely while adapting to Fluent UI v9 components
 - Maintain all technical constraints: accessibility, responsive design, semantic HTML
 - If the mockup conflicts with accessibility, prioritize accessibility while staying close to the visual design
 
@@ -299,7 +299,7 @@ const formatCurrency = (amount: number): string => {
 - Add styling/animations to make SVG/CSS graphics visually appealing
 - NEVER use external image URLs unless user explicitly requests it
 
-### File Upload (Fluent UI V9 has no file uploader component)
+### File Upload (Fluent UI v9 has no file uploader component)
 
 ```typescript
 const fileInputRef = useRef<HTMLInputElement>(null);
@@ -465,10 +465,11 @@ Use a unique `window.__pp<Entity>Cache` key per entity to avoid collisions. For 
 9. **Check TableRegistrations** — Only use tables defined in TableRegistrations interface
 10. **Follow dataApi_definition** — Use the DataAPI interfaces defined below
 11. **Lookup FK fields use path format, NOT `@odata.bind`** — When writing a lookup/FK field in `createRow` or `updateRow`, use the `_xxx_value` field name from RuntimeTypes.ts with the path string value (e.g. `` `/esd_event(${id})` ``). The standard OData `"entityid@odata.bind"` convention is **not** supported by the genpage DataAPI.
+12. **TimeZoneIndependent / Date-only columns: read with LOCAL accessors, write WITHOUT a `Z`** — Applies whenever a column is **Date-only** or **TimeZoneIndependent** (typical for “reported on”, “due date”, milestone fields). Never round-trip these through UTC. **Reading:** do NOT use `.toISOString()` to pull out the date parts — in any negative-UTC-offset timezone it shifts the day back by one (a `2026-06-15` value renders as `2026-06-14`). Use local accessors (`getFullYear()` / `getMonth()` / `getDate()`), or the `usersettings`-based `formatDate` helper. **Writing:** pass a plain string with **no `Z`** suffix — `YYYY-MM-DD` for Date-only, `YYYY-MM-DDTHH:mm:ss` for datetime. A trailing `Z` makes Dataverse read the local wall-clock time as UTC and shifts the stored value.
 
 ### DataGrid Requirements
 
-- Import `createTableColumn` from Fluent UI V9
+- Import `createTableColumn` from Fluent UI v9
 - Define all columns using `createTableColumn`
 - Enable column sorting by default (`sortable: true`)
 - Enable column filtering when appropriate
@@ -652,6 +653,8 @@ try {
 }
 ```
 
+**Do NOT annotate the catch binding.** `catch (error: any)` — or any `catch (error: SomeType)` — makes the genpage transpiler fail with `Illegal return statement`. Always use a bare `catch (error)`.
+
 ### 3. Inline Styles Instead of makeStyles
 
 ```typescript
@@ -679,7 +682,7 @@ import { DatePicker } from "@fluentui/react-datepicker-compat";
 import { TimePicker } from "@fluentui/react-timepicker-compat";
 ```
 
-### 5. Sized Icon Variants
+### 5. Sized or Unavailable Icon Variants
 
 ```typescript
 // BAD: sized variant
@@ -688,6 +691,8 @@ import { Add24Regular } from "@fluentui/react-icons";
 // FIX: unsized variant
 import { AddRegular } from "@fluentui/react-icons";
 ```
+
+**Also: not every icon exports at runtime in the genpage bundle.** Some names (e.g. `ClipboardTaskListRegular`) are missing and render nothing or break the page. Stick to common, verified icons — `AddRegular`, `EditRegular`, `DeleteRegular`, `SearchRegular`, `FilterRegular`, `ArrowSortRegular`, `CheckmarkCircleRegular`, `DismissRegular`, `WarningRegular`, `InfoRegular`, `CalendarRegular`, `PersonRegular`, `BuildingRegular`, `MoneyRegular`, `LocationRegular`, `OpenRegular`, `NoteRegular`, `WrenchRegular`, `ChevronDownRegular`, `ChevronUpRegular`, `ArrowTrendingRegular` — and if you need an unusual one, confirm it renders before relying on it.
 
 ### 6. Hardcoded Currency/Date Formats
 

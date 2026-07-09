@@ -102,6 +102,7 @@ export const TodoForm = ({
 - `onChange` uses `(event, data)` pattern — read value from `data.value`, NOT from `event.target.value`
 - Use `validationMessage` and `validationState` props on `Field` to show inline errors
 - Use `appearance="outline"` (default) for most inputs, `appearance="filled-darker"` for dense forms
+- **Controlled Fluent `Dropdown` / `Combobox` are driven by `selectedOptions`, NOT `value`.** When you use the Fluent v9 `<Dropdown>` or `<Combobox>` (rather than the native `<Select>` shown above) as a *controlled* input, set the current selection via `selectedOptions={[key]}` and use `value` only for the free-text display string. Driving the selection through `value` alone triggers Fluent's `useControllable` console warning ("changing an uncontrolled input to be controlled") and the highlighted/selected option drifts from what's displayed. Read the new key from the `onOptionSelect` callback's `data.optionValue`.
 
 ---
 

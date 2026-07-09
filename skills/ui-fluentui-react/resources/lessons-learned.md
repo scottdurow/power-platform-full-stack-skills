@@ -43,6 +43,7 @@ Before submitting any Fluent UI v9 business app code, verify ALL of the followin
 - [ ] `onSortChange` uses callback's `sortDirection` (never local toggle logic) — see `pattern-data-grid.md`
 - [ ] Column IDs mapped to service fields via `SORT_MAP` — see `pattern-data-grid.md`
 - [ ] `onCheckedValueChange` placed on `<Menu>`, NOT on `<MenuList>` — Fluent v9 API requirement
+- [ ] Controlled `Dropdown`/`Combobox` set selection via `selectedOptions` (NOT `value`) — see `pattern-form.md`
 - [ ] `SpinButton` NOT used with controlled `displayValue` — use plain `Input` with currency/number parsing instead
 - [ ] Delete confirmation dialogs show the record name, not a generic message
 - [ ] DataGrid `compare` functions declare 2 parameters (not `() => 0`) — see `pattern-data-grid.md`

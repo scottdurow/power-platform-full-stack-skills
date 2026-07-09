@@ -138,6 +138,24 @@ $body = @{ mspp_entityname = $p.mspp_entityname } | ConvertTo-Json
 Invoke-RestMethod -Uri "$base/mspp_entitypermissions($permId)" -Method Patch -Headers $headers -Body $body -ContentType "application/json"
 ```
 
+### When the force-touch is NOT enough — the security cache needs a site RESTART
+
+**When this applies:** you changed the **scope** (e.g. Global → Contact) or the **web-role links** of a permission the site has *already served*, and the runtime keeps enforcing the OLD config well past 60 seconds.
+
+The 15–60s propagation above covers newly-*added* permissions. Changes to an existing, already-cached permission are far more stubborn. None of these reliably clear the security cache: the force-touch PATCH above, `pac pages upload-code-site`, a design-studio save, Admin Center **“Purge Cache”** (that clears the *content* cache — pages/web files — NOT the security cache), or waiting 20–40 minutes.
+
+The only reliable clear is a **full site restart** (app-pool recycle):
+
+```powershell
+# Token resource: https://api.powerplatform.com/  — provisionedSiteId is the Power Platform website id (not the Dataverse site id)
+Invoke-RestMethod -Method Post -Headers $ppHeaders `
+  -Uri "https://api.powerplatform.com/powerpages/environments/$envId/websites/$provisionedSiteId/restart?api-version=2022-03-01-preview"
+```
+
+The site is genuinely **unavailable for ~3 minutes** (navigation times out — that's the signal it's really recycling), then reads all config fresh from Dataverse.
+
+> ⚠️ **A restart signs you out — re-authenticate before verifying.** After a restart you are **anonymous**. If you test immediately you'll see the *Anonymous* web role's permissions, which can look identical to “the change didn't take” (especially if Anonymous still holds a Global permission). Always re-sign-in through the portal (`/SignIn` → Microsoft Entra ID) **before** concluding whether a scope/role change worked.
+
 ## Debugging
 
 | Error | Cause | Fix |

@@ -529,6 +529,61 @@ pac plugin push --pluginAssembly bin/Release/net462/Contoso.Plugins.dll
 GET /api/data/v9.2/plugintypes?$filter=assemblyname eq 'Contoso.Plugins'&$select=plugintypeid,name
 ```
 
+### Register via the Web API directly (no PAC CLI / PRT)
+
+**When this applies:** you're registering from a script- or agent-driven context with **no Plugin Registration Tool** and no interactive Visual Studio, OR `pac plugin push` can't be used (e.g. it demands `--pluginId` for an update, or you must control isolation mode / signing explicitly). This is the pure-REST equivalent of the `pac plugin push` step above. Dataverse does **not** auto-discover `IPlugin` types from an uploaded assembly, so each type is POSTed explicitly. The assembly **must be strong-name signed** (e.g. a reused `.snk`) — sandbox isolation rejects unsigned assemblies.
+
+```powershell
+# 1. Plugin assembly — content is base64 of the built DLL; isolationmode 2 = Sandbox (required online)
+$dllBytes = [System.IO.File]::ReadAllBytes("bin/Release/net462/Contoso.Plugins.dll")
+$body = @{
+    name          = "Contoso.Plugins"
+    content       = [System.Convert]::ToBase64String($dllBytes)
+    isolationmode = 2            # 2 = Sandbox, 1 = None (on-prem only)
+    sourcetype    = 0            # 0 = Database
+} | ConvertTo-Json
+# POST for FIRST registration; PATCH pluginassemblies(<id>) to update the DLL later
+Invoke-RestMethod -Method Post -Uri "$base/pluginassemblies" -Headers $headers -Body $body -ContentType application/json
+
+# 2. Plugin type — one POST per IPlugin class (Dataverse does NOT auto-discover them)
+$body = @{
+    typename                      = "Contoso.Plugins.ProcessOrderPlugin"
+    friendlyname                  = "ProcessOrderPlugin"
+    "pluginassemblyid@odata.bind" = "/pluginassemblies($assemblyId)"
+} | ConvertTo-Json
+Invoke-RestMethod -Method Post -Uri "$base/plugintypes" -Headers $headers -Body $body -ContentType application/json
+
+# 3. Custom API — bindingtype 0 = unbound/global, isfunction=false = Action (POST)
+$body = @{
+    uniquename                = "cnt_ProcessOrder"
+    name                      = "cnt_ProcessOrder"
+    displayname               = "Process Order"
+    bindingtype               = 0
+    isfunction                = $false
+    "PluginTypeId@odata.bind" = "/plugintypes($pluginTypeId)"   # PascalCase nav property (see gotchas)
+} | ConvertTo-Json
+Invoke-RestMethod -Method Post -Uri "$base/customapis" -Headers $headers -Body $body -ContentType application/json
+
+# 4. Request parameters (type 10 = String) + 5. response properties — one POST each, bound to the API:
+#    customapirequestparameter: uniquename, name, type, isoptional, "CustomAPIId@odata.bind"=/customapis($apiId)
+#    customapiresponseproperty:  uniquename, name, type,            "CustomAPIId@odata.bind"=/customapis($apiId)
+```
+
+For a plugin registered against a **message** (not a Custom API), each step also needs an
+`sdkmessageprocessingstep` whose `sdkmessagefilterid` you look up first:
+
+```http
+GET /sdkmessagefilters?$filter=_sdkmessageid_value eq '{msgId}' and primaryobjecttypecode eq '{table}'
+```
+
+**Web API registration gotchas:**
+
+- **`PluginTypeId@odata.bind` / `CustomAPIId@odata.bind` are PascalCase and case-sensitive** — the lowercase `plugintypeid@odata.bind` form is silently rejected.
+- **`customapirequestparameter.isoptional` is create-only** — a later PATCH is ignored; delete + recreate the parameter to change it.
+- **`customapiresponseproperty.description` is capped at 100 chars** — longer values 400.
+- **Assembly-name collision:** if a `pluginassemblies` row already exists with the same `name` but a *different signing key* (e.g. from another project), you cannot update it — either delete the old row (after removing its dependent plugintypes/steps) or give this assembly a unique `<AssemblyName>`.
+- **Filter `plugintypes` by `_pluginassemblyid_value eq <guid>`**, not `contains(typename, …)` — the latter matches thousands of built-in Microsoft types.
+
 ### Link Plugin to Custom API
 
 After registering the assembly, the plugin type is available in Dataverse.

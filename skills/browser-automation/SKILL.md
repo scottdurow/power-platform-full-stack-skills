@@ -165,6 +165,32 @@ Copilot will drive the live browser flow first, then produce automation artifact
     **Do NOT skip local testing and go straight to deployed testing.** If a bug is found in
     the deployed environment, fix it locally, test locally, then redeploy.
 
+16. **Verify interactivity with REAL clicks, not scripted `.click()`.** Driving a control
+    via `browser_evaluate(() => el.click())` (or `element.click()` / dispatching a synthetic
+    event) fires the DOM handler DIRECTLY and BYPASSES every actionability check — it
+    "succeeds" even when a real user physically cannot reach the element (it is covered by an
+    overlay, `visibility: hidden`, `disabled`, or has `pointer-events: none`). A classic trap:
+    a modal button inside a full-screen `pointer-events: none` overlay looks fine and passes a
+    scripted `.click()`, but a human can't interact with it because `pointer-events` is
+    **inherited** by every descendant. Always verify interactive elements with a real
+    `browser_click`, which enforces pointer-events, visibility, and hit-testing and FAILS if
+    the element is blocked. A scripted click is not a substitute for a real click — just as a
+    DOM snapshot is not a substitute for a screenshot (rule 3).
+
+17. **`file://` is blocked — serve standalone local HTML over HTTP.** When validating a
+    self-contained HTML file (an MCP App widget, an exported artifact, a wireframe),
+    `browser_navigate` to a `file:///…` URL fails with "Access to 'file:' protocol is
+    blocked." Serve its folder over HTTP first, then navigate to `http://localhost:<port>/…`:
+
+    ```powershell
+    python -m http.server 8080 --directory "C:\path\to\folder"
+    ```
+
+    Always pass `--directory` explicitly — a backgrounded `http.server` with no `--directory`
+    runs from a fresh shell whose cwd is NOT wherever a prior `Set-Location` left you, so it
+    silently serves the wrong folder (404s). A lone `favicon.ico` 404 is the only expected
+    console error.
+
 ## Workflow
 
 Before Phase 1, load `../workflow-state/SKILL.md`, initialize workflow state, and update it at each phase transition and todo update.

@@ -1,4 +1,4 @@
-// Sample: Responsive card layout with Fluent UI V9
+// Sample: Responsive card layout with Fluent UI v9
 // Use as reference for card-based gallery pages
 
 import React from "react";

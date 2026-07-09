@@ -154,16 +154,30 @@ structure) while making it invisible so the spanning element above shows through
 
 ## Griffel Border Shorthands
 
-Griffel's `borderWidth`, `borderStyle`, and `borderColor` shorthands may not compile
-in strict TypeScript configurations. Use longhand properties for guaranteed compatibility:
+Griffel types the **ambiguous** border shorthands `borderWidth`, `borderStyle`, and
+`borderColor` as `undefined` — it can't deterministically expand a 1–4 value shorthand —
+so a single-value longhand like `borderColor: tokens.colorNeutralStroke1` fails `tsc` with
+`Type 'string' is not assignable to type 'undefined'`. The same applies to multi-value
+`padding` / `margin`.
+
+**Preferred fix — use the full `border` (or per-side `borderBottom`) shorthand.** Griffel
+expands it cleanly, and it is already the convention across these patterns (e.g.
+`borderBottom: \`1px solid ${tokens.colorNeutralStroke1}\`` in `layout-patterns.md`):
 
 ```tsx
-// BAD — may fail in strict TS with Griffel
-borderWidth: '1px',
-borderStyle: 'solid',
+// BAD — single-value longhand of an ambiguous shorthand, typed as `undefined`
 borderColor: tokens.colorNeutralStroke1,
 
-// GOOD — longhand properties always work
+// GOOD — one-line full shorthand (all three values present is unambiguous)
+border: `1px solid ${tokens.colorNeutralStroke1}`,
+// per side:
+borderBottom: `1px solid ${tokens.colorNeutralStroke1}`,
+```
+
+**Fallback — per-side longhand** when you genuinely need to set only one facet (e.g. width
+alone) and can't use the combined shorthand:
+
+```tsx
 borderTopWidth: '1px',
 borderRightWidth: '1px',
 borderBottomWidth: '1px',
@@ -177,3 +191,50 @@ borderRightColor: tokens.colorNeutralStroke1,
 borderBottomColor: tokens.colorNeutralStroke1,
 borderLeftColor: tokens.colorNeutralStroke1,
 ```
+
+---
+
+## Bar Fills / Progress Bars — the Fill Element Needs `display: block`
+
+A common bug: a progress / meter / rating bar renders as an empty track with **no coloured
+fill**. The cause is that a `<span>` (or any inline element) used as the fill **ignores
+`width` and `height`** — inline boxes are sized by their text content, not by CSS
+dimensions — so `width: 72%` on an inline `<span>` does nothing.
+
+```tsx
+const useStyles = makeStyles({
+  track: {
+    display: "block",              // block (or a flex item) so it has layout width
+    width: "100%",
+    height: "8px",
+    borderRadius: tokens.borderRadiusCircular,
+    backgroundColor: tokens.colorNeutralBackground4,
+    overflow: "hidden",
+  },
+  fill: {
+    display: "block",              // REQUIRED — an inline <span> ignores width/height
+    height: "100%",
+    minWidth: "2px",              // so tiny non-zero values still show a sliver
+    borderRadius: tokens.borderRadiusCircular,
+    backgroundColor: tokens.colorBrandBackground,
+    transitionProperty: "width",  // longhand — see Transition Properties above
+    transitionDuration: "300ms",
+    transitionTimingFunction: "ease",
+  },
+});
+
+// <div className={styles.track}>
+//   <div className={styles.fill} style={{ width: `${pct}%` }} />
+// </div>
+```
+
+**Rules:**
+
+- The fill element MUST be `display: block` (or `flex` / `inline-block`) — a bare inline
+  `<span>` with `width: X%` renders **nothing** (empty track, no fill).
+- The track must also be `display: block` (a flex item is already blockified, but the fill
+  inside it is still inline unless you set it).
+- Add `minWidth: 2px` on the fill so values like `1%` still paint a visible sliver instead
+  of collapsing to zero width.
+- The data-driven percentage width is an acceptable inline `style` (like the
+  `<Divider flexGrow>` exception) — keep the rest of the bar styling in `makeStyles`.
