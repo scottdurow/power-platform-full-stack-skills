@@ -107,7 +107,35 @@ Assign the customizer to a table's grid through a `customcontroldefaultconfig` r
 
 ---
 
-## 6. Reference template
+## 6. Fluent UI v9 flyouts in cells render behind the grid — set `mountNode`
+
+A Fluent v9 flyout opened from a cell renderer — `Popover`, `Menu`, `Tooltip`, `Combobox` / `Dropdown`
+listbox, `DatePicker` / `TimePicker` — can render **behind the grid rows** or get **clipped** by the
+grid's scroll container. The cell lives deep inside the platform's virtualized, `overflow`-clipped grid
+DOM, and the v9 portal mounts inside that constrained stacking/overflow context instead of escaping it.
+Symptom: the popover is invisible, half-cut, or a row paints on top of it.
+
+**Fix — portal the flyout out of the grid with `mountNode`:**
+
+```tsx
+// Give the flyout a mount node OUTSIDE the grid's clipping/stacking context.
+<Popover mountNode={document.body}>{/* … */}</Popover>
+// Menu, Tooltip, Combobox/Dropdown, DatePicker (react-datepicker-compat),
+// and TimePicker (react-timepicker-compat) all accept mountNode the same way.
+```
+
+- `document.body` is the simplest escape and works in the model-driven grid host; a stable
+  high-`z-index` container you own is more robust if the host later re-parents body children.
+- If the portal target itself still competes, also raise the flyout container's `z-index`.
+- This is the **v9 replacement** for the old Fabric-v8 trick of z-indexing `#__flyoutRootNode` /
+  `div[id^="ViewSelector"]` — don't reach for the v8 hack on v9 portals. For a self-rendered dataset
+  grid (not a cell renderer) see [`lifecycle-and-events.md`](lifecycle-and-events.md).
+- Verify by opening the flyout on the **last visible row** and while **horizontally scrolled** — those
+  are where clipping shows first.
+
+---
+
+## 7. Reference template
 
 Start from the official sample rather than hand-rolling the customizer plumbing:
 `PowerApps-Samples/component-framework/resources/GridCustomizerControlTemplate`.

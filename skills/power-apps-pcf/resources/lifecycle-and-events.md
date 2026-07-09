@@ -38,6 +38,30 @@ The same control can run in model-driven apps, canvas apps, custom pages, and Po
 - **Bundle everything, or use platform libraries.** A control must either use the React/Fluent **platform libraries** or bundle all dependencies into its one code bundle. Loading external scripts via a `<script>` tag is not supported (and breaks offline). Each non-platform control ships its own copy of shared libs, so keep the number of controls on a canvas screen small.
 - **ES5 by default.** The template targets ES5 for older browsers; if you don't need them, set `target` to ES6 in `tsconfig.json` to drop polyfills.
 
+## Fluent UI v9 flyouts (Popover / Menu / Tooltip / Dropdown) get clipped — set `mountNode`
+
+When your control renders its **own** grid/matrix or any scrollable / `overflow`-clipped layout (a
+self-rendered dataset control, a timesheet matrix, a card list), a Fluent v9 flyout opened inside it
+can render **behind** sibling rows or get **clipped** by the container — the v9 portal mounts inside
+the nearest stacking/overflow context rather than escaping it. Symptom: the popover/menu is cut off,
+hidden, or a table row paints over it.
+
+**Fix — give the flyout a `mountNode` outside the clipping context:**
+
+```tsx
+<Popover mountNode={document.body}>{/* … */}</Popover>
+// Same for Menu, Tooltip, Combobox/Dropdown, and DatePicker/TimePicker (compat packages).
+```
+
+- `document.body` is the simplest escape and works in the model-driven host; a stable high-`z-index`
+  container you own is more robust if the host re-parents body children.
+- Also applies inside a grid **cell renderer** — see [`grid-customizer.md`](grid-customizer.md).
+- This is the modern replacement for the old Fabric-v8 `DetailsList` + `Sticky` z-index hack
+  (z-indexing `#__flyoutRootNode` / `div[id^="ViewSelector"]`): use `mountNode` for v9 portals, and
+  keep the z-index hack only for a legacy v8 `DetailsList` sticky header.
+- Test with the flyout opened on the **last visible row** and while **horizontally scrolled** — that's
+  where clipping appears first.
+
 ## Custom events (general mechanism)
 
 The grid customizer (see [`grid-customizer.md`](grid-customizer.md)) uses `context.factory.fireEvent(...)` — a specialized OneGrid hook. For a **regular control that needs to raise its own named events** (e.g. "bundle built", "row activated") beyond the implicit `OnChange` of a bound column, declare them in the manifest and let the host subscribe:

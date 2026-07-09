@@ -38,6 +38,7 @@ These are the mistakes that cost the most time. Each links to the resource with 
 5. **Never touch the host DOM or `formContext`.** Communicate outward through a bound column's `OnChange` or a custom event. → [`resources/lifecycle-and-events.md`](resources/lifecycle-and-events.md)
 6. **Guard `updateView` for null props and clean up in `destroy`.** → [`resources/lifecycle-and-events.md`](resources/lifecycle-and-events.md)
 7. **Canvas apps have no `context.webAPI`.** Feed data via bound/input properties. → [`resources/lifecycle-and-events.md`](resources/lifecycle-and-events.md)
+8. **Copilot/agent integration is a convenience, not a dependency.** `Xrm.Copilot.sendPromptToM365Copilot` and receiving a widget's `postMessage` only work in the desktop sidecar — feature-detect and hide them; the app MUST be fully functional without the agent (none of it exists on mobile). → [`resources/copilot-integration.md`](resources/copilot-integration.md)
 
 ## Where to look
 
@@ -49,6 +50,7 @@ Start with the resource that matches what you're doing — each is loaded on dem
 | Implement the control (lifecycle), avoid perf/leak pitfalls, target canvas vs model-driven, raise custom events | [`resources/lifecycle-and-events.md`](resources/lifecycle-and-events.md) |
 | Build, push, ship a production build, package into a versioned solution (ALM) | [`resources/build-deploy-alm.md`](resources/build-deploy-alm.md) |
 | Restyle grid cells without replacing the grid (badges, icons, bars) — OneGrid customizer | [`resources/grid-customizer.md`](resources/grid-customizer.md) |
+| Wire an in-app button to the Copilot sidecar, or receive a commit hint from a widget (convenience-only, desktop-only) | [`resources/copilot-integration.md`](resources/copilot-integration.md) |
 | Something's broken — quick triage by symptom | [`resources/troubleshooting.md`](resources/troubleshooting.md) |
 
 ## Persisting lessons

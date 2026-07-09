@@ -73,6 +73,22 @@ Single most common failure: doing the wrong amount of redeploy work. Match what 
 
 ---
 
+## Surface-agnostic comms — when to use each mechanism
+
+A widget may be the **only** thing the user can see. The same tool result renders in the desktop
+sidecar, on **mobile**, in **Outlook**, in **Teams**, and in **BizChat** — and in most of those there
+is **no** co-located model-driven app or PCF and **no** top-frame listener. Design every widget to be
+fully self-sufficient: fetch with `load_data` / `callServerTool`, commit with `create_record`, and
+show success on its own. Treat `postMessage`-to-PCF and `Xrm.Copilot.sendPrompt` as progressive
+enhancements that must degrade gracefully. Prefer full-screen display mode to avoid awkward scrolling.
+
+The full **when-to-use / when-not** decision matrix — for MCP prompts, widgets, `callServerTool`,
+`sendMessage`, `postMessage`, `Xrm.Copilot.sendPrompt`, Dataverse KS pills, and `load_data` /
+`view_data` — is in [`resources/surface-comms.md`](resources/surface-comms.md). Read it before wiring
+any comms between the agent, the widget, and an in-app control.
+
+---
+
 ## Pre-flight checks
 
 | # | Check | How to verify | If missing |
@@ -140,6 +156,7 @@ Before Phase 0: load `../workflow-state/SKILL.md`, initialise state persistence,
 | [`phase-7-verify.md`](resources/phase-7-verify.md) | Dataverse `read_query` verification; option-set integer matching; UTF-8 PATCH verification |
 | [`web-api-authoring.md`](resources/web-api-authoring.md) | **Advanced fast path.** Author / promote / bulk-create custom tools via pure Dataverse Web API (no PA Studio Lexical editor). Verified 7-step CREATE chain including the `Train` + `PublishAIConfiguration` bound actions that set the active run config |
 | [`m365-graph-tools.md`](resources/m365-graph-tools.md) | **Beyond Dataverse.** Wiring M365/Graph capabilities into the agent — Outlook Mail (send report), User Profile (resolve recipient), Work IQ — and the "act, then report" orchestration pattern (autonomous vs HITL writes) |
+| [`surface-comms.md`](resources/surface-comms.md) | **When to use each comms mechanism.** Decision matrix for prompt vs `load_data`, widget, `callServerTool`, `sendMessage`, `postMessage`-to-PCF, `Xrm.Copilot.sendPrompt`, and KS pills — and why the widget must be self-sufficient across mobile/Outlook/Teams/BizChat |
 
 ## Scripts
 
