@@ -69,6 +69,20 @@ This skill creates **pages within existing** model-driven apps — it cannot cre
 
 ---
 
+## Page Renders Twice / Flickers / Flashes on Load
+
+**Symptom**: The page visibly paints twice — a flash of unstyled or blank content, a flash of the empty state before rows appear, or a spinner that appears after a blank frame. Often called the "dual rendering" issue.
+
+**Root causes and fixes** (see `resources/rules-reference.md` → **Preventing Double-Render Flicker** for full code):
+
+- **Nested `FluentProvider`** — the host already provides one at root; a second mounts the styling context twice (paints unstyled, then styled). Remove it. For dark mode, use the two-div `themeToVars` pattern.
+- **Both `style={themeToVars(...)}` and `className={styles.root}` on the same div** — causes a CSS-variable self-reference flicker. Split into an outer div (sets the vars) and an inner div (reads them via the class).
+- **Multiple `setState` calls in an async fetch** — React 17 doesn't batch these, so each one re-renders and you flash the empty state. Use one state object and a single `setData({ records, loading, error })` call.
+- **Copying `pageInput` into `useState` or gating render behind `setTimeout`/`ready` flags** — read `pageInput` synchronously from props, early-return on missing input, and initialize `loading: true` on frame 0.
+- **No `window` cache** — the host re-evaluates the module on every navigation, so return visits re-fetch and re-flash the spinner. Cache on `window.__pp<Entity>Cache` and pre-warm initial state from it.
+
+---
+
 ## Playwright Browser Verification Issues
 
 - "Target page, context or browser has been closed" → retry the navigation

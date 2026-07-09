@@ -178,11 +178,11 @@ For **Fluent UI styling and layout guidance**, also consult these resources from
 
 | Resource | What to use | Genpage constraints |
 |---|---|---|
-| `resources/styling-griffel.md` | `mergeClasses` rules, token tables, longhand transitions, composition checklist | Fully applicable — Griffel ships with `@fluentui/react-components` |
-| `resources/layout-patterns.md` | Flex overflow (`minHeight:0`, `flexShrink:0`), scroll containers, Divider `flexGrow:0` fix | Fully applicable — pure CSS concepts |
-| `resources/pattern-data-grid.md` | Controlled sort, `getRowId`, sticky header backgrounds, pagination layout | Adapt to DataAPI instead of React Query; keep single-file |
-| `resources/pattern-form.md` | `<Field>` wrapping, validation patterns, form layout | Adapt to DataAPI; omit dirty-form protection (no React Router) |
-| `resources/lessons-learned.md` | Verification checklist items for tokens, contrast, DataGrid gotchas | Skip items about FluentProvider, React Router, Zustand, ErrorBoundary |
+| `../ui-fluentui-react/resources/styling-griffel.md` | `mergeClasses` rules, token tables, longhand transitions, composition checklist | Fully applicable — Griffel ships with `@fluentui/react-components` |
+| `../ui-fluentui-react/resources/layout-patterns.md` | Flex overflow (`minHeight:0`, `flexShrink:0`), scroll containers, Divider `flexGrow:0` fix | Fully applicable — pure CSS concepts |
+| `../ui-fluentui-react/resources/pattern-data-grid.md` | Controlled sort, `getRowId`, sticky header backgrounds, pagination layout | Adapt to DataAPI instead of React Query; keep single-file |
+| `../ui-fluentui-react/resources/pattern-form.md` | `<Field>` wrapping, validation patterns, form layout | Adapt to DataAPI; omit dirty-form protection (no React Router) |
+| `../ui-fluentui-react/resources/lessons-learned.md` | Verification checklist items for tokens, contrast, DataGrid gotchas | Skip items about FluentProvider, React Router, Zustand, ErrorBoundary |
 
 **Genpage-specific constraints when adapting:** Single-file architecture, React 17 (no `useId` — use `@fluentui/react-components` `useId` re-export), no FluentProvider (host provides it), no external libraries (no React Router/Zustand/React Query), unsized icon variants only.
 

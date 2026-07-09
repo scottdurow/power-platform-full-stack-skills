@@ -67,6 +67,7 @@ Produce or validate a **wireframe file plan table**:
 | `docs/wireframes/code-apps/admin-app/index.html` | Admin Dashboard | Admin landing page | `users.html` | Admin only |
 
 The subfolder path uses `<app-type>/<purpose>` where:
+
 - **`<app-type>`** is the Power Platform app type: `power-pages`, `code-apps`, `genpage`, or `model-driven`
 - **`<purpose>`** is a short kebab-case label for what the app does (e.g., `external-portal`, `admin-app`, `staff-dashboard`)
 

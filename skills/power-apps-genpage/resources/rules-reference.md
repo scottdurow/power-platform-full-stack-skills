@@ -16,8 +16,10 @@ Comprehensive rules for generating generative page code. Read this file during c
 8. **Responsive Design**: Use flexbox and relative units; NEVER use `100vh`/`100vw`
 9. **Icons**: Import from `@fluentui/react-icons`; use unsized variants only (e.g., `AddRegular` not `Add24Regular`)
 10. **No External Libraries**: No routing libraries (React Router) or assumptions of implicit dependencies
-11. **No FluentProvider**: Already provided at root; don't add in components
+11. **No FluentProvider**: Already provided at root. Adding a second `FluentProvider` (even for a theme override) causes a **double-render flicker** in React 17 — the tree paints once unstyled, then re-paints. For dark mode / theme overrides use the two-div `themeToVars` pattern (see **Preventing Double-Render Flicker**).
 12. **Forbidden Functions**: Don't use `createTheme`, `mergeThemes`, `useTheme` (don't exist in Fluent UI V9)
+13. **Batched async state**: React 17 does NOT batch `setState` calls made inside async callbacks — use one state object and a single `setData({...})` call (see **Preventing Double-Render Flicker**).
+14. **Derive `pageInput` synchronously**: read `pageInput` from props (not `useState`), early-return when a required field is missing, initialize `loading: true` on frame 0, and never gate rendering behind `setTimeout`/`ready` flags (see **Preventing Double-Render Flicker**).
 
 ---
 
@@ -64,7 +66,7 @@ import type {
 // Sub-components as separate top-level functions
 
 const GeneratedComponent = (props: GeneratedComponentProps) => {
-  const { dataApi } = props;
+  const { dataApi, pageInput } = props;
   // Component implementation
 }
 
@@ -322,6 +324,129 @@ return (
   </>
 );
 ```
+
+---
+
+## Preventing Double-Render Flicker
+
+Generative pages run on **React 17** inside the model-driven host, which re-evaluates the page module on every navigation. The five patterns below prevent the visible double-render — the flash-of-blank-then-content, or a flash of the empty state before data arrives — that is the most common genpage polish bug ("dual rendering"). Apply every pattern that is relevant to the page.
+
+### 1. Never nest a `FluentProvider`
+
+The host already wraps the page in a `FluentProvider`. Adding a second one — even to override the theme — mounts the Fluent styling context twice, so the whole tree paints once unstyled and then re-paints styled: a visible flicker on every load. For a theme override, use the two-div `themeToVars` pattern below instead of a nested provider.
+
+### 2. Dark mode / theme override — two-div `themeToVars` pattern
+
+Do NOT wrap the page in `<FluentProvider theme={webDarkTheme}>`. Apply the theme tokens synchronously as CSS custom properties on an **outer** div, and read them via `makeStyles` on an **inner** div. Putting both `style={themeToVars(...)}` and `className={styles.root}` on the *same* div causes a CSS-variable self-reference flicker, because `makeStyles` reads the very variables `themeToVars` is writing.
+
+Implement `themeToVars` locally (it is not exported by `@fluentui/react-components`):
+
+```typescript
+import { webDarkTheme, webLightTheme } from "@fluentui/react-components";
+
+function themeToVars(theme: Record<string, string>): React.CSSProperties {
+  const vars: Record<string, string> = {};
+  Object.entries(theme).forEach(([k, v]) => { vars[`--${k}`] = v; });
+  return vars as React.CSSProperties;
+}
+
+// Outer div sets the CSS vars AND owns the scroll box; inner div reads them via className.
+// The outer div MUST set height: "100%" and overflow: "hidden" so the inner div can scroll.
+<div style={{ ...themeToVars(isDark ? webDarkTheme : webLightTheme), height: "100%", overflow: "hidden" }}>
+  <div className={styles.root}>
+    {/* all Fluent descendants inherit the theme through the CSS variables */}
+  </div>
+</div>
+```
+
+### 3. Batched async state — one `setData`, not many `setState`
+
+React 17 does **not** batch `setState` calls made inside `async`/`await` callbacks or promise handlers — each one triggers its own render. A fetch that calls `setRecords(...)` then `setLoading(false)` produces extra renders and often a flash of the empty state. Use a **single state object** and a **single** `setData({...})` call at the end of the effect:
+
+```typescript
+// WRONG — multiple renders, empty-state flash
+const [records, setRecords] = useState<Row[]>([]);
+const [loading, setLoading] = useState(true);
+useEffect(() => {
+  (async () => {
+    const t = await dataApi.queryTable("account", { select: ["name"] });
+    setRecords(t.rows);   // render
+    setLoading(false);    // render
+  })();
+}, [dataApi]);
+
+// CORRECT — single batched render
+const [data, setData] = useState<{ records: Row[]; loading: boolean; error: string | null }>(
+  { records: [], loading: true, error: null }
+);
+useEffect(() => {
+  (async () => {
+    try {
+      const t = await dataApi.queryTable("account", { select: ["name"] });
+      setData({ records: t.rows, loading: false, error: null });   // one render
+    } catch (e) {
+      setData({ records: [], loading: false, error: String(e) });
+    }
+  })();
+}, [dataApi]);
+```
+
+For multi-entity loads use `Promise.all` / `Promise.allSettled` so a single `setData` completes the whole load. Never put the data setters in `try` and `setLoading(false)` in `finally` — that always adds an intermediate render. Do NOT wrap the fetch in `useCallback` keyed on `dataApi`; `dataApi` gets a new reference each render and would re-fire the effect.
+
+### 4. Derive `pageInput` synchronously (no blank-flip-to-spinner)
+
+When a page opens with record context, `pageInput` is available on the **first** render. Read it directly from props — do not copy it into `useState` (state init schedules a re-render), and do not gate rendering behind a `setTimeout` or a `pageInputReady` flag (a delay lets the host fall back to the previous page). Initialize `loading: true` when a `recordId` is present so the spinner shows on frame 0 instead of a blank page that flips to a spinner:
+
+```typescript
+const { dataApi, pageInput } = props;
+const recordId = pageInput?.recordId;
+const entityName = pageInput?.entityName;
+
+// Early-return when required input is missing — no conditional wrapper div.
+if (entityName !== "account" || !recordId) {
+  return <div className={styles.root}><Text>No account selected.</Text></div>;
+}
+
+const [data, setData] = useState<{ row: ReadableAccount | null; loading: boolean; error: string | null }>(
+  () => ({ row: null, loading: true, error: null })   // spinner on frame 0
+);
+useEffect(() => {
+  (async () => {
+    try {
+      const row = await dataApi.retrieveRow("account", { id: recordId, select: ["name", "statuscode"] });
+      setData({ row, loading: false, error: null });
+    } catch (e) {
+      setData({ row: null, loading: false, error: String(e) });
+    }
+  })();
+}, [dataApi, recordId]);
+```
+
+### 5. Cache across navigations on `window`
+
+The host **re-evaluates the page module on every navigation**, so module-level variables (`let cache = null`) reset each visit — the page re-fetches and re-shows the spinner even when returning to a page just viewed. Persist fetched data on `window` (which survives module re-evaluation for the tab's lifetime) and pre-warm the initial state from it so return visits render instantly with no spinner:
+
+```typescript
+const CACHE_KEY = "__ppAccountListCache";
+const [data, setData] = useState<{ records: Row[]; loading: boolean; error: string | null }>(() => {
+  const cached = (window as any)[CACHE_KEY] as Row[] | undefined;
+  return { records: cached ?? [], loading: !cached, error: null };
+});
+useEffect(() => {
+  if ((window as any)[CACHE_KEY]) return;   // cache hit — nothing to fetch
+  (async () => {
+    try {
+      const t = await dataApi.queryTable("account", { select: ["name"], pageSize: 200 });
+      (window as any)[CACHE_KEY] = t.rows;
+      setData({ records: t.rows, loading: false, error: null });
+    } catch (e) {
+      setData({ records: [], loading: false, error: String(e) });
+    }
+  })();
+}, [dataApi]);
+```
+
+Use a unique `window.__pp<Entity>Cache` key per entity to avoid collisions. For detail pages, use a `Map<recordId, Row>` on `window` keyed by record id.
 
 ---
 
