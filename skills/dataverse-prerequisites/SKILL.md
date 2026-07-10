@@ -162,3 +162,14 @@ $prefix = $publisher.customizationprefix  # e.g., "cr123"
 ```
 
 This prefix is required for all table and column `SchemaName` values.
+
+---
+
+## Admin Portal Feature Settings (Dataverse MCP & M365 Copilot)
+
+Some capabilities need environment/tenant settings turned on in the admin portals **before** they work — they can't be enabled from code or the Web API:
+
+- **Dataverse MCP server in VS Code** (GitHub Copilot / Claude / CLI) — enable the specific client via the Web API (`allowedmcpclient` table) and grant one-time tenant admin consent.
+- **Microsoft 365 Copilot in apps** (the Copilot → Chat pane grounded in Dataverse) — a chain of settings across the M365 admin center, Power Platform admin center, and the app itself, plus Dataverse Search and licensing.
+
+Full step-by-step with roles, client app IDs, toggle names, and a checklist: [`resources/admin-portal-settings.md`](resources/admin-portal-settings.md).

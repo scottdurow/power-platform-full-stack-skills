@@ -37,6 +37,8 @@ These are non-negotiable. Enforce them on every engagement.
 
 ## Workflow
 
+> **Standing up a brand-new project?** Follow the day-0 runbook in [`resources/new-dev-environment-setup.md`](resources/new-dev-environment-setup.md) — it covers creating the dev environment (Developer vs Sandbox, region, Dataverse, security group, the irreversible Dynamics 365 apps choice), turning on the environment feature settings (Dataverse Search, the Dataverse MCP server + clients), and connecting a PAC CLI profile. The **publisher/prefix and solution are defined later, in the planning phase** — not during environment setup.
+
 ### Step 1 — Assess Current State
 
 Before recommending changes, understand what exists:
@@ -59,6 +61,8 @@ Before recommending changes, understand what exists:
 - Enable Managed Environments on all pipeline target environments (required for
   pipelines, solution checker enforcement, and enhanced governance).
 
+> To actually create a new dev environment (UI or `pac admin create`) with the right region, Dataverse, language/currency, security group, and post-create feature toggles, use [`resources/new-dev-environment-setup.md`](resources/new-dev-environment-setup.md).
+
 ### Step 3 — Solution Architecture
 
 - **Single solution** for small–medium projects; modular segmented solutions when
@@ -74,6 +78,8 @@ Before recommending changes, understand what exists:
   environments — this creates active layers that block future managed updates.
 - Separate solutions only when you need independent deployment cadences (e.g., a shared
   component library consumed by multiple apps).
+
+> Setting up a new project? The publisher/prefix and unmanaged-solution creation happen in the planning phase — the day-0 environment runbook summarizes that handoff in [`resources/new-dev-environment-setup.md`](resources/new-dev-environment-setup.md) §5.
 
 ### Step 4 — Source Control & Git Integration
 

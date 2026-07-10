@@ -49,7 +49,9 @@ The `read_query` tool uses Dataverse SQL, which does **NOT** support:
 - **Node.js 18+** installed (`node --version`)
 - **PAC CLI** authenticated to the target environment (`pac env who`)
 - **Azure AD admin consent** granted for the MCP client app (one-time per tenant)
-- **MCP client allowed** in the environment settings (one-time per environment)
+- **MCP client enabled** in the environment's admin-center settings (one-time per environment)
+
+> The admin-portal side of this (which client to enable, the app IDs, roles, preview endpoint, and cost/security notes) is consolidated in [`../../dataverse-prerequisites/resources/admin-portal-settings.md`](../../dataverse-prerequisites/resources/admin-portal-settings.md) §A. Steps 4–5 below are the short version.
 
 ---
 
@@ -120,35 +122,41 @@ Create `.vscode/mcp.json` in your workspace root:
 
 The MCP client app registration must be granted admin consent on the Azure AD tenant. This requires an **Azure AD Global Admin or Privileged Role Admin**.
 
-The MCP Client ID for GitHub Copilot is: `aebc6443-996d-45c2-90f0-388ff96faa56`
+Use the client ID that matches your connection method:
+
+| Connection method | Client | App ID |
+|---|---|---|
+| Direct HTTP config (`"type":"http"`, `.../api/mcp`) | Microsoft GitHub Copilot | `aebc6443-996d-45c2-90f0-388ff96faa56` |
+| Local proxy (`npx @microsoft/dataverse`) | Dataverse CLI | `0c412cc3-0dd6-449b-987f-05b053db9457` |
 
 Open this URL in a browser and click **Accept**:
 
 ```
-https://login.microsoftonline.com/{TENANT_ID}/adminconsent?client_id=aebc6443-996d-45c2-90f0-388ff96faa56
+https://login.microsoftonline.com/{TENANT_ID}/adminconsent?client_id={CLIENT_ID}
 ```
 
-Replace `{TENANT_ID}` with your Azure AD tenant ID (find it via `az account show --query tenantId -o tsv` or `pac env who`).
+Replace `{TENANT_ID}` with your Azure AD tenant ID (find it via `az account show --query tenantId -o tsv` or `pac env who`) and `{CLIENT_ID}` with the app ID from the table.
 
 This is a **one-time** action per tenant — once done, it applies to all Dataverse environments in that tenant.
 
 ---
 
-## Step 5 — Allow the MCP Client in the Environment (One-Time Per Environment)
+## Step 5 — Enable the MCP Client in the Environment (One-Time Per Environment)
 
-Each Dataverse environment must explicitly allow the MCP client. This does **NOT** require Azure AD admin — any user with **System Administrator** role can do this.
+Each environment must explicitly enable your client. The **Microsoft Copilot Studio** client is enabled by default; every other client (including VS Code) must be turned on. This requires the **Power Platform Administrator** role.
 
-### Via Power Platform Admin Center (Recommended)
+### Via Power Platform Admin Center
 
 1. Go to [Power Platform Admin Center](https://admin.powerplatform.microsoft.com/)
-2. Select **Environments** → click your environment
+2. Select **Manage** → **Environments** → open your environment
 3. Click **Settings** in the top toolbar
 4. Expand **Product** → click **Features**
-5. Scroll to the **MCP Server** section
-6. Toggle **Enable MCP Server** to **On**
-7. Under **Allowed clients**, click **Add client**
-8. Paste the MCP Client ID: `aebc6443-996d-45c2-90f0-388ff96faa56`
-9. Click **Save**
+5. Under **Dataverse Model Context Protocol**, confirm **Allow MCP clients to interact with Dataverse MCP server** is **On** (On by default). For the `/api/mcp_preview` endpoint, also turn on the **(Preview version)** toggle.
+6. Click **Advanced Settings**
+7. Open the client record that matches your connection method — **Microsoft GitHub Copilot** (direct HTTP) or **Dataverse CLI** (`npx @microsoft/dataverse` proxy). If it isn't listed, add it manually with any name and the app ID from Step 4.
+8. Set **Is Enabled** to **Yes** → **Save & Close**
+
+> Users also need a **Dataverse security role** in the environment — the MCP server enforces row-level security, so a role-less user gets nothing back.
 
 ---
 
@@ -197,7 +205,7 @@ If Copilot falls back to PAC CLI or Web API → check the troubleshooting sectio
 |---|---|---|
 | MCP tools not appearing in Copilot | Editor not restarted after config change | Restart VS Code / reload window |
 | Auth error on MCP connect | Admin consent not granted | Run admin consent URL from Step 4 |
-| "Client not allowed" error | MCP client not added to environment | Add client ID in Admin Center (Step 5) |
+| "Client not allowed" error | MCP client not enabled in environment | Enable the client in Advanced Settings → Is Enabled = Yes (Step 5) |
 | `list_tables` returns empty | Wrong environment URL | Verify URL matches `pac env who` output |
 | `create_record` timeout | Metadata propagation delay | Wait 5s after table/column creation, then retry |
 | `read_query` syntax error | Unsupported SQL feature | See SQL limitations above; use Web API `$filter` instead |
