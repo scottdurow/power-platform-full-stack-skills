@@ -557,6 +557,28 @@ export interface BaseUxAgentDataApi<TR extends BaseTableRegistrations, ER extend
 
 ---
 
+## Calling a Custom API / action (no SDK — raw Web API)
+
+`dataApi` covers table CRUD + `queryTable` + `getChoices` only — there is **no** `execute` / action
+method, and generative pages don't get the client SDK (`Xrm.WebApi`). To invoke a Custom
+API / action / function, call the Dataverse **Web API directly** with a same-origin `fetch` (the page
+already runs authenticated inside the model-driven host):
+
+```ts
+const res = await fetch("/api/data/v9.2/your_CustomApiName", {
+  method: "POST",
+  headers: { "Content-Type": "application/json", "OData-MaxVersion": "4.0", "OData-Version": "4.0" },
+  body: JSON.stringify({ InputParameterName: "value" }),
+});
+const data = res.ok ? await res.json() : null;
+```
+
+This is an escape hatch beyond the sanctioned `dataApi` surface. Prefer `dataApi` for CRUD; when the
+server logic can be triggered by a write, register a **table-message plugin** (fires on
+`createRow` / `updateRow`) instead of an explicit action call.
+
+---
+
 ## DataAPI Usage Examples
 
 ```typescript

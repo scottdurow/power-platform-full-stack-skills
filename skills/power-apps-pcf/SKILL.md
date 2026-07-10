@@ -47,7 +47,7 @@ Start with the resource that matches what you're doing — each is loaded on dem
 | The task | Read |
 |---|---|
 | Scaffold a project, choose the control type, author the manifest / platform libraries | [`resources/setup-and-manifest.md`](resources/setup-and-manifest.md) |
-| Implement the control (lifecycle), avoid perf/leak pitfalls, target canvas vs model-driven, raise custom events | [`resources/lifecycle-and-events.md`](resources/lifecycle-and-events.md) |
+| Implement the control (lifecycle), avoid perf/leak pitfalls, target canvas vs model-driven, raise custom events, call a Custom API/action (`context.webAPI.execute`) | [`resources/lifecycle-and-events.md`](resources/lifecycle-and-events.md) |
 | Build, push, ship a production build, package into a versioned solution (ALM) | [`resources/build-deploy-alm.md`](resources/build-deploy-alm.md) |
 | Restyle grid cells without replacing the grid (badges, icons, bars) — OneGrid customizer | [`resources/grid-customizer.md`](resources/grid-customizer.md) |
 | Wire an in-app button to the Copilot sidecar, or receive a commit hint from a widget (convenience-only, desktop-only) | [`resources/copilot-integration.md`](resources/copilot-integration.md) |

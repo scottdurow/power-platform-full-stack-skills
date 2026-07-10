@@ -74,3 +74,53 @@ The grid customizer (see [`grid-customizer.md`](grid-customizer.md)) uses `conte
 - **Canvas apps** surface the event to the maker as a Power Fx `OnProductSelected` handler.
 
 Prefer this over reaching outside the control boundary. (Custom events are a preview feature; the implicit bound-column `OnChange` remains the most portable way to signal a value change.)
+
+## Calling a Custom API / action / function (`context.webAPI.execute`)
+
+`context.webAPI` officially exposes **CRUD only** (`createRecord` / `updateRecord` / `deleteRecord` /
+`retrieveRecord` / `retrieveMultipleRecords`). To invoke a **Custom API**, action, or bound/unbound
+function you use `context.webAPI.execute` — which is **undocumented and officially unsupported**: it's
+omitted from the `ComponentFramework.WebApi` type definitions, so you must cast past the type checker.
+
+**Manifest prerequisite** — declare the Web API feature in `ControlManifest.Input.xml`:
+
+```xml
+<feature-usage>
+  <uses-feature name="WebAPI" required="true" />
+</feature-usage>
+```
+
+**Call it** — cast to `any` (the method isn't in the typings) and describe the operation via
+`getMetadata()`:
+
+```ts
+const webApiAny = this.context.webAPI as any;   // 'execute' is not in the type definitions
+
+const request = {
+  getMetadata: () => ({
+    boundParameter: null,            // 'entity' if the API is bound to a table
+    parameterTypes: {
+      InputParameterName: { typeName: "Edm.String", structuralProperty: 1 },
+    },
+    operationType: 0,                // 0 = Action, 1 = Function
+    operationName: "your_CustomApiOrActionName",
+  }),
+  InputParameterName: "YourValue",
+};
+
+const response = await webApiAny.execute(request);
+if (response.ok) {
+  const data = await response.json();
+  // …
+}
+```
+
+**Caveats:**
+
+- **Unsupported.** Microsoft may change these internals without notice — it can break on a platform update.
+- **Model-driven apps / custom pages only.** `context.webAPI` (even its CRUD methods) is
+  restricted/unavailable in standalone **canvas apps**, so this won't work there.
+- **Strictly-supported alternative:** keep `execute` out of the PCF and instead `dispatchEvent` a
+  custom event to a **host form script** that calls the supported `Xrm.WebApi.online.execute`. This
+  matches the "communicate outward via a bound column's `OnChange` or a custom event" rule — the
+  control stays host-agnostic and the Custom API call lives on a supported surface.

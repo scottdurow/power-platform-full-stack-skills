@@ -6,6 +6,135 @@ Skills and agents that give GitHub Copilot deep knowledge of the Microsoft Power
 
 Skills are loaded automatically when relevant to your request, or invoked manually via `/skill-name` in chat. Each skill folder contains a `SKILL.md` with domain instructions and a `resources/` directory with reference docs loaded on demand.
 
+## Solution Architecture
+
+The skills build **full-stack, multi-layer Power Platform solutions** — one governed data core surrounded by the experience surfaces, AI agents, automation, and integration each actor needs:
+
+```mermaid
+%%{ init: { 'flowchart': { 'curve': 'basis', 'nodeSpacing': 45, 'rankSpacing': 60 } } }%%
+graph TB
+    subgraph L1["① Actors"]
+        direction LR
+        INTERNAL["👩‍💼 Internal user"]
+        EXTERNAL["🌐 External / anonymous"]
+    end
+
+    subgraph L2["② Experience surfaces"]
+        direction LR
+        subgraph MDABOX["🗂️ Model-driven app"]
+            direction LR
+            GENPAGE["📊 Generative pages"]
+            PCF["🧩 PCF components"]
+            FEED["🧑‍🤝‍🧑 Agent feed<br/><i>many agents · one default · HITL</i>"]
+        end
+        CODEAPP["⚛️ Code App"]
+        PORTAL["🏠 Power Pages portal"]
+        M365["💬 M365 Copilot"]
+    end
+
+    subgraph L3["③ AI agents (either can be default)"]
+        direction LR
+        DA["🤖 Declarative agent<br/><i>Custom MCP App</i>"]
+        CSA["🤖 Copilot Studio agent<br/><i>+ Power Apps MCP</i>"]
+    end
+
+    subgraph L4["④ Automation & server logic"]
+        direction LR
+        FLOW["🔄 Power Automate flows<br/><i>triggers · connectors · calls agents</i>"]
+        CUSTOMAPI["⚙️ Custom API plugins<br/><i>elevated · transactional</i>"]
+    end
+
+    subgraph L5["⑤ Governed access & integration (parallel paths)"]
+        direction LR
+        MCPS["🧰 MCP servers<br/><i>Power Apps · Dataverse</i>"]
+        WEBAPI["🔌 Dataverse Web API<br/><i>OData</i>"]
+        CONN["🔗 Connectors<br/><i>SQL · SharePoint · Office 365 · custom</i>"]
+    end
+
+    subgraph L6["⑥ Data, AI services & external systems"]
+        direction LR
+        DV[("🗄️ Dataverse")]
+        AIB["🧠 AI Builder prompts"]
+        SQL[("🛢️ Azure SQL")]
+        SP[("📁 SharePoint<br/><i>docs · lists</i>")]
+        EXT[("✉️ Office 365 / external APIs")]
+    end
+
+    %% actors → surfaces
+    INTERNAL --> MDABOX
+    INTERNAL --> CODEAPP
+    INTERNAL --> M365
+    EXTERNAL --> PORTAL
+
+    %% agent hosts → agents
+    FEED --> DA
+    FEED --> CSA
+    M365 --> DA
+    M365 --> CSA
+    PORTAL -.->|"agent · SPA support unclear"| CSA
+
+    %% agents → access (MCP servers + connectors)
+    DA --> MCPS
+    CSA --> MCPS
+    CSA --> CONN
+
+    %% surfaces → access
+    GENPAGE --> WEBAPI
+    PCF --> WEBAPI
+    PORTAL --> WEBAPI
+    CODEAPP --> WEBAPI
+    CODEAPP --> CONN
+    PORTAL --> CONN
+
+    %% automation
+    FLOW --> CONN
+    FLOW --> WEBAPI
+    FLOW -.->|run / call| CSA
+
+    %% server logic → data
+    WEBAPI --> CUSTOMAPI
+    CUSTOMAPI --> DV
+    WEBAPI --> DV
+
+    %% access → data / AI / external (Web API and connectors are separate paths)
+    MCPS --> DV
+    CONN --> DV
+    CONN --> SQL
+    CONN --> SP
+    CONN --> EXT
+    WEBAPI --> AIB
+    CONN --> AIB
+
+    %% saturated node fills + white text (matches the agent diagrams)
+    classDef l1 fill:#607D8B,stroke:#455A64,color:#fff
+    classDef l2 fill:#4A90D9,stroke:#2F6DB3,color:#fff
+    classDef l3 fill:#7B68EE,stroke:#5A49C0,color:#fff
+    classDef l4 fill:#E8A838,stroke:#C2871C,color:#3A2A00
+    classDef l5 fill:#6A5ACD,stroke:#4F3FB0,color:#fff
+    classDef l6 fill:#2E8B57,stroke:#1F6B40,color:#fff
+
+    class INTERNAL,EXTERNAL l1
+    class GENPAGE,PCF,FEED,CODEAPP,PORTAL,M365 l2
+    class DA,CSA l3
+    class FLOW,CUSTOMAPI l4
+    class MCPS,WEBAPI,CONN l5
+    class DV,AIB,SQL,SP,EXT l6
+
+    %% soft layer bands
+    style L1 fill:#ECEFF1,stroke:#607D8B,color:#37474F
+    style L2 fill:#E8F1FB,stroke:#4A90D9,color:#1B3A5C
+    style MDABOX fill:#FFFFFF,stroke:#4A90D9,color:#1B3A5C
+    style L3 fill:#EFEAFF,stroke:#7B68EE,color:#3A2A5C
+    style L4 fill:#FDF3E0,stroke:#E8A838,color:#5C4A00
+    style L5 fill:#ECEBFB,stroke:#6A5ACD,color:#332A66
+    style L6 fill:#E9F5EE,stroke:#2E8B57,color:#1B5E20
+
+    %% calm, muted edges so the arrows recede behind the nodes
+    linkStyle default stroke:#9AA0A6,stroke-width:1.4px
+```
+
+**Layers:** ① actors → ② experience surfaces → ③ AI agents → ④ automation & server logic → ⑤ governed access & integration → ⑥ data, AI services & external systems. The **Web API (OData)** and **connectors** are *separate, parallel* paths to Dataverse — the Web API does not go through connectors. **Agents** reach Dataverse via the **MCP servers** (Power Apps MCP for the app's tools, Dataverse MCP for data) and **connectors**; **AI Builder prompts** are invoked from apps via the Web API or a connector. Flow **triggers** are labelled on the node; the dotted back-edges are the flow-**calls-agent** relationship and a portal-hosted agent (whose support on the code / SPA portals these skills build is **unconfirmed**).
+
 ## Skills
 
 | Skill | Description |
