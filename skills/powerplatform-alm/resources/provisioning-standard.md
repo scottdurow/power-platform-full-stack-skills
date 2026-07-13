@@ -319,7 +319,7 @@ solution. Order is the dependency graph — no `dependsOn`.
 ```yaml
 schema: provision-manifest/v1
 name: jobsite
-# Infrastructure only. The JobSiteGold solution and the Code App that run on this
+# Infrastructure only. The JobSite solution and the Code App that run on this
 # environment are built, packaged, and deployed separately (§1.1) — not here.
 resources:
   - id: env
@@ -365,7 +365,7 @@ Rules:
 Written/updated as each resource is applied — after **every**
 resource, so an interrupted run leaves a truthful partial state to resume from.
 It records the outputs (IDs, URLs) needed by later resources and by
-**deprovision**. It generalizes `gold-config.json` (the gold run's teardown
+**deprovision**. It generalizes `realrun-config.json` (the real-environment run's teardown
 handshake).
 
 ```yaml
