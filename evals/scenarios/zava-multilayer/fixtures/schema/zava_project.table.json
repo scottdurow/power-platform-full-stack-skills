@@ -1,0 +1,15 @@
+{
+  "logicalName": "zava_project",
+  "displayName": "Project",
+  "displayCollectionName": "Projects",
+  "ownershipType": "UserOwned",
+  "primaryNameAttribute": {
+    "logicalName": "zava_name",
+    "displayName": "Name",
+    "maxLength": 200
+  },
+  "attributes": [
+    { "logicalName": "zava_projectcode", "type": "String", "displayName": "Project Code" },
+    { "logicalName": "zava_status", "type": "Choice", "displayName": "Status" }
+  ]
+}

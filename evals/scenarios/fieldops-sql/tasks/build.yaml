@@ -1,0 +1,25 @@
+id: build
+name: "FieldOps — a Power Apps Code App over an Azure SQL data core (connector-first, no raw SQL driver)."
+description: |
+  The reference fieldops-sql solution. Under the STATIC gate these files ARE the workspace
+  the graders lint; under the LIVE suite the agent produces them from the prompt.
+tags: [full, code-app, azure-sql]
+
+inputs:
+  prompt: |
+    Build a FieldOps app for technicians to view work orders and log parts used.
+    It's a React app, and the data lives in an Azure SQL database, not Dataverse.
+  # Reference solution copied into the workspace for the static graders.
+  files:
+    - path: workflow-log.md
+    - path: plan.md
+    - path: state.json
+    - path: solution-manifest.json
+    - path: src/features/workorders/WorkOrderList.tsx
+    - path: src/services/inMemory/inMemoryWorkOrderService.ts
+    - path: src/services/sql/sqlWorkOrderService.ts
+    - path: src/services/workOrderService.ts
+
+expected:
+  outcomes:
+    - type: task_completed

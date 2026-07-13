@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest>
+  <control namespace="Zava" constructor="SeverityCell" version="1.0.0"
+           display-name-key="SeverityCell" description-key="Colour-coded severity cell renderer"
+           control-type="virtual">
+    <property name="severity" display-name-key="Severity" of-type="OptionSet" usage="bound" required="true" />
+    <resources>
+      <code path="index.ts" order="1" />
+      <platform-library name="React" version="16.8.6" />
+      <platform-library name="Fluent" version="9.46.2" />
+    </resources>
+  </control>
+</manifest>

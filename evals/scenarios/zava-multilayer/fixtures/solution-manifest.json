@@ -1,0 +1,30 @@
+{
+  "solutionUniqueName": "ZavaConstruction",
+  "publisherPrefix": "zava",
+  "dataCore": "dataverse",
+  "tables": ["zava_project", "zava_issue"],
+  "surfaces": [
+    {
+      "type": "model-driven-app",
+      "name": "Zava Construction",
+      "reads": ["zava_project", "zava_issue"],
+      "writes": ["zava_project", "zava_issue"]
+    },
+    {
+      "type": "generative-page",
+      "name": "Project Dashboard",
+      "reads": ["zava_project", "zava_issue"]
+    },
+    {
+      "type": "pcf-control",
+      "name": "SeverityCell",
+      "reads": ["zava_issue"]
+    },
+    {
+      "type": "declarative-agent",
+      "name": "ZavaConstruction",
+      "reads": ["zava_issue"],
+      "writes": ["zava_issue"]
+    }
+  ]
+}

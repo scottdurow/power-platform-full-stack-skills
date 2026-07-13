@@ -1,0 +1,26 @@
+{
+  "workflow": "dv-schema",
+  "activeSessionId": "session-1",
+  "sessions": [
+    {
+      "id": "session-1",
+      "label": "Design Zava Data Core (schema only)",
+      "status": "completed",
+      "currentPhase": "3-review",
+      "decisions": [
+        {
+          "type": "immutable",
+          "description": "Publisher prefix = zava; Solution unique name = ZavaDataCore.",
+          "phase": "1b-immutable-decisions"
+        }
+      ],
+      "todos": [
+        { "id": "t1", "title": "Requirements", "status": "completed" },
+        { "id": "t2", "title": "Team planning", "status": "completed" },
+        { "id": "t3", "title": "Schema authoring", "status": "completed" },
+        { "id": "t4", "title": "Data-model review", "status": "completed" }
+      ],
+      "lessonsLearned": []
+    }
+  ]
+}

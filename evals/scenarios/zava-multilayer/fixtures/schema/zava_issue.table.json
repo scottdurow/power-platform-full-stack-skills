@@ -1,0 +1,16 @@
+{
+  "logicalName": "zava_issue",
+  "displayName": "Issue",
+  "displayCollectionName": "Issues",
+  "ownershipType": "UserOwned",
+  "primaryNameAttribute": {
+    "logicalName": "zava_name",
+    "displayName": "Name",
+    "maxLength": 200
+  },
+  "attributes": [
+    { "logicalName": "zava_severity", "type": "Choice", "displayName": "Severity" },
+    { "logicalName": "zava_issuestatus", "type": "Choice", "displayName": "Issue Status" },
+    { "logicalName": "zava_project", "type": "Lookup", "displayName": "Project", "target": "zava_project" }
+  ]
+}

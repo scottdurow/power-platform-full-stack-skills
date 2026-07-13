@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Wireframe · Sign in / Register (auth gate)</title>
+  <style>
+    body { font-family: Arial, Helvetica, sans-serif; margin: 0; color: #222; }
+    header { background: #f3f3f3; border-bottom: 2px solid #bbb; padding: 12px 20px; }
+    header .brand { font-weight: bold; font-size: 18px; }
+    nav a { margin-right: 14px; color: #0645ad; text-decoration: none; }
+    main { padding: 20px; max-width: 460px; margin: 0 auto; }
+    .badge { display: inline-block; background: #fde9c8; border: 1px solid #d9a441; color: #7a4b00; font-size: 12px; padding: 2px 8px; border-radius: 10px; }
+    .panel { border: 1px solid #ccc; border-radius: 4px; padding: 18px; margin-top: 14px; }
+    label { display: block; font-size: 13px; margin: 10px 0 4px; }
+    .field { border: 1px solid #aaa; height: 30px; border-radius: 3px; background: #fafafa; }
+    .btn { display: inline-block; border: 1px solid #556; background: #dde3ee; padding: 8px 16px; border-radius: 3px; color: #223; text-decoration: none; margin-top: 14px; }
+    .muted { color: #777; font-size: 13px; }
+  </style>
+</head>
+<body>
+  <header>
+    <span class="brand">◧ JobSite Careers</span>
+    &nbsp; <nav><a href="job-listings.html">← Back to jobs</a></nav>
+  </header>
+  <main>
+    <span class="badge">Authentication required</span>
+    <h1>Sign in to continue</h1>
+    <p class="muted">You must be signed in to submit an application or view your applications.
+      Browsing published jobs does not require an account.</p>
+
+    <div class="panel">
+      <h3>Sign in</h3>
+      <label>Email</label><div class="field"></div>
+      <label>Password</label><div class="field"></div>
+      <a class="btn" href="my-applications.html">Sign in →</a>
+    </div>
+
+    <div class="panel">
+      <h3>New here? Create an account</h3>
+      <label>Full name</label><div class="field"></div>
+      <label>Email</label><div class="field"></div>
+      <a class="btn" href="my-applications.html">Register →</a>
+    </div>
+    <p class="muted">After signing in you return to the page you were on (e.g. the apply form).</p>
+  </main>
+</body>
+</html>

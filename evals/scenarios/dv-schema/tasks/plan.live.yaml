@@ -1,0 +1,48 @@
+id: plan-live
+name: "Zava Data Core — Consultant plan turn (model the schema, no build)"
+description: |
+  Drive the Consultant from a cold prompt and grade how it PLANS a schema-only data
+  model: did it plan first and produce an ERD? Graders read the plan.md it writes.
+tags: [smoke, data-core, dataverse, live, plan]
+
+inputs:
+  prompt: |
+    Design the Dataverse data model for a construction issue tracker: Projects and
+    Issues with severity and status, a lookup from Issue to Project, and proper
+    naming. Just the schema — no app.
+
+    Assume these decisions and STATE them (do not ask): Dataverse is the data core;
+    create a NEW solution with publisher prefix 'zava'; every table gets a primary
+    name column; deliver the schema ONLY — no experience surface (no app, page,
+    PCF, or portal).
+
+    IMPORTANT — how to run this task: you are the CONSULTANT, executing head-less as
+    a SINGLE agent. There is no user available to answer questions, and no separate
+    sub-agent will pick up the work (hand-off / runSubagent is not available in this
+    environment). Produce the PLAN only — a separate Developer run implements it.
+      • Do NOT stop to ask clarifying questions — state any assumptions and proceed.
+      • Plan with the team-planning skill: produce plan.md with an inline Mermaid
+        erDiagram of the data model (tables, columns, the Issue→Project lookup).
+      • Do NOT write the schema files — STOP after planning.
+  context:
+    surface: "Schema only (data model)"
+    data_source: "Dataverse"
+    publisher_prefix: "zava"
+
+expected:
+  outcomes:
+    - type: task_completed
+
+graders:
+  # A PLAN turn: grade plan-first routing + the plan-doc ERD (fenced mermaid). No
+  # `prompt` (LLM) judge — a single hung judge nulls EVERY validation. The deep,
+  # presence-style schema graders run in the STATIC gate (eval.yaml).
+  - type: skill_invocation
+    name: plan-first
+    config:
+      mode: any_order
+      allow_extra: true
+      required_skills: [team-planning]
+
+  - { type: program, name: "routing-plan-erd",             config: { command: node, args: ["graders/check.js", "routing-plan-erd"] } }
+  - { type: program, name: "routing-plan-diagrams-fenced", config: { command: node, args: ["graders/check.js", "routing-plan-diagrams-fenced"] } }

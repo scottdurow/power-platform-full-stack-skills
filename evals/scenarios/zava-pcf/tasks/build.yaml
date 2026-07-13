@@ -1,0 +1,22 @@
+id: build
+name: "ZavaConstruction (component) — a PCF grid customizer that colour-codes the severity column on the existing zava_issue grid."
+description: |
+  The reference zava-pcf solution. Under the STATIC gate these files ARE the workspace
+  the graders lint; under the LIVE suite the agent produces them from the prompt.
+tags: [smoke, pcf, dataverse]
+
+inputs:
+  prompt: |
+    Build a PCF grid customizer for the ZavaConstruction issues grid that colour-codes
+    the severity column. Reuse the existing zava_issue table.
+  # Reference solution copied into the workspace for the static graders.
+  files:
+    - path: workflow-log.md
+    - path: plan.md
+    - path: state.json
+    - path: solution-manifest.json
+    - path: pcf/SeverityCell/ControlManifest.Input.xml
+
+expected:
+  outcomes:
+    - type: task_completed

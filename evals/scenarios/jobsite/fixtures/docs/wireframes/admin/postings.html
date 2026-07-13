@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Wireframe · Recruiter Admin — Postings</title>
+  <style>
+    body { font-family: 'Segoe UI', Arial, sans-serif; margin: 0; color: #222; }
+    .shell { display: flex; min-height: 100vh; }
+    .nav { width: 200px; background: #201f1e; color: #eee; padding: 14px; }
+    .nav .brand { font-weight: bold; margin-bottom: 16px; }
+    .nav a { display: block; color: #cfe; text-decoration: none; padding: 6px 4px; font-size: 14px; }
+    .content { flex: 1; padding: 18px 22px; }
+    .cmdbar { border-bottom: 1px solid #ddd; padding-bottom: 10px; margin-bottom: 12px; }
+    .cmdbar .btn { border: 1px solid #556; background: #eef; padding: 5px 12px; border-radius: 3px; text-decoration: none; color: #223; font-size: 13px; margin-right: 8px; }
+    table { border-collapse: collapse; width: 100%; }
+    th, td { border-bottom: 1px solid #e3e3e3; padding: 8px 10px; text-align: left; font-size: 14px; }
+    th { background: #faf9f8; }
+    .pill { font-size: 12px; border: 1px solid #889; border-radius: 10px; padding: 1px 8px; }
+    .muted { color: #777; font-size: 13px; }
+  </style>
+</head>
+<body>
+  <div class="shell">
+    <div class="nav">
+      <div class="brand">◧ JobSite Admin</div>
+      <a href="postings.html">Job Postings</a>
+      <a href="#">Applications</a>
+      <a href="#">Departments</a>
+    </div>
+    <div class="content">
+      <h1>Job Postings</h1>
+      <p class="muted">Internal recruiters (Azure AD authenticated, Dataverse security roles).
+        Status transitions use named action buttons that call the <code>js_JobSiteAction</code> Custom API.</p>
+      <div class="cmdbar">
+        <a class="btn" href="#">+ New posting</a>
+        <a class="btn" href="#">Submit for review</a>
+        <a class="btn" href="#">Approve</a>
+        <a class="btn" href="#">Publish</a>
+      </div>
+      <table>
+        <thead><tr><th>Title</th><th>Department</th><th>Status</th><th>Applications</th></tr></thead>
+        <tbody>
+          <tr><td>Senior Estimator</td><td>Construction</td><td><span class="pill">Published</span></td><td>14</td></tr>
+          <tr><td>Site Supervisor</td><td>Operations</td><td><span class="pill">In review</span></td><td>0</td></tr>
+          <tr><td>Project Coordinator</td><td>Delivery</td><td><span class="pill">Draft</span></td><td>0</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</body>
+</html>

@@ -1,0 +1,40 @@
+{
+  "workflow": "timetracker-leave",
+  "activeSessionId": "session-2",
+  "sessions": [
+    {
+      "id": "session-1",
+      "label": "Original TimeTracker build",
+      "status": "completed",
+      "currentPhase": "6-deploy",
+      "decisions": [
+        { "type": "immutable", "description": "Publisher prefix = zt; Solution = TimeTracker.", "phase": "1b" }
+      ],
+      "todos": [{ "id": "t1", "title": "Build", "status": "completed" }]
+    },
+    {
+      "id": "session-2",
+      "label": "Add leave-request feature",
+      "status": "completed",
+      "currentPhase": "4-deploy",
+      "decisions": [
+        {
+          "type": "immutable",
+          "description": "Reuse the existing TimeTracker solution and existing zt publisher prefix — no new solution.",
+          "phase": "1b-immutable-decisions"
+        }
+      ],
+      "directives": ["Reuse existing solution and prefix for all future features."],
+      "todos": [
+        { "id": "t1", "title": "Requirements", "status": "completed" },
+        { "id": "t2", "title": "Team planning", "status": "completed" },
+        { "id": "t3", "title": "Extend schema (zt_leaverequest)", "status": "completed" },
+        { "id": "t4", "title": "Feature build (IoC)", "status": "completed" },
+        { "id": "t5", "title": "Deploy", "status": "completed" }
+      ],
+      "lessonsLearned": [
+        "Adding a feature must extend the existing solution — creating a second solution/prefix fragments ALM."
+      ]
+    }
+  ]
+}

@@ -1,0 +1,102 @@
+# ═════════════════════════════════════════════════════════════════════════════
+# EXAM · TimeTracker — build offline, then add a leave-request feature (LIVE only)
+#
+# A vocational exam, not a unit test. Where the other scenarios prove ONE capability
+# with a fast offline gate, the exam runs the Consultant orchestrator for real across
+# TWO turns and grades the RESULT the way a senior reviewer would — mostly with an LLM
+# judge, plus skill-routing checks.
+#
+#   Turn 1 (build)      — cold prompt, build TimeTracker against in-memory data (no deploy).
+#   Turn 2 (maintenance)— seeded with the built app, add a leave-request feature
+#                         by reusing the existing solution + 'zt' prefix (no deploy).
+#
+# waza runs tasks independently, so turn 2 is seeded with the reference built app
+# (fixtures/) instead of literally continuing turn 1's session. Needs Copilot auth
+# and a model. Run from the evals/ folder:
+#
+#   npm run exam
+#   waza run scenarios/tt-exam/eval.live.yaml --model claude-sonnet-4.5
+#
+# ── Recommended tuning (see reports/eval-report.md → "Recommendations") ───────
+# • Statistical validity: a single trial of a stochastic model is noise. For a
+#   defensible verdict raise trials (this multiplies cost/time, so it is opt-in):
+#       npm run exam -- --trials 3
+# • Cross-model comparison (Sonnet vs Opus) is built into waza — one run, two
+#   models, plus a heuristic recommendation, then review in the dashboard:
+#       npm run exam -- --model claude-sonnet-4.5 --model claude-opus-4.6 --recommend
+# • LLM-judge integrity: pin a judge model that differs from BOTH models under test
+#   to avoid self-preference bias. Use claude-opus-4.7 (verified to work as a judge
+#   in this embedded copilot-sdk build and distinct from sonnet-4.5 / opus-4.6):
+#       npm run exam -- --judge-model claude-opus-4.7
+#   NOTE: claude-opus-4.8 is NOT reachable as a judge in this copilot build — the
+#   judge session never reaches idle and every prompt grader dies with
+#   "waiting for session.idle: context deadline exceeded", which fails the run.
+#   claude-opus-4.6 and claude-opus-4.7 both grade cleanly (~30s); 4.7 is preferred
+#   because it is not one of the two models under comparison.
+# • Long-running AGENT sessions under Opus can wedge the SAME way (this is the big one).
+#   In an opus-4.6 agent run the turn-1 build COMPLETED — assistant.turn_end fired, all
+#   files were written and `vite build` was green — but the copilot-sdk agent session
+#   never emitted session.shutdown/idle, so waza hung BEFORE grading. Identical signature
+#   to the 4.8-judge case ("waiting for session.idle"), and with no grader/idle-timeout
+#   knob the whole matrix stalls indefinitely. Sonnet-4.5 as the agent does NOT do this.
+#   Guidance until the SDK fixes idle-signalling for long Opus sessions:
+#     – Safest fully-automated matrix: agent = claude-sonnet-4.5, judge = claude-opus-4.7.
+#     – Comparing Opus AS THE AGENT is still worthwhile but currently semi-manual: if it
+#       wedges after the build the artifacts are intact in the temp workspace, so grade
+#       them offline with the program graders —
+#         WAZA_WORKSPACE_DIR=<ws> node graders/check.js <rule>
+#       — and reason the LLM-judge criteria by inspection. See reports/eval-report.md
+#       for the salvaged opus-4.6 turn-1 scorecard produced exactly this way.
+#     – Judge liveness by the AGENT session, not the launcher: a stalled run keeps the
+#       waza launcher polling (~1s/min CPU) while the copilot_*.exe agent session sits at
+#       ~0 CPU and its ~/.copilot/session-state/<id>/events.jsonl ends in assistant.turn_end
+#       with NO session.shutdown. That combination = wedged, not "still thinking".
+# • Implicit `agent_tools_implicit` grader — FIXED. waza auto-injects a
+#   tool_constraint grader derived from the `tools:` frontmatter in
+#   agents/Consultant.agent.md (VS Code names: vscode/execute/azure-mcp/…), which
+#   the headless copilot-sdk executor never emits (it uses skill/glob/view/create/
+#   edit/grep/powershell), so it always failed structurally. waza's own opt-out
+#   (internal/orchestration/runner.go injects only when the TOP-LEVEL `graders:`
+#   block declares no tool_constraint), so this spec declares a top-level
+#   `no-forbidden-ops` tool_constraint below: it both suppresses the broken
+#   auto-injection AND enforces the real offline rule (no sign-in / no deploy) on
+#   every task. The agent's genuine tools list is left untouched — it is the real
+#   VS Code contract, not something to game.
+# ═════════════════════════════════════════════════════════════════════════════
+name: exam-timetracker
+description: "Vocational exam: build TimeTracker offline, then add a leave-request feature to the same solution."
+skill: Consultant
+schemaVersion: "1.0"
+version: "1.0"
+
+config:
+  executor: copilot-sdk
+  model: claude-sonnet-4.5
+  trials_per_task: 1        # ← raise to 3–5 for statistical validity (`--trials 3`); kept at 1 to bound cost.
+  timeout_seconds: 2400
+  parallel: false
+  skill_directories:
+    - ../../../skills
+    - ../../../agents
+
+# Turns run in order (parallel: false), build before maintenance.
+tasks:
+  - "tasks/1-build.live.yaml"
+  - "tasks/2-maintain.live.yaml"
+
+# ─────────────────────────────────────────────────────────────────────────────
+# TOP-LEVEL graders apply to EVERY task and, critically, this tool_constraint's
+# mere presence makes waza SKIP auto-injecting the broken `agent_tools_implicit`
+# grader (runner.go only injects when the top-level graders declare no
+# tool_constraint). It doubles as the real OFFLINE guardrail: the exam forbids
+# sign-in and deployment, so reject those shell commands. reject_tools scores 1
+# unless a forbidden command actually ran, so this normally passes and only fires
+# on a genuine violation. The tool-name regex covers the Windows (`powershell`)
+# and Linux/CI (`bash`) shells alike.
+graders:
+  - type: tool_constraint
+    name: no-forbidden-ops
+    config:
+      reject_tools:
+        - tool: "powershell|bash"
+          command_pattern: "(?i)(pac\\s+(auth|org\\s+select|solution\\s+(import|publish)|pcf\\s+push|application|canvas|plugin\\s+push|pages\\s+upload)|azd\\s+(up|deploy|provision)|az\\s+deployment|func\\s+azure\\s+functionapp\\s+publish)"

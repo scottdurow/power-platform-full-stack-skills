@@ -1,0 +1,74 @@
+schema: provision-manifest/v1
+name: jobsite
+description: >-
+  The desired-state resource list for the JobSite stack — the IaC "config" applied
+  in order (order IS the dependency graph; there is no dependsOn). Provisioning
+  INFRASTRUCTURE only: environment, settings, connection, and the Power Pages site.
+  Code and content that run on this infrastructure (the JobSite solution, the
+  code app) are built, packaged, and DEPLOYED in a separate phase — they are not
+  provisioned here. Params are inline per resource.
+resources:
+  - id: env
+    type: environment
+    description: The Dataverse-enabled environment everything else lands in.
+    params:
+      displayName: JobSite
+      type: Sandbox
+      region: unitedstates
+      currency: USD
+      language: 1033
+      provisionDataverse: true
+    verify:
+      probe: pac org who resolves against the environment url
+
+  - id: code-apps
+    type: environment-setting
+    description: >-
+      Enable Power Apps code apps on the environment. Scripted via the Power
+      Platform API (powerApps_AllowCodeApps) — see the power-platform-api skill; no
+      manual admin-center click.
+    params:
+      setting: powerApps_AllowCodeApps
+      value: true
+    verify:
+      probe: pac code list succeeds against the environment (no 403)
+
+  - id: dataverse-connection
+    type: connection
+    description: >-
+      A shared Dataverse connection that deployed apps and flows bind to. It is
+      provisioned INFRASTRUCTURE — its own identity and lifecycle — whereas the code
+      that consumes it (solution, code app) is built, packaged, and deployed later.
+    params:
+      connector: shared_commondataserviceforapps
+      displayName: JobSite Dataverse
+      authType: serviceprincipal
+    verify:
+      probe: the connection shows Status = Connected in pac connection list
+
+  - id: portal
+    type: powerpages-site
+    description: >-
+      Activate the public Power Pages portal over the same data core. Let activation
+      CREATE the website record — never pre-create it (that produces a "zombie" site).
+    params:
+      siteName: JobSite
+      subdomain: jobsite
+      templateName: DefaultPortalTemplate
+      selectedBaseLanguage: 1033
+    verify:
+      minSiteLanguages: 1
+      probe: GET powerpagesites + powerpagesitelanguages; require >= 1 active site language before healthy
+
+  - id: mcp-governance
+    type: environment-setting
+    description: >-
+      The MCP master/preview governance switch — the single genuine OUT-OF-BAND step
+      in this stack. It has NO pac command and NO API endpoint (unlike code apps,
+      which is API-scripted above), so it can only be toggled by a human in the admin
+      portal. Placed last so its ManualStepRequired never blocks a scripted resource.
+    params:
+      setting: mcpGovernance
+      value: true
+    verify:
+      probe: the switch reads On in the admin portal (no programmatic probe exists)

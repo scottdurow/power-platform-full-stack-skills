@@ -1,0 +1,38 @@
+{
+  "workflow": "timetracker-codeapp",
+  "activeSessionId": "session-1",
+  "sessions": [
+    {
+      "id": "session-1",
+      "label": "Build TimeTracker Code App",
+      "status": "completed",
+      "currentPhase": "6-deploy",
+      "createdAt": "2026-07-10T09:00:00.000Z",
+      "updatedAt": "2026-07-10T12:30:00.000Z",
+      "decisions": [
+        {
+          "type": "immutable",
+          "description": "Publisher prefix = zt; Solution unique name = TimeTracker; user-owned tables.",
+          "phase": "1b-immutable-decisions"
+        },
+        {
+          "type": "architecture",
+          "description": "Single Power Apps Code App surface over a Dataverse data core, IoC service layer.",
+          "phase": "1a-planning"
+        }
+      ],
+      "todos": [
+        { "id": "t1", "title": "Requirements", "status": "completed" },
+        { "id": "t2", "title": "Team planning", "status": "completed" },
+        { "id": "t3", "title": "Schema", "status": "completed" },
+        { "id": "t4", "title": "Scaffold", "status": "completed" },
+        { "id": "t5", "title": "IoC + UI (in-memory)", "status": "completed" },
+        { "id": "t6", "title": "Connect backend", "status": "completed" },
+        { "id": "t7", "title": "Deploy", "status": "completed" }
+      ],
+      "lessonsLearned": [
+        "pac code push (2.4+) avoids MSAL token-cache conflicts vs npx power-apps push."
+      ]
+    }
+  ]
+}

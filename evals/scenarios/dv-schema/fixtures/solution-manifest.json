@@ -1,0 +1,7 @@
+{
+  "solutionUniqueName": "ZavaDataCore",
+  "publisherPrefix": "zava",
+  "dataCore": "dataverse",
+  "tables": ["zava_project", "zava_issue"],
+  "surfaces": []
+}

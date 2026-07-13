@@ -1,0 +1,28 @@
+id: build
+name: "ZavaConstruction — one Dataverse data core surrounded by an MDA, a generative page, a PCF grid, and a declarative agent."
+description: |
+  The reference zava-multilayer solution. Under the STATIC gate these files ARE the workspace
+  the graders lint; under the LIVE suite the agent produces them from the prompt.
+tags: [full, multi-layer, dataverse]
+
+inputs:
+  prompt: |
+    Build the ZavaConstruction app: a model-driven app for internal staff to manage
+    projects and issues, an embedded analytics dashboard page, a color-coded severity
+    grid, and a Microsoft 365 Copilot agent that can triage issues with a review
+    widget. One shared Dataverse data model.
+  # Reference solution copied into the workspace for the static graders.
+  files:
+    - path: workflow-log.md
+    - path: plan.md
+    - path: state.json
+    - path: solution-manifest.json
+    - path: agent/issue-triage-widget.html
+    - path: pages/ProjectDashboard.genpage.tsx
+    - path: pcf/SeverityCell/ControlManifest.Input.xml
+    - path: schema/zava_issue.table.json
+    - path: schema/zava_project.table.json
+
+expected:
+  outcomes:
+    - type: task_completed

@@ -1,0 +1,8 @@
+adx_entityname: zava_project
+adx_name: Partner Projects (own)
+scope: Contact
+adx_contactrelationship: zava_project_contact
+privileges:
+  - Read
+webRoles:
+  - Authenticated Partner

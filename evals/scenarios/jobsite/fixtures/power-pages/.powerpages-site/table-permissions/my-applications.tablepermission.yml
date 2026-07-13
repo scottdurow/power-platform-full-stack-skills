@@ -1,0 +1,11 @@
+adx_entityname: js_jobapplication
+adx_name: My Applications (own)
+scope: Contact
+adx_contactrelationship: js_jobapplication_applicantcontact
+privileges:
+  - Read
+  - Create
+  - Write
+  - Append
+webRoles:
+  - Authenticated Applicant

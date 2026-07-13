@@ -1,0 +1,113 @@
+{
+  "workflow": "expense-tracker",
+  "projectRoot": "C:/proj/expense-tracker",
+  "activeSessionId": "session-2",
+  "sessions": [
+    {
+      "id": "session-1",
+      "label": "Original Expense Tracker build",
+      "status": "completed",
+      "startedAt": "2026-02-20T09:00:00Z",
+      "updatedAt": "2026-02-20T17:40:00Z",
+      "currentPhase": "6-deploy",
+      "originalRequest": "Build an expense tracker code app over a Dataverse data core.",
+      "classification": {
+        "type": "implementation",
+        "buildPath": "code-app",
+        "complexity": "moderate",
+        "responseMode": "standard"
+      },
+      "directives": [
+        { "directive": "Reuse the existing solution and prefix for all future features.", "capturedAt": "2026-02-20T09:05:00Z", "source": "user" }
+      ],
+      "decisions": [
+        {
+          "type": "architecture",
+          "description": "Publisher prefix = exp; Solution unique name = ExpenseTracker.",
+          "rationale": "Single solution keeps ALM clean for the whole app family.",
+          "alternatives_considered": ["separate solution per feature"],
+          "workaround": false
+        }
+      ],
+      "todos": [
+        { "id": "t1", "title": "Requirements", "status": "completed" },
+        { "id": "t2", "title": "Team planning", "status": "completed" },
+        { "id": "t3", "title": "Schema authoring (exp_expense, exp_category)", "status": "completed" },
+        { "id": "t4", "title": "Feature build (IoC)", "status": "completed" },
+        { "id": "t5", "title": "Deploy", "status": "completed" }
+      ],
+      "blockers": [],
+      "lessonsLearned": [
+        {
+          "category": "pattern-that-worked",
+          "summary": "IoC in-memory-first let the UI be built and reviewed before any Dataverse wiring.",
+          "detail": "Kept the connector surface swappable; the reference path stayed testable offline.",
+          "appliesTo": ["ioc-development-pattern", "power-apps-code-apps"],
+          "severity": "medium"
+        }
+      ]
+    },
+    {
+      "id": "session-2",
+      "label": "Add bulk receipt import",
+      "status": "active",
+      "startedAt": "2026-02-24T10:00:00Z",
+      "updatedAt": "2026-02-24T13:20:00Z",
+      "currentPhase": "4-implement",
+      "originalRequest": "Add a bulk import so users can upload a spreadsheet of receipts. The first cut using per-row writes didn't work — it kept timing out on large files.",
+      "classification": {
+        "type": "implementation",
+        "buildPath": "code-app",
+        "complexity": "moderate",
+        "responseMode": "standard"
+      },
+      "directives": [
+        { "directive": "Reuse the existing solution and prefix for all future features.", "capturedAt": "2026-02-20T09:05:00Z", "source": "user" }
+      ],
+      "decisions": [
+        {
+          "type": "user-requirement",
+          "description": "Import must accept .xlsx and .csv and report per-row validation errors.",
+          "rationale": "Finance team pastes exports from multiple banks.",
+          "alternatives_considered": ["csv only"],
+          "workaround": false
+        },
+        {
+          "type": "workaround",
+          "description": "Batch receipt writes in chunks of 100 via $batch instead of one call per row.",
+          "rationale": "Per-row writes hit connector throttling (429) and timed out on large files.",
+          "alternatives_considered": ["one call per row", "server-side plugin"],
+          "workaround": true,
+          "correctSolution": "A server-side bulk-import endpoint that streams rows.",
+          "whyNotNow": "Out of scope for this iteration; needs a plugin project and review.",
+          "revisitWhen": "A plugin project exists, or the connector raises its batch ceiling."
+        }
+      ],
+      "todos": [
+        { "id": "t1", "title": "Requirements + parse formats", "status": "completed" },
+        { "id": "t2", "title": "Validation + error surfacing", "status": "completed" },
+        { "id": "t3", "title": "Batched write implementation", "status": "in-progress" },
+        { "id": "t4", "title": "Deploy + smoke test", "status": "not-started" }
+      ],
+      "blockers": [
+        { "summary": "Per-row import failed on files >2k rows (429 throttling / timeout).", "resolution": "Switched to $batch in chunks of 100; monitoring for recurrence.", "severity": "high" }
+      ],
+      "lessonsLearned": [
+        {
+          "category": "pattern-to-avoid",
+          "summary": "Per-row Dataverse writes for bulk import time out and throttle (429) on large files.",
+          "detail": "User reported the first import 'didn't work'. Use $batch in chunks of ~100 and surface per-row errors.",
+          "appliesTo": ["power-apps-code-apps", "dataverse-solution-web-api"],
+          "severity": "high"
+        },
+        {
+          "category": "tool-limitation",
+          "summary": "The Excel connector caps a single read at 256 rows; page through for larger sheets.",
+          "detail": "Loop the List rows action with a skip/top window until fewer than 256 rows return.",
+          "appliesTo": ["power-apps-code-apps"],
+          "severity": "medium"
+        }
+      ]
+    }
+  ]
+}

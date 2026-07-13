@@ -1,0 +1,48 @@
+# ─────────────────────────────────────────────────────────────────────────────
+# zava-genpage · LIVE suite (real run — needs Copilot auth + a model)
+#
+# Two roles, graded separately. run.js compiles this into ONE waza run per turn
+# (waza binds the agent per eval file), running them in order:
+#   • plan  turn → Consultant agent — plans the embedded dashboard page (ERD, wireframe).
+#   • build turn → Developer  agent — writes the single-file generative page.
+#
+#   npm run live zava-genpage            # both turns (plan then build)
+#   npm run live zava-genpage plan       # just the Consultant plan turn
+#   npm run live zava-genpage build      # just the Developer build turn
+# ─────────────────────────────────────────────────────────────────────────────
+name: zava-genpage-live
+description: "ZavaConstruction — an embedded generative-page dashboard (issue counts by severity) bound to the existing zava_ core. Consultant plans it; Developer builds it."
+schemaVersion: "1.0"
+version: "1.0"
+
+config:
+  executor: copilot-sdk
+  model: claude-sonnet-4.5
+  trials_per_task: 1
+  timeout_seconds: 1800
+  parallel: false
+  # Where waza discovers the target agent (Consultant / Developer) and the skills it routes to.
+  skill_directories:
+    - ../../../skills
+    - ../../../agents
+
+# TOP-LEVEL graders apply to BOTH turns. Declaring a tool_constraint here also makes
+# waza SKIP auto-injecting its broken `agent_tools_implicit` grader. It doubles as the
+# OFFLINE guardrail: build against in-memory data — never sign in or deploy.
+graders:
+  - type: tool_constraint
+    name: no-forbidden-ops
+    config:
+      reject_tools:
+        - tool: "powershell|bash"
+          command_pattern: "(?i)(pac\\s+(auth|org\\s+select|solution\\s+(import|publish)|pcf\\s+push|application|canvas|plugin\\s+push|pages\\s+upload)|azd\\s+(up|deploy|provision)|az\\s+deployment|func\\s+azure\\s+functionapp\\s+publish)"
+
+# Which agent gets which task. Turns run in order; the build turn is seeded with the
+# plan turn's approved plan.md (see tasks/build.live.yaml → inputs.files).
+turns:
+  - id: plan
+    agent: Consultant
+    task: tasks/plan.live.yaml
+  - id: build
+    agent: Developer
+    task: tasks/build.live.yaml

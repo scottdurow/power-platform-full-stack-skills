@@ -1,0 +1,4 @@
+adx_name: Authenticated Partner
+adx_authenticatedusersrole: true
+adx_anonymoususersrole: false
+adx_websiteid: contoso-partner-portal

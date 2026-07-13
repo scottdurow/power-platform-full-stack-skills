@@ -1,0 +1,14 @@
+{
+  "solutionUniqueName": "TimeTracker",
+  "publisherPrefix": "zt",
+  "dataCore": "dataverse",
+  "tables": ["zt_project", "zt_timeentry", "zt_timesheet", "zt_leaverequest"],
+  "surfaces": [
+    {
+      "type": "code-app",
+      "name": "TimeTracker",
+      "reads": ["zt_project", "zt_timeentry", "zt_timesheet", "zt_leaverequest"],
+      "writes": ["zt_timeentry", "zt_timesheet", "zt_leaverequest"]
+    }
+  ]
+}

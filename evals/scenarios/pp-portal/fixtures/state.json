@@ -1,0 +1,36 @@
+{
+  "workflow": "contoso-portal",
+  "activeSessionId": "session-1",
+  "sessions": [
+    {
+      "id": "session-1",
+      "label": "Build Contoso Partner Portal",
+      "status": "completed",
+      "currentPhase": "6-deploy",
+      "decisions": [
+        {
+          "type": "immutable",
+          "description": "Publisher prefix = zava; Solution unique name = ContosoPartnerPortal.",
+          "phase": "1b-immutable-decisions"
+        },
+        {
+          "type": "security",
+          "description": "Partners see only their own records — enforced via web roles + Contact-scoped table permissions.",
+          "phase": "1a-planning"
+        }
+      ],
+      "todos": [
+        { "id": "t1", "title": "Requirements", "status": "completed" },
+        { "id": "t2", "title": "Team planning", "status": "completed" },
+        { "id": "t3", "title": "Schema", "status": "completed" },
+        { "id": "t4", "title": "Site scaffold", "status": "completed" },
+        { "id": "t5", "title": "Web roles + table permissions", "status": "completed" },
+        { "id": "t6", "title": "Web API wiring", "status": "completed" },
+        { "id": "t7", "title": "Deploy + activate", "status": "completed" }
+      ],
+      "lessonsLearned": [
+        "Power Pages Web API enforces table permissions server-side — no bearer token in the client; the session cookie carries auth."
+      ]
+    }
+  ]
+}

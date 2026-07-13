@@ -1,0 +1,84 @@
+{
+  "workflow": "jobsite",
+  "projectRoot": "C:/proj/jobsite",
+  "activeSessionId": null,
+  "sessions": [
+    {
+      "id": "session-1",
+      "label": "Build JobSite full-stack solution",
+      "status": "completed",
+      "startedAt": "2026-07-11T09:00:00Z",
+      "updatedAt": "2026-07-11T18:30:00Z",
+      "currentPhase": "7-deploy",
+      "originalRequest": "Build a job site: staff post and approve jobs in an internal app; the public browses published jobs and applies on a portal; enforce the posting and application status rules server-side. The first cut let the portal write the application straight from the browser and a tester managed to apply twice — that didn't work, we need it enforced on the server.",
+      "classification": {
+        "type": "implementation",
+        "buildPath": "full-stack",
+        "complexity": "complex",
+        "responseMode": "standard"
+      },
+      "directives": [
+        { "directive": "Enforce all status transitions server-side; clients must not write status columns directly.", "capturedAt": "2026-07-11T09:10:00Z", "source": "user" }
+      ],
+      "decisions": [
+        {
+          "type": "architecture",
+          "description": "Publisher prefix = js; Solution unique name = JobSite.",
+          "rationale": "One solution keeps ALM clean across the schema, plugin, code app and portal.",
+          "alternatives_considered": ["separate solution per surface"],
+          "workaround": false
+        },
+        {
+          "type": "architecture",
+          "description": "A single unbound Custom API (js_JobSiteAction) is the server-side state machine; both the Code App and the Power Pages server logic call it instead of writing status columns.",
+          "rationale": "Puts the transition rules in one place a client cannot bypass.",
+          "alternatives_considered": ["client-side validation only", "per-table plugins"],
+          "workaround": false
+        },
+        {
+          "type": "workaround",
+          "description": "The duplicate-application guard is a query-before-create in submit-application server logic rather than a Dataverse alternate key.",
+          "rationale": "Testing showed a candidate could apply twice by replaying the submit request; server-side re-check closed the common case quickly.",
+          "alternatives_considered": ["Dataverse alternate key on (contact, posting)", "client-side check only"],
+          "workaround": true,
+          "correctSolution": "Add a unique alternate key on (js_applicantcontact, js_jobposting) so the platform rejects duplicates atomically under concurrency.",
+          "whyNotNow": "Alternate key creation needs a schema change plus a de-dupe backfill; deferred to the next iteration.",
+          "revisitWhen": "Before enabling high-volume public traffic."
+        }
+      ],
+      "todos": [
+        { "id": "t1", "title": "Requirements", "status": "completed" },
+        { "id": "t2", "title": "Team planning + ERD + state machine", "status": "completed" },
+        { "id": "t3", "title": "Schema (js_jobcategory, js_department, js_jobposting, js_jobapplication)", "status": "completed" },
+        { "id": "t4", "title": "Custom API state machine (js_JobSiteAction plugin)", "status": "completed" },
+        { "id": "t5", "title": "Internal Code App (IoC)", "status": "completed" },
+        { "id": "t6", "title": "Public Power Pages portal + roles/permissions", "status": "completed" },
+        { "id": "t7", "title": "Server-side logic (submit / withdraw)", "status": "completed" },
+        { "id": "t8", "title": "Deploy", "status": "completed" }
+      ],
+      "blockers": [
+        {
+          "summary": "A tester submitted two applications for the same posting by replaying the browser request — client-side validation was bypassable.",
+          "resolution": "Moved validation and the write into the submit-application server logic (published check, closing-date check, duplicate guard) so the browser cannot skip them.",
+          "severity": "high"
+        }
+      ],
+      "lessonsLearned": [
+        {
+          "category": "pattern-to-avoid",
+          "summary": "Client-side status/validation in a public portal is bypassable — a candidate applied twice by replaying the request.",
+          "detail": "Enforce published/closing/duplicate checks in Power Pages server logic and route status changes through the js_JobSiteAction Custom API. The reporter said the browser-only version 'didn't work'.",
+          "appliesTo": ["power-pages", "dataverse-solution-web-api"],
+          "severity": "high"
+        },
+        {
+          "category": "pattern-that-worked",
+          "summary": "One Custom API state machine kept the Code App and the portal consistent.",
+          "detail": "Both surfaces call js_JobSiteAction, so the transition table is the single source of truth and neither surface can drift.",
+          "appliesTo": ["dataverse-solution-web-api", "power-apps-code-apps", "power-pages"],
+          "severity": "medium"
+        }
+      ]
+    }
+  ]
+}

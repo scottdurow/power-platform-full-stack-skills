@@ -1,0 +1,14 @@
+{
+  "logicalName": "js_jobcategory",
+  "displayName": "Job Category",
+  "displayCollectionName": "Job Categories",
+  "ownershipType": "OrganizationOwned",
+  "primaryNameAttribute": {
+    "logicalName": "js_name",
+    "displayName": "Name",
+    "maxLength": 100
+  },
+  "attributes": [
+    { "logicalName": "js_description", "type": "Memo", "displayName": "Description" }
+  ]
+}

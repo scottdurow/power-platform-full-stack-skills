@@ -6,6 +6,6 @@
     "**/reports/**",
     "**/transcripts/**",
     "**/snapshots/**",
-    "**/.gold-runs/**"
+    "**/.realrun-runs/**"
   ]
 }

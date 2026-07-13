@@ -1,0 +1,14 @@
+{
+  "solutionUniqueName": "ContosoPartnerPortal",
+  "publisherPrefix": "zava",
+  "dataCore": "dataverse",
+  "tables": ["zava_project", "zava_supportrequest"],
+  "surfaces": [
+    {
+      "type": "power-pages",
+      "name": "Contoso Partner Portal",
+      "reads": ["zava_project", "zava_supportrequest"],
+      "writes": ["zava_supportrequest"]
+    }
+  ]
+}

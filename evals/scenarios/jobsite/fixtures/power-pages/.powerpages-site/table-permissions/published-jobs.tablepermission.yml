@@ -1,0 +1,8 @@
+adx_entityname: js_jobposting
+adx_name: Published Jobs (read)
+scope: Global
+adx_contactrelationship: ""
+privileges:
+  - Read
+webRoles:
+  - Authenticated Applicant

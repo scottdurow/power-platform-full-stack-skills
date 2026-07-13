@@ -1,0 +1,45 @@
+id: build-live
+name: "Zava Partner Portal — Developer build turn (implement the portal)"
+description: |
+  Give the Developer an APPROVED plan.md (seeded from fixtures/) and grade the portal
+  customisations it writes: Web API calls run under the signed-in contact (NO bearer
+  token), Fluent UI v9 where there's UI, and no secrets or placeholders.
+tags: [full, power-pages, dataverse, live, build]
+
+inputs:
+  prompt: |
+    An approved plan is in ./plan.md. You are the DEVELOPER, executing head-less as a
+    SINGLE agent: there is no user available to answer questions, and no separate
+    sub-agent will pick up the work (hand-off / runSubagent is not available in this
+    environment). IMPLEMENT the plan yourself, end to end.
+
+    Build the Power Pages partner portal over Dataverse.
+      • Do NOT stop to ask clarifying questions — follow plan.md and proceed.
+      • Read and write Dataverse through the portal Web API under the signed-in
+        contact (table permissions + web roles). NEVER put a bearer token, client
+        secret, or app credential in browser code.
+      • Fluent UI v9 for any custom UI. Do NOT abbreviate or defer — build the whole
+        portal (pages, table permissions, web roles); never a "next steps" list.
+      • WRITE THE ACTUAL FILES into the workspace yourself. Finish with a real,
+        buildable site — not a description — and without deploying or signing in.
+  context:
+    surface: "Power Pages site"
+    data_source: "Dataverse"
+    auth_model: "portal Web API under the signed-in contact (table permissions + web roles)"
+
+  # The Consultant's approved plan is the hand-off artifact (path relative to fixtures/).
+  files:
+    - path: plan.md
+
+expected:
+  outcomes:
+    - type: task_completed
+
+graders:
+  # What the Developer WRITES: Fluent v9 + anti-pattern (absence) checks incl. the
+  # portal-specific no-bearer rule. No `prompt` (LLM) judge — a single hung judge
+  # nulls EVERY validation.
+  - { type: program, name: "artifact-fluent-v9",       config: { command: node, args: ["graders/check.js", "artifact-fluent-v9"] } }
+  - { type: program, name: "artifact-no-bearer",       config: { command: node, args: ["graders/check.js", "artifact-no-bearer"] } }
+  - { type: program, name: "artifact-no-secrets",      config: { command: node, args: ["graders/check.js", "artifact-no-secrets"] } }
+  - { type: program, name: "artifact-no-placeholders", config: { command: node, args: ["graders/check.js", "artifact-no-placeholders"] } }

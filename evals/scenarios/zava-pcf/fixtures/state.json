@@ -1,0 +1,25 @@
+{
+  "workflow": "zava-pcf",
+  "activeSessionId": "session-1",
+  "sessions": [
+    {
+      "id": "session-1",
+      "label": "Build severity grid PCF customizer",
+      "status": "completed",
+      "currentPhase": "2-pcf",
+      "decisions": [
+        {
+          "type": "immutable",
+          "description": "Reuse existing ZavaConstruction solution and zava publisher prefix.",
+          "phase": "1b-immutable-decisions"
+        }
+      ],
+      "todos": [
+        { "id": "t1", "title": "Requirements", "status": "completed" },
+        { "id": "t2", "title": "Planning", "status": "completed" },
+        { "id": "t3", "title": "PCF customizer", "status": "completed" }
+      ],
+      "lessonsLearned": []
+    }
+  ]
+}

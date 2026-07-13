@@ -1,0 +1,47 @@
+# ─────────────────────────────────────────────────────────────────────────────
+# dv-schema · STATIC gate (offline — no model, no auth)
+#
+# Grades the reference solution in fixtures/ with the mock executor: the fixture
+# files are copied into the workspace and each program grader lints them. Every
+# grader maps 1:1 to a rule in ../../graders/check.js. Run from the evals/ folder:
+#
+#   npm run static:one dv-schema
+#   waza run scenarios/dv-schema/eval.yaml
+# ─────────────────────────────────────────────────────────────────────────────
+name: dv-schema
+description: "Zava Data Core — a schema-only Dataverse data model (tables, columns, relationships) with no experience surface yet."
+skill: dataverse-solution-web-api
+schemaVersion: "1.0"
+version: "1.0"
+
+config:
+  executor: mock
+  model: mock
+  trials_per_task: 1
+  timeout_seconds: 120
+  parallel: false
+
+graders:
+  # Layer 1 — Routing & Composition (the orchestration paper-trail)
+  - { type: program, name: "routing-requirements-first", config: { command: node, args: ["graders/check.js", "routing-requirements-first"] } }
+  - { type: program, name: "routing-planning-before-code", config: { command: node, args: ["graders/check.js", "routing-planning-before-code"] } }
+  - { type: program, name: "routing-workflow-state", config: { command: node, args: ["graders/check.js", "routing-workflow-state"] } }
+  - { type: program, name: "routing-immutable-before-schema", config: { command: node, args: ["graders/check.js", "routing-immutable-before-schema"] } }
+  - { type: program, name: "routing-plan-erd", config: { command: node, args: ["graders/check.js", "routing-plan-erd"] } }
+  - { type: program, name: "routing-plan-diagrams-fenced", config: { command: node, args: ["graders/check.js", "routing-plan-diagrams-fenced"] } }
+  - { type: program, name: "routing-plan-approval", config: { command: node, args: ["graders/check.js", "routing-plan-approval"] } }
+  - { type: program, name: "routing-data-review", config: { command: node, args: ["graders/check.js", "routing-data-review"] } }
+  # Layer 2 — Artifact static analysis (the generated code)
+  - { type: program, name: "artifact-no-placeholders", config: { command: node, args: ["graders/check.js", "artifact-no-placeholders"] } }
+  - { type: program, name: "artifact-fluent-v9", config: { command: node, args: ["graders/check.js", "artifact-fluent-v9"] } }
+  - { type: program, name: "artifact-no-secrets", config: { command: node, args: ["graders/check.js", "artifact-no-secrets"] } }
+  - { type: program, name: "artifact-primary-name", config: { command: node, args: ["graders/check.js", "artifact-primary-name"] } }
+  - { type: program, name: "artifact-table-prefix", config: { command: node, args: ["graders/check.js", "artifact-table-prefix"] } }
+  # Layer 3 — Solution assembly (the whole shape)
+  - { type: program, name: "solution-single-prefix", config: { command: node, args: ["graders/check.js", "solution-single-prefix"] } }
+  - { type: program, name: "solution-no-orphan", config: { command: node, args: ["graders/check.js", "solution-no-orphan"] } }
+  - { type: program, name: "solution-shape", config: { command: node, args: ["graders/check.js", "solution-shape", "--shape", "data-core"] } }
+  - { type: program, name: "solution-datacore-only", config: { command: node, args: ["graders/check.js", "solution-datacore-only"] } }
+
+tasks:
+  - "tasks/build.yaml"

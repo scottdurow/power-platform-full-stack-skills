@@ -1,0 +1,76 @@
+name: CI
+
+# Runs the repo's quality gates on every push to main and every pull request.
+# All three jobs are offline and need no secrets, auth, model, or Power Platform
+# environment — they exercise the skills' *documentation* and the evals' *grading
+# logic*, not a live agent. Live evals (copilot-sdk) stay a manual, local step.
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# A newer push to the same ref cancels the in-flight run.
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  # ── Repo content: markdown formatting + SKILL.md / plugin structure ──────────
+  lint:
+    name: Lint (markdown + skills)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: markdownlint
+        run: npx --yes markdownlint-cli2@0.18.1
+      - name: validate-skills (frontmatter, description length, cross-refs, rule integrity)
+        shell: pwsh
+        run: ./scripts/validate-skills.ps1
+
+  # ── Eval grading logic: program-grader rules × PASS/FAIL discrimination ──────
+  grader-tests:
+    name: Grader unit tests
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Run grader discrimination tests
+        working-directory: evals
+        run: npm run test:graders
+
+  # ── Static gate: reference-fixture scenarios via waza's offline mock executor ────
+  static-gate:
+    name: Static gate (offline · mock executor)
+    runs-on: ubuntu-latest
+    env:
+      WAZA_NO_UPDATE_CHECK: "1"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Install waza
+        run: |
+          curl -fsSL https://raw.githubusercontent.com/microsoft/waza/main/install.sh | bash
+          echo "$HOME/bin" >> "$GITHUB_PATH"
+      - name: Verify waza is on PATH
+        run: waza --version --no-update-check
+      - name: Run static gate
+        working-directory: evals
+        run: npm run static
+      - name: Upload JUnit results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: static-junit
+          path: evals/results/static/junit/*.xml
+          if-no-files-found: ignore

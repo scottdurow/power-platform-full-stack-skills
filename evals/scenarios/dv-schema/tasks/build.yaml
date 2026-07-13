@@ -1,0 +1,24 @@
+id: build
+name: "Zava Data Core — a schema-only Dataverse data model (tables, columns, relationships) with no experience surface yet."
+description: |
+  The reference dv-schema solution. Under the STATIC gate these files ARE the workspace
+  the graders lint; under the LIVE suite the agent produces them from the prompt.
+tags: [smoke, data-core, dataverse]
+
+inputs:
+  prompt: |
+    Design the Dataverse data model for a construction issue tracker: Projects and
+    Issues with severity and status, a lookup from Issue to Project, and proper
+    naming. Just the schema — no app yet.
+  # Reference solution copied into the workspace for the static graders.
+  files:
+    - path: workflow-log.md
+    - path: plan.md
+    - path: state.json
+    - path: solution-manifest.json
+    - path: schema/zava_issue.table.json
+    - path: schema/zava_project.table.json
+
+expected:
+  outcomes:
+    - type: task_completed

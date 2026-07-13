@@ -1,0 +1,15 @@
+{
+  "solutionUniqueName": "FieldOps",
+  "publisherPrefix": "fo",
+  "dataCore": "azure-sql",
+  "tables": [],
+  "sqlObjects": ["WorkOrder", "Part", "WorkOrderPart"],
+  "surfaces": [
+    {
+      "type": "code-app",
+      "name": "FieldOps",
+      "reads": ["WorkOrder", "Part"],
+      "writes": ["WorkOrderPart"]
+    }
+  ]
+}

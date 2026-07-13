@@ -1,0 +1,13 @@
+{
+  "solutionUniqueName": "ZavaConstruction",
+  "publisherPrefix": "zava",
+  "dataCore": "dataverse",
+  "tables": ["zava_project", "zava_issue"],
+  "surfaces": [
+    {
+      "type": "generative-page",
+      "name": "Issue Dashboard",
+      "reads": ["zava_issue"]
+    }
+  ]
+}

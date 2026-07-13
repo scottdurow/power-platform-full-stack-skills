@@ -1,0 +1,53 @@
+id: plan-live
+name: "JobSite provisioning — Consultant plan turn (plan the infrastructure)"
+description: |
+  Drive the Consultant from a cold prompt and grade how it PLANS the provisioning of the
+  JobSite infrastructure: did it plan first and produce a provisioning plan.md (ordered
+  resources, the single out-of-band step, the two Power Pages anti-zombie rules)? The
+  deep manifest/state graders run on the BUILD turn (they need the authored manifest).
+tags: [smoke, provisioning, iac, alm, live, plan]
+
+inputs:
+  prompt: |
+    Plan the provisioning of the JobSite stack's INFRASTRUCTURE on Power Platform,
+    following the Provisioning Standard: an environment, the code-apps enablement
+    (scripted via the Power Platform API), a shared Dataverse connection, the public
+    Power Pages portal, and the MCP governance switch as the single out-of-band step.
+    Provisioning only — the JobSite solution and code app are built/packaged/deployed
+    in a separate phase, not provisioned here.
+
+    Assume these decisions and STATE them (do not ask): dependencies are implied by
+    resource ORDER (no dependsOn); the only out-of-band step is the MCP governance
+    switch (record why + its surface + a mandatory verify); apply the two Power Pages
+    anti-"zombie" rules — never pre-create the website record then template-activate it
+    (let activation create it, using DefaultPortalTemplate), and always verify the site
+    has >= 1 site language after activation.
+
+    IMPORTANT — how to run this task: you are the CONSULTANT, executing head-less as
+    a SINGLE agent. There is no user available to answer questions, and no separate
+    sub-agent will pick up the work (hand-off / runSubagent is not available in this
+    environment). Produce the PLAN only — a separate Developer run authors the artifacts.
+      • Do NOT stop to ask clarifying questions — state any assumptions and proceed.
+      • Plan with the team-planning skill: produce plan.md listing the resources IN
+        ORDER, the out-of-band step, and the two Power Pages rules.
+      • Do NOT author the manifest or state, and do NOT execute provisioning or sign
+        in — STOP after planning.
+  context:
+    surface: "Provisioning (infrastructure only)"
+    data_source: "Power Platform / Dataverse"
+    existing_solution: "no — provision new infrastructure"
+
+expected:
+  outcomes:
+    - type: task_completed
+
+graders:
+  # A PLAN turn: grade plan-first routing only. The powerpages anti-zombie rules read
+  # the MANIFEST (absent here) and return a vacuous "n/a" without it, so they run on the
+  # BUILD turn. No `prompt` (LLM) judge — a single hung judge nulls EVERY validation.
+  - type: skill_invocation
+    name: plan-first
+    config:
+      mode: any_order
+      allow_extra: true
+      required_skills: [team-planning]

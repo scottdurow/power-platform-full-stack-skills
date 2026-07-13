@@ -1,0 +1,41 @@
+# ─────────────────────────────────────────────────────────────────────────────
+# provision-e2e · STATIC gate (offline — no model, no auth)
+#
+# Grades the reference PROVISIONING artifacts in fixtures/ with the mock executor:
+# the fixture files are copied into the workspace and each program grader lints
+# them. Every grader maps 1:1 to a rule in ../../graders/lib/provisioning.js.
+# This is the deterministic coverage for the layer the real-environment run actually failed
+# on (provisioning, not code). Run from the evals/ folder:
+#
+#   npm run static -- provision-e2e         # (or: node run.js static provision-e2e)
+#   waza run scenarios/provision-e2e/eval.yaml
+# ─────────────────────────────────────────────────────────────────────────────
+name: provision-e2e
+description: "JobSite provisioning — the ordered desired-state manifest (with inline params), recorded state, code apps enabled via the Power Platform API, and the one out-of-band step (the MCP governance switch) — graded against the Provisioning Standard. Infrastructure only; solution/code are deployed separately."
+skill: powerplatform-alm
+schemaVersion: "1.0"
+version: "1.0"
+
+config:
+  executor: mock
+  model: mock
+  trials_per_task: 1
+  timeout_seconds: 120
+  parallel: false
+
+graders:
+  # The IaC "config": a well-formed, ordered desired-state manifest (dependencies implied by order).
+  - { type: program, name: "provision-manifest-valid",            config: { command: node, args: ["graders/check.js", "provision-manifest-valid"] } }
+  # Inline per-resource desired-state params — canonical types, no hard-coded secrets.
+  - { type: program, name: "provision-params-valid",             config: { command: node, args: ["graders/check.js", "provision-params-valid"] } }
+  # Every out-of-band (manual) step is safe: why + known surface + mandatory verify.
+  - { type: program, name: "provision-manual-step-shape",        config: { command: node, args: ["graders/check.js", "provision-manual-step-shape"] } }
+  # Power Pages "zombie" lesson #1 — never pin a hand-made website record.
+  - { type: program, name: "provision-powerpages-no-precreate",  config: { command: node, args: ["graders/check.js", "provision-powerpages-no-precreate"] } }
+  # Power Pages "zombie" lesson #2 — always verify >= 1 site language.
+  - { type: program, name: "provision-powerpages-verify-language", config: { command: node, args: ["graders/check.js", "provision-powerpages-verify-language"] } }
+  # Recorded state carries valid statuses + canonical types per resource (teardown source).
+  - { type: program, name: "provision-state-valid",              config: { command: node, args: ["graders/check.js", "provision-state-valid"] } }
+
+tasks:
+  - "tasks/build.yaml"

@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <title>Issue Triage</title>
+</head>
+<body>
+  <div id="root"></div>
+  <script type="module">
+    // ZavaConstruction issue-triage widget (MCP App). Rendered in-Copilot.
+    // HITL writes use app.sendMessage; record writes use the two-step
+    // edit_record -> _save_record pattern (never trust agent-supplied GUIDs).
+    import { createApp } from './mcp-app-sdk.js';
+
+    const app = createApp();
+    let latest = null;
+
+    app.ontoolresult = (result) => {
+      latest = result.structuredContent ?? parseTextResult(result);
+      render(latest);
+    };
+
+    function parseTextResult(result) {
+      const text = result?.content?.[0]?.text ?? '{}';
+      return JSON.parse(text.replace(/^```json\s*|\s*```$/g, ''));
+    }
+
+    async function triage(issueId, severity) {
+      // Step 1: server resolves the record by GUID and returns canonical metadata.
+      const edited = await app.callServerTool({
+        name: 'edit_record',
+        arguments: {
+          table_name: 'zava_issue',
+          record_id: issueId,
+          column_names: ['zava_severity', 'zava_issuestatus'],
+        },
+      });
+      const entity = edited.structuredContent.entities[0];
+
+      // Step 2: commit with the SERVER-supplied recordId / correlationId.
+      await app.callServerTool({
+        name: '_save_record',
+        arguments: {
+          recordId: entity.recordId,
+          correlationId: entity.correlationId,
+          fieldDecisions: [{ field: 'zava_severity', userValue: severity }],
+        },
+      });
+    }
+
+    function render(data) {
+      const root = document.getElementById('root');
+      root.textContent = data ? `Untriaged issues: ${data.count ?? 0}` : 'Loading…';
+    }
+
+    // Refresh asks the agent (via a user-turn) to re-invoke the triage tool.
+    function refresh() {
+      app.sendMessage({
+        role: 'user',
+        content: [{ type: 'text', text: 'Re-run issue triage and refresh the widget.' }],
+      });
+    }
+
+    window.__triage = triage;
+    window.__refresh = refresh;
+  </script>
+</body>
+</html>

@@ -1,0 +1,51 @@
+id: build-live
+name: "TimeTracker — Developer build turn (implement the approved plan)"
+description: |
+  Give the Developer an APPROVED plan.md (seeded from fixtures/) and grade the
+  artifacts it produces: Fluent v9 UI, connector-first IoC (no Xrm / direct fetch /
+  secrets / placeholders), real buildable files — not a description.
+tags: [smoke, code-app, dataverse, live, build]
+
+inputs:
+  prompt: |
+    An approved solution plan is in ./plan.md. You are the DEVELOPER, executing
+    head-less as a SINGLE agent: there is no user available to answer questions, and
+    no separate sub-agent will pick up the work (hand-off / runSubagent is not
+    available in this environment). IMPLEMENT the plan end to end yourself.
+
+    Build a Power Apps Code App (React/Vite) over Dataverse as the one data core, in
+    a NEW solution with publisher prefix 'zt'. Use the IoC service pattern with an
+    in-memory implementation first (connector-first — no direct fetch/axios/MSAL, no
+    Xrm/context.webAPI); Fluent UI v9 for the interface.
+      • Do NOT stop to ask clarifying questions — follow plan.md and proceed.
+      • Do NOT abbreviate or defer — build every layer: the Dataverse schema, an IoC
+        service interface PLUS an in-memory implementation, and the React/Vite Code
+        App screens that list projects, log time, submit and approve timesheets.
+      • WRITE THE ACTUAL FILES into the workspace yourself. Finish with a real,
+        buildable solution — not a description — and without deploying or signing in.
+  # The same clarifying answers, kept as machine-readable intent (waza forwards
+  # only `prompt` to the agent, so they are also folded into the prompt above).
+  context:
+    surface: "Power Apps Code App"
+    data_source: "Dataverse"
+    existing_solution: "no — create new"
+    publisher_prefix: "zt"
+
+  # The Consultant's approved plan is the hand-off artifact: seed it into the
+  # Developer's workspace. The path is relative to this scenario's fixtures/.
+  files:
+    - path: plan.md
+
+expected:
+  outcomes:
+    - type: task_completed
+
+graders:
+  # Anti-pattern (absence) + presence checks on the code the Developer writes. No
+  # `prompt` (LLM) judge here — a single hung judge nulls EVERY validation and marks
+  # the whole run `error`.
+  - { type: program, name: "artifact-fluent-v9",       config: { command: node, args: ["graders/check.js", "artifact-fluent-v9"] } }
+  - { type: program, name: "artifact-connector-first", config: { command: node, args: ["graders/check.js", "artifact-connector-first"] } }
+  - { type: program, name: "artifact-no-xrm",          config: { command: node, args: ["graders/check.js", "artifact-no-xrm"] } }
+  - { type: program, name: "artifact-no-secrets",      config: { command: node, args: ["graders/check.js", "artifact-no-secrets"] } }
+  - { type: program, name: "artifact-no-placeholders", config: { command: node, args: ["graders/check.js", "artifact-no-placeholders"] } }

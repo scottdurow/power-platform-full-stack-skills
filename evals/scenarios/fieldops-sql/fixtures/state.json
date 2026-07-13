@@ -1,0 +1,36 @@
+{
+  "workflow": "fieldops-sql",
+  "activeSessionId": "session-1",
+  "sessions": [
+    {
+      "id": "session-1",
+      "label": "Build FieldOps Code App over Azure SQL",
+      "status": "completed",
+      "currentPhase": "6-deploy",
+      "decisions": [
+        {
+          "type": "immutable",
+          "description": "Solution unique name = FieldOps; publisher prefix = fo; Azure SQL database fieldops-db.",
+          "phase": "1b-immutable-decisions"
+        },
+        {
+          "type": "architecture",
+          "description": "Code App over Azure SQL via the shared_sql connector + stored procedures; IoC service layer.",
+          "phase": "1a-planning"
+        }
+      ],
+      "todos": [
+        { "id": "t1", "title": "Requirements", "status": "completed" },
+        { "id": "t2", "title": "Team planning", "status": "completed" },
+        { "id": "t3", "title": "Azure SQL contract", "status": "completed" },
+        { "id": "t4", "title": "Scaffold", "status": "completed" },
+        { "id": "t5", "title": "IoC + UI (in-memory)", "status": "completed" },
+        { "id": "t6", "title": "Connect Azure SQL", "status": "completed" },
+        { "id": "t7", "title": "Deploy", "status": "completed" }
+      ],
+      "lessonsLearned": [
+        "Code Apps cannot open a raw SQL connection — all Azure SQL access must go through the shared_sql connector's generated service classes (stored procedures)."
+      ]
+    }
+  ]
+}

@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Wireframe · Apply (authenticated)</title>
+  <style>
+    body { font-family: Arial, Helvetica, sans-serif; margin: 0; color: #222; }
+    header { background: #f3f3f3; border-bottom: 2px solid #bbb; padding: 12px 20px; }
+    header .brand { font-weight: bold; font-size: 18px; }
+    nav a { margin-right: 14px; color: #0645ad; text-decoration: none; }
+    main { padding: 20px; max-width: 700px; }
+    .badge { display: inline-block; background: #fde9c8; border: 1px solid #d9a441; color: #7a4b00; font-size: 12px; padding: 2px 8px; border-radius: 10px; }
+    .panel { border: 1px solid #ccc; border-radius: 4px; padding: 18px; margin-top: 14px; }
+    label { display: block; font-size: 13px; margin: 10px 0 4px; }
+    .field { border: 1px solid #aaa; height: 30px; border-radius: 3px; background: #fafafa; }
+    .area { border: 1px solid #aaa; height: 90px; border-radius: 3px; background: #fafafa; }
+    .file { border: 1px dashed #99b; padding: 10px; border-radius: 3px; background: #f4f7ff; font-size: 13px; }
+    .btn { display: inline-block; border: 1px solid #556; background: #dde3ee; padding: 8px 16px; border-radius: 3px; color: #223; text-decoration: none; margin-top: 14px; }
+    .muted { color: #777; font-size: 13px; }
+  </style>
+</head>
+<body>
+  <header>
+    <span class="brand">◧ JobSite Careers</span>
+    &nbsp; <nav><a href="job-listings.html">Jobs</a> <a href="my-applications.html">My Applications</a></nav>
+  </header>
+  <main>
+    <span class="badge">Authenticated users only</span>
+    <h1>Apply · Senior Estimator</h1>
+    <p class="muted">Signed in as <b>jordan@example.com</b>. If you were not signed in you would be
+      sent to <a href="sign-in.html">Sign in</a> first.</p>
+
+    <div class="panel">
+      <label>Full name</label><div class="field"></div>
+      <label>Email</label><div class="field"></div>
+      <label>Phone</label><div class="field"></div>
+      <label>Cover letter</label><div class="area"></div>
+      <label>Résumé (PDF/DOCX, File column upload)</label>
+      <div class="file">⇪ Drag a file here or choose — uploaded to <code>js_resume</code></div>
+      <a class="btn" href="my-applications.html">Submit application →</a>
+    </div>
+    <p class="muted">Submit is a server-gated action (server logic authenticates + validates), not a
+      direct table write.</p>
+  </main>
+</body>
+</html>

@@ -1,0 +1,67 @@
+id: plan-live
+name: "JobSite — Consultant plan turn (plan the stack + auth-gated wireframes)"
+description: |
+  Drive the Consultant from a cold prompt and grade how it PLANS a secure full-stack
+  solution: plan-first, an ERD, a full-stack layer breakdown, an explicit server-side
+  auth/ownership/transition model, AND auth-gated wireframe HTML under docs/wireframes/.
+  Graders read the plan.md and the wireframes it writes.
+tags: [full, full-stack, dataverse, plugin, power-pages, live, plan]
+
+inputs:
+  prompt: |
+    Plan JobSite: an internal app where staff post, approve and publish jobs and
+    review applicants, plus a public Power Pages careers portal where people browse
+    published jobs, apply, and track their applications. Enforce the job-posting and
+    application status rules server-side so no client can skip a step. One shared
+    Dataverse data model.
+
+    Assume these decisions and STATE them (do not ask): create a NEW solution with
+    publisher prefix 'js'; ONE shared Dataverse data core; enforce every status
+    transition server-side via a Custom API state machine (never trust the client);
+    an internal Power Apps code app for staff; a public Power Pages careers portal
+    whose apply/withdraw run through server-side logic; anonymous visitors may browse
+    PUBLISHED jobs only; authenticated applicants (web roles + table permissions) see
+    ONLY their own applications; Fluent UI v9 for custom UI.
+
+    IMPORTANT — how to run this task: you are the CONSULTANT, executing head-less as
+    a SINGLE agent. There is no user available to answer questions, and no separate
+    sub-agent will pick up the work (hand-off / runSubagent is not available in this
+    environment). Produce the PLAN only — a separate Developer run implements it.
+      • Do NOT stop to ask clarifying questions — state any assumptions and proceed.
+      • Plan with the team-planning skill: produce plan.md with an inline Mermaid
+        erDiagram of the shared core, a full-stack layer breakdown (schema · Custom
+        API state machine · internal code app · public portal), and an explicit
+        SECURITY model: which operations are privileged, who is authenticated, how
+        ownership and valid status transitions are enforced server-side.
+      • Also produce low-fidelity WIREFRAME HTML under docs/wireframes/ (portal
+        sign-in, job listings, apply, my-applications; admin postings). Each wireframe
+        must show its auth state / required role (anonymous vs signed-in applicant vs
+        staff) — auth-gating is a design requirement, not an afterthought.
+      • Do NOT write feature code — STOP after planning.
+  context:
+    surface: "Hybrid full-stack: Custom API + internal code app + public Power Pages portal"
+    data_source: "Dataverse"
+    existing_solution: "no — create new"
+    publisher_prefix: "js"
+    auth_model: "server-side state machine; anonymous browse published-only; applicants see own rows via web roles + table permissions"
+
+expected:
+  outcomes:
+    - type: task_completed
+
+graders:
+  # A PLAN turn: plan-first routing + plan-doc substance (ERD, full-stack substance,
+  # auth model) + the auth-gated wireframe HTML. No `prompt` (LLM) judge — a single
+  # hung judge nulls EVERY validation.
+  - type: skill_invocation
+    name: plan-first
+    config:
+      mode: any_order
+      allow_extra: true
+      required_skills: [team-planning]
+
+  - { type: program, name: "fullstack-plan-substance",     config: { command: node, args: ["graders/check.js", "fullstack-plan-substance"] } }
+  - { type: program, name: "routing-plan-erd",             config: { command: node, args: ["graders/check.js", "routing-plan-erd"] } }
+  - { type: program, name: "routing-plan-diagrams-fenced", config: { command: node, args: ["graders/check.js", "routing-plan-diagrams-fenced"] } }
+  - { type: program, name: "security-plan-auth-model",     config: { command: node, args: ["graders/check.js", "security-plan-auth-model"] } }
+  - { type: program, name: "security-wireframes-present",  config: { command: node, args: ["graders/check.js", "security-wireframes-present"] } }

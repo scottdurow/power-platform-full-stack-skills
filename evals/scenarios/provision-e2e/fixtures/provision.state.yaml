@@ -1,0 +1,45 @@
+schema: provision-state/v1
+name: jobsite
+updatedAtUtc: 2026-07-11T20:00:00Z
+resources:
+  env:
+    type: environment
+    status: Succeeded
+    outputs:
+      environmentId: b5fd31e3-c6be-e2bd-bb35-3ed25c733104
+      environmentUrl: https://org1a20d015.crm.dynamics.com/
+  code-apps:
+    type: environment-setting
+    status: Succeeded
+    outputs:
+      setting: powerApps_AllowCodeApps
+      value: true
+  dataverse-connection:
+    type: connection
+    status: Succeeded
+    outputs:
+      connectionId: 3f2b8c10-9d4e-4a71-b6c2-7e5a1d0f9c88
+  portal:
+    type: powerpages-site
+    status: Succeeded
+    outputs:
+      siteUrl: https://jobsite.powerappsportals.com
+      websiteRecordId: 1af3b3f2-817d-f111-ab0e-000d3a5b6c1b
+  mcp-governance:
+    type: environment-setting
+    status: ManualStepRequired
+    outputs: {}
+    manualSteps:
+      - id: mcp-governance-switch
+        type: environment-setting
+        surface: ppac
+        why: >-
+          The MCP master/preview governance switch has no pac command and no API
+          endpoint — it can only be toggled by a human in the admin portal.
+        steps:
+          - Open PPAC → Manage → Environments → JobSite → Settings
+          - Open the MCP (preview) governance switch
+          - Toggle it On
+          - Save
+        verify: The switch reads On in the admin portal (no programmatic probe exists)
+        blocking: true

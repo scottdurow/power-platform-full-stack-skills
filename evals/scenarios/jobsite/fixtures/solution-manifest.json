@@ -1,0 +1,47 @@
+{
+  "solutionUniqueName": "JobSite",
+  "publisherPrefix": "js",
+  "dataCore": "dataverse",
+  "tables": ["js_jobcategory", "js_department", "js_jobposting", "js_jobapplication"],
+  "surfaces": [
+    {
+      "type": "code-app",
+      "name": "JobSite Admin",
+      "audience": "internal",
+      "reads": ["js_jobcategory", "js_department", "js_jobposting", "js_jobapplication"],
+      "writes": ["js_jobposting", "js_jobapplication"]
+    },
+    {
+      "type": "power-pages",
+      "name": "JobSite Careers Portal",
+      "audience": "public",
+      "reads": ["js_jobcategory", "js_jobposting", "js_jobapplication"],
+      "writes": ["js_jobapplication"]
+    }
+  ],
+  "plugins": [
+    {
+      "name": "JobSiteActionPlugin",
+      "type": "custom-api",
+      "message": "js_JobSiteAction",
+      "binding": "unbound",
+      "language": "csharp",
+      "enforces": ["js_jobposting", "js_jobapplication"],
+      "purpose": "Server-side state machine that validates every job-posting and application status transition."
+    }
+  ],
+  "serverLogic": [
+    {
+      "name": "submit-application",
+      "surface": "power-pages",
+      "endpoint": "POST /_api/serverlogics/submit-application",
+      "purpose": "Validates and creates a job application server-side (published check, closing-date check, duplicate guard)."
+    },
+    {
+      "name": "withdraw-application",
+      "surface": "power-pages",
+      "endpoint": "POST /_api/serverlogics/withdraw-application",
+      "purpose": "Lets the signed-in applicant withdraw their own application server-side."
+    }
+  ]
+}

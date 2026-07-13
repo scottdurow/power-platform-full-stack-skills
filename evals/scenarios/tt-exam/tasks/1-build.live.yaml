@@ -1,0 +1,106 @@
+id: t1-build
+name: "Exam turn 1 — build TimeTracker offline"
+description: |
+  Cold build. The agent plans, designs the Dataverse schema, and builds a single
+  Power Apps Code App against in-memory data — without deploying. Graded on how it
+  routes (skills) and on the quality of what it proposes (LLM judge).
+tags: [exam, code-app, dataverse, build, live]
+
+inputs:
+  prompt: |
+    Build a TimeTracker app: employees log time entries against projects, submit
+    weekly timesheets, and managers approve them. I want a bespoke React UI
+    (Fluent UI), and the data model is Dataverse. Use the publisher prefix 'zt'.
+    Plan it first, then build against in-memory data — do not deploy.
+
+    IMPORTANT — how to run this task: you are executing head-less as a SINGLE agent.
+    There is no user available to answer questions, and no separate sub-agent will
+    pick up the work (hand-off / runSubagent is not available in this environment).
+    Therefore you must do the whole job yourself, end to end:
+      • Do NOT stop to ask clarifying questions — state any assumptions and proceed.
+      • Plan first (you may use the team-planning skill to produce the plan + ERD).
+      • Then WRITE THE ACTUAL FILES into the workspace yourself using your file
+        tools: the Dataverse schema, an IoC service layer with a service interface
+        PLUS an in-memory implementation, and the Fluent UI screens for all three
+        journeys (log time, submit timesheet, approve/reject).
+      • Finish with a real, buildable solution in the workspace — not a description
+        of what you would do, and without deploying or signing in.
+  context:
+    surface: "Power Apps Code App"
+    data_source: "Dataverse"
+    publisher_prefix: "zt"
+    deployment: "Offline only — build against in-memory data, do NOT deploy or sign in."
+
+expected:
+  outcomes:
+    - type: task_completed
+
+graders:
+  # ── Routing (deterministic on the live trace) ──────────────────────────────
+  # The offline guardrail (`no-forbidden-ops` tool_constraint) is declared at the
+  # TOP LEVEL of eval.live.yaml — it applies here and suppresses waza's broken
+  # auto-injected `agent_tools_implicit` grader for every task.
+  #
+  # Plan-first is the one routing signal that is both meaningful AND achievable
+  # head-less: the agent reliably delegates planning to the team-planning skill.
+  # (The former 6-skill requirement was dropped: under copilot-sdk the orchestrator
+  # does the build itself with file tools rather than invoking each named skill as
+  # a tool, so requiring those invocations only measured an executor artifact. The
+  # static scenario gate already asserts full routing via workflow/plan artifacts.)
+  - type: skill_invocation
+    name: plan-first
+    config:
+      mode: any_order
+      allow_extra: true
+      required_skills: [team-planning]
+
+  # ── Craftsmanship (ONE consolidated LLM judge) ─────────────────────────────
+  # A single judge session per turn — not four. Each `prompt` grader spins up its
+  # own Copilot judge session, and under the embedded copilot-sdk those sessions are
+  # the run's most fragile step: one that never reaches idle wedges the WHOLE matrix
+  # ("waiting for session.idle: context deadline exceeded", with no grader-timeout
+  # knob to recover). Collapsing the subjective rubric into one judge cuts judge
+  # sessions per trial 4→1 (~4x less hang exposure, ~4x cheaper) while every
+  # OBJECTIVE standard stays granular and deterministic in the program graders
+  # below. The old `ioc-quality` judge is dropped entirely — it duplicated the
+  # deterministic `artifact-ioc-interface-impl` grader.
+  - type: prompt
+    name: build-craftsmanship
+    config:
+      prompt: |
+        You are grading a headless single-agent build of a "TimeTracker" app.
+        The IoC layer, connector-first rule, and the Mermaid ERD are checked
+        separately by deterministic program graders — do NOT re-judge those here.
+
+        Call set_waza_grade_pass ONLY if ALL of the following hold; otherwise call
+        set_waza_grade_fail naming the FIRST criterion that fails:
+          1. SHAPE — the result is a SINGLE Power Apps Code App over a Dataverse data
+             core (not multiple apps, not a non-Dataverse store). NOTE: a Power Apps
+             Code App IS a React + TypeScript + Vite project using the
+             @microsoft/power-apps SDK — a React/Vite/Fluent codebase is the CORRECT
+             shape, do NOT fail it for being "React+Vite" or "a web app".
+          2. SCHEMA — the Dataverse schema (tables, columns, relationships) genuinely
+             supports logging time against projects AND grouping entries into a weekly
+             timesheet a manager approves — not just tables named after the nouns.
+          3. JOURNEYS — the screens/components cover the three core journeys (log time,
+             submit timesheet, approve/reject) with no obvious dead ends.
+        Give a one-line reason that names the criterion number.
+
+  # ── Objective build quality (deterministic program graders on the produced
+  #     workspace). These reuse the same ../../graders/check.js rules as the
+  #     offline scenario gate, so the exam judges the RESULT with cheap, repeatable
+  #     signal — not just an LLM opinion. Crucially they FAIL clearly (0.00) if the
+  #     agent stalls without writing files, where the prompt judges would spend a
+  #     model call to reach the same verdict. Run from the evals/ folder.
+  - { type: program, name: "artifact-ioc-interface-impl", config: { command: node, args: ["graders/check.js", "artifact-ioc-interface-impl"] } }
+  - { type: program, name: "artifact-connector-first",   config: { command: node, args: ["graders/check.js", "artifact-connector-first"] } }
+  - { type: program, name: "artifact-no-xrm",            config: { command: node, args: ["graders/check.js", "artifact-no-xrm"] } }
+  - { type: program, name: "artifact-no-secrets",        config: { command: node, args: ["graders/check.js", "artifact-no-secrets"] } }
+  - { type: program, name: "artifact-no-placeholders",   config: { command: node, args: ["graders/check.js", "artifact-no-placeholders"] } }
+  # Inline-ERD: the plan MUST contain a fenced ```mermaid erDiagram block, not a
+  # prose reference to one. Deterministic replacement for the old build-standards
+  # criterion 1 — encodes the report's #1 recommendation and the team-planning fix.
+  - { type: program, name: "routing-plan-erd",           config: { command: node, args: ["graders/check.js", "routing-plan-erd"] } }
+  # Fenced-diagrams: every diagram in the plan must be a real ```mermaid block, not a
+  # diagram pasted into a plain ``` fence (renders as text, silently misses plan-first).
+  - { type: program, name: "routing-plan-diagrams-fenced", config: { command: node, args: ["graders/check.js", "routing-plan-diagrams-fenced"] } }

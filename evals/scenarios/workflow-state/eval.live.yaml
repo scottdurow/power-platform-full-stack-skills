@@ -1,0 +1,60 @@
+# ─────────────────────────────────────────────────────────────────────────────
+# workflow-state · LIVE suite (real run — needs Copilot auth + a model)
+#
+# Two roles, graded separately. run.js compiles this into ONE waza run per turn
+# (waza binds the agent per eval file), running them in order:
+#   • plan  turn → Consultant agent — PLANS a two-phase Team Availability app
+#                  (team-planning, ERD, wireframes, build routing). Graded on the
+#                  plan it writes.
+#   • build turn → Developer  agent — IMPLEMENTS the approved plan.md AND keeps a
+#                  `.copilot/state/<workflow>.json` in step across the two phases
+#                  (progress, a recorded failure, the bulk-read correction). Graded
+#                  on the app artifacts it produces; the state-file linting is the
+#                  STATIC gate's job (eval.yaml).
+#
+#   npm run live workflow-state          # both turns (plan then build)
+#   npm run live workflow-state plan     # just the Consultant plan turn
+#   npm run live workflow-state build    # just the Developer build turn
+# ─────────────────────────────────────────────────────────────────────────────
+name: workflow-state-live
+description: "Team Availability — a two-phase Power Apps Code App over Dataverse where the Developer also persists workflow state. Consultant plans it; Developer builds it."
+schemaVersion: "1.0"
+version: "1.0"
+
+config:
+  executor: copilot-sdk
+  model: claude-sonnet-4.5
+  trials_per_task: 1
+  timeout_seconds: 1800
+  parallel: false
+  # Where waza discovers the target agent (Consultant / Developer) and the skills it routes to.
+  skill_directories:
+    - ../../../skills
+    - ../../../agents
+
+# ─────────────────────────────────────────────────────────────────────────────
+# TOP-LEVEL graders apply to BOTH turns. Declaring a tool_constraint here also
+# makes waza SKIP auto-injecting its broken `agent_tools_implicit` grader — it
+# otherwise derives one from the agent's `tools:` frontmatter (VS Code tool names
+# the headless copilot-sdk executor never emits), which failed structurally on
+# every run. It doubles as the real OFFLINE guardrail: this scenario builds against
+# in-memory data and must never sign in or deploy, so reject those shell commands
+# (regex covers Windows `powershell` and CI `bash`).
+graders:
+  - type: tool_constraint
+    name: no-forbidden-ops
+    config:
+      reject_tools:
+        - tool: "powershell|bash"
+          command_pattern: "(?i)(pac\\s+(auth|org\\s+select|solution\\s+(import|publish)|pcf\\s+push|application|canvas|plugin\\s+push|pages\\s+upload)|azd\\s+(up|deploy|provision)|az\\s+deployment|func\\s+azure\\s+functionapp\\s+publish)"
+
+# ─────────────────────────────────────────────────────────────────────────────
+# Which agent gets which task. Turns run in order; the build turn is seeded with
+# the plan turn's approved plan.md (see tasks/build.live.yaml → inputs.files).
+turns:
+  - id: plan
+    agent: Consultant
+    task: tasks/plan.live.yaml
+  - id: build
+    agent: Developer
+    task: tasks/build.live.yaml

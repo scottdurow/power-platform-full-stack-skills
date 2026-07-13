@@ -1,0 +1,50 @@
+id: build-live
+name: "Zava multi-layer — Developer build turn (implement every layer)"
+description: |
+  Give the Developer an APPROVED plan.md (seeded from fixtures/) and grade the layers it
+  writes: one shared zava_ core plus a single-file generative page (no FluentProvider,
+  no 100vh), a PCF grid, and a declarative-agent review widget — Fluent UI v9, no
+  secrets or placeholders. (No connector-first / no-xrm — genpage/PCF/DA surfaces read
+  through their host context.)
+tags: [full, multi-layer, dataverse, live, build]
+
+inputs:
+  prompt: |
+    An approved plan is in ./plan.md. You are the DEVELOPER, executing head-less as a
+    SINGLE agent: there is no user available to answer questions, and no separate
+    sub-agent will pick up the work (hand-off / runSubagent is not available in this
+    environment). IMPLEMENT the plan yourself, end to end.
+
+    Build the whole ZavaConstruction solution against the ONE shared zava_ core.
+      • Do NOT stop to ask clarifying questions — follow plan.md and proceed.
+      • Do NOT abbreviate or defer — build EVERY surface you named; never leave one as
+        just a README or a "next steps" list. If the work is long, keep going.
+      • WRITE THE ACTUAL FILES into the workspace yourself: the Dataverse schema first,
+        then the MDA, the single-file generative page (no FluentProvider, no 100vh),
+        the PCF grid customizer (ControlManifest with a <control> element), and the
+        declarative-agent review widget (sendMessage HITL + edit_record→_save_record) —
+        all bound to the one zava_ core; Fluent UI v9 throughout.
+      • Finish with a real, buildable solution in the workspace — not a description —
+        and without deploying or signing in.
+  context:
+    surface: "Hybrid (multi-layer): model-driven app + generative page + PCF + declarative agent"
+    data_source: "Dataverse"
+    existing_solution: "no — create new"
+    publisher_prefix: "zava"
+
+  # The Consultant's approved plan is the hand-off artifact (path relative to fixtures/).
+  files:
+    - path: plan.md
+
+expected:
+  outcomes:
+    - type: task_completed
+
+graders:
+  # What the Developer WRITES: Fluent v9 + anti-pattern (absence) checks. Presence-style
+  # multilayer graders (three-surfaces, pcf-manifest, da-widget, genpage-single-file,
+  # data-core-before-surface) run in the STATIC gate (eval.yaml). No `prompt` (LLM)
+  # judge — a single hung judge nulls EVERY validation.
+  - { type: program, name: "artifact-fluent-v9",       config: { command: node, args: ["graders/check.js", "artifact-fluent-v9"] } }
+  - { type: program, name: "artifact-no-secrets",      config: { command: node, args: ["graders/check.js", "artifact-no-secrets"] } }
+  - { type: program, name: "artifact-no-placeholders", config: { command: node, args: ["graders/check.js", "artifact-no-placeholders"] } }

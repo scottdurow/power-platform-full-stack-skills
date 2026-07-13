@@ -1,0 +1,27 @@
+# waza artifacts — every run writes here (structured results, sessions, junit, transcripts)
+.waza-cache/
+results/
+*.results.json
+summary.json
+
+# transcripts / snapshots / session logs (also covered by results/, kept for stray runs)
+transcripts/
+snapshots/
+*.session.ndjson
+*.session.jsonl
+junit/
+
+# node
+node_modules/
+
+# real-environment run — the agent's live scratch build + realrun-config.json handshake
+# (env is deleted and this folder is removed by:  npm run realrun:teardown)
+.realrun-runs/
+
+# generated eval report (screenshots + markdown) — never committed
+reports/
+
+# temp per-turn evals compiled by run.js from a scenario's two-role eval.live.yaml
+# (one waza run per agent: .live-plan.eval.yaml / .live-build.eval.yaml) — cleaned
+# up automatically, ignored in case a run is interrupted.
+.live-*.eval.yaml

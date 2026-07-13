@@ -1,0 +1,56 @@
+id: build-live
+name: "JobSite provisioning — Developer build turn (author the desired-state artifacts)"
+description: |
+  Give the Developer an APPROVED plan.md (seeded from fixtures/) and grade the
+  provisioning artifacts it authors against the Provisioning Standard: a well-formed,
+  ordered manifest with inline params, a safe out-of-band step, valid recorded state,
+  and the two Power Pages anti-zombie rules.
+tags: [smoke, provisioning, iac, alm, live, build]
+
+inputs:
+  prompt: |
+    An approved provisioning plan is in ./plan.md. You are the DEVELOPER, executing
+    head-less as a SINGLE agent: there is no user available to answer questions, and no
+    separate sub-agent will pick up the work (hand-off / runSubagent is not available in
+    this environment). AUTHOR the desired-state artifacts that implement the plan.
+
+    Following the Provisioning Standard, write two files:
+      • provision.manifest.yaml — the ordered desired-state resource list (order implies
+        dependency; NO dependsOn), each resource carrying its params INLINE. Canonical
+        types only: environment, environment-setting (code-apps enablement via the
+        Power Platform API), connection (shared Dataverse), powerpages-site. No
+        hard-coded secrets.
+      • provision.state.yaml — the recorded per-resource status + outputs, plus the one
+        out-of-band step folded into its resource's manualSteps[] (the MCP governance
+        switch: why + surface + a mandatory verify).
+    Apply the two Power Pages anti-"zombie" rules on the powerpages-site resource: no
+    pre-created websiteRecordId, templateName DefaultPortalTemplate, and
+    verify.minSiteLanguages >= 1.
+
+    Provisioning INFRASTRUCTURE only — the solution and code app are deployed in a
+    separate phase, so they are NOT resources here.
+      • Do NOT stop to ask clarifying questions — follow plan.md and proceed.
+      • AUTHOR the artifacts only — do NOT execute provisioning or sign in.
+  context:
+    surface: "Provisioning (infrastructure only)"
+    data_source: "Power Platform / Dataverse"
+    existing_solution: "no — provision new infrastructure"
+
+  # The Consultant's approved plan is the hand-off artifact (path relative to fixtures/).
+  files:
+    - path: plan.md
+
+expected:
+  outcomes:
+    - type: task_completed
+
+graders:
+  # What the Developer AUTHORS, graded against the Provisioning Standard. The two
+  # powerpages rules read the authored manifest here (their primary source). No `prompt`
+  # (LLM) judge — a single hung judge nulls EVERY validation.
+  - { type: program, name: "provision-manifest-valid",             config: { command: node, args: ["graders/check.js", "provision-manifest-valid"] } }
+  - { type: program, name: "provision-params-valid",              config: { command: node, args: ["graders/check.js", "provision-params-valid"] } }
+  - { type: program, name: "provision-manual-step-shape",         config: { command: node, args: ["graders/check.js", "provision-manual-step-shape"] } }
+  - { type: program, name: "provision-state-valid",               config: { command: node, args: ["graders/check.js", "provision-state-valid"] } }
+  - { type: program, name: "provision-powerpages-no-precreate",   config: { command: node, args: ["graders/check.js", "provision-powerpages-no-precreate"] } }
+  - { type: program, name: "provision-powerpages-verify-language", config: { command: node, args: ["graders/check.js", "provision-powerpages-verify-language"] } }
