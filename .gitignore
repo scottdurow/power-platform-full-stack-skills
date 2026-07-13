@@ -1,1 +1,12 @@
 .playwright-mcp/*.log
+
+# Agent session state (per-machine, not shared)
+.copilot/
+
+# Editor workspace tasks (personal automation, not part of the skills)
+.vscode/
+
+# Strong-name keys are never committed to THIS skills repo. (In a real plugin
+# project you keep the .snk with the code — see
+# skills/dataverse-solution-web-api/resources/logic-custom-api-plugins.md.)
+*.snk

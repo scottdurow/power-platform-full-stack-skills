@@ -1,5 +1,7 @@
 # Power Platform Skills for GitHub Copilot
 
+[![CI](https://github.com/scottdurow/power-platform-full-stack-skills/actions/workflows/ci.yml/badge.svg)](https://github.com/scottdurow/power-platform-full-stack-skills/actions/workflows/ci.yml)
+
 **Version: 1.0.3**
 
 Skills and agents that give GitHub Copilot deep knowledge of the Microsoft Power Platform — planning, building, deploying, and testing Power Apps Code Apps, Dataverse schemas, and Power Pages code sites from VS Code.
