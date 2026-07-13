@@ -54,6 +54,9 @@ cnt_projectstatus: Not Started (100000000), In Progress (100000001), Completed (
 - Don't create local option sets for values that might be reused — use global
 - Don't set `Delete=Cascade` on relationships unless you genuinely want child record deletion
 - Don't forget to specify the publisher prefix on every SchemaName
+- Don't store documents or pictures as base64 in a text/`Memo` column — use a `File`
+  column for documents and an `Image` column for pictures, and plan the upload/download
+  surface (Power Pages `/_api` file endpoint, code-app chunked block API)
 - Consider whether DateTime fields should be UserLocal, DateOnly, or TimeZoneIndependent
 
 ## Permanent Design Decisions Checklist

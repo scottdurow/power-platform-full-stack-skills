@@ -1,0 +1,63 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://power-platform-full-stack-skills/schemas/provision-manifest.schema.json",
+  "title": "Provisioning manifest (provision.manifest.yaml)",
+  "description": "The ordered set of resources a project stands up — the Infrastructure-as-Code description of the whole solution, borrowed from Bicep but simplified. Authored in YAML. Each resource carries its parameters INLINE. Dependencies are IMPLIED BY ORDER: apply top-to-bottom and deprovision bottom-to-top — there is no dependsOn graph. See resources/provisioning-standard.md §4.2.",
+  "type": "object",
+  "required": ["schema", "resources"],
+  "additionalProperties": true,
+  "properties": {
+    "schema": {
+      "const": "provision-manifest/v1"
+    },
+    "name": {
+      "type": "string",
+      "description": "Name of the whole provisioning unit (e.g. the project / solution)."
+    },
+    "resources": {
+      "type": "array",
+      "minItems": 1,
+      "description": "Resources in provisioning order. Order IS the dependency graph — put an environment before the settings, connections, and Power Pages site that live in it, and so on.",
+      "items": { "$ref": "#/definitions/resource" }
+    }
+  },
+  "definitions": {
+    "resource": {
+      "type": "object",
+      "required": ["id", "type", "params"],
+      "additionalProperties": true,
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Unique id of this resource within the manifest (used as the key in provision.state.yaml)."
+        },
+        "type": {
+          "$ref": "#/definitions/resourceType"
+        },
+        "description": {
+          "type": "string",
+          "description": "Optional human-facing note about what this resource is."
+        },
+        "params": {
+          "type": "object",
+          "description": "Inline desired-state inputs for this resource, resource-type-specific. Never secrets (reference a secret via env var / Key Vault); never baked-in environment IDs (those come from state at apply time)."
+        },
+        "verify": {
+          "type": "object",
+          "description": "Optional overrides/augments for the mandatory post-apply health check (§5.2). e.g. { \"minSiteLanguages\": 1 }."
+        }
+      }
+    },
+    "resourceType": {
+      "type": "string",
+      "enum": [
+        "environment",
+        "environment-setting",
+        "mcp-client",
+        "connection",
+        "powerpages-site"
+      ]
+    }
+  }
+}

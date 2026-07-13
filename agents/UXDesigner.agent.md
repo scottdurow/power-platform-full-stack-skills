@@ -80,9 +80,23 @@ MDA screens — the platform renders them; instead specify the metadata structur
 - **Auth model:** Anonymous + authenticated (web roles); design for both states explicitly
 - **Power Pages specifics:**
   - Design separate experiences for anonymous vs authenticated users
-  - Account for table permissions limiting what data each web role sees
+  - **Identify which operations require the user to be signed in.** Any action that creates
+    or changes a user's own records — submit an application/request, withdraw it, view "my"
+    records, upload a file — is authenticated-only. Produce an explicit **"Operations
+    requiring authentication"** list in your design doc; do NOT leave sign-in or "my records"
+    tracking as *optional*. Anonymous visitors get read-only public content and a prompt to
+    sign in / register before acting.
+  - **Design privileged actions as server-backed actions, not client CRUD.** Submit, withdraw,
+    approve, and status-change are named actions that call Server Logic or a Custom API — they
+    are not raw Web API Create/Update calls the browser makes directly. Show the action in the
+    flow, and note that the server enforces auth + ownership + valid transition.
+  - **Auth-gated screens are mandatory wireframes** (see Responsibility 7): a **sign-in /
+    register** screen and a **"my records"** screen (e.g. *My Applications* showing status +
+    the withdraw action) must be wireframed with the authenticated-only state visible.
+  - Account for table permissions limiting what data each web role sees (owned data is
+    Contact/Account-scoped, never anonymous-writable)
   - Web API boundaries — not all Dataverse operations are available client-side
-  - Server logic for elevated/transactional operations
+  - Server logic for elevated/transactional/privileged operations
 
 ### Hybrid (multi-layer)
 
@@ -117,7 +131,13 @@ UI FRAMEWORK: [Fluent UI v9 | React + CSS theming | Model-driven metadata | Both
      the reference patterns — the wireframe structure should mirror them 1:1.
    - **Power Pages sites:** wireframes must use website layout (top nav bar, hero sections, card grids,
      footer), responsive column layouts, public/authenticated state variants, and Web API-backed forms.
-     Load `ui-website` for the reference patterns.
+     For any authenticated experience you MUST include a **sign-in / register** wireframe and a
+     **"my records"** wireframe (e.g. *My Applications* with per-record status and the withdraw/cancel
+     action) showing the authenticated-only state. Load `ui-website` for the reference patterns.
+   - **Wireframes are a non-optional, on-disk deliverable.** Write the low-fidelity HTML files to
+     `docs/wireframes/` for every screen in your inventory — including the auth-gated screens above.
+     Describing wireframes in prose, or deferring them to a "next step", does not satisfy this — the
+     files must exist and link to each other. This is a hard gate the plan cannot pass without.
    - **If the wireframe layout doesn't match the framework, the Developer will build the wrong structure
      and waste significant rework time.** This is the #1 cause of wireframe-to-implementation drift.
 8. **Diagrams are mandatory** — every user journey, navigation map, and process flow MUST be expressed as a Mermaid diagram (`flowchart`, `stateDiagram`, or `sequenceDiagram`). Render using `renderMermaidDiagram`. Text descriptions alone are not acceptable — diagrams are the primary communication tool.

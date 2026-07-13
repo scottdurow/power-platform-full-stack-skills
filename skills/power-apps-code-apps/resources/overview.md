@@ -15,14 +15,40 @@ app loading/initialization, error handling) at the base.
 
 ## Administrator Configuration
 
-Code Apps must be explicitly enabled per environment before any development or
-deployment activity.
+Code Apps must be explicitly enabled per environment before any deployment activity.
+This is an environment-level feature toggle (`powerApps_AllowCodeApps`) — both **Power
+Platform admins and environment admins** can set it. It is **not** a Dataverse
+`organization` setting, so `pac env update-settings` and the PAC CLI cannot change it.
 
-1. Open the Power Platform admin center at `https://admin.powerplatform.microsoft.com`
-2. Select **Manage → Environments**, then choose the target environment
-3. Open **Settings → Product → Features**
-4. Switch the **"Enable code apps"** toggle to On
-5. Confirm with **Save**
+**Enable it programmatically via the Power Platform API — no manual admin-center click.**
+Use the shared [`power-platform-api`](../../power-platform-api/SKILL.md) skill, which owns
+the auth and the settings call. The one-liner:
+
+```powershell
+../../power-platform-api/scripts/Set-EnvironmentManagementSetting.ps1 `
+  -EnvironmentId $envId -Settings @{ powerApps_AllowCodeApps = $true } `
+  -ClientId $appRegClientId -TenantId $tenantId -Interactive
+```
+
+That acquires a delegated token for `https://api.powerplatform.com/.default`, writes the
+setting (`POST` to create / `PATCH` to update), and reads it back to verify. The endpoint,
+scopes, and the one-time app-registration prerequisite are documented in that skill —
+see [`environment-management-settings.md`](../../power-platform-api/resources/environment-management-settings.md)
+and [`authentication.md`](../../power-platform-api/resources/authentication.md).
+
+> **This is the `environment-setting` resource** of the [Provisioning Standard](../../powerplatform-alm/resources/provisioning-standard.md), declared inline in `provision.manifest.yaml` (`- type: environment-setting` with `params: { setting: powerApps_AllowCodeApps, value: true }`). The `environment-setting` provider drives the API call above, so enabling code apps is a **scripted, deterministic `apply`** — not an out-of-band step. Its **verify** is mandatory: `pac code list` succeeds against the environment with no 403.
+
+> **Symptom if not enabled:** `pac code push` / `pac code run` fail with HTTP 403 *"The environment
+> does not allow this operation for this Code app."* Turning on `powerApps_AllowCodeApps` is the
+> fix — there is no code-side workaround.
+
+### Fallbacks (only if no app registration exists)
+
+Enabling by API is the default. If a purpose-built app registration is genuinely
+unavailable, the same value can be reached via **environment group rule #22**, the
+**Power Platform for Admins V2** connector, or the **admin-center UI** (one-off, last
+resort) — see the `power-platform-api` skill's
+[Fallbacks](../../power-platform-api/resources/environment-management-settings.md#fallbacks-if-no-app-registration-exists).
 
 ---
 

@@ -29,6 +29,10 @@ risks, security gaps, edge cases, UX gaps, and testing strategy are challenged a
    - **Process/status flow** (`stateDiagram` or `flowchart`) for approval and lifecycle states
    - **Data interaction flow** showing which screens read/write which entities
    - **Navigation map** (`flowchart`) showing screen-to-screen links
+   Every diagram's **Mermaid source MUST be inlined as a fenced ` ```mermaid ` block inside the
+   consolidated `plan.md`** — the ERD especially. Referencing or linking an externally rendered
+   image, or writing "see the ERD in the planning artifacts", does **not** satisfy this rule and
+   is a defect: the reader of `plan.md` must see the actual `erDiagram` block in the document.
    This is non-negotiable. If an agent's output lacks diagrams, the Lead must reject it and
    re-invoke the agent with explicit instructions to produce diagrams.
 4. **Immutable decisions must be captured and approved early.** Existing solution reuse,
@@ -176,6 +180,7 @@ Use this table to capture integration dimensions explicitly:
 - Are there security-sensitive business rules that must be enforced server-side (not bypassable from the client)?
 - **Are there capacity, inventory, booking, or quota operations where a value is read, checked, and decremented?** (e.g., "check places available → create booking → decrement places") These MUST be server-side — client-side read-check-write is a race condition and abuse vector on public sites.
 - **For Power Pages: which Web API write operations are exposed to anonymous or authenticated external users?** For each, confirm whether the client-side operation is safe (simple single-record CRUD) or unsafe (multi-step, stateful, or involving shared counters/capacity). Unsafe operations must use Server Logic or Custom API plugins.
+- **Which operations require the user to be signed in, and which are privileged?** List every external action and mark (a) whether it is **authenticated-only** (creating/changing a user's own records — submit, withdraw, upload, view "my" records — always is; sign-in and "my records" tracking are NOT optional) and (b) whether it is a **privileged mutation** (submit-on-behalf, status transition, acting on another user's data). Privileged mutations must NOT be exposed as client CRUD or via anonymous/Global table permissions — they run through a server-side gate that authenticates the caller, enforces record **ownership**, and validates the state transition. This is a security requirement, not a nicety.
 
 > **Guidance:** If any answer is yes, the Solution Architect should plan Dataverse Custom API plugins for those operations. Reference `../dataverse-solution-web-api/resources/logic-custom-api-plugins.md` for implementation details.
 
@@ -334,7 +339,7 @@ Before consolidation, verify:
 1. A `docs/wireframes/` directory exists with `.html` files for every screen in the screen inventory
 2. All wireframe pages are linked to each other (clickable navigation between screens)
 3. Mermaid diagrams have been produced for: ERD, user journey flows, process/status flows, data interaction flows, and navigation map. If any are missing, re-invoke the responsible agent with explicit instructions to produce them
-4. Every section of the consolidated plan that describes a workflow, data model, or user journey includes a rendered Mermaid diagram — not just prose
+4. Every section of the consolidated plan that describes a workflow, data model, or user journey includes a rendered Mermaid diagram — not just prose. Each diagram's Mermaid **source is inlined as a fenced ` ```mermaid ` block in `plan.md`** (the ERD as an `erDiagram` block); a link or reference to an externally rendered diagram does not count — if the fenced block is not in the document, treat the diagram as missing and re-invoke the responsible agent
 
 If the UX Designer's output did not include wireframe files, **re-invoke the UX Designer
 via `runSubagent`** with explicit instructions to create them before proceeding. Do not
@@ -400,7 +405,13 @@ For persistence and resume behavior, read `../workflow-state/SKILL.md`.
 - Immutable decisions and existing-solution strategy
 - Skill-aligned discovery answers
 - Navigation model for app/site
-- Low-fidelity HTML wireframes with links between screens (see `ui-wireframes` skill)
+- **Authentication & privileged-operations model** — which operations require sign-in, which
+  are privileged mutations routed through a server-side gate (Custom API / Server Logic) that
+  authenticates + enforces ownership + validates transitions, and the least-privilege table
+  permissions (owned data Contact/Account-scoped; public data Global read-only; no
+  anonymous/Global write on sensitive tables)
+- Low-fidelity HTML wireframes with links between screens (see `ui-wireframes` skill) — including
+  the **sign-in / register** and **"my records"** auth-gated screens for any authenticated experience
 - Mermaid flowcharts for user, process, and integration flows (see `ui-wireframes` skill)
 - Test plan covering unit, integration, browser, usability, and large-dataset tests (Tester output)
 - Build/deploy handoff plan across selected implementation skills
@@ -409,7 +420,11 @@ For persistence and resume behavior, read `../workflow-state/SKILL.md`.
 
 # Fallback Mode: Single-Agent Structured Planning
 
-Use this when runSubagent is not available or Agent Mode is not enabled. First warn the user and ask if they want to proceed with single-agent planning or switch to Agent Mode for better quality. If they choose to proceed, follow the workflow below.
+Use this when runSubagent is not available or Agent Mode is not enabled.
+
+**If an interactive user is present**, first warn them and ask whether to proceed with single-agent planning or switch to Agent Mode for better quality; if they choose to proceed, follow the workflow below.
+
+**If NO interactive user is available** (a headless, non-interactive, or automated single-agent run — e.g. `runSubagent` and interactive questions are both unavailable), do **not** block on that confirmation and do **not** skip planning. Proceed with single-agent planning automatically, and wherever a step below says "ask the user", instead state reasonable assumptions and continue. Planning is never optional: you must still produce the consolidated `plan.md` with the inline `erDiagram` and the mandatory wireframe/Mermaid sections BEFORE any feature code is written. Doing the build yourself does not waive the plan-first gate, and writing the plan or ERD *after* the build (e.g. in README.md) does not satisfy it.
 
 ## How It Works
 
@@ -610,7 +625,7 @@ and checklists.
 | Data Modeler | `DataModeler.agent.md` | `dataverse-solution-web-api` (Dataverse path), `power-apps-code-apps` (Azure SQL path constraints) |
 | UX/Flow Designer | `UXDesigner.agent.md` | `power-apps-code-apps` (Code App), `power-pages` (Power Pages), `ioc-development-pattern`, `ui-wireframes` |
 | ALM Engineer | `ALMEngineer.agent.md` | `powerplatform-alm` |
-| The Critic | `TheCritic.agent.md` + `resources/critic-checklist.md` | _(reviews only — no skills needed)_ |
+| The Critic | `TheCritic.agent.md` + `resources/critic-checklist.md` | *(reviews only — no skills needed)* |
 
 > **Note:** If the discovery questions in Phase 1d identify server-side logic needs (elevated
 > privileges, transactions, reusable cross-app operations), the Lead should use `runSubagent` to delegate to the

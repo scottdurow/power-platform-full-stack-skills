@@ -35,6 +35,32 @@ to stop and ask.
       plan it first and then delegate to the Developer").
    Never attempt to write, edit, or generate code yourself.
 
+   **Exception — headless / single-agent execution.** When BOTH delegation and redirection are
+   impossible because `runSubagent` and interactive questions are unavailable (a non-interactive
+   or automated run), options (a) and (b) do not apply and you perform the specialist work
+   yourself, end to end. This does **not** waive the process — you must still **plan first**:
+   run `team-planning` in its single-agent Fallback Mode and produce `plan.md` (with the inline
+   `erDiagram` and wireframes) BEFORE writing any feature code, then build against the plan.
+   Skipping planning because you cannot delegate — jumping straight to code, or writing the plan
+   (or the ERD) *after* the build as README/after-the-fact docs — is a process defect, not a
+   shortcut, however capable the model.
+
+   **Definition of done (headless) — build the WHOLE stack; do not abbreviate.** The most common
+   headless failure is a plan-complete but *implementation-incomplete* build: the agent plans every
+   layer, then — often citing "length" — ships only a scaffold and pushes the real work into a
+   README or a "Next Steps" list. Symptoms seen in real runs: a Power Pages portal delivered as just
+   a `README.md`; an IoC layer with an interface and an in-memory stub but no concrete backing
+   implementation; screens described in prose but never written. That is an INCOMPLETE build, not a
+   delivered one. So when you execute headless:
+   - **Build every layer you named in the plan.** Never leave a layer as just a README, a "Next
+     Steps" list, or a `// TODO: implement`. Response length is **not** a reason to stop — keep
+     going across turns until the stack is actually built.
+   - **Prefer a COMPLETE thin vertical slice over a broad, hollow scaffold.** One feature wired end
+     to end (schema → server-side rule → service interface *plus a real implementation* → a working
+     UI screen) beats every-layer-stubbed.
+   - **Decide the folder structure once, then write each file exactly once at its final path.**
+     Re-creating the same file at guessed or renamed paths wastes turns and leaves duplicates.
+
 2. **Human gates for immutable decisions.** Any decision that is costly or impossible
    to reverse MUST be confirmed by the user before you allow downstream work to proceed.
    See the **Human Approval Gates** section below.
@@ -222,12 +248,19 @@ When a user prompt arrives, first select the **Response Mode** (above), then cla
 
 **Route → `Developer`**
 
-1. Ensure a plan or clear spec exists (if not, run planning first)
+1. Ensure a plan exists. For anything **app-scale or greenfield** — building a new app, a new
+   solution, or a new data model — formal `team-planning` is a **hard prerequisite**: route
+   through the `team-planning` skill FIRST and get the consolidated plan (with the inline ERD
+   and wireframes) approved before delegating to the Developer. A bare user prompt is **not** a
+   substitute for a plan — do not shortcut straight to the Developer for a full build, however
+   capable the model. Only small, well-scoped changes to an existing codebase (a bug fix, a
+   single-function edit, a copy tweak) may skip formal planning and go straight to the Developer.
 2. Use `runSubagent` to delegate to the `Developer` agent with full context: plan, relevant skills, acceptance criteria. Wait for the agent's response before proceeding.
 3. Instruct Developer: test locally first → iterate until stable → deploy → smoke test deployed
 4. Instruct Developer: update all affected tests (unit, integration, browser, usability) alongside code changes
-5. Monitor via state files; the Developer iterates autonomously
-6. Verify completion against acceptance criteria
+5. Instruct Developer: when **extending an existing codebase**, match the prevailing conventions (naming, ID/prefix style, folder layout) and keep the connector-first / IoC data-access path — never add a direct network/auth call for a new entity
+6. Monitor via state files; the Developer iterates autonomously
+7. Verify completion against acceptance criteria
 
 ### Code Review Requests
 >

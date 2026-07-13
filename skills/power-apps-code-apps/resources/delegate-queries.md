@@ -683,6 +683,88 @@ bridge corrupts raw binary responses — bytes > 127 get mangled through UTF-8
 round-tripping (`U+FFFD` replacement character). The block API returns base64-encoded
 strings in JSON, which safely survive text encoding.
 
+### Pattern 5: OData POST Actions — File Block Upload
+
+The mirror image of Pattern 4: writing a user-selected file **into** a Dataverse File
+column (e.g. letting an applicant attach a résumé). Never PATCH the file bytes onto the
+column as a normal string property, and never stuff base64 into a text/`Memo` column —
+use the three-step block API so large files stream in 4 MB chunks that survive the
+bridge's text encoding.
+
+**Live code from `DataverseJobApplicationService` file upload:**
+
+```typescript
+import {
+  getODataClient,
+  getInstanceUrl,
+  getAuthToken,
+  sendODataRequest,
+  parseJsonResponse,
+} from "./odataClient";
+
+async function uploadFileViaBlockApi(
+  instanceUrl: string,
+  recordId: string,
+  file: File,
+): Promise<void> {
+  const client = await getODataClient();
+  const token = await getAuthToken(client);
+  const apiBase = `${instanceUrl}/api/data/v9.2`;
+
+  // Step 1: Initialize block upload — returns a continuation token.
+  const initBody = JSON.stringify({
+    Target: {
+      "@odata.type": "Microsoft.Dynamics.CRM.js_jobapplication",
+      js_jobapplicationid: recordId,
+    },
+    FileAttributeName: "js_resume",
+    FileName: file.name,
+  });
+  const initResult = await sendODataRequest(
+    client, token, apiBase, `${apiBase}/InitializeFileBlocksUpload`, "POST", initBody,
+  );
+  const fileContinuationToken = parseJsonResponse(initResult).FileContinuationToken as string;
+  if (!fileContinuationToken) {
+    throw new Error("InitializeFileBlocksUpload returned no continuation token");
+  }
+
+  // Step 2: Upload each 4 MB block as base64, remembering its block id.
+  const BLOCK_SIZE = 4 * 1024 * 1024;
+  const bytes = new Uint8Array(await file.arrayBuffer());
+  const blockIds: string[] = [];
+  for (let offset = 0, i = 0; offset < bytes.length; offset += BLOCK_SIZE, i += 1) {
+    const chunk = bytes.subarray(offset, Math.min(offset + BLOCK_SIZE, bytes.length));
+    let binary = "";
+    for (let j = 0; j < chunk.length; j++) binary += String.fromCharCode(chunk[j]);
+    // Block ids must be equal-length, base64, and unique per block.
+    const blockId = btoa(String(i).padStart(16, "0"));
+    blockIds.push(blockId);
+    const uploadBody = JSON.stringify({
+      BlockId: blockId,
+      BlockData: btoa(binary),
+      FileContinuationToken: fileContinuationToken,
+    });
+    await sendODataRequest(client, token, apiBase, `${apiBase}/UploadBlock`, "POST", uploadBody);
+  }
+
+  // Step 3: Commit the ordered block list to finalize the file.
+  const commitBody = JSON.stringify({
+    FileName: file.name,
+    MimeType: file.type || "application/octet-stream",
+    BlockList: blockIds,
+    FileContinuationToken: fileContinuationToken,
+  });
+  await sendODataRequest(
+    client, token, apiBase, `${apiBase}/CommitFileBlocksUpload`, "POST", commitBody,
+  );
+}
+```
+
+For files under 16 MB you may also PATCH the column directly with a
+`Content-Type: application/octet-stream` body and an `x-ms-file-name` header, but the
+block API is the safe default from a code app because it survives the MessageChannel
+bridge and handles files of any size with one code path.
+
 ---
 
 ## Gotchas and Critical Details

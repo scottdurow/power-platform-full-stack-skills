@@ -37,6 +37,18 @@ These are non-negotiable. Enforce them on every engagement.
 
 ## Workflow
 
+> **Provisioning is Infrastructure-as-Code.** Every environment, environment
+> setting, connection, MCP client, and Power Pages site this skill stands up is a
+> *resource* with inline desired-state *params*, an idempotent *apply*, a
+> mandatory *verify*, and recorded *state* — the same mental model as Terraform or
+> Bicep. The shared convention (a single `provision.manifest.yaml` with inline
+> params + `provision.state.yaml`; dependencies implied by resource **order**; a
+> five-value status vocabulary; and the `🔒 OUT-OF-BAND STEP` semantics for the
+> rare step that has no scripted or API path) lives in
+> [`resources/provisioning-standard.md`](resources/provisioning-standard.md). Follow
+> it whenever a skill provisions something, so the whole stack maps cleanly to IaC
+> (plan / apply / verify / deprovision) and gets deterministic test coverage.
+
 > **Standing up a brand-new project?** Follow the day-0 runbook in [`resources/new-dev-environment-setup.md`](resources/new-dev-environment-setup.md) — it covers creating the dev environment (Developer vs Sandbox, region, Dataverse, security group, the irreversible Dynamics 365 apps choice), turning on the environment feature settings (Dataverse Search, the Dataverse MCP server + clients), and connecting a PAC CLI profile. The **publisher/prefix and solution are defined later, in the planning phase** — not during environment setup.
 
 ### Step 1 — Assess Current State

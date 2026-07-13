@@ -4,6 +4,8 @@ A sequential runbook for standing up a fresh **development** environment and con
 
 > **Scope:** this is *environment* setup only. The custom **publisher/prefix**, the **solution**, the **preferred solution**, and naming/data-model conventions are **not** set here — they're defined later in the planning phase (see [§5](#5-handed-off-to-the-planning-phase)). This runbook applies the [ALM Golden Rules](../SKILL.md#the-alm-golden-rules); admin-portal feature toggles are detailed in [`../../dataverse-prerequisites/resources/admin-portal-settings.md`](../../dataverse-prerequisites/resources/admin-portal-settings.md); PAC CLI auth is in [`../../dataverse-prerequisites/SKILL.md`](../../dataverse-prerequisites/SKILL.md).
 
+> **This runbook covers the `environment` and `environment-setting` resources** of the [Provisioning Standard](provisioning-standard.md). Declare the environment as a resource with inline params in `provision.manifest.yaml`, apply it idempotently, and record the resulting environment id + URL into `provision.state.yaml`. Enabling code apps ([§2](#2-turn-on-the-environment-settings-you-need)) is a **scripted `apply`** through the Power Platform API (see [`../../power-platform-api/SKILL.md`](../../power-platform-api/SKILL.md)); the steps that genuinely have **no** scripted or API path — the MCP master/preview governance switches — are `🔒 OUT-OF-BAND STEP`s: each carries a `why` and a mandatory `verify`, never left silent.
+
 ---
 
 ## 0. Choose the environment type
@@ -39,6 +41,36 @@ pac admin create --name "Contoso CRM - Dev" --type Developer `
 
 `--type` is one of `Developer | Sandbox | Production | Trial | Teams | SubscriptionBasedTrial`. `--domain` sets the org URL slug (`https://contosocrmdev.crm.dynamics.com`). Add `--async` for long provisioning.
 
+### The desired-state resource (inline in the manifest)
+
+Declare the environment as a resource in `provision.manifest.yaml` (the
+[Provisioning Standard](provisioning-standard.md) `environment` resource) with its
+params **inline**, so the create step is repeatable, not a one-off
+command line. Secrets never live here — auth is ambient (`pac`/`az` login).
+
+```yaml
+schema: provision-manifest/v1
+name: contoso-crm
+resources:
+  - id: env
+    type: environment
+    params:
+      displayName: Contoso CRM - Dev
+      type: Developer
+      region: unitedstates
+      currency: USD
+      language: 1033
+      domain: contosocrmdev
+      provisionDataverse: true
+      enableDynamics365Apps: false
+    verify:
+      probe: pac org who resolves against the created environment url
+```
+
+Apply queries before it acts (idempotent), then records
+`environmentId` and `environmentUrl` as the `env` resource's outputs in
+`provision.state.yaml` for everything downstream to consume.
+
 ### Option C — Developer Plan self-serve
 
 [make.powerapps.com](https://make.powerapps.com) → environment picker → **Try it now**, or sign up at <https://aka.ms/PowerAppsDevPlan>. This auto-creates a **Developer** environment (up to 3 per maker). Admins can block this via [Control environment creation](https://learn.microsoft.com/power-platform/admin/control-environment-creation#developer-environments).
@@ -51,6 +83,7 @@ Set these programmatically right after provisioning:
 
 - **Managed Environment** (recommended for team/pipeline dev; required for Pipelines + Solution Checker enforcement): `pac admin set-governance-config`.
 - **Dataverse search** (required for relevance search and any M365 Copilot grounding): `pac env update-settings --name isexternalsearchindexenabled --value true`.
+- **Enable Code Apps** — *only if the project ships a Power Apps code app.* This is **not** a Dataverse org setting, so `pac env update-settings`/`pac admin create` can't do it — but it **is** scriptable via the Power Platform API as the `powerApps_AllowCodeApps` environment management setting. Enable it with the shared [`power-platform-api`](../../power-platform-api/SKILL.md) skill (`Set-EnvironmentManagementSetting.ps1 -Settings @{ powerApps_AllowCodeApps = $true }`) — a delegated `EnvironmentManagement.Settings.ReadWrite` token acquired via a one-time app registration; for fleets use environment group rule #22. Skip enablement and `pac code push` fails with HTTP 403 *"The environment does not allow this operation for this Code app."* **Verify (mandatory):** `pac code list` succeeds against the environment with no 403. Full recipe: [`../../power-apps-code-apps/resources/overview.md`](../../power-apps-code-apps/resources/overview.md).
 - **Get updates early** (recommended for dev): put the environment on the **Monthly** release channel (org column `releasechannel`) so it previews features first — or create it as *Get new features early* (early release cycle, at creation time).
 - **Microsoft 365 Copilot in apps** — the tenant + search + app chain; identifiers and set-methods in [`admin-portal-settings.md`](../../dataverse-prerequisites/resources/admin-portal-settings.md) §B/§E.
 - **AI app features** (M365 Copilot *Always*, form fill, AI charts) are settings-framework values — see [`admin-portal-settings.md`](../../dataverse-prerequisites/resources/admin-portal-settings.md) §E Goal 3.

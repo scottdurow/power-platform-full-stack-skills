@@ -28,7 +28,7 @@ These rules apply at ALL phases. Violating any of them causes hard-to-debug fail
 
 6. **No mobile support.** Code Apps do not run on Power Apps mobile or Power Apps for Windows.
 
-7. **Environment admin must enable Code Apps.** Deployment fails with "does not allow this operation for this Code app" until an environment admin enables Code App operations. This is NOT enabled by default. Resolve this with the environment admin before proceeding.
+7. **Code Apps must be enabled per environment — do it via the Power Platform API.** Deployment fails with "does not allow this operation for this Code app" until the `powerApps_AllowCodeApps` environment management setting is on. It is NOT enabled by default. Enable it programmatically (no manual admin-center click) using the shared `power-platform-api` skill (`../power-platform-api/SKILL.md`) — this is the `environment-setting` provisioning resource. See `resources/overview.md` → *Administrator Configuration*.
 
 8. **Code Apps are standalone — not Custom Pages.** They cannot be opened via `Xrm.Navigation.navigateTo` or loaded into the MDA side pane. However, they **can** be embedded in an MDA form iframe if Content Security Policy is configured (see `resources/deploy-mda-integration.md`). They can also be opened in a new window from MDA using `Xrm.Navigation.openUrl()`. For deep linking (passing record IDs etc.), use query string parameters — see `resources/deep-links-mda.md`. Append `hideNavBar=true` to the player URL to hide the Power Apps header.
 
@@ -54,14 +54,23 @@ These rules apply at ALL phases. Violating any of them causes hard-to-debug fail
 
 19. **Check PAC CLI version early.** Run `pac --version` during Phase 3 preflight. Code Apps require PAC CLI **1.51.1+**. If the version is older, the user must update before proceeding.
 
+20. **Extending an existing app? The same rules still apply — and match what's already there.** When you add a new entity, service, or feature to an app that already exists, you are NOT on a blank slate:
+    - **Connector-first still holds.** Wire the new service through the same generated-service / `getContext()` connector path the existing services use. Do **not** introduce a direct `fetch`/`axios`/`XMLHttpRequest`/MSAL/network/auth call to reach the new data — even "just for the new table". If the existing app talks to Dataverse via generated services, the new service does too.
+    - **Mirror the existing IoC layering.** Add a service **interface** + an **in-memory** implementation + a **real** implementation for the new entity, exactly like the entities already in the app. Register it in the same service registry. Don't bypass the pattern because it's "only one more table".
+    - **Wire the new screens into the EXISTING navigation.** Registering the service is only half the job — the feature must be *reachable*. Add the new screen(s) to the app's existing navigation (the same `AppShell` / menu / tab list / router the other features already use) so the new journey can actually be opened. Reuse that existing shell; do **not** stand up a parallel navigation or a second app. A feature the user cannot navigate to is an incomplete change, not a maintenance win.
+    - **Match existing naming and ID conventions.** Before writing code, read a sibling service/component and copy its conventions: file names, folder layout, ID/prefix style (e.g. if existing seed IDs are `te-1`, `te-2`, the new ones are `lr-1`, `lr-2` — not `lr1`), query-key naming, and DTO shape. Inconsistent conventions are a defect, not a style preference.
+    - **Inventory first.** Confirm the existing tables, publisher prefix, solution, and connections before creating anything new (see Rule 13).
+
+21. **Deliver every layer — do not defer implementation.** A build is complete only when it actually runs, not when it is scaffolded. Ship, in the workspace: the schema, the IoC service **interface**, an **in-memory** implementation, **AND at least a real backing implementation** wired through the connector / generated services (the connector-first path — see Rule 4), plus the actual Fluent screens for each journey. Do **not** stop at interfaces + an in-memory stub, and do **not** push the real service or the screens into a `README` or a "Next Steps" list because the response is getting long — continue across turns until it is built. If you must sequence the work, finish one COMPLETE vertical slice (schema → service interface + in-memory + real impl → a working screen) before starting the next, rather than leaving every layer half-done.
+
 ---
 
 ## Safety Guardrails
 
 ### MUST (required before acting)
 
-- **Confirm before any deployment**: Before running `pac code push`, confirm with the user: _"Ready to deploy to [environment name]? This will update the live app."_ Wait for explicit confirmation. Exception: the baseline deploy during initial scaffold is pre-approved.
-- **Confirm before any global install**: Before running `npm install -g ...` or `winget install ...`, ask: _"This will install [tool] globally on your machine. OK to proceed?"_
+- **Confirm before any deployment**: Before running `pac code push`, confirm with the user: *"Ready to deploy to [environment name]? This will update the live app."* Wait for explicit confirmation. Exception: the baseline deploy during initial scaffold is pre-approved.
+- **Confirm before any global install**: Before running `npm install -g ...` or `winget install ...`, ask: *"This will install [tool] globally on your machine. OK to proceed?"*
 - **Confirm before writing outside project root**: Before writing, editing, or deleting any file outside the current project directory, ask for confirmation.
 
 ### MUST NOT

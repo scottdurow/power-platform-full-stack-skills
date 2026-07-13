@@ -699,6 +699,30 @@ After completing each step, run `npm run build` (or `npx tsc --noEmit`) to verif
 
 ---
 
+## Extending an Existing App (Maintenance)
+
+Most real work is **adding an entity to an app that already exists**, not greenfield. The IoC
+pattern is not just for the first build — it governs maintenance too. When you add a new entity
+or feature to an existing app:
+
+1. **Follow the app's existing data-access path — don't shortcut it.** If the app reaches its
+   backend through generated connector services (Code Apps) or the platform Web API (Power Pages),
+   the new entity does the **same**. Never introduce a direct `fetch`/`axios`/`XMLHttpRequest`,
+   MSAL, or hand-rolled auth/network call to wire up "just the new table" — that breaks the
+   connector-first contract and will fail in the Power Platform sandbox.
+2. **Add the full slice, mirroring the siblings.** New entity ⇒ new **interface** + **in-memory**
+   implementation + **real** implementation + **registry** entry, matching the structure of the
+   entities already in the app. Do not collapse the layers because it's "only one more table".
+3. **Match the existing conventions before writing a line.** Open a sibling service/model/component
+   and copy its conventions: folder layout, file naming, domain/DTO shape, query-key factory
+   naming, and **ID/prefix style** for seed and test data. If existing time entries seed as
+   `te-1`, `te-2`, the new leave requests seed as `lr-1`, `lr-2` — not `lr1`. Convention drift
+   (a different prefix or casing than the rest of the codebase) is a defect, not a preference.
+4. **Reuse, don't reinvent, immutables.** Reuse the existing solution, publisher prefix, and
+   connections; don't create new ones for an entity being added to an existing app.
+
+---
+
 ## NON-NEGOTIABLE: Detail Screen Data Loading
 
 Detail screens (record forms) MUST distinguish between loading, error, and not-found states.

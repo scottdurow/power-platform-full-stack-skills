@@ -1,0 +1,62 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://power-platform-full-stack-skills/schemas/provision-state.schema.json",
+  "title": "Provisioning state (provision.state.yaml)",
+  "description": "Recorded outputs captured as each resource is provisioned. The single source of truth for deprovision (teardown), which walks it in reverse. Authored in YAML. Environment identity is NOT a special top-level block — it is just the outputs of the environment resource (e.g. resources.env.outputs.environmentUrl). See resources/provisioning-standard.md §4.3.",
+  "type": "object",
+  "required": ["schema", "resources"],
+  "additionalProperties": true,
+  "properties": {
+    "schema": {
+      "const": "provision-state/v1"
+    },
+    "name": {
+      "type": "string",
+      "description": "Name of the provisioning unit (mirrors the manifest name)."
+    },
+    "updatedAtUtc": {
+      "type": "string",
+      "description": "ISO-8601 UTC timestamp of the last write."
+    },
+    "resources": {
+      "type": "object",
+      "description": "Map of manifest resource id -> its provisioning result. Rewritten after EACH resource is applied.",
+      "additionalProperties": {
+        "type": "object",
+        "required": ["status"],
+        "additionalProperties": true,
+        "properties": {
+          "type": {
+            "type": "string",
+            "enum": [
+              "environment",
+              "environment-setting",
+              "mcp-client",
+              "connection",
+              "powerpages-site"
+            ]
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "Succeeded",
+              "AlreadyProvisioned",
+              "ManualStepRequired",
+              "IncompleteProvisioning",
+              "Failed"
+            ]
+          },
+          "outputs": {
+            "type": "object",
+            "description": "Identities/URLs to reuse downstream and for teardown. Never secrets."
+          },
+          "manualSteps": {
+            "type": "array",
+            "description": "Out-of-band (manual) steps this resource required — each an out-of-band-step descriptor (see out-of-band-step.schema.json). Present when status is ManualStepRequired.",
+            "items": { "type": "object" }
+          }
+        }
+      }
+    }
+  }
+}

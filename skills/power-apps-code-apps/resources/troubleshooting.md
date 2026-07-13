@@ -75,7 +75,7 @@ Apply these rules whenever a `pac` or `npm` command exits non-zero. Do NOT retry
 | Condition | Action |
 |---|---|
 | Non-zero exit / error output | Report the exact error. **STOP.** |
-| "does not allow this operation" | Environment admin must enable Code Apps. **STOP.** |
+| "does not allow this operation" | Enable `powerApps_AllowCodeApps` via the Power Platform API (`../power-platform-api/SKILL.md`), then retry. **STOP** until enabled. |
 | Auth/401 error | Run `pac auth list` to check, then `pac auth create --deviceCode` if needed and retry once. |
 | Network timeout | Ask the user to verify network connectivity and retry once. |
 | `npx power-apps push` picks wrong tenant token | Switch to `pac code push` (PAC CLI 2.4+) which uses PAC CLI auth profiles. |
@@ -110,15 +110,14 @@ pac code run --port 8082 --appUrl http://localhost:5174
 
 ### `pac code run` Fails with "does not allow this operation"
 
-**Cause:** Environment admin has not enabled Code App operations.
+**Cause:** The `powerApps_AllowCodeApps` environment setting is not enabled.
 
-**Fix:** Ask an environment admin to enable Code Apps:
+**Fix:** Enable it programmatically (no manual admin-center click) — see
+`resources/overview.md` → *Administrator Configuration*, which owns the
+[`power-platform-api`](../power-platform-api/SKILL.md) one-liner, the one-time
+app-registration prerequisite, and the fallbacks.
 
-1. Power Platform admin center → Manage → Environments → [Environment]
-2. Settings → Product → Features
-3. Toggle "Enable code apps" → Save
-
-**Workaround:** Develop against in-memory data only (Phase 4) until the admin enables it.
+**Workaround:** Develop against in-memory data only (Phase 4) until it is enabled.
 
 ### Browser Blocks Local Network Access (Chrome/Edge Dec 2025+)
 
@@ -283,7 +282,7 @@ power-apps push
 
 **Symptom:** "does not allow this operation for this Code app"
 
-**Fix:** Environment admin must enable Code Apps (see "Local Development Issues" above). This must be resolved before deployment can proceed.
+**Fix:** Enable `powerApps_AllowCodeApps` via the Power Platform API (see "Local Development Issues" above, or `../power-platform-api/SKILL.md`). This must be resolved before deployment can proceed.
 
 ### Upload Size Limit Exceeded
 

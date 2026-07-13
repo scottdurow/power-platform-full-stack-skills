@@ -21,6 +21,11 @@ Provision a new Power Pages website in a Power Platform environment via the Powe
 - **Confirm before mutating** — Always present the full activation parameters to the user and get explicit approval before POSTing to the websites API. **🔒 MANDATORY CONSENT** — site activation creates Azure AD apps, DNS records, and Azure resources that cannot be easily undone.
 - **Query the API first** — When diagnosing provisioning failures, always query the Power Platform REST API (`GET /websites`) before trying permission checklists or other troubleshooting. The API response contains the actual error state.
 - **`pac pages list` does NOT show provisioning status** — It only shows website records from Dataverse. Use the Power Platform REST API to check actual provisioning status (`status` field: `OperationComplete`, `StateDeployingApplication`, `StateErrorConfiguration`, etc.).
+- **`templateName` is MANDATORY — always `DefaultPortalTemplate`.** The websites API POST body **must** include `templateName: "DefaultPortalTemplate"`. NEVER omit it — the API rejects the request with error `A018` / *"Parameter cannot be null or empty: TemplateName"*. NEVER guess other names such as `BlankPortalTemplate` or `StarterLayoutTemplate` — they return `A008` / *"Template not available"*. The vetted `scripts/activate-site.js` already sets this correctly, so **prefer running the script over hand-rolling the API call.**
+- **NEVER pre-create the website record and then activate against it.** Do **not** manually insert an `mspp_website` / `powerpagesite` row in Dataverse and pass its id as `websiteRecordId`. Only reuse a `websiteRecordId` for a site the **platform itself** created in a previous activation. Activating against a hand-created record yields a **half-provisioned "zombie" site**: the management plane reports success but the Dataverse content tree (site language + pages) is never populated. When in doubt, pass `$null` and let the API create the record.
+- **`OperationComplete` is NOT proof of a healthy site — verify content (Phase 4.4).** The management plane can report `OperationComplete` while the Dataverse content is empty. A real site has **≥ 1 `powerpagesitelanguage`** row and dozens+ of `powerpagecomponents`. A site with **0 languages** is a zombie that **crashes the maker/admin "list active sites" view** with a system error. Always verify a site language exists after activation — 0 languages means delete and re-activate.
+
+> **This implements the `powerpages-site` resource** of the [Provisioning Standard](../../powerplatform-alm/resources/provisioning-standard.md). Its desired state is a `powerpages-site` resource declared inline in `provision.manifest.yaml` (`params`: `siteName`, `subdomain`, `templateName: DefaultPortalTemplate`, and `verify.minSiteLanguages: 1`); `scripts/activate-site.js` is the idempotent **apply** whose `status` field already speaks the standard's vocabulary (`Succeeded` / `IncompleteProvisioning` / `Failed`). The two rules above — never pin a hand-made `websiteRecordId`, and verify **≥ 1 site language** before claiming success — are the standard's two Power Pages anti-"zombie" invariants.
 
 **Initial request:** $ARGUMENTS
 
@@ -171,6 +176,8 @@ Look up the website record ID. Try the Power Platform REST API first, then fall 
 
 **Option A (Preferred): Power Platform REST API*** — Already queried in Phase 1.4. If a website record was found matching the site name, use its `id` as the `websiteRecordId`.
 
+> **⚠️ Only reuse a `websiteRecordId` the platform itself created.** Reusing the record from a previous *activation* of this same site is correct. NEVER pass the id of a website record that was inserted **manually** in Dataverse — activating against a hand-created record produces a half-provisioned "zombie" site (0 languages) that crashes the admin "list active sites" view. If you are unsure how the record came to exist, treat it as unsafe and use `$null`.
+
 **Option B (Fallback): PAC CLI**
 
 ```powershell
@@ -179,7 +186,7 @@ pac pages list
 
 Parse the output to find the website record that matches the site name. Extract the `Website Record ID` (GUID).
 
-If neither method returns a result, set `websiteRecordId` to `$null` — the API will create a new website record.
+If neither method returns a result — or if the only record you found was created manually rather than by a prior activation — set `websiteRecordId` to `$null`. The API will create a fresh website record and populate its content correctly. **Creating a new record is always safer than binding to a suspect one.**
 
 ### Output
 
@@ -219,7 +226,28 @@ Present all activation parameters to the user using `vscode/askQuestions`:
 
 #### 4.1 POST Activation Request
 
-Build and execute the activation POST using inline PowerShell:
+**Preferred — run the vetted `activate-site.js` script.** It performs the POST **and** the polling loop (Phase 4.2) in a single step: it sets the mandatory `templateName`, resolves the cloud-aware API base URL, polls the `Operation-Location` URL, and refreshes the Azure CLI token during long provisioning cycles. Hand-rolling the API call is the single most common cause of provisioning failures (missing or wrong `templateName`) — use the script unless it is unavailable.
+
+```powershell
+node scripts/activate-site.js `
+  --siteName "<SITE_NAME>" `
+  --subdomain "<SUBDOMAIN>" `
+  --organizationId "<ORGANIZATION_ID>" `
+  --environmentId "<ENVIRONMENT_ID>" `
+  --cloud "<CLOUD>" `
+  --websiteRecordId "<WEBSITE_RECORD_ID>"   # omit this line to create a new website record
+```
+
+The script prints a JSON result to stdout:
+
+| Result | Meaning / Next step |
+|---|---|
+| `{ "status": "Succeeded", "siteUrl": "https://..." }` | Provisioning complete — **skip Phase 4.2** and go to Phase 5. |
+| `{ "status": "Failed", "errorCode": "...", "error": "..." }` | Rejected — see the error table at the end of Phase 4. |
+| `{ "status": "Running", ... }` | Still provisioning after 5 minutes — poll manually (Phase 4.2) or check the admin center. |
+| `{ "status": "IncompleteProvisioning", ... }` | Management plane finished but the site has **0 languages** (a "zombie"). Do NOT treat as success — delete the site and re-activate with **no** `websiteRecordId` (see Phase 4.4). |
+
+**Manual fallback (only if the script cannot be run).** Build and execute the activation POST using inline PowerShell — the `$body` **must** include `templateName = "DefaultPortalTemplate"`:
 
 ```powershell
 $envId = "<ENVIRONMENT_ID>"
@@ -257,10 +285,11 @@ $headers = @{
   Accept = "application/json"
 }
 
-# Build request body
+# Build request body — templateName is MANDATORY (see Core Principles)
 $body = @{
   name = $siteName
   subdomain = $subdomain
+  templateName = "DefaultPortalTemplate"
   dataverseOrganizationId = $orgId
   selectedBaseLanguage = 1033
   siteVisibility = "public"
@@ -335,6 +364,9 @@ if ($attempt -ge $maxAttempts) {
 
 | Error scenario | Action |
 |---|---|
+| `400` + `A018` / *"Parameter cannot be null or empty: TemplateName"* | The POST body is missing `templateName`. Add `templateName = "DefaultPortalTemplate"` (or use `scripts/activate-site.js`, which sets it). |
+| `400` + `A008` / *"Template not available"* | A wrong template name was used (e.g., `BlankPortalTemplate`, `StarterLayoutTemplate`). The only supported value is `DefaultPortalTemplate`. |
+| Maker/admin **"list active sites"** shows a *system error*; the site has **0 `powerpagesitelanguage`** rows | Half-provisioned **"zombie"** site — management plane `OperationComplete` but Dataverse content empty. Usually caused by activating against a **manually pre-created** website record. Delete it (Phase 4.3 DELETE **plus** the Dataverse `powerpagesite` row + its `powerpagecomponents`), then re-activate with `websiteRecordId = $null`. |
 | `400` + SubdomainConflict | Subdomain already taken. Loop back to Phase 2.2 for a new subdomain. |
 | `401` | Token expired. Run `az login` and retry. |
 | `403` | Insufficient permissions. User needs "Power Pages site creator" or "System Administrator" role. |
@@ -362,6 +394,8 @@ If provisioning fails with `StateErrorConfiguration` or `OperationFailed`:
    Write-Host "Deleted failed provisioning record: $websiteId"
    ```
 
+   > **Note — the management DELETE does NOT cascade to Dataverse.** It removes the management-plane record only. If a `powerpagesite` / `mspp_website` row remains (check `GET {orgUrl}/api/data/v9.2/powerpagesites`), delete it too — first its `powerpagecomponents` (`_powerpagesiteid_value eq <recordId>`), then the `powerpagesites(<recordId>)` row — otherwise the leftover, content-less record resurfaces as a zombie.
+
 2. **Wait 30 seconds** for cleanup to propagate:
 
    ```powershell
@@ -387,6 +421,25 @@ If provisioning fails with `StateErrorConfiguration` or `OperationFailed`:
 
 > **Do NOT attempt to "retry" a failed provisioning record in-place.** `StateErrorConfiguration` records cannot transition back to a healthy state. The record must be deleted first.
 
+#### 4.4 Verify the Site Actually Provisioned (anti-"zombie" check)
+
+> **MANDATORY.** `OperationComplete` only confirms the management plane finished. You MUST confirm the Dataverse content populated, or you can ship a **"zombie" site** that crashes the maker/admin **"list active sites"** view with a system error.
+
+`scripts/activate-site.js` performs this check automatically and returns `status: "IncompleteProvisioning"` when it fails — if you used the script and got `Succeeded`, this is already done. If you activated **manually**, verify it yourself: the site must have **≥ 1 site language**.
+
+```powershell
+$orgUrl = (pac env who | Select-String 'Environment URL:\s*(https://\S+)').Matches.Groups[1].Value.TrimEnd('/')
+$dvToken = (az account get-access-token --resource "$orgUrl/" --query accessToken -o tsv)
+$dvHeaders = @{ Authorization = "Bearer $dvToken"; Accept = "application/json"; "OData-Version" = "4.0" }
+$recId = "<WEBSITE_RECORD_ID>"  # the site's Dataverse powerpagesiteid / mspp_websiteid
+$langs = Invoke-RestMethod -Headers $dvHeaders `
+  -Uri "$orgUrl/api/data/v9.2/powerpagesitelanguages?`$filter=_powerpagesiteid_value eq $recId&`$count=true&`$top=1"
+Write-Host "Site languages: $($langs.'@odata.count')"
+```
+
+- **≥ 1 language** → healthy. Proceed to Phase 5.
+- **0 languages** → **zombie site.** Do NOT report success. Delete it (the management record via the Phase 4.3 DELETE **and** the Dataverse `powerpagesite` row + its `powerpagecomponents` — the management DELETE does **not** cascade to Dataverse), then re-activate from scratch with `websiteRecordId = $null`.
+
 ### Output
 
 - Provisioning status resolved (Succeeded with `siteUrl`, Failed with error details and retry strategy, or Running with timeout advisory and Operation-Location URL)
@@ -400,6 +453,8 @@ If provisioning fails with `StateErrorConfiguration` or `OperationFailed`:
 ### Actions
 
 #### 5.1 Show Results
+
+> Only present success **after Phase 4.4 confirms ≥ 1 site language.** If the site has 0 languages it is a zombie — do not report success; delete it and re-activate.
 
 Present the activation summary:
 

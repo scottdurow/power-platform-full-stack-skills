@@ -63,6 +63,17 @@ This decision is architectural — it affects security, reliability, and reusabi
 | UI-specific transformations | Formatting, sorting, grouping for display |
 | User-scoped operations | The user has direct security roles for the records |
 
+> **Do not mistake a privileged mutation for "simple CRUD."** Submitting an application,
+> changing a record's status (submit → withdraw → approve/reject), acting on behalf of another
+> user, or writing to a table the caller should not own directly are **privileged operations**
+> even though each touches a single record. On an external/portal surface these must NOT be
+> exposed as client Web API Create/Update/Delete or granted via anonymous/Global table
+> permissions — that is a security vulnerability (anyone can call the API directly and forge or
+> tamper with records). Route them through a Custom API / Server Logic gate that authenticates
+> the caller, enforces **ownership** (you may only act on your own records), and validates the
+> **state transition** server-side. "Client-side is sufficient" applies only to genuinely
+> unprivileged, owner-scoped reads and writes the platform's own security already protects.
+
 ### Architecture Pattern
 
 ```

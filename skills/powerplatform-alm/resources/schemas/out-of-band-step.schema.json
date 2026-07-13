@@ -1,0 +1,54 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://power-platform-full-stack-skills/schemas/out-of-band-step.schema.json",
+  "title": "Out-of-band (manual) provisioning step",
+  "description": "A manual step used ONLY when no script or API path exists with stock credentials — the last resort in the preference order (script -> API -> out-of-band). Marked in prose with 🔒 OUT-OF-BAND STEP. See resources/provisioning-standard.md §6.",
+  "type": "object",
+  "required": ["id", "type", "surface", "why", "steps", "verify"],
+  "additionalProperties": true,
+  "properties": {
+    "id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "type": {
+      "type": "string",
+      "enum": [
+        "environment",
+        "environment-setting",
+        "mcp-client",
+        "connection",
+        "powerpages-site"
+      ]
+    },
+    "surface": {
+      "type": "string",
+      "enum": ["ppac", "make.powerapps", "make.powerpages", "entra", "m365-admin"],
+      "description": "Where the human acts, spelled as the host it maps to (ppac = admin.powerplatform.microsoft.com; make.powerapps = make.powerapps.com; make.powerpages = make.powerpages.microsoft.com; entra = entra.microsoft.com; m365-admin = admin.microsoft.com)."
+    },
+    "why": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Why it cannot be scripted or API'd — justifies the last resort and prompts periodic re-checks."
+    },
+    "steps": {
+      "type": "array",
+      "minItems": 1,
+      "items": { "type": "string" },
+      "description": "Ordered, click-level instructions."
+    },
+    "browserAutomation": {
+      "type": ["string", "boolean"],
+      "description": "Optional skill that can drive this step in a headless run, or false when none applies."
+    },
+    "verify": {
+      "type": "string",
+      "minLength": 1,
+      "description": "How to confirm the step was done — REQUIRED on every out-of-band step."
+    },
+    "blocking": {
+      "type": "boolean",
+      "description": "true if provisioning cannot continue until this is done (recorded as ManualStepRequired so provisioning stops until a human completes it)."
+    }
+  }
+}

@@ -160,7 +160,7 @@ Follow the canonical project structure from `resources/project-structure.md`.
 - [ ] npm installed — `npm --version`
 - [ ] Power Platform CLI installed — `pac`
 - [ ] PAC CLI version check — `pac --version` (must be 1.51.1 or later for `pac code add-data-source`)
-- [ ] Environment admin has enabled Code Apps
+- [ ] Code Apps enabled on the environment — `powerApps_AllowCodeApps` set via the [`power-platform-api`](../../power-platform-api/SKILL.md) skill (scripted `apply`, not a manual toggle; see `overview.md` → *Administrator Configuration*)
 
 ### Information to Gather
 
@@ -218,7 +218,7 @@ Follow the canonical project structure from `resources/project-structure.md`.
    pac code init --displayname "<App Display Name>"
    ```
 
-   This creates `power.config.json`. If `pac code init` fails with "does not allow this operation", the environment admin must enable Code Apps — see `resources/troubleshooting.md`.
+   This creates `power.config.json`. If `pac code init` fails with "does not allow this operation", enable `powerApps_AllowCodeApps` via the Power Platform API — see `resources/troubleshooting.md` and `../power-platform-api/SKILL.md`.
 
 3. **Configure Vite** — the `vite.config.ts` must include the Power Apps plugin AND relative base path:
 
@@ -466,7 +466,7 @@ Read `resources/dataverse-crud-patterns.md` for complete patterns.
 
 - [ ] Phase 5 complete — all entities on real data, CRUD verified
 - [ ] `pac auth` connected to target environment — `pac auth who`
-- [ ] Environment admin has enabled Code Apps
+- [ ] Code Apps enabled on the environment — `powerApps_AllowCodeApps` set via the [`power-platform-api`](../../power-platform-api/SKILL.md) skill (scripted `apply`, not a manual toggle)
 - [ ] Solution name decided
 - [ ] `base: './'` set in `vite.config.ts`
 

@@ -337,23 +337,56 @@ Custom APIs can also be created via:
 - **Power Apps Maker Portal** — Navigate to Tables > Custom API in the default solution.
   Create records directly in the Custom API, Request Parameter, and Response Property tables.
 - **Plugin Registration Tool (PRT)** — Visual Studio-based GUI tool that can create Custom API
-  definitions alongside plugin registration. However, prefer `pac plugin push` for
-  assembly registration (see Registration and Deployment section below).
+  definitions alongside plugin registration. `pac plugin push` works for *updating* an
+  already-registered assembly, but for **initial** registration in agent/CI contexts prefer the
+  Web API direct-registration path (see Registration and Deployment section below).
 
 ## Plugin Project Setup
 
 ### Scaffold with PAC CLI
 
 ```bash
-# Initialize plugin project (targets .NET Framework 4.6.2)
-pac plugin init --namespace Contoso.Plugins
+# Initialize plugin project (targets .NET Framework 4.6.2).
+# There is NO --namespace flag: the project name and root namespace are taken from
+# the DIRECTORY name. Signing is ON by default (see "Strong-Name Signing" below).
+mkdir Contoso.Plugins && cd Contoso.Plugins
+pac plugin init
 
-# Project structure:
-# ├── Contoso.Plugins.csproj
-# ├── PluginBase.cs          (generated base class)
-# ├── Plugin1.cs             (template — rename/replace)
-# └── nuget.config
+# Generated project structure:
+# ├── Contoso.Plugins.csproj   (SignAssembly + AssemblyOriginatorKeyFile already wired)
+# ├── Contoso.Plugins.snk      (strong-name key — generated for you; keep it, see below)
+# ├── PluginBase.cs            (generated base class)
+# ├── Plugin1.cs               (template — rename/replace)
+# ├── .gitignore               (scaffold's own ignore list; leaves the .snk tracked)
+# └── .vscode/tasks.json       (dotnet build/watch tasks)
 ```
+
+### Strong-Name Signing (automatic — do not hand-roll a key)
+
+Dataverse sandbox isolation **rejects unsigned assemblies** — registration fails with
+`0x8004416c` *"Public assembly must have public key token."* **`pac plugin init` already handles
+this:** it generates a `.snk`, signs the assembly by default (`--skip-signing` defaults to
+`false`), and wires the key into the generated `.csproj` — no extra step required:
+
+```xml
+<PropertyGroup>
+  <SignAssembly>true</SignAssembly>
+  <AssemblyOriginatorKeyFile>Contoso.Plugins.snk</AssemblyOriginatorKeyFile>
+</PropertyGroup>
+```
+
+- **Never run `sn -k` to create a key, and never pass `--skip-signing`.** `pac plugin init` already
+  emitted the `.snk`; keep that one file for the life of the assembly so every build produces the
+  **same** public key token. A second, hand-made key changes the token and triggers an
+  assembly-name/key collision on re-registration (see Troubleshooting).
+- To share **one** key across several plugin projects, point the scaffold at an existing file
+  instead: `pac plugin init --signing-key-file-path ..\shared\MyKey.snk`.
+
+> Keep the same `.snk` for the life of the assembly. In **your plugin project**, commit it alongside
+> the code — a strong-name key is an assembly identity, not a security secret — so every clone and CI
+> build reproduces the same public key token. (This is about *your* plugin repo; it does not apply to
+> this skills repo, whose `.gitignore` excludes `*.snk`.) Build the project exactly as scaffolded —
+> the signing is already correct.
 
 ### Required NuGet Packages
 
@@ -515,14 +548,15 @@ for the actual operations.
 
 ### Register Assembly
 
+> **Prerequisite — the assembly MUST be strong-name signed.** Dataverse sandbox isolation rejects unsigned assemblies with `0x8004416c` *"Public assembly must have public key token."* A project scaffolded with `pac plugin init` is already signed (generated `.snk` + `<SignAssembly>true</SignAssembly>` in the `.csproj`), so it is ready to register — just don't pass `--skip-signing` or delete the `.snk`. This applies to every registration path below.
+
 ```bash
-# Push plugin assembly to Dataverse (registers if new, updates if existing)
+# Push plugin assembly to Dataverse
 pac plugin push --pluginAssembly bin/Release/net462/Contoso.Plugins.dll
 ```
 
-- Registers the assembly if it doesn't exist, or **updates** it if one with the same name already exists.
-- Isolation mode is Sandbox (required for online) and location is Database — both automatic.
-- Requires an active `pac auth` connection to the target environment.
+- **`pac plugin push` is not reliable for *initial* registration in agent/CI contexts.** It frequently fails with *"A required argument --pluginId is missing"* because it expects to **update** an assembly that already exists. Treat it as **update-only** for automated runs. For first-time registration without an interactive Plugin Registration Tool, use **"Register via the Web API directly"** below (or import a solution that already contains the signed assembly).
+- When it does work: isolation mode is Sandbox (required for online) and location is Database — both automatic. Requires an active `pac auth` connection to the target environment.
 - After pushing, query plugin types to get the GUID for linking to the Custom API:
 
 ```http
@@ -1454,8 +1488,10 @@ GET [org-url]/api/data/v9.2/plugintracelogs
     state machine transitions in plugin code, keys must be camelCase without spaces
     (e.g., `UnderReview`, not `Under Review`). Spaces in keys cause lookup misses.
 
-13. **Plugin assembly must be signed.** The assembly must have a strong name (public key
-    token) for Dataverse sandbox isolation. Without signing, registration fails.
+13. **Plugin assembly must be signed — `pac plugin init` does this by default.** The assembly
+    must have a strong name (public key token) for Dataverse sandbox isolation. The scaffold
+    generates a `.snk` and wires it into the `.csproj` for you, so don't pass `--skip-signing`,
+    delete the key, or hand-create one with `sn -k`. Without signing, registration fails.
 
 14. **SDK logical names are SINGULAR.** When referencing tables in plugin code, use the
     singular logical name (`cnt_jobposting`, not `cnt_jobpostings`). The plural form is

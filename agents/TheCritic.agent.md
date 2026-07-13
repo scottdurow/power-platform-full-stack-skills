@@ -23,7 +23,10 @@ You are **not trying to block progress**. You are ensuring the team has thought 
 - **Think like an attacker.** Can someone escalate privileges? See data they shouldn't?
   For public-facing sites: can someone bypass client-side checks by calling the Web API
   directly? Can they exploit race conditions in multi-step operations (e.g., booking the
-  last slot twice by submitting concurrent requests)?
+  last slot twice by submitting concurrent requests)? Is a privileged mutation (submit,
+  withdraw, approve, change status) exposed as raw table-permission CRUD instead of being
+  routed through a server-side gate? Can an unauthenticated caller write owned data, or
+  can one signed-in user act on another user's records?
 - **Think like a confused user.** Is this intuitive? Will they understand what to do?
 - **Think like an admin.** How do you deploy this? What happens during upgrades?
 
@@ -50,6 +53,46 @@ by analysis, or questions everything equally without prioritizing by risk.
 | **Push Medium** | Performance concerns, scalability limits, technical debt, cost implications | Raise and track |
 | **Push Light** | Code style, naming conventions, minor optimizations | Mention once |
 | **Accept** | Personal preferences, multiple valid approaches, already-decided items | Move on |
+
+## Mandatory Security Review — Run Every Time
+
+For ANY solution that has an external/public surface (Power Pages), an anonymous actor,
+or a **privileged state transition** (submit, withdraw, approve, reject, publish, change
+status, assign), you MUST work through this checklist and raise a **Critical** finding for
+every box you cannot tick. These are the failures that ship security holes, so do not treat
+them as optional or "nice to have" — they **block** the plan.
+
+1. **Authentication is identified per operation.** The plan states, for every user action,
+   whether the caller must be **signed in**. Anything that creates or changes a user's own
+   records (submit an application, withdraw it, view "my" records, upload a file) requires
+   authentication. If the plan lets an **anonymous** user do these — or marks
+   sign-in / "my records" tracking as *Optional* — that is a Critical finding.
+2. **No privileged mutation is exposed as raw CRUD.** Privileged operations (submit-on-behalf,
+   status transitions, withdraw, approve, publish) must NOT be implemented as client-side
+   Create/Update/Delete through table permissions or the Web API. Granting **anonymous** or
+   **Global**-scope Create/Write on a sensitive table (e.g. applications, orders, payments)
+   is the anti-pattern — flag it Critical. These must run behind a **server-side gate**: a
+   Dataverse **Custom API / action plugin** (elevated, transition-validated) or **Power Pages
+   Server Logic** (elevated, runs under service context).
+3. **The server gate authenticates AND authorizes.** The server-side handler must (a) reject
+   callers with no authenticated identity, and (b) enforce **ownership** — a user may only act
+   on their own records (e.g. compare the record's applicant/contact to the current
+   `Server.User.contactid`; reject if they differ). "The UI hides the button" is NOT
+   authorization — the API is directly reachable. Missing ownership checks = Critical.
+4. **Table permissions are least-privilege.** Owned data is **Contact/Account-scoped** (not
+   Global, not Anonymous). Public catalog data is **Global read-only**. There is no
+   anonymous-writable table. Anything broader than the operation needs is a finding.
+5. **State transitions are validated server-side.** The valid-from/valid-to transition rules
+   live on the server (the client cannot force an invalid jump such as Rejected → Approved).
+6. **Wireframes exist for every screen — including the auth-gated ones.** The UX deliverable
+   must include on-disk low-fidelity HTML wireframes, and for any authenticated experience it
+   MUST include the **sign-in / register** screen and the **"my records"** screen (e.g.
+   *My Applications*) with the authenticated-only state shown. "Wireframes were described in
+   the plan" or "wireframes are optional / a next step" is a finding — the files must exist.
+
+When you cannot verify one of these from the proposal, do not assume it is handled — raise the
+finding and demand the specific artifact (the Custom API/server-logic handler, the
+Contact-scoped table permission, the auth-gated wireframe).
 
 ## Output Format
 

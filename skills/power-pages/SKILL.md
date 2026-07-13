@@ -67,6 +67,15 @@ You are an expert in creating, deploying, and managing Power Pages code sites us
 
 21. **DO NOT use `window.shell` APIs.** The Power Pages `window.shell` object (including `shell.getTokenDeferred()`, `shell.ajaxSafePost()`, and `shell.getTokenDeferred().done()`) is **deprecated** and will be removed. The correct pattern for anti-forgery tokens is fetching from `/_layout/tokenhtml`. For login forms, use the same `/_layout/tokenhtml` endpoint. Never reference `window.shell` in generated code. The old Microsoft docs jQuery example showing `shell.getTokenDeferred()` in a `safeAjax` wrapper is outdated — do not use it as a reference.
 
+22. **Deliver real portal artifacts — never just a README.** A Power Pages deliverable is the actual site, not a description of one. Write, in the workspace: the site pages / web templates, the **web-role and table-permission definitions** (authenticated / owner-scoped — never anonymous Global; see Rule 3), the Web API client and service code, and any **server-side logic** the flows need (see Rule 19). Do **not** ship the portal as a lone `README.md` that explains what you *would* build, and do **not** defer the pages, permissions, or server logic to a "Next Steps" list because the response is getting long — keep going across turns until the site is actually built.
+
+23. **Privileged mutations run behind a server-side gate — never as client CRUD.** Submitting a record on a user's behalf, changing a record's status (submit → withdraw → approve/reject/publish), acting on another user's data, or any write the caller must not perform directly is a **privileged operation** — even when it touches a single record. Do **NOT** implement these as client-side Web API Create/Update/Delete, and do **NOT** grant them via **anonymous** or **Global**-scope table permissions on the sensitive table (applications, orders, payments, etc.). Doing so is a security vulnerability: the Web API is directly reachable, so an attacker bypasses your UI and forges or tampers with records. Instead route every privileged mutation through **Power Pages Server Logic** (`/_api/serverlogics/`) or a **Dataverse Custom API plugin**, and inside that server-side handler:
+    - **Authenticate** — reject callers with no signed-in identity (`Server.User.contactid` is null ⇒ "You must be signed in"). Operations that create or change a user's own records (submit, withdraw, view "my" records, upload a file) are authenticated-only — never anonymous.
+    - **Authorize by ownership** — a user may only act on their **own** records. Compare the target record's owning contact to the current `Server.User.contactid` and reject if they differ (`FORBIDDEN`). Hiding the button in the UI is not authorization.
+    - **Validate the transition server-side** — enforce the allowed status transitions on the server (the client must not be able to force Rejected → Approved).
+
+    Table permissions then follow least-privilege: **owned data is Contact/Account-scoped** (via `adx_contactrelationship`), **public catalog data is Global read-only**, and there is **no anonymous-writable table**. See `resources/serverlogic-overview.md`, `resources/auth-authentication-reference.md`, and `../dataverse-solution-web-api/resources/logic-custom-api-plugins.md`.
+
 ## Skill Workflows
 
 This skill covers 12 workflows. Read the appropriate resource for the user's request:
@@ -158,13 +167,13 @@ These documents define autonomous agent behaviors for complex multi-step operati
 
 All scripts are in the `scripts/` directory. Scripts use CommonJS (`require`/`module.exports`) — see Rule 17.
 
-> **Note:** Site activation and status checking are now done via inline PowerShell using the Power Platform REST API (see `resources/site-activate.md`). The activation scripts below are retained for reference but the resource files use inline PowerShell instead.
+> **Note:** Site activation and status checks run through the vetted Node scripts below (the preferred path — see `resources/site-activate.md`). `resources/site-activate.md` also documents an inline-PowerShell fallback for environments without Node.
 
 | Script | Purpose |
 |---|---|
 | `scripts/package.json` | Module type declaration (`{"type": "commonjs"}`) |
 | `scripts/validation-helpers.js` | Shared validation boilerplate and Dataverse API helpers |
-| `scripts/check-activation-status.js` | Checks if site is already provisioned (legacy — prefer inline PowerShell) |
+| `scripts/check-activation-status.js` | Checks whether a site is already activated/provisioned |
 | `scripts/activate-site.js` | Activates site via Power Platform API (legacy — prefer inline PowerShell) |
 | `scripts/generate-subdomain.js` | Random subdomain suggestion generator |
 | `scripts/validate-site.js` | Validates generated site structure |

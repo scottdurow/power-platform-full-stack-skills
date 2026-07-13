@@ -40,6 +40,7 @@ compliance against each rule in the state file before declaring stable or deploy
 | 12 | Atomic integrity operations | Read-decide-write patterns must be server-side (Custom API plugins) — direct CRUD is fine |
 | 13 | Update tests with code | Unit, integration, browser, and usability tests updated per change |
 | 14 | Server-side logic before done | All planned Custom APIs / server logic implemented + tested before completion |
+| 15 | Match conventions when extending | Mirror the existing codebase's naming/ID/prefix/layout; keep the connector-first + IoC data path for new entities |
 
 ---
 
@@ -176,6 +177,28 @@ Check the plan for any operations flagged as needing elevated privileges, transa
 cross-app reuse, or data integrity enforcement. All of these require server-side
 implementation. See `logic-custom-api-plugins.md` for registration, deployment, and
 solution component steps (assembly type 91 + processing steps type 92).
+
+### Rule 15 — Match existing conventions when extending
+
+Most changes add to a codebase that already exists — you are not on a blank slate. Before
+writing a new entity, service, or feature into an existing app, **read a sibling first** and
+copy its conventions:
+
+- **Naming & IDs:** file/folder layout, domain/DTO shape, query-key naming, and seed/test **ID
+  prefix style**. If existing records seed as `te-1`, `te-2`, new ones follow the same scheme
+  (`lr-1`, `lr-2`) — not a new `lr1` style. Convention drift is a defect, not a preference.
+- **Data-access path:** keep the app's connector-first / IoC pattern. A new entity gets an
+  interface + in-memory + real implementation wired through the same generated-service /
+  connector path. **Never** add a direct `fetch`/`axios`/MSAL/network/auth call to reach the
+  new data — even "just for the new table".
+- **Reachability:** wire the new screen(s) into the app's **existing** navigation (the same
+  `AppShell` / menu / tab list / router the other features use). Registering the service is not
+  enough — a feature that isn't in the navigation can't be reached and is an incomplete change.
+  Reuse the existing shell; never stand up a parallel navigation or a second app.
+- **Immutables:** reuse the existing solution, publisher prefix, and connections; do not create
+  new ones for something being added to an existing app.
+
+Run a blast-radius grep (Rule 6) to find the prevailing convention before you introduce a new one.
 
 ## Your Mindset
 

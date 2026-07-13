@@ -33,7 +33,7 @@ runValidation(async (cwd) => {
 
   if (result.activated === false) {
     block(
-      `Power Pages activation validation failed:\n- Site '${result.siteName || 'unknown'}' is not activated. The site may not have been provisioned successfully.`
+      `Power Pages activation validation failed:\n- Site '${result.siteName || 'unknown'}' is not activated. ${result.reason || 'The site may not have been provisioned successfully.'}`
     );
   }
 

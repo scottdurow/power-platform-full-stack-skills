@@ -106,6 +106,26 @@ The Lead uses this template to merge all planning outputs into one implementatio
 
 ### 6. Data Model & Contracts
 
+#### 6.0 Entity-Relationship Diagram (required — inline)
+
+> Inline the ERD here as a fenced ` ```mermaid ` `erDiagram` block. Do **not** link to an
+> externally rendered image or write "see the ERD in the planning artifacts" — the reader of
+> this document must see the diagram source. Replace the example below with the real entities.
+
+```mermaid
+erDiagram
+    PROJECT ||--o{ TASK : "has"
+    PROJECT {
+        string name
+        string status
+    }
+    TASK {
+        string title
+        string status
+        datetime dueDate
+    }
+```
+
 #### 6.1 Dataverse Scope
 
 For each table include:
@@ -114,6 +134,9 @@ For each table include:
 - Ownership type
 - Primary name field
 - Required columns and immutable types
+- **File/Image columns** — store documents in `File` columns and pictures in `Image`
+  columns (never base64 in a text/`Memo` column); note the max size and which surface
+  uploads and which downloads them
 - Relationship definitions and cascade behavior
 
 #### 6.2 Azure SQL Scope
@@ -130,6 +153,20 @@ For each table/view/procedure include:
 | Domain Object | Dataverse Table | Azure SQL Object | Ownership |
 | --- | --- | --- | --- |
 | [object] | [table] | [schema.object] | [team] |
+
+#### 6.4 File & Image Handling
+
+List every uploaded/downloaded file so it is designed in — not bolted on. Documents
+belong in `File` columns and pictures in `Image` columns; never base64 into a text
+column. Name the surface and mechanism that moves the bytes each way.
+
+| Column (type) | Table | Uploaded by (surface · mechanism) | Downloaded by (surface · mechanism) | Max size |
+| --- | --- | --- | --- | --- |
+| [`col` (File)] | [table] | [Power Pages · `/_api/.../col` with `x-ms-file-name`] | [Code App · block API `InitializeFileBlocksDownload`] | [KB] |
+| [`col` (Image)] | [table] | [Model-driven form / `/_api` image endpoint] | [read via image URL / `$value`] | [KB] |
+
+> If the app has no file/image columns, state "None" so a reviewer knows it was
+> considered rather than forgotten.
 
 ### 7. Navigation Architecture
 
@@ -174,6 +211,9 @@ For each table/view/procedure include:
 - Every critical journey can be completed by clicking links in mockups
 - No dead-end screen without a return path
 - Role-restricted screens are clearly identified
+- For any authenticated experience, a **sign-in / register** wireframe and a **"my records"**
+  wireframe (e.g. *My Applications* with per-record status + withdraw/cancel action) exist and
+  show the authenticated-only state — anonymous visitors are prompted to sign in before acting
 
 ### 9. Mermaid Flowcharts
 
@@ -229,6 +269,25 @@ flowchart LR
 | --- | --- | --- |
 | [PII] | [masking/CLS] | [UI/API/DB] |
 | [Financial] | [role restriction] | [UI/API/DB] |
+
+#### 10.3 Authentication & Privileged Operations
+
+> Every external/portal operation must declare whether it requires sign-in and whether it is a
+> **privileged mutation**. Privileged mutations (submit-on-behalf, status transition, withdraw,
+> approve, acting on another user's data) must NOT be exposed as client CRUD or via
+> anonymous/Global table permissions — route them through a server-side gate (Custom API /
+> Server Logic) that authenticates, enforces ownership, and validates the transition.
+
+| Operation | Requires sign-in? | Privileged? | Enforcement (client CRUD / server gate) | Table-permission scope |
+| --- | --- | --- | --- | --- |
+| [Browse public catalog] | No | No | Client read (Web API) | Global read-only |
+| [Submit application] | Yes | Yes | Server gate (Custom API / Server Logic) | Contact-scoped create via gate |
+| [Withdraw own application] | Yes | Yes | Server gate — verifies ownership + valid transition | Contact-scoped |
+| [View "my" applications] | Yes | No | Client read, owner-scoped | Contact-scoped read |
+
+- No table is anonymous- or Global-writable for sensitive data.
+- Ownership is enforced **server-side** (compare record owner to the current signed-in contact),
+  not by hiding UI controls.
 
 ### 11. Service Layer and Integration Strategy
 

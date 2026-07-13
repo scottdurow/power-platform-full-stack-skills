@@ -261,6 +261,8 @@ function Ensure-Entity {
 }
 ```
 
+> **Query-before-act is the idempotency the [Provisioning Standard](../../powerplatform-alm/resources/provisioning-standard.md) requires.** The create-if-missing pattern above (probe by name, create only on 404, otherwise return the existing id) is exactly how a provisioning **apply** stays idempotent and reports `AlreadyProvisioned` on re-run. Mind the scope boundary, though: a **solution is not a provisioned resource** — it is *built → packaged → deployed* (`pac solution import`), which the standard classes as **deploy** and keeps local to this skill (§1.1). Provisioning covers only the infrastructure a solution is deployed *into* (environment, settings, connections).
+
 ## Mandatory Session Closing: Pull to Repo
 
 **After every metadata session, perform the pull-to-repo sequence.** This is not optional — work that exists only in the environment is lost if the environment is reset.

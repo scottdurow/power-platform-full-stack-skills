@@ -76,7 +76,8 @@ environments (dev → test → prod).
 ### `plugin/` + `plugin.tests/` — Dataverse Plugins
 
 - .NET Framework 4.6.2 class library (Dataverse sandbox requirement)
-- Must be signed with a strong name key (`.snk` file)
+- Must be signed with a strong name key (`.snk`) — generated automatically by `pac plugin init`;
+  never hand-create one (`sn -k`) or skip signing (`--skip-signing`)
 - The `.sln` file at the project root ties plugin + tests together
 - Plugin registration is handled by `scripts/deploy-custom-api.ps1`, not manual registration
 

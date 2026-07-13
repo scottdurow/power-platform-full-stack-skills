@@ -173,6 +173,34 @@ function makeRequest({ url, method = 'GET', headers = {}, body = null, includeHe
   });
 }
 
+/**
+ * Counts a Power Pages site's languages via the Dataverse Web API.
+ * Fails OPEN: returns null when it can't be determined (no org URL / token / query error) so
+ * callers don't downgrade a result. A site with 0 languages is a "zombie" — the management
+ * plane reports complete, but the content tree (languages + pages) was never populated, which
+ * crashes the maker/admin "list active sites" view.
+ * @param {string} recordId - powerpagesite record GUID
+ * @returns {Promise<number|null>} language count, or null when indeterminate
+ */
+async function countSiteLanguages(recordId) {
+  const orgUrl = getEnvironmentUrl();
+  if (!orgUrl) return null;
+  const dvToken = getAuthToken(orgUrl);
+  if (!dvToken) return null;
+  try {
+    const res = await makeRequest({
+      url: `${orgUrl}/api/data/v9.2/powerpagesitelanguages?$filter=_powerpagesiteid_value eq ${recordId}&$count=true&$top=1`,
+      headers: { Authorization: `Bearer ${dvToken}`, Accept: 'application/json', 'OData-Version': '4.0' },
+      timeout: 15000,
+    });
+    if (res.error || res.statusCode !== 200 || !res.body) return null;
+    const parsed = JSON.parse(res.body);
+    return typeof parsed['@odata.count'] === 'number' ? parsed['@odata.count'] : null;
+  } catch {
+    return null;
+  }
+}
+
 /** Cloud → Power Platform API base URL mapping */
 const CLOUD_TO_API = {
   'Public': 'https://api.powerplatform.com',
@@ -203,6 +231,7 @@ module.exports = {
   makeRequest,
   getEnvironmentUrl,
   getPacAuthInfo,
+  countSiteLanguages,
   CLOUD_TO_API,
   CLOUD_TO_SITE_DOMAIN,
 };

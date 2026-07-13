@@ -15,7 +15,7 @@
 const fs = require('fs');
 const path = require('path');
 const { execSync } = require('child_process');
-const { findPath, getPacAuthInfo, getAuthToken, makeRequest, CLOUD_TO_API } = require('./validation-helpers');
+const { findPath, getPacAuthInfo, getAuthToken, makeRequest, getEnvironmentUrl, CLOUD_TO_API, countSiteLanguages } = require('./validation-helpers');
 
 function output(obj) {
   process.stdout.write(JSON.stringify(obj));
@@ -101,10 +101,39 @@ if (!token) {
   });
 
   if (match) {
+    const recId = match.websiteRecordId || websiteRecordId || null;
+
+    // Anti-"zombie" check: a site can exist at the management plane (OperationComplete) while
+    // its Dataverse content was never populated. A site with 0 languages crashes the
+    // maker/admin "list active sites" view. Only report a definitive 0 as "not activated" —
+    // fail open (treat as activated) if the count can't be determined. Retry briefly to avoid
+    // a false negative from eventual consistency right after a legit activation.
+    let langCount = null;
+    if (recId) {
+      for (let i = 0; i < 3; i++) {
+        langCount = await countSiteLanguages(recId);
+        if (langCount === null || langCount > 0) break;
+        await new Promise((r) => setTimeout(r, 5000));
+      }
+    }
+
+    if (langCount === 0) {
+      output({
+        activated: false,
+        siteName: match.name || siteName,
+        websiteRecordId: recId,
+        reason:
+          'Site exists in the environment but has 0 site languages (half-provisioned "zombie"). ' +
+          'The maker/admin "list active sites" view will error. Delete the site (management ' +
+          'record and the Dataverse powerpagesite row + powerpagecomponents) and re-activate ' +
+          'with no websiteRecordId.',
+      });
+    }
+
     output({
       activated: true,
       siteName: match.name || siteName,
-      websiteRecordId: match.websiteRecordId || websiteRecordId,
+      websiteRecordId: recId,
       websiteUrl: match.websiteUrl || null,
     });
   } else {
@@ -135,3 +164,5 @@ async function getWebsites(ppApiBaseUrl, token, environmentId) {
     return null;
   }
 }
+
+// Counts the site's languages via the Dataverse Web API — see validation-helpers.countSiteLanguages.
