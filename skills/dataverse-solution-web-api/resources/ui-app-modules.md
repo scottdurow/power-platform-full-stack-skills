@@ -197,6 +197,17 @@ Content-Type: application/json; charset=utf-8
 | `Url` | Links to a web resource or external URL |
 | `GetStartedPagePath` | Getting started page for the area |
 
+### Navigation icons (required)
+
+Every navigation entry must show a meaningful icon — no generic defaults:
+
+- An **entity-bound** `SubArea` inherits its table's SVG icon, so the
+  [table-icon requirement](schema-tables-entities.md#table-icons)
+  already gives every table nav link an icon — keep every user-facing table off the generic default.
+- A **URL / web-resource** `SubArea`, and each `Area`, has no table to inherit from — set its icon
+  explicitly (the `SubArea` `Icon` attribute referencing an SVG web resource, or the area's
+  `webresourceid`).
+
 ### Associate Sitemap with App Module
 
 **Option 1 (Preferred): Add via AddAppComponents**

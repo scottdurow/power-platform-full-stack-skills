@@ -415,3 +415,4 @@ Create-EnvVar "prefix_MaxResults"   "Max Results"     "Pagination limit"  100000
 3. **`IntegerAttributeMetadata` does not support `DefaultValue`** via Web API — set it in the Maker Portal or via a plugin.
 4. **PowerShell `ConvertTo-Json` default depth is 2** — Always pass `-Depth 10` for nested Dataverse payloads.
 5. **`OData-EntityId` header may be an array** — Use `if ($id -is [array]) { $id = $id[0] }` before parsing.
+6. **Metadata queries don't support `$filter=startswith(...)`** — `EntityDefinitions` / `Attributes` / `RelationshipDefinitions` reject it with `0x8006088a` *"The 'startswith' function isn't supported for Metadata Entities."* Fetch the collection (optionally `$select` a couple of fields) and filter **client-side** (`Where-Object { $_.LogicalName -like 'prefix_*' }`).

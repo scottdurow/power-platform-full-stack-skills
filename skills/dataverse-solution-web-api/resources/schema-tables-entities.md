@@ -146,11 +146,14 @@ Content-Type: application/json; charset=utf-8
 }
 ```
 
-## Table Icons (SVG Web Resource + IconVectorName)
+## Table Icons
 
-Custom tables show a generic default icon until you assign one. To give each table a distinct
-vector icon, upload an SVG **web resource** and set the table's `IconVectorName` to that web
-resource's name.
+Set a table's icon with an SVG **web resource** plus the table's `IconVectorName`.
+
+**Every custom table a user sees — in navigation or as a primary grid — must have its own distinct
+SVG icon; never ship one on the generic default.** The icon drives both the grid/list view **and**
+the table's sitemap navigation entry, so a missing or duplicated icon is visible across the whole
+app. Pure intersect/junction tables and config tables that never surface in the UI are exempt.
 
 **Step 1 — create the SVG web resource** (`webresourcetype` 11 = SVG; `content` is base64 of the SVG bytes):
 

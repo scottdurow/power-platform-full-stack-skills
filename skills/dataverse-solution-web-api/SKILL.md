@@ -131,7 +131,7 @@ Read `resources/ui-views-queries.md` for FetchXML + LayoutXML construction.
 
 ### Step 6 -- Create Forms
 
-Read `resources/ui-forms.md` for FormXml schema and programmatic form generation.
+Read `resources/ui-forms.md` for FormXml schema and programmatic form generation, and **follow its [Form Design Best Practices](resources/ui-forms.md#form-design-best-practices)** (the single source of MDA form-layout guidance). Implement the UX Designer's per-table form spec faithfully rather than emitting a default flat form.
 
 ### Step 7 -- Build the App Module
 

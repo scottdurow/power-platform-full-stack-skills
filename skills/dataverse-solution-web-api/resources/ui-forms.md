@@ -342,13 +342,18 @@ Register form event handlers via the `<events>` and `<clientresources>` elements
 
 ## Form Design Best Practices
 
-- **Group related fields** into logical sections (e.g., "Player Info", "Statistics", "Score History")
-- **Multiple tabs** for complex entities — first tab has the most important data
-- **Separate read-only fields** (rollups, computed, audit) from editable fields
-- **Include subgrids** for related records — makes the form a complete dashboard
-- **Quick Create**: only 3-5 essential fields for rapid data entry
-- **Consider user flow**: what fields do users need to see/fill first?
-- **Logical tab ordering**: most-used tab first, configuration/admin last
+A good main form is **structured**, not a single flat list of every column. Build the layout deliberately:
+
+- **Never dump all fields into one section.** Compose the form as `tabs → sections → grouped fields`. A one-section form with every attribute stacked in a single column is the most common low-quality result — avoid it.
+- **Use a multi-column section layout.** Sections default to `columns='2'` (or `3`) so related fields sit side by side; reserve a full-width single column for long text / notes / timelines.
+- **Group related fields** into logical, labelled sections (e.g., "Details", "Dates & Status", "Financials", "Address").
+- **Header fields + status.** Promote 3–5 at-a-glance fields (status, owner, a key date/amount) into the form header so they stay visible on every tab.
+- **Business process flow.** Where the table has a lifecycle / status state machine, add a BPF bar so the current stage is visible and drives progression.
+- **Multiple tabs** for complex entities — the first tab holds the most important data; put configuration / admin / audit on later tabs.
+- **Separate read-only fields** (rollups, computed, audit) from editable fields — group them in their own section or tab.
+- **Include subgrids** for related child records so the form is a complete work surface, and **quick-view forms** to surface parent / lookup fields inline.
+- **Quick Create**: only 3–5 essential fields for rapid data entry.
+- **Consider user flow**: what do users need to see / fill first? Order tabs and sections by that.
 
 ## Advanced Control Bindings
 
