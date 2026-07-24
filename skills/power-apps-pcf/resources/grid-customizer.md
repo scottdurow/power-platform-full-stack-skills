@@ -8,6 +8,82 @@ This is NOT a normal bound control. It renders nothing itself (`updateView` retu
 
 ---
 
+## 0. Which columns deserve an override — be selective
+
+**Customize the few columns that carry a signal; leave everything else on the platform renderer.** The
+most common quality failure is a customizer that registers `Text`, `Lookup` and every numeric/date
+type and restyles *the whole grid*. That is worse than doing nothing: you inherit the maintenance,
+you lose built-in behaviour, and the visual emphasis stops meaning anything because everything is
+emphasised.
+
+**Good candidates** — a glance should replace reading:
+
+| Column | Treatment | Why it earns an override |
+|---|---|---|
+| Status / stage / severity **choice** | Coloured pill or dot | Encodes state; colour is faster than reading |
+| % complete, % consumed, utilisation | Inline progress bar | Magnitude *and* threshold in one glyph |
+| Variance (remaining, over/under, delta) | Signed, colour-scaled number | Sign and severity are the whole point |
+| Score / rating | Stars, dots, mini-gauge | Ordinal value reads faster as a shape |
+| Trend / history over time | Sparkline | Direction is invisible in a single number |
+| Due/overdue date **where lateness matters** | Relative + colour when breached | Only when the breach is the signal |
+| Flags (blocked, at-risk, needs review) | Icon + tooltip | Boolean state scannable at a glance |
+
+**Leave on the default renderer:**
+
+- **Text** — including the primary name. Nothing is gained, and you take over truncation, ellipsis,
+  and inline-edit affordances for free-form values.
+- **Lookup** — the platform renders a **navigable link**. Replacing it with formatted text silently
+  removes navigation; users lose click-through to the related record. Only override a lookup if you
+  re-implement the link, and prefer not to.
+- **Plain dates, IDs, reference codes, currency with no threshold** — a number that carries
+  no judgement should look like a number. Rendering the budget *reference* muted while the *consumed
+  percentage* gets the bar is what makes the bar meaningful.
+- Anything whose meaning is already obvious from the value itself.
+
+**Rule of thumb:** if you cannot state the decision a user makes faster because of the visual, don't
+override the column. Aim for a handful of customised columns per grid, not all of them.
+
+### The fallback contract — `undefined` means "use the default"
+
+A renderer that returns `undefined` (or `null`) defers to the platform. This is the mechanism that
+makes selectivity possible, so **always narrow by column logical name inside the type handler**:
+
+```tsx
+export const cellRendererOverrides: CellRendererOverrides = {
+  // Registered for OptionSet, but only Status is taken over — every other
+  // choice column in the grid keeps its default rendering.
+  ["OptionSet"]: (props, params) => {
+    const colName = params.colDefs[params.columnIndex]?.name;
+    if (colName !== STATUS_COLUMN) return undefined;
+    return renderStatusPill(props, params);
+  },
+
+  // Numeric columns can land in different buckets depending on their format,
+  // so register across all of them and let the shared handler narrow by name.
+  ["Decimal"]: renderNumeric,
+  ["FloatingPoint"]: renderNumeric,
+  ["Currency"]: renderNumeric,
+  ["Integer"]: renderNumeric,
+};
+```
+
+A handler that ignores its `rendererParams` (e.g. `(props, _params) => ...`) is the tell-tale sign of a
+blanket override — it *cannot* be selective, because it never looks at which column it is rendering.
+
+### Reading sibling columns defensively
+
+Only the record id is guaranteed on the row. If a renderer needs another column (to compare logged
+hours against a budget, say), read it defensively and **fall back to a neutral, non-judgemental
+treatment** when it is absent — never guess a threshold you cannot verify:
+
+```tsx
+const budget = readSibling(params, BUDGETED_COLUMN);          // may be undefined
+const over = budget !== undefined && Number.isFinite(num) && num > budget;
+return renderColoredNumber(formatted, over ? RED : NEUTRAL);  // neutral when unknown
+```
+
+---
+
 ## 1. Manifest requirements
 
 ```xml

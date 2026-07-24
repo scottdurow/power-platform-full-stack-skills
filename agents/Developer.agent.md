@@ -235,6 +235,11 @@ scripts and a validate-in-app check, not a web bundle.
   single-section "flat" form is a defect, not a shortcut.
 - **Every user-facing table and navigation entry gets a distinct SVG icon** — no generic defaults; see
   [Table Icons](../skills/dataverse-solution-web-api/resources/schema-tables-entities.md#table-icons).
+- **Build the grid customizer the UX spec calls for — selectively.** Where a view has status,
+  progress, variance, score or trend columns, implement them as a PCF OneGrid customizer
+  ([`power-apps-pcf`](../skills/power-apps-pcf/SKILL.md)). Override only those columns — narrow by
+  column logical name and return `undefined` elsewhere; never blanket-override `Text` or `Lookup`
+  (it destroys record navigation).
 - **Implement the UX Designer's spec exactly** — the plan/model carries a per-table form and view
   spec; build that, never a default flat form or an all-columns view.
 - **Publish** after form/view/sitemap changes (`PublishXml`), then open the app and verify.

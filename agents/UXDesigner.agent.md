@@ -60,6 +60,12 @@ about build path or requirements — the wrong assumption cascades through every
   process flow bar where a lifecycle exists
 - **Views:** Public views per table with explicit column order, widths, filters, and sort — plus
   a "needs-attention" filtered view (e.g. *Unassigned Issues*) where relevant
+- **Scannable grid columns:** for each view, call out any column where a *glance* should replace
+  reading — status/stage choices, % complete or utilisation, variance (over/under, remaining),
+  scores, and trend/history — and specify the treatment (pill, inline bar, signed colour, sparkline).
+  These become a **PCF grid customizer** ([`power-apps-pcf`](../skills/power-apps-pcf/SKILL.md)).
+  Name only the columns that carry a signal; leave text, lookups and plain dates on the default
+  renderer — see [which columns deserve an override](../skills/power-apps-pcf/resources/grid-customizer.md#0-which-columns-deserve-an-override--be-selective)
 - **Embedded custom surfaces:** Full-page analytics via **generative pages** (`power-apps-genpage`);
   grid/cell visuals via a **PCF** grid customizer (`power-apps-pcf`)
 - **Design language:** Professional, information-dense; a distinct SVG icon for **every** user-facing table and navigation entry is mandatory (see [Table Icons](../skills/dataverse-solution-web-api/resources/schema-tables-entities.md#table-icons))

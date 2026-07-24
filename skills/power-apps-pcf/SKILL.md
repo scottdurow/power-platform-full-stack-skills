@@ -32,6 +32,7 @@ Build reusable UI components that plug into **model-driven and canvas apps** and
 These are the mistakes that cost the most time. Each links to the resource with the full fix.
 
 1. **Grid customizer: fire the event, don't set it.** Use `context.factory.fireEvent(eventName, customizer)` — `setCellRendererOverrides()` does nothing. → [`resources/grid-customizer.md`](resources/grid-customizer.md)
+2. **Customize the few grid columns that carry a signal — not the whole grid.** Override status/progress/variance/score/trend columns; leave `Text` and `Lookup` on the platform renderer (a blanket `Lookup` override silently destroys record navigation). Always narrow by column logical name and return `undefined` to defer. → [`resources/grid-customizer.md`](resources/grid-customizer.md)
 2. **Fluent platform-library `9.68.0` is unsupported** — use `9.46.2`, and pin React to a supported version. → [`resources/setup-and-manifest.md`](resources/setup-and-manifest.md)
 3. **Deploy a PRODUCTION build.** `pac pcf push` / `npm run build` default to a dev build that's oversized and can be import-blocked — set `<PcfBuildMode>production</PcfBuildMode>`. → [`resources/build-deploy-alm.md`](resources/build-deploy-alm.md)
 4. **`pac pcf push` can break a table's default grid, and PublishAll wipes `customcontroldefaultconfig`.** Attach grid customizers via config and re-apply after every push. → [`resources/grid-customizer.md`](resources/grid-customizer.md)
@@ -49,7 +50,7 @@ Start with the resource that matches what you're doing — each is loaded on dem
 | Scaffold a project, choose the control type, author the manifest / platform libraries | [`resources/setup-and-manifest.md`](resources/setup-and-manifest.md) |
 | Implement the control (lifecycle), avoid perf/leak pitfalls, target canvas vs model-driven, raise custom events, call a Custom API/action (`context.webAPI.execute`) | [`resources/lifecycle-and-events.md`](resources/lifecycle-and-events.md) |
 | Build, push, ship a production build, package into a versioned solution (ALM) | [`resources/build-deploy-alm.md`](resources/build-deploy-alm.md) |
-| Restyle grid cells without replacing the grid (badges, icons, bars) — OneGrid customizer | [`resources/grid-customizer.md`](resources/grid-customizer.md) |
+| Restyle grid cells without replacing the grid (badges, icons, bars) — OneGrid customizer, and **which columns are worth it** | [`resources/grid-customizer.md`](resources/grid-customizer.md) |
 | Wire an in-app button to the Copilot sidecar, or receive a commit hint from a widget (convenience-only, desktop-only) | [`resources/copilot-integration.md`](resources/copilot-integration.md) |
 | Something's broken — quick triage by symptom | [`resources/troubleshooting.md`](resources/troubleshooting.md) |
 
