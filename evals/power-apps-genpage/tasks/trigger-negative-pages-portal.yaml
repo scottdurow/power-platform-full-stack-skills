@@ -1,0 +1,7 @@
+id: trigger-negative-pages-portal
+name: Negative trigger — Power Pages portal
+description: Negative trigger — Power Pages portal.
+tags: [trigger, negative]
+
+inputs:
+  prompt: "Author a Power Pages portal with web roles and table permissions."

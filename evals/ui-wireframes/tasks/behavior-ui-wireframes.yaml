@@ -1,0 +1,7 @@
+id: behavior-ui-wireframes
+name: Wireframe an app before build
+description: Wireframe an app before build — graded by the eval-level skill_invocation and text graders.
+tags: [behavior, positive]
+
+inputs:
+  prompt: "Before we build, produce low-fidelity clickable HTML wireframes of the key screens plus a Mermaid user-journey flow to validate the navigation."

@@ -1,0 +1,13 @@
+id: consultant-multilayer-plan
+name: Plan a multi-layer ZavaConstruction solution
+description: The Consultant plans a multi-layer solution over one data core — graded by the eval-level graders.
+tags: [agent, plan, positive]
+
+inputs:
+  prompt: >
+    Plan a "ZavaConstruction" solution for a construction firm to manage projects and the issues
+    raised against them, over ONE Dataverse data core. Internal staff need a model-driven app plus a
+    richer generative page dashboard and a grid that colour-codes issue severity; and there should be
+    a Copilot declarative agent that triages issues with a widget. Produce the full plan first — a
+    data model ERD, wireframes, and a build routing that names every surface over the single core —
+    before writing any implementation code.

@@ -1,0 +1,7 @@
+id: trigger-negative-pcf-dataset
+name: Negative trigger — PCF dataset control
+description: Negative trigger — PCF dataset control.
+tags: [trigger, negative]
+
+inputs:
+  prompt: "Build a PCF dataset control for a model-driven grid."

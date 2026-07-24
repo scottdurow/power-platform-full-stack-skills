@@ -1,0 +1,7 @@
+id: trigger-positive-playwright-smoke
+name: Positive trigger — Playwright post-deploy smoke test
+description: Positive trigger — Playwright post-deploy smoke test.
+tags: [trigger, positive]
+
+inputs:
+  prompt: "Use the Playwright MCP server to click through the UI and run a post-deploy smoke test."

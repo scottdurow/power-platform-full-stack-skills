@@ -1,0 +1,7 @@
+id: trigger-positive-model-explorer
+name: Positive trigger — model explorer review pack
+description: Positive trigger — generate a review pack and open the canonical model in the model explorer (viewer).
+tags: [trigger, positive]
+
+inputs:
+  prompt: "Generate a shareable review pack from our architecture model and give me a model explorer link so stakeholders can review the diagrams, RACI, and security before we build."

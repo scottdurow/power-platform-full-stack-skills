@@ -1,0 +1,7 @@
+id: trigger-negative-fluent-nav
+name: Negative trigger — Fluent UI command bar
+description: Negative trigger — Fluent UI command bar.
+tags: [trigger, negative]
+
+inputs:
+  prompt: "Design a Fluent UI v9 command bar and left navigation."

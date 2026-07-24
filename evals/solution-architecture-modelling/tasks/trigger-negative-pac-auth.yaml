@@ -1,0 +1,7 @@
+id: trigger-negative-pac-auth
+name: Negative trigger — Dataverse auth / ops
+description: Negative trigger — a PAC CLI authentication task that belongs to dataverse-prerequisites.
+tags: [trigger, negative]
+
+inputs:
+  prompt: "Authenticate the pac CLI to my Dataverse environment and run WhoAmI to confirm the connection."

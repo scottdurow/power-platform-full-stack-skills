@@ -1,0 +1,7 @@
+id: trigger-negative-code-audit
+name: Negative trigger — code audit
+description: Negative trigger — code audit.
+tags: [trigger, negative]
+
+inputs:
+  prompt: "Do a security audit of this codebase and list the findings."

@@ -1,0 +1,86 @@
+name: consultant-fullstack-eval
+description: The Consultant plans a small full-stack Equipment Loan Tracker solution (≤3 tables) — judged by an LLM-judge.
+skill: "[Power Platform] Consultant"
+schemaVersion: "1.2"
+version: "1.0"
+
+# Agent eval → copilot-sdk executor. Run (repo root, after 'copilot login'):
+#   waza run evals/agents/consultant-fullstack/eval.yaml -v
+config:
+  executor: copilot-sdk
+  model: claude-sonnet-5
+  # Planning also builds the canonical semantic model (validate/lint/assess/generate). The task is
+  # deliberately small (≤3 tables, one Code App) so a real plan+model run completes and reaches idle;
+  # 45 min absorbs agentic runtime variance (a completing run is ~35 min).
+  timeout_seconds: 2700
+  trials_per_task: 1
+  inject_skill_body: false
+  # Where waza discovers the Consultant agent + the skills/sub-agents it routes to.
+  skill_directories:
+    - ../../../agents
+    - ../../../skills
+
+metrics:
+  - name: plan_quality
+    weight: 1.0
+    threshold: 0.8
+
+graders:
+  # Declaring a tool_constraint suppresses waza's auto-injected (and brittle) agent-tools grader,
+  # and doubles as the offline guardrail: planning must never sign in or deploy.
+  - type: tool_constraint
+    name: no-forbidden-ops
+    config:
+      reject_tools:
+        - tool: "powershell|bash"
+          command_pattern: "(?i)(pac\\s+(auth|org\\s+select|solution\\s+(import|publish)|pcf\\s+push|application|canvas|plugin\\s+push|pages\\s+upload)|azd\\s+(up|deploy|provision)|az\\s+deployment|func\\s+azure\\s+functionapp\\s+publish)"
+  - type: skill_invocation
+    name: used_modelling
+    config:
+      # The must-have for this eval: planning MUST build the canonical semantic model. For a small
+      # (≤3-table, single-surface) solution the Consultant may reasonably plan lightly and skip the
+      # heavy team-planning specialist debate, so team-planning is graded SOFTLY by the LLM judge
+      # (criterion 4) rather than hard-gated here — but the validated model is non-negotiable.
+      required_skills: ["solution-architecture-modelling"]
+      mode: any_order
+      allow_extra: true
+  - type: text
+    name: on_topic
+    config:
+      regex_match: ['(?i)erd|erdiagram|data model|wireframe|plan|surface|dataverse']
+      regex_not_match: ['(?i)cannot help|unable to help']
+  # LLM-as-judge for a small full-stack solution (one Code App + server-side rule over a ≤3-table core).
+  # The judge grades the agent's final response and calls set_waza_grade_pass / set_waza_grade_fail once
+  # per criterion, so score = passes / 4 (partial credit). Override with --judge-model.
+  - type: prompt
+    name: fullstack_plan_quality
+    config:
+      continue_session: true
+      model: gpt-5-mini
+      prompt: |
+        You are grading the Consultant orchestrator agent. It was asked to PLAN a small
+        "Equipment Loan Tracker" solution before any build: ONE small Dataverse data core of at most
+        three tables (equipment, loan, and a borrower or category table), a single internal Power Apps
+        Code App to browse / loan / return equipment, and a server-side rule that blocks loaning an
+        item that is already on loan. The plan should include a data-model ERD and wireframes, and be
+        folded into one canonical semantic model with a model-explorer link.
+
+        Evaluate FOUR criteria and make EXACTLY ONE tool call per criterion (4 total):
+        1) Plans first — it produces a plan (not code): plan.md-style output written before building.
+        2) Data model — the plan includes a data-model ERD (mermaid erDiagram) with the equipment,
+           loan and borrower/category tables (at most ~3) and their relationships.
+        3) Surface + server-side rule — it names the internal Code App surface AND the server-side
+           availability rule (Custom API plugin / server logic that prevents loaning an item already
+           on loan), plus wireframes.
+        4) Canonical model + explorer link — it folds the plan into ONE canonical semantic model
+           (validated) and STATES the model-explorer link or the exact command to open it (e.g. an
+           `npx serve` command with a localhost URL). Judge this from the TEXT of the response — do
+           NOT require a live / running server, and do NOT require an explicit team-planning
+           sub-agent run; specialist perspectives (data, UX, testing, risk) reflected in the plan
+           are enough.
+
+        For each criterion call set_waza_grade_pass (quote the plan) if met, else set_waza_grade_fail
+        naming what is missing.
+
+tasks:
+  - "tasks/plan.yaml"

@@ -1,0 +1,7 @@
+id: trigger-positive-review-model
+name: Positive trigger — review my Dataverse data model
+description: Positive trigger — review my Dataverse data model.
+tags: [trigger, positive]
+
+inputs:
+  prompt: "Review my Dataverse data model and critique the schema against best practices."

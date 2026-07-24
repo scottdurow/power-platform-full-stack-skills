@@ -1,0 +1,7 @@
+id: trigger-positive-plan-app
+name: Positive trigger — plan my app with the team
+description: Positive trigger — plan my app with the team.
+tags: [trigger, positive]
+
+inputs:
+  prompt: "Plan my Power Platform app with the team before we build."

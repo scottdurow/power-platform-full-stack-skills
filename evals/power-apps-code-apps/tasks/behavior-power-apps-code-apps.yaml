@@ -1,0 +1,7 @@
+id: behavior-power-apps-code-apps
+name: Plan and build a Power Apps Code App
+description: Plan and build a Power Apps Code App — graded by the eval-level skill_invocation and text graders.
+tags: [behavior, positive]
+
+inputs:
+  prompt: "Walk me through building a Power Apps Code App over a Dataverse data core: SDK setup, connector-first data access and deployment preflight."

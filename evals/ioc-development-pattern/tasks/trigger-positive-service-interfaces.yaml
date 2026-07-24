@@ -1,0 +1,7 @@
+id: trigger-positive-service-interfaces
+name: Positive trigger — service interfaces + DTOs
+description: Positive trigger — service interfaces + DTOs.
+tags: [trigger, positive]
+
+inputs:
+  prompt: "Design service interfaces and domain models with DTOs and a service registry."

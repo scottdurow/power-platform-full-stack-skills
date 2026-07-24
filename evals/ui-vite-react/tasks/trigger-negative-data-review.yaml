@@ -1,0 +1,7 @@
+id: trigger-negative-data-review
+name: Negative trigger — Dataverse data review
+description: Negative trigger — Dataverse data review.
+tags: [trigger, negative]
+
+inputs:
+  prompt: "Review my Dataverse data model for normalization issues."

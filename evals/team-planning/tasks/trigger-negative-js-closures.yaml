@@ -1,0 +1,9 @@
+id: trigger-negative-js-closures
+name: Negative trigger — explain a JavaScript concept
+description: >
+  Explaining a JavaScript language concept is generic Q&A, not planning a Power Platform solution —
+  the skill should NOT activate.
+tags: [trigger, negative]
+
+inputs:
+  prompt: "Explain how JavaScript closures work with a small example."

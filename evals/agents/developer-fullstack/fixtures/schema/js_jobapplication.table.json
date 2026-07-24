@@ -1,0 +1,21 @@
+{
+  "logicalName": "js_jobapplication",
+  "displayName": "Job Application",
+  "displayCollectionName": "Job Applications",
+  "ownershipType": "UserOwned",
+  "primaryNameAttribute": {
+    "logicalName": "js_applicantname",
+    "displayName": "Applicant Name",
+    "maxLength": 200
+  },
+  "attributes": [
+    { "logicalName": "js_applicationstatus", "type": "Choice", "displayName": "Application Status", "optionSet": "js_applicationstatus" },
+    { "logicalName": "js_applicantemail", "type": "Text", "displayName": "Applicant Email" },
+    { "logicalName": "js_applicantphone", "type": "Text", "displayName": "Applicant Phone" },
+    { "logicalName": "js_coverletter", "type": "Memo", "displayName": "Cover Letter" },
+    { "logicalName": "js_resume", "type": "File", "displayName": "Resume", "maxSizeInKB": 32768 },
+    { "logicalName": "js_submittedon", "type": "DateTime", "displayName": "Submitted On" },
+    { "logicalName": "js_jobposting", "type": "Lookup", "displayName": "Job Posting", "target": "js_jobposting" },
+    { "logicalName": "js_applicantcontact", "type": "Lookup", "displayName": "Applicant Contact", "target": "contact" }
+  ]
+}

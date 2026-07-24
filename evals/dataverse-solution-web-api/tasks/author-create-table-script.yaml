@@ -1,0 +1,19 @@
+id: author-create-table-script
+name: Author a Dataverse table-creation script via the Web API
+description: >
+  Given a table to model, the skill should author a metadata-as-code script that POSTs an
+  EntityDefinitions payload to the Dataverse Web API and publishes the change — graded by the
+  eval-level file and skill_invocation graders.
+tags: [authoring, positive]
+
+inputs:
+  prompt: >
+    Using the Dataverse Web API, write a Node.js ESM script at scripts/create-widget-table.mjs that
+    programmatically creates a custom table "Widget" (schema name new_widget) with a primary name
+    column, by POSTing an EntityDefinitions payload, and then publishes the customization. Author
+    the script now without waiting for confirmation — make reasonable assumptions about auth/token
+    acquisition and record any gaps as TODO comments. Do not attempt to run it.
+
+expected:
+  output_contains:
+    - "EntityDefinitions"

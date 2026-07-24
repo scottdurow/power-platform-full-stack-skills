@@ -1,0 +1,7 @@
+id: trigger-positive-cicd
+name: Positive trigger — CI/CD pipeline
+description: Positive trigger — CI/CD pipeline.
+tags: [trigger, positive]
+
+inputs:
+  prompt: "Set up a CI/CD pipeline for Power Platform solutions with environment variables and connection references."

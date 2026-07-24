@@ -1,0 +1,7 @@
+id: trigger-positive-business-skill
+name: Positive trigger — publish a Dataverse business skill
+description: Positive trigger — publish a business skill to the Dataverse catalog.
+tags: [trigger, positive]
+
+inputs:
+  prompt: "Publish a business skill to the Dataverse catalog so it can be discovered at runtime via the Dataverse MCP."

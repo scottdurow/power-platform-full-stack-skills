@@ -1,0 +1,7 @@
+id: trigger-positive-persist-state
+name: Positive trigger — persist workflow state
+description: Positive trigger — persist workflow state.
+tags: [trigger, positive]
+
+inputs:
+  prompt: "Persist my planning and execution state to .copilot/state so I can resume the workflow later."

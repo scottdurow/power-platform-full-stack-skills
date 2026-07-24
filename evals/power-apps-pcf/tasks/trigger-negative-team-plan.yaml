@@ -1,0 +1,7 @@
+id: trigger-negative-team-plan
+name: Negative trigger — team planning
+description: Negative trigger — team planning.
+tags: [trigger, negative]
+
+inputs:
+  prompt: "Plan my multi-layer app with the planning team."

@@ -1,0 +1,7 @@
+id: trigger-positive-genpage-dataverse
+name: Positive trigger — genpage over Dataverse
+description: Positive trigger — genpage over Dataverse.
+tags: [trigger, positive]
+
+inputs:
+  prompt: "Build a generative page over my Dataverse tables using React and Fluent UI v9."

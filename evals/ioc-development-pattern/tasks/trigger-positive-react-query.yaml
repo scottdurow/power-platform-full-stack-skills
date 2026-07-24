@@ -1,0 +1,7 @@
+id: trigger-positive-react-query
+name: Positive trigger — React Query cache invalidation
+description: Positive trigger — React Query cache invalidation.
+tags: [trigger, positive]
+
+inputs:
+  prompt: "Wire up React Query with a query key factory and cache invalidation for my services."

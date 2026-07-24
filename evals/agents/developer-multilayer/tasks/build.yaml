@@ -1,0 +1,15 @@
+id: developer-multilayer-build
+name: Implement a slice of the ZavaConstruction multi-layer plan
+description: The Developer builds a multi-layer slice from the approved plan — graded by the eval-level graders.
+tags: [agent, build, positive]
+
+inputs:
+  context:
+    fixture: fixtures
+  prompt: >
+    The approved plan (plan.md) and the Dataverse schema (schema/) are in this workspace. Implement a
+    slice of the ZavaConstruction multi-layer solution over the ONE zava_ data core: build a
+    generative page (or model-driven surface) bound to the real tables, AND a PCF severity-grid
+    control (ControlManifest + a cell renderer) — both reusing the same core. Build every layer you
+    name; do NOT leave a layer as a README or // TODO. Make reasonable assumptions; do not sign in or
+    deploy (local build only).

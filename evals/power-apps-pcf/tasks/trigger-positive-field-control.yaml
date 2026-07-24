@@ -1,0 +1,7 @@
+id: trigger-positive-field-control
+name: Positive trigger — PCF field control
+description: Positive trigger — PCF field control.
+tags: [trigger, positive]
+
+inputs:
+  prompt: "Create a PCF field control with ControlManifest.Input.xml and pac pcf push."

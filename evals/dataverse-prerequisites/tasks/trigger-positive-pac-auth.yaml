@@ -1,0 +1,7 @@
+id: trigger-positive-pac-auth
+name: Positive trigger — authenticate to Dataverse
+description: Positive trigger — authenticate to Dataverse.
+tags: [trigger, positive]
+
+inputs:
+  prompt: "How do I authenticate to Dataverse with PAC CLI and get an Azure CLI token for the Web API?"

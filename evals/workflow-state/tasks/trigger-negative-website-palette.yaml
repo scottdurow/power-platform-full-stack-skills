@@ -1,0 +1,7 @@
+id: trigger-negative-website-palette
+name: Negative trigger — website palette
+description: Negative trigger — website palette.
+tags: [trigger, negative]
+
+inputs:
+  prompt: "Design a website colour palette with dark mode."

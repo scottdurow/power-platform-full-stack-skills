@@ -1,0 +1,7 @@
+id: trigger-positive-build-portal
+name: Positive trigger — build and publish an agent live in the portal
+description: Positive trigger — build, test, and publish a Copilot Studio agent live in the portal.
+tags: [trigger, positive]
+
+inputs:
+  prompt: "Build and test a new agent live in the Copilot Studio portal, then publish it."

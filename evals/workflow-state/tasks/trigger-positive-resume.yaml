@@ -1,0 +1,7 @@
+id: trigger-positive-resume
+name: Positive trigger — resume from state file
+description: Positive trigger — resume from state file.
+tags: [trigger, positive]
+
+inputs:
+  prompt: "My chat state was lost — how do I continue from the saved plan state file?"

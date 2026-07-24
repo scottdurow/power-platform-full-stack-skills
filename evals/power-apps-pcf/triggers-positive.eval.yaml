@@ -1,0 +1,30 @@
+name: power-apps-pcf-triggers-positive
+description: Positive trigger precision — the skill activates on Power Apps Component Framework (PCF) control and grid-customizer prompts.
+skill: power-apps-pcf
+schemaVersion: "1.2"
+version: "1.0"
+
+# Trigger precision is offline/heuristic → mock executor (no Copilot requests, CI-friendly).
+# Run (from the repo root):  waza run evals/power-apps-pcf/triggers-positive.eval.yaml -v
+config:
+  executor: mock
+  model: claude-sonnet-5
+  timeout_seconds: 60
+  trials_per_task: 1
+  inject_skill_body: false
+
+metrics:
+  - name: trigger_recall
+    weight: 1.0
+    threshold: 0.8
+
+graders:
+  - type: trigger
+    name: should_trigger
+    config:
+      skill_path: skills/power-apps-pcf/SKILL.md
+      mode: positive
+      threshold: 0.6
+
+tasks:
+  - "tasks/trigger-positive-*.yaml"

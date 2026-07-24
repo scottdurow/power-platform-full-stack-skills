@@ -1,0 +1,7 @@
+id: trigger-positive-migrate-classic
+name: Positive trigger — migrate a classic agent to the new experience
+description: Positive trigger — rebuild a classic Copilot Studio agent and topics in the new experience.
+tags: [trigger, positive]
+
+inputs:
+  prompt: "Migrate my classic Copilot Studio agent and its topics into the new agent experience and validate it."

@@ -1,0 +1,7 @@
+id: trigger-negative-data-model
+name: Negative trigger — Dataverse data model
+description: Negative trigger — Dataverse data model.
+tags: [trigger, negative]
+
+inputs:
+  prompt: "Design the data model and normalization for my Dataverse tables."

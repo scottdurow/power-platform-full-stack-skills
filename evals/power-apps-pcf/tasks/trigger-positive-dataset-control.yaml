@@ -1,0 +1,7 @@
+id: trigger-positive-dataset-control
+name: Positive trigger — PCF dataset control
+description: Positive trigger — PCF dataset control.
+tags: [trigger, positive]
+
+inputs:
+  prompt: "Add a dataset PCF component to my model-driven app grid."

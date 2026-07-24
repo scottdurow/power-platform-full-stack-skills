@@ -1,0 +1,7 @@
+id: trigger-positive-create-site
+name: Positive trigger — create a Power Pages code site
+description: Positive trigger — create a Power Pages code site.
+tags: [trigger, positive]
+
+inputs:
+  prompt: "Create and deploy a Power Pages code site with Dataverse integration."

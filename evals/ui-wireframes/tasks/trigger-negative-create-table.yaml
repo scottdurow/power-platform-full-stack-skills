@@ -1,0 +1,7 @@
+id: trigger-negative-create-table
+name: Negative trigger — create a Dataverse table
+description: Negative trigger — create a Dataverse table.
+tags: [trigger, negative]
+
+inputs:
+  prompt: "Create a Dataverse table with columns via the Web API."

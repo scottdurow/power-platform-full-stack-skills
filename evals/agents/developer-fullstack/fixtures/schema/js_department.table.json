@@ -1,0 +1,15 @@
+{
+  "logicalName": "js_department",
+  "displayName": "Department",
+  "displayCollectionName": "Departments",
+  "ownershipType": "OrganizationOwned",
+  "primaryNameAttribute": {
+    "logicalName": "js_name",
+    "displayName": "Name",
+    "maxLength": 100
+  },
+  "attributes": [
+    { "logicalName": "js_description", "type": "Memo", "displayName": "Description" },
+    { "logicalName": "js_logo", "type": "Image", "displayName": "Logo", "maxSizeInKB": 10240 }
+  ]
+}

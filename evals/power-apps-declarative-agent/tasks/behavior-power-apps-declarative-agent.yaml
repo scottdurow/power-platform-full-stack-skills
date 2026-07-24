@@ -1,0 +1,7 @@
+id: behavior-power-apps-declarative-agent
+name: Deploy and extend a declarative agent
+description: Deploy and extend a declarative agent — graded by the eval-level skill_invocation and text graders.
+tags: [behavior, positive]
+
+inputs:
+  prompt: "Deploy my Power Apps custom MCP App as a declarative agent into M365 Copilot, then add a custom tool with a Dataverse-grounded knowledge source and a widget."

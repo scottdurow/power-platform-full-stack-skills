@@ -1,0 +1,7 @@
+id: trigger-positive-custom-tool
+name: Positive trigger — add a custom tool + widget
+description: Positive trigger — add a custom tool + widget.
+tags: [trigger, positive]
+
+inputs:
+  prompt: "Add a custom tool with a Dataverse grounding knowledge source and an HTML widget to my agent."

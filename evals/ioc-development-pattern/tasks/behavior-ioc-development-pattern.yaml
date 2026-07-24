@@ -1,0 +1,7 @@
+id: behavior-ioc-development-pattern
+name: Design an IoC service layer
+description: Design an IoC service layer — graded by the eval-level skill_invocation and text graders.
+tags: [behavior, positive]
+
+inputs:
+  prompt: "Design an IoC service layer for my app: service interfaces, in-memory implementations first, a service registry, and React Query hooks with cache invalidation."

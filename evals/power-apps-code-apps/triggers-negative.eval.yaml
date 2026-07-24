@@ -1,0 +1,29 @@
+name: power-apps-code-apps-triggers-negative
+description: Negative trigger precision — the skill stays silent on Power Automate flows and public marketing-website theming prompts.
+skill: power-apps-code-apps
+schemaVersion: "1.2"
+version: "1.0"
+
+# Run (from the repo root):  waza run evals/power-apps-code-apps/triggers-negative.eval.yaml -v
+config:
+  executor: mock
+  model: claude-sonnet-5
+  timeout_seconds: 60
+  trials_per_task: 1
+  inject_skill_body: false
+
+metrics:
+  - name: trigger_precision
+    weight: 1.0
+    threshold: 0.8
+
+graders:
+  - type: trigger
+    name: should_not_trigger
+    config:
+      skill_path: skills/power-apps-code-apps/SKILL.md
+      mode: negative
+      threshold: 0.6
+
+tasks:
+  - "tasks/trigger-negative-*.yaml"

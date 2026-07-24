@@ -1,0 +1,7 @@
+id: trigger-negative-vite-config
+name: Negative trigger — Vite single-file build
+description: Negative trigger — Vite single-file build.
+tags: [trigger, negative]
+
+inputs:
+  prompt: "Write a Vite config for a single-file build for embedding."

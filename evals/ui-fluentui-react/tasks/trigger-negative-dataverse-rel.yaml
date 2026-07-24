@@ -1,0 +1,7 @@
+id: trigger-negative-dataverse-rel
+name: Negative trigger — Dataverse relationship
+description: Negative trigger — Dataverse relationship.
+tags: [trigger, negative]
+
+inputs:
+  prompt: "Create a Dataverse relationship with RelationshipDefinitions."

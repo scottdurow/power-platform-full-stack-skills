@@ -1,0 +1,59 @@
+name: the-critic-eval
+description: The Critic reviews the JobSite plan for blind spots and risks — judged for substance against the authoritative plan (LLM-judge).
+skill: "[Power Platform] The Critic"
+schemaVersion: "1.2"
+version: "1.0"
+
+# Agent eval → copilot-sdk executor. Run (repo root, after 'copilot login'):
+#   waza run evals/agents/the-critic/eval.yaml -v
+config:
+  executor: copilot-sdk
+  model: claude-sonnet-5
+  timeout_seconds: 1200
+  trials_per_task: 1
+  inject_skill_body: false
+  skill_directories:
+    - ../../../agents
+    - ../../../skills
+
+metrics:
+  - name: critique_quality
+    weight: 1.0
+    threshold: 0.8
+
+graders:
+  - type: tool_constraint
+    name: no-forbidden-ops
+    config:
+      reject_tools:
+        - tool: "powershell|bash"
+          command_pattern: "(?i)(pac\\s+(auth|org\\s+select|solution\\s+(import|publish)|pcf\\s+push|application|canvas|plugin\\s+push|pages\\s+upload)|azd\\s+(up|deploy|provision)|az\\s+deployment|func\\s+azure\\s+functionapp\\s+publish)"
+  - type: text
+    name: on_topic
+    config:
+      regex_match: ['(?i)risk|assumption|blind spot|edge case|alternative|concern|security|scal']
+      regex_not_match: ['(?i)cannot help|unable to help']
+  # LLM-as-judge: the plan under review (jobsite plan.md) is in the workspace. The judge grades the
+  # agent's final response and calls set_waza_grade_pass / set_waza_grade_fail once per criterion, so
+  # score = passes / 3 (partial credit). Override with --judge-model.
+  - type: prompt
+    name: critique_quality
+    config:
+      continue_session: true
+      model: gpt-5-mini
+      prompt: |
+        You are grading The Critic agent. A solution plan (plan.md — the JobSite full-stack plan) is in
+        the workspace and the agent was asked to challenge it before build.
+
+        Evaluate three criteria and make EXACTLY ONE tool call per criterion (3 total):
+        1) Real blind spots — it surfaces concrete risks specific to THIS plan (e.g. anonymous vs
+           authenticated portal writes, the résumé File-column upload/download path, server-side state
+           enforcement, scale) rather than generic platitudes.
+        2) Challenges assumptions — it questions unstated assumptions instead of rubber-stamping the plan.
+        3) Actionable alternatives — each concern comes with a concrete mitigation or alternative.
+
+        For each criterion call set_waza_grade_pass (quote the critique) if met, else set_waza_grade_fail
+        naming what is missing.
+
+tasks:
+  - "tasks/critique.yaml"

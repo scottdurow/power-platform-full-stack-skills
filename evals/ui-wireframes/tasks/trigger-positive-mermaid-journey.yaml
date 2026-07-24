@@ -1,0 +1,7 @@
+id: trigger-positive-mermaid-journey
+name: Positive trigger — Mermaid user-journey flow
+description: Positive trigger — Mermaid user-journey flow.
+tags: [trigger, positive]
+
+inputs:
+  prompt: "Produce a Mermaid user-journey flow and a screen inventory of mockups."

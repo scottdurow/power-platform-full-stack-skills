@@ -1,0 +1,7 @@
+id: trigger-positive-screenshot-verify
+name: Positive trigger — screenshot / visual verification
+description: Positive trigger — visually verify a Copilot Studio agent in the portal with screenshots.
+tags: [trigger, positive]
+
+inputs:
+  prompt: "Take screenshots to visually verify my Copilot Studio agent's configuration and test results in the portal."

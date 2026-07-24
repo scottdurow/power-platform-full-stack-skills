@@ -1,0 +1,7 @@
+id: trigger-positive-scaffold-sdk
+name: Positive trigger — scaffold with the SDK
+description: Positive trigger — scaffold with the SDK.
+tags: [trigger, positive]
+
+inputs:
+  prompt: "Scaffold a new code app with the @microsoft/power-apps SDK and getContext."

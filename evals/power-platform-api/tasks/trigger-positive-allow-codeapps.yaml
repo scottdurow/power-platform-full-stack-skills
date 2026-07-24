@@ -1,0 +1,7 @@
+id: trigger-positive-allow-codeapps
+name: Positive trigger — toggle powerApps_AllowCodeApps
+description: Positive trigger — toggle powerApps_AllowCodeApps.
+tags: [trigger, positive]
+
+inputs:
+  prompt: "Call the Power Platform API to toggle powerApps_AllowCodeApps on my environment."

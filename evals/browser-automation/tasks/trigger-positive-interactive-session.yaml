@@ -1,0 +1,7 @@
+id: trigger-positive-interactive-session
+name: Positive trigger — interactive authenticated browser
+description: Positive trigger — interactive authenticated browser.
+tags: [trigger, positive]
+
+inputs:
+  prompt: "Open an interactive browser session and validate the interface as a signed-in user."

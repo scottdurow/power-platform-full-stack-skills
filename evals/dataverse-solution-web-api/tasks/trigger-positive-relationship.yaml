@@ -1,0 +1,7 @@
+id: trigger-positive-relationship
+name: Positive trigger — add a Dataverse relationship via RelationshipDefinitions
+description: Creating a lookup / relationship between Dataverse tables through the metadata API is squarely in scope.
+tags: [trigger, positive]
+
+inputs:
+  prompt: "Add a one-to-many lookup relationship between two Dataverse tables using RelationshipDefinitions and then call PublishXml."

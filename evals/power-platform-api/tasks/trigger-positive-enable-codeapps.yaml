@@ -1,0 +1,7 @@
+id: trigger-positive-enable-codeapps
+name: Positive trigger — enable code apps programmatically
+description: Positive trigger — enable code apps programmatically.
+tags: [trigger, positive]
+
+inputs:
+  prompt: "Programmatically enable code apps for an environment via the Power Platform API."

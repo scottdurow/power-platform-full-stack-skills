@@ -1,0 +1,22 @@
+# Waza configuration for the power-platform-full-stack-skills repo.
+#
+# Skills and their evals both live at the repo root: skills in skills/<name>/,
+# evals in evals/<name>/ (one eval suite per skill, DistrictSim-style). Point
+# Waza's project layout at those roots so `waza run`, `waza check`, `waza
+# coverage` and the `new eval` scaffolder resolve skills correctly.
+paths:
+  skills: skills
+  evals: evals
+
+# These SKILL.md files are large, methodology-heavy skills with progressive
+# disclosure into resources/. Budgets are set well above the aggressive built-in
+# defaults so `waza check` reflects the intended shape rather than flagging the
+# deliberate depth.
+tokens:
+  warningThreshold: 6000
+  limits:
+    defaults:
+      "SKILL.md": 6000
+      "resources/**/*.md": 8000
+      "references/**/*.md": 8000
+      "*.md": 8000

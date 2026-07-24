@@ -1,0 +1,7 @@
+id: trigger-positive-create-table
+name: Positive trigger — create a Dataverse table via the Web API
+description: A request to programmatically create Dataverse tables/columns via the OData metadata endpoint should activate the skill.
+tags: [trigger, positive]
+
+inputs:
+  prompt: "Programmatically create a Dataverse table with columns by POSTing to EntityDefinitions on the Web API, then publish it."

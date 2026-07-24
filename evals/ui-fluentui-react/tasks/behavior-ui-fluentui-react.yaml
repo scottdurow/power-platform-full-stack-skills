@@ -1,0 +1,7 @@
+id: behavior-ui-fluentui-react
+name: Build a Fluent UI v9 business-app screen
+description: Build a Fluent UI v9 business-app screen — graded by the eval-level skill_invocation and text graders.
+tags: [behavior, positive]
+
+inputs:
+  prompt: "Build a Fluent UI v9 business-app screen: FluentProvider theming with makeStyles, a command bar, a record form with lookup fields, and a subgrid."

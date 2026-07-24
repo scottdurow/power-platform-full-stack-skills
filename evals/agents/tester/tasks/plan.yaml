@@ -1,0 +1,13 @@
+id: tester-plan
+name: Produce a test strategy for the JobSite solution
+description: The Tester produces a comprehensive test strategy — graded by the eval-level graders.
+tags: [agent, test, positive]
+
+inputs:
+  prompt: >
+    Produce a comprehensive test strategy for a full-stack "JobSite" solution: one Dataverse data
+    core, an internal recruiter Power Apps Code App, a public Power Pages careers portal, a
+    server-side state machine enforcing posting/application status transitions, and a résumé File
+    column uploaded from the portal and downloaded by staff. Cover unit / integration / end-to-end and
+    UI testing, edge and permission cases, large-dataset behaviour, a browser/usability approach,
+    quality gates, and a mocking strategy.

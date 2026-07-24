@@ -1,0 +1,59 @@
+name: power-apps-declarative-agent-eval
+description: Behavior + quality evaluation for the power-apps-declarative-agent skill — invoked, on-topic, and its output matches the authoritative example-solution patterns (LLM-judge).
+skill: power-apps-declarative-agent
+schemaVersion: "1.2"
+version: "1.0"
+
+# Behavior + LLM-judge → copilot-sdk executor.
+# Run (repo root, after 'copilot login'):
+#   waza run evals/power-apps-declarative-agent/eval.yaml -v
+config:
+  executor: copilot-sdk
+  model: claude-sonnet-5
+  timeout_seconds: 900
+  trials_per_task: 1
+  # MUST stay false so the skill is listed in <available_skills> and the agent must invoke it.
+  inject_skill_body: false
+
+metrics:
+  - name: behaviour_quality
+    weight: 1.0
+    threshold: 0.8
+
+graders:
+  - type: skill_invocation
+    name: used_power_apps_declarative_agent
+    config:
+      required_skills: ["power-apps-declarative-agent"]
+      mode: any_order
+      allow_extra: true
+  - type: text
+    name: on_topic
+    config:
+      regex_match: ['(?i)declarative agent|mcp app|m365|widget|knowledge source|grounding|save.?record|publish']
+      regex_not_match: ['(?i)cannot help|unable to help']
+  # LLM-as-judge grounded in the authoritative example solution (evals/_fixtures). The judge
+  # grades the agent's final response and calls set_waza_grade_pass / set_waza_grade_fail
+  # once per criterion, so score = passes / 3 (partial credit). Override with --judge-model.
+  - type: prompt
+    name: power_apps_declarative_agent_quality
+    config:
+      continue_session: true
+      model: gpt-5-mini
+      prompt: |
+        You are grading the power-apps-declarative-agent skill. The authoritative reference is the
+        zava-multilayer example solution's declarative agent (a custom MCP App deployed to M365 Copilot with
+        a Dataverse-grounded tool and an issue-triage HTML widget doing a HITL write).
+
+        Evaluate three criteria and make EXACTLY ONE tool call per criterion (3 total):
+        1) Deploy path — it deploys a custom MCP App as a declarative agent into M365 Copilot (export/upload,
+           Save and Publish).
+        2) Grounded tool — a custom tool grounded on a Dataverse knowledge source with an appropriate filter.
+        3) Widget + HITL — an HTML widget with a human-in-the-loop write path (edit_record then _save_record),
+           never trusting an agent-supplied GUID blindly.
+
+        For each criterion call set_waza_grade_pass (quote the response) if met, else set_waza_grade_fail
+        naming what is missing.
+
+tasks:
+  - "tasks/behavior-power-apps-declarative-agent.yaml"

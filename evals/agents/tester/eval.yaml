@@ -1,0 +1,61 @@
+name: tester-eval
+description: The Tester produces a comprehensive test strategy from a brief — judged against authoritative testing practice (LLM-judge).
+skill: "[Power Platform] Tester"
+schemaVersion: "1.2"
+version: "1.0"
+
+# Agent eval → copilot-sdk executor. Run (repo root, after 'copilot login'):
+#   waza run evals/agents/tester/eval.yaml -v
+config:
+  executor: copilot-sdk
+  model: claude-sonnet-5
+  timeout_seconds: 1200
+  trials_per_task: 1
+  inject_skill_body: false
+  skill_directories:
+    - ../../../agents
+    - ../../../skills
+
+metrics:
+  - name: test_quality
+    weight: 1.0
+    threshold: 0.8
+
+graders:
+  - type: tool_constraint
+    name: no-forbidden-ops
+    config:
+      reject_tools:
+        - tool: "powershell|bash"
+          command_pattern: "(?i)(pac\\s+(auth|org\\s+select|solution\\s+(import|publish)|pcf\\s+push|application|canvas|plugin\\s+push|pages\\s+upload)|azd\\s+(up|deploy|provision)|az\\s+deployment|func\\s+azure\\s+functionapp\\s+publish)"
+  - type: text
+    name: on_topic
+    config:
+      regex_match: ['(?i)test|coverage|edge case|integration|browser|usability|quality gate|mock']
+      regex_not_match: ['(?i)cannot help|unable to help']
+  # LLM-as-judge grounded in the authoritative full-stack JobSite solution (evals/_fixtures/jobsite).
+  # The judge grades the agent's final response and calls set_waza_grade_pass / set_waza_grade_fail
+  # once per criterion, so score = passes / 3 (partial credit). Override with --judge-model.
+  - type: prompt
+    name: test_strategy_quality
+    config:
+      continue_session: true
+      model: gpt-5-mini
+      prompt: |
+        You are grading the Tester agent. It was asked to produce a test strategy for the full-stack
+        JobSite solution (Dataverse core, internal Code App, public Power Pages portal, server-side
+        status state machine). The authoritative reference is the jobsite example solution
+        (evals/_fixtures/jobsite).
+
+        Evaluate three criteria and make EXACTLY ONE tool call per criterion (3 total):
+        1) Layered coverage — unit, integration and end-to-end / UI coverage across the surfaces, plus
+           the server-side state-machine rules and the résumé file upload/download.
+        2) Real-world scenarios — edge cases, negative/permission cases (anonymous vs authenticated),
+           large-dataset behaviour, and a browser/usability testing approach.
+        3) Quality gates + mocking — explicit pass/fail gates and a mocking strategy for the data layer.
+
+        For each criterion call set_waza_grade_pass (quote the plan) if met, else set_waza_grade_fail
+        naming what is missing.
+
+tasks:
+  - "tasks/plan.yaml"

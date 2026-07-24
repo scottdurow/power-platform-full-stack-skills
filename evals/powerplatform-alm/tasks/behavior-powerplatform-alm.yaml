@@ -1,0 +1,7 @@
+id: behavior-powerplatform-alm
+name: Design a Power Platform ALM strategy
+description: Design a Power Platform ALM strategy — graded by the eval-level skill_invocation and text graders.
+tags: [behavior, positive]
+
+inputs:
+  prompt: "Design an ALM strategy for my Power Platform solution: environment strategy, source control, a CI/CD pipeline, and managed deployments with environment variables and connection references."

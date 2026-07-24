@@ -1,0 +1,13 @@
+id: behavior-solution-architecture-modelling
+name: Model a new solution architecture
+description: Model a new Power Platform solution architecture — graded by the eval-level skill_invocation, text, and LLM-judge graders.
+tags: [behavior, positive]
+
+inputs:
+  prompt: |
+    Model the solution architecture for a new Power Platform solution before we build it: a housing
+    tenant-repairs case management system where tenants report repairs, a coordinator triages each case,
+    an AI assistant suggests a priority, and contractors complete the work. Establish the review boundary,
+    define the components and stage-level RACI, model the Dataverse ERD with a business-domain security
+    model, and govern the AI/probabilistic logic with deterministic fail-closed guards. Produce the
+    canonical YAML architecture model and the review views.

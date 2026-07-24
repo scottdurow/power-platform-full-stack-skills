@@ -1,0 +1,7 @@
+id: trigger-positive-agent-skill
+name: Positive trigger — author an agent skill
+description: Positive trigger — author an agent skill (SKILL.md + package ZIP) with code interpreter.
+tags: [trigger, positive]
+
+inputs:
+  prompt: "Author an agent skill (SKILL.md + package ZIP) with a code-interpreter Python tool for my Copilot Studio agent."

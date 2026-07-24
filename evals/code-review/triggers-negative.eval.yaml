@@ -1,0 +1,29 @@
+name: code-review-triggers-negative
+description: Negative trigger precision — the skill stays silent on Dataverse metadata authoring and Fluent UI component prompts.
+skill: code-review
+schemaVersion: "1.2"
+version: "1.0"
+
+# Run (from the repo root):  waza run evals/code-review/triggers-negative.eval.yaml -v
+config:
+  executor: mock
+  model: claude-sonnet-5
+  timeout_seconds: 60
+  trials_per_task: 1
+  inject_skill_body: false
+
+metrics:
+  - name: trigger_precision
+    weight: 1.0
+    threshold: 0.8
+
+graders:
+  - type: trigger
+    name: should_not_trigger
+    config:
+      skill_path: skills/code-review/SKILL.md
+      mode: negative
+      threshold: 0.6
+
+tasks:
+  - "tasks/trigger-negative-*.yaml"

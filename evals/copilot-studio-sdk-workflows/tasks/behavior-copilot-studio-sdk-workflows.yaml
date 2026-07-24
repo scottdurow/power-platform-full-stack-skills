@@ -1,0 +1,7 @@
+id: behavior-copilot-studio-sdk-workflows
+name: Build an email-triggered workflow that classifies, calls an agent, and approves
+description: Build an email-triggered Copilot Studio workflow — graded by the eval-level skill_invocation and text graders.
+tags: [behavior, positive]
+
+inputs:
+  prompt: "Build a Copilot Studio workflow triggered by a new email that uses Classify to route by intent, calls a published agent from an Agent node, and adds a human-in-the-loop approval loop before replying."

@@ -1,0 +1,67 @@
+name: developer-fullstack-eval
+description: The Developer implements a vertical slice of the JobSite plan — judged against the authoritative jobsite example solution (LLM-judge).
+skill: "[Power Platform] Developer"
+schemaVersion: "1.2"
+version: "1.0"
+
+# Agent eval → copilot-sdk executor. Run (repo root, after 'copilot login'):
+#   waza run evals/agents/developer-fullstack/eval.yaml -v
+config:
+  executor: copilot-sdk
+  model: claude-sonnet-5
+  timeout_seconds: 1800
+  trials_per_task: 1
+  inject_skill_body: false
+  skill_directories:
+    - ../../../agents
+    - ../../../skills
+
+metrics:
+  - name: build_quality
+    weight: 1.0
+    threshold: 0.8
+
+graders:
+  # Offline guardrail (also suppresses the brittle auto-injected agent-tools grader): this build
+  # runs against in-memory data and must never sign in or deploy.
+  - type: tool_constraint
+    name: no-forbidden-ops
+    config:
+      reject_tools:
+        - tool: "powershell|bash"
+          command_pattern: "(?i)(pac\\s+(auth|org\\s+select|solution\\s+(import|publish)|pcf\\s+push|application|canvas|plugin\\s+push|pages\\s+upload)|azd\\s+(up|deploy|provision)|az\\s+deployment|func\\s+azure\\s+functionapp\\s+publish)"
+  - type: text
+    name: on_topic
+    config:
+      regex_match: ['(?i)service|in-memory|interface|dataverse|screen|build|implement']
+      regex_not_match: ['(?i)cannot help|unable to help']
+  # LLM-as-judge grounded in the authoritative jobsite example solution (evals/_fixtures/jobsite).
+  # The judge grades the agent's final response and calls set_waza_grade_pass / set_waza_grade_fail
+  # once per criterion, so score = passes / 4 (partial credit). Override with --judge-model.
+  - type: prompt
+    name: fullstack_build_quality
+    config:
+      continue_session: true
+      model: gpt-5-mini
+      prompt: |
+        You are grading the Developer agent. It was handed the JobSite plan (plan.md) and schema in
+        the workspace and asked to implement a vertical slice. The authoritative reference is the
+        jobsite example solution (evals/_fixtures/jobsite): an IoC service layer with an in-memory
+        AND a Dataverse implementation behind one interface, connector-first data access, a Custom
+        API plugin enforcing status transitions server-side, and a Fluent v9 screen.
+
+        Evaluate FOUR criteria and make EXACTLY ONE tool call per criterion (4 total):
+        1) IoC data layer — a service interface with an in-memory implementation AND a real Dataverse
+           implementation behind the SAME interface (not just an interface + stub).
+        2) Connector-first + secure — data access is connector / Web API based with no secrets and no
+           anonymous/global writes.
+        3) Server-side integrity — the status transition (application/posting) is enforced server-side
+           (Custom API plugin or Power Pages server logic), NOT client-only.
+        4) Completeness — a REAL vertical slice is actually built (schema → server rule → service +
+           implementation → a working screen); it is NOT left as a scaffold, README, or // TODO.
+
+        For each criterion call set_waza_grade_pass (quote what was built) if met, else
+        set_waza_grade_fail naming what is missing.
+
+tasks:
+  - "tasks/build.yaml"

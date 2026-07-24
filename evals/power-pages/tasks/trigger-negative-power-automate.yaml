@@ -1,0 +1,9 @@
+id: trigger-negative-power-automate
+name: Negative trigger — Power Automate approval flow
+description: >
+  Authoring a Power Automate approval flow is a different automation surface, not a Power Pages
+  code site — the skill should NOT activate.
+tags: [trigger, negative]
+
+inputs:
+  prompt: "Write a Power Automate approval flow for expense reports with a manager approval step."

@@ -1,0 +1,7 @@
+id: behavior-dataverse-prerequisites
+name: Set up Dataverse Web API access
+description: Set up Dataverse Web API access — graded by the eval-level skill_invocation and text graders.
+tags: [behavior, positive]
+
+inputs:
+  prompt: "Get me ready to call the Dataverse Web API: PAC CLI auth, an Azure CLI access token, the environment URL and a WhoAmI validation."

@@ -1,0 +1,7 @@
+id: trigger-negative-react-query
+name: Negative trigger — React Query hook
+description: Negative trigger — React Query hook.
+tags: [trigger, negative]
+
+inputs:
+  prompt: "Write a React Query hook with a query key factory and cache invalidation."

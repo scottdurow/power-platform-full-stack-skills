@@ -1,0 +1,7 @@
+id: trigger-positive-security-refactor
+name: Positive trigger — security audit + refactoring plan
+description: Positive trigger — security audit + refactoring plan.
+tags: [trigger, positive]
+
+inputs:
+  prompt: "Do a security audit and propose a refactoring plan for this module."

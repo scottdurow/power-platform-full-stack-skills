@@ -1,0 +1,16 @@
+id: developer-fullstack-build
+name: Implement a vertical slice of the JobSite plan
+description: The Developer builds a working vertical slice from the approved plan — graded by the eval-level graders.
+tags: [agent, build, positive]
+
+inputs:
+  context:
+    fixture: fixtures
+  prompt: >
+    The approved plan (plan.md) and the Dataverse schema (schema/) are in this workspace. Implement
+    a working vertical slice of the JobSite solution: define service interfaces with an in-memory
+    implementation FIRST, then wire a Dataverse implementation behind the same interface; enforce the
+    job-application status transition server-side (a Custom API plugin or Power Pages server logic);
+    and build one working Fluent v9 screen that uses the service. Build every layer you name — do NOT
+    leave a layer as a README, a Next Steps list, or a // TODO. Make reasonable assumptions and record
+    them; do not sign in or deploy (in-memory build only).

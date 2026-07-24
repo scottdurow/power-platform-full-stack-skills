@@ -1,0 +1,7 @@
+id: behavior-copilot-studio-sdk-agents
+name: Author a Copilot Studio agent from source with pac copilot
+description: Author a Copilot Studio agent from source and add an agent skill — graded by the eval-level skill_invocation and text graders.
+tags: [behavior, positive]
+
+inputs:
+  prompt: "Author a new Copilot Studio agent from source with pac copilot — set its model, instructions, knowledge, and tools — and add an agent skill that routes by its description."

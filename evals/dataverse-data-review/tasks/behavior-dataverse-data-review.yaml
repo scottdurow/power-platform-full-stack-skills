@@ -1,0 +1,9 @@
+id: behavior-dataverse-data-review
+name: Critique a proposed Dataverse schema
+description: Critique the provided Dataverse schema — graded by the eval-level skill_invocation, text and prompt (LLM-judge) graders.
+tags: [behavior, positive]
+
+inputs:
+  context:
+    fixture: fixtures/schema
+  prompt: "Review the Dataverse schema in this workspace (schema/zava_project.table.json and schema/zava_issue.table.json). Critique it against naming, normalization, data types, relationships and evolvability best practices, and give me structured, prioritized feedback referencing the specific tables and columns."

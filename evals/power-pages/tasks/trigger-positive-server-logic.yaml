@@ -1,0 +1,7 @@
+id: trigger-positive-server-logic
+name: Positive trigger — server-side logic
+description: Positive trigger — server-side logic.
+tags: [trigger, positive]
+
+inputs:
+  prompt: "Add server-side logic with elevated privileges to my Power Pages site."

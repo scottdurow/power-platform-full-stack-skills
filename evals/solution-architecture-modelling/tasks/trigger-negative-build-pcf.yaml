@@ -1,0 +1,7 @@
+id: trigger-negative-build-pcf
+name: Negative trigger — build a PCF control
+description: Negative trigger — a hands-on build task that belongs to power-apps-pcf.
+tags: [trigger, negative]
+
+inputs:
+  prompt: "Build and deploy a PCF grid customizer with cell renderer overrides for conditional formatting."

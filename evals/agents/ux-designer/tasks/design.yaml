@@ -1,0 +1,12 @@
+id: ux-designer-design
+name: Design the UX for a recruitment JobSite
+description: The UX Designer produces personas, navigation, wireframes and flows — graded by the eval-level graders.
+tags: [agent, design, positive]
+
+inputs:
+  prompt: >
+    Design the user-facing structure of a recruitment "JobSite" with two experiences: an internal
+    recruiter admin (post / approve / publish jobs, review applications) and a public careers portal
+    (browse published jobs, sign in, apply, track applications). Produce personas, the navigation and
+    screen inventory for both, low-fidelity clickable wireframes of the key screens (including the
+    sign-in / auth gate), and the user flows that connect them. Design only; do not build.

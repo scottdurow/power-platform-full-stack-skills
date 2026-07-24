@@ -1,0 +1,7 @@
+id: trigger-positive-mcp-server
+name: Positive trigger — set up the Dataverse MCP server
+description: Configuring the Dataverse MCP server for natural-language queries and CRUD from Copilot is covered by this skill.
+tags: [trigger, positive]
+
+inputs:
+  prompt: "Set up the Dataverse MCP server so I can query and update rows from GitHub Copilot."

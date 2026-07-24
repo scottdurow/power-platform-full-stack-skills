@@ -1,0 +1,7 @@
+id: trigger-positive-vite-config
+name: Positive trigger — fix vite config + validation
+description: Positive trigger — fix vite config + validation.
+tags: [trigger, positive]
+
+inputs:
+  prompt: "Fix my vite config and the build/lint validation workflow."

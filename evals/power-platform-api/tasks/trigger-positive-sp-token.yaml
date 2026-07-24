@@ -1,0 +1,7 @@
+id: trigger-positive-sp-token
+name: Positive trigger — service-principal token
+description: Positive trigger — service-principal token.
+tags: [trigger, positive]
+
+inputs:
+  prompt: "Get a service-principal token for api.powerplatform.com and update the environment management settings."

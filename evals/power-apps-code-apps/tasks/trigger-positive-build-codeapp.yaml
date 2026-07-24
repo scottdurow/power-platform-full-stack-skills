@@ -1,0 +1,7 @@
+id: trigger-positive-build-codeapp
+name: Positive trigger — build a Code App over Dataverse
+description: Positive trigger — build a Code App over Dataverse.
+tags: [trigger, positive]
+
+inputs:
+  prompt: "Build a Power Apps Code App (standalone React) over a Dataverse data core end to end."

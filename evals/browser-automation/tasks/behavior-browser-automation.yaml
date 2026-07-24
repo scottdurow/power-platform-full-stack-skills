@@ -1,0 +1,7 @@
+id: behavior-browser-automation
+name: Validate a deployed app in the browser
+description: Validate a deployed app in the browser — graded by the eval-level skill_invocation and text graders.
+tags: [behavior, positive]
+
+inputs:
+  prompt: "I just deployed my app. Walk me through validating it interactively in a real browser and capturing a visual smoke test."

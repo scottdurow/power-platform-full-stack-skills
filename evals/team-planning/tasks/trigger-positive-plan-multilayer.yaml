@@ -1,0 +1,7 @@
+id: trigger-positive-plan-multilayer
+name: Positive trigger — plan a multi-layer solution
+description: Positive trigger — plan a multi-layer solution.
+tags: [trigger, positive]
+
+inputs:
+  prompt: "Plan a multi-layer solution with a model-driven app, generative pages, PCF and a declarative agent."

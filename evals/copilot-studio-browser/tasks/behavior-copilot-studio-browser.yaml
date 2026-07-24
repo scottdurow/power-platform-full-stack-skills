@@ -1,0 +1,7 @@
+id: behavior-copilot-studio-browser
+name: Build, test, and publish an agent live in the portal
+description: Build, test, and publish a Copilot Studio agent live in the portal — graded by the eval-level skill_invocation and text graders.
+tags: [behavior, positive]
+
+inputs:
+  prompt: "In the new Copilot Studio experience, build an agent live in the portal, test it in Preview, and publish it — verify each step with screenshots and run history."

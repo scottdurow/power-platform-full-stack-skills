@@ -1,0 +1,7 @@
+id: trigger-positive-env-strategy
+name: Positive trigger — environment strategy
+description: Positive trigger — environment strategy.
+tags: [trigger, positive]
+
+inputs:
+  prompt: "Design an ALM environment strategy with dev/test/prod and managed deployments."

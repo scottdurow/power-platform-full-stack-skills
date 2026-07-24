@@ -1,0 +1,7 @@
+id: trigger-positive-create-agent
+name: Positive trigger — create/deploy an agent with pac copilot
+description: Positive trigger — code-first agent authoring with pac copilot.
+tags: [trigger, positive]
+
+inputs:
+  prompt: "Create and deploy a new Copilot Studio agent from source with pac copilot, setting its model, instructions, knowledge, and tools."

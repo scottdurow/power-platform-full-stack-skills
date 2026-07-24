@@ -1,0 +1,7 @@
+id: trigger-negative-website-theme
+name: Negative trigger — public website theming
+description: Negative trigger — public website theming.
+tags: [trigger, negative]
+
+inputs:
+  prompt: "Design a colour palette and Google Fonts for a public marketing website."

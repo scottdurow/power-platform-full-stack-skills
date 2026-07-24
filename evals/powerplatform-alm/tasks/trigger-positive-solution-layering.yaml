@@ -1,0 +1,7 @@
+id: trigger-positive-solution-layering
+name: Positive trigger — solution layering
+description: Positive trigger — solution layering.
+tags: [trigger, positive]
+
+inputs:
+  prompt: "Advise on solution layering and managed vs unmanaged solutions."

@@ -1,0 +1,7 @@
+id: trigger-positive-single-file
+name: Positive trigger — single-file Vite build
+description: Positive trigger — single-file Vite build.
+tags: [trigger, positive]
+
+inputs:
+  prompt: "Configure a single-file Vite build for embedding."

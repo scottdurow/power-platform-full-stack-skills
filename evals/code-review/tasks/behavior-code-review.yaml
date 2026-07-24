@@ -1,0 +1,9 @@
+id: behavior-code-review
+name: Review a codebase for quality issues
+description: Review the provided sample code — graded by the eval-level skill_invocation, text and prompt (LLM-judge) graders.
+tags: [behavior, positive]
+
+inputs:
+  context:
+    fixture: fixtures/sample
+  prompt: "Review the code in this workspace (start with payment.js) and produce an actionable, severity-grouped report of dead code, stubs / unimplemented functions and silently-swallowed errors. Reference the specific functions or lines."

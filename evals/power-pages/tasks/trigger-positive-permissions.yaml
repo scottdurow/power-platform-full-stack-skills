@@ -1,0 +1,7 @@
+id: trigger-positive-permissions
+name: Positive trigger — web roles + table permissions
+description: Positive trigger — web roles + table permissions.
+tags: [trigger, positive]
+
+inputs:
+  prompt: "Set up table permissions and web roles for my Power Pages portal."

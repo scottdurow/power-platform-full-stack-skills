@@ -1,0 +1,7 @@
+id: trigger-positive-grid-customizer
+name: Positive trigger — PCF grid customizer
+description: Positive trigger — PCF grid customizer.
+tags: [trigger, positive]
+
+inputs:
+  prompt: "Build a PCF grid customizer with cell renderer overrides for conditional formatting."

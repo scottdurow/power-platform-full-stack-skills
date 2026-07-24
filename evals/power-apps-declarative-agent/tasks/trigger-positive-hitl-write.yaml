@@ -1,0 +1,7 @@
+id: trigger-positive-hitl-write
+name: Positive trigger — HITL write path
+description: Positive trigger — HITL write path.
+tags: [trigger, positive]
+
+inputs:
+  prompt: "Wire up a HITL edit_record and _save_record write path in my agent widget."

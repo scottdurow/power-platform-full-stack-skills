@@ -1,0 +1,7 @@
+id: trigger-positive-inmemory-first
+name: Positive trigger — in-memory data first
+description: Positive trigger — in-memory data first.
+tags: [trigger, positive]
+
+inputs:
+  prompt: "Set up an IoC service layer with in-memory test data first, then swap to Dataverse later."

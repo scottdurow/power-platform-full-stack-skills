@@ -1,0 +1,7 @@
+id: behavior-power-platform-api
+name: Change an environment setting via the Power Platform API
+description: Change an environment setting via the Power Platform API — graded by the eval-level skill_invocation and text graders.
+tags: [behavior, positive]
+
+inputs:
+  prompt: "Show me how to authenticate to api.powerplatform.com and update the Environment Management Settings to enable code apps."

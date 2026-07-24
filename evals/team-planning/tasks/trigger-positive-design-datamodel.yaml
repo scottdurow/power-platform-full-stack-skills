@@ -1,0 +1,7 @@
+id: trigger-positive-design-datamodel
+name: Positive trigger — design data model + navigation
+description: Positive trigger — design data model + navigation.
+tags: [trigger, positive]
+
+inputs:
+  prompt: "Run team planning to design the data model and app navigation for a Dataverse app."

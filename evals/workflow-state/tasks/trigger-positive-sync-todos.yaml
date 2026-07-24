@@ -1,0 +1,7 @@
+id: trigger-positive-sync-todos
+name: Positive trigger — sync todos with state
+description: Positive trigger — sync todos with state.
+tags: [trigger, positive]
+
+inputs:
+  prompt: "Sync my todo list with a workflow state JSON file on disk."

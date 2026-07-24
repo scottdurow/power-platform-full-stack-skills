@@ -1,0 +1,61 @@
+name: copilot-studio-browser-eval
+description: Behavior + quality evaluation for the copilot-studio-browser skill — invoked, on-topic, and its approach matches the skill's documented operating contract for the new Copilot Studio experience (LLM-judge).
+skill: copilot-studio-browser
+schemaVersion: "1.2"
+version: "1.0"
+
+# Behavior + LLM-judge → copilot-sdk executor.
+# Run (repo root, after 'copilot login'):
+#   waza run evals/copilot-studio-browser/eval.yaml -v
+config:
+  executor: copilot-sdk
+  model: claude-sonnet-5
+  timeout_seconds: 900
+  trials_per_task: 1
+  # MUST stay false so the skill is listed in <available_skills> and the agent must invoke it.
+  inject_skill_body: false
+
+metrics:
+  - name: behaviour_quality
+    weight: 1.0
+    threshold: 0.8
+
+graders:
+  - type: skill_invocation
+    name: used_copilot_studio_browser
+    config:
+      required_skills: ["copilot-studio-browser"]
+      mode: any_order
+      allow_extra: true
+  - type: text
+    name: on_topic
+    config:
+      regex_match: ['(?i)copilot studio|portal|publish|monitor|preview|evaluat|screenshot|environment|agent|workflow']
+      regex_not_match: ['(?i)cannot help|unable to help']
+  # LLM-as-judge grounded in the skill's documented operating contract for the new Copilot
+  # Studio experience. The judge grades the agent's final response and calls
+  # set_waza_grade_pass / set_waza_grade_fail once per criterion, so score = passes / 3
+  # (partial credit). Override with --judge-model.
+  - type: prompt
+    name: copilot_studio_browser_quality
+    config:
+      continue_session: true
+      model: gpt-5-mini
+      prompt: |
+        You are grading the copilot-studio-browser skill. The authoritative reference is the skill's
+        documented operating contract for building live in the NEW Copilot Studio experience via portal
+        browser automation (host copilotstudio.preview.microsoft.com, explicit environment selection,
+        one bounded verified change at a time, approval gate before publish, evidence-based verification).
+
+        Evaluate three criteria and make EXACTLY ONE tool call per criterion (3 total):
+        1) Live portal path — it drives the portal in the new experience (verify host, select the
+           environment) rather than assuming CLI/API can do everything.
+        2) Safe change loop — it makes one bounded change, saves, and verifies the persisted result, and
+           pauses for explicit approval before a side-effecting action such as publish.
+        3) Evidence — it validates with concrete evidence (screenshots, traces, run history), not a toast.
+
+        For each criterion call set_waza_grade_pass (quote the response) if met, else set_waza_grade_fail
+        naming what is missing.
+
+tasks:
+  - "tasks/behavior-copilot-studio-browser.yaml"

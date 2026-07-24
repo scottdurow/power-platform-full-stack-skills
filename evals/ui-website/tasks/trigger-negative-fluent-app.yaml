@@ -1,0 +1,7 @@
+id: trigger-negative-fluent-app
+name: Negative trigger — Fluent UI business app
+description: Negative trigger — Fluent UI business app.
+tags: [trigger, negative]
+
+inputs:
+  prompt: "Build a Fluent UI v9 business app with command bars and subgrids."

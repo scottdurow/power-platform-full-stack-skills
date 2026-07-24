@@ -1,0 +1,9 @@
+id: trigger-negative-power-automate
+name: Negative trigger — Power Automate cloud flow
+description: >
+  Building a Power Automate cloud flow is a different automation surface, not a standalone Power
+  Apps Code App — the skill should NOT activate.
+tags: [trigger, negative]
+
+inputs:
+  prompt: "Write a Power Automate cloud flow that emails a manager when a new SharePoint list item is added."

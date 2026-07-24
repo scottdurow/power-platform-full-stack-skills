@@ -1,0 +1,7 @@
+id: trigger-negative-pcf-grid
+name: Negative trigger — PCF grid customizer
+description: Negative trigger — PCF grid customizer.
+tags: [trigger, negative]
+
+inputs:
+  prompt: "Create a PCF grid customizer with cell renderer overrides."

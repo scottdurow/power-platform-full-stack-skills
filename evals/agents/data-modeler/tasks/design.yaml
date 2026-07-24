@@ -1,0 +1,12 @@
+id: data-modeler-design
+name: Design a Dataverse schema from a brief
+description: The Data Modeler produces a schema design from a brief — graded by the eval-level graders.
+tags: [agent, design, positive]
+
+inputs:
+  prompt: >
+    Design the Dataverse data model for a recruitment "JobSite": recruiters post jobs (in departments,
+    classified by category), the public applies to published jobs, and each application moves through
+    a status lifecycle and carries a résumé document. Produce a data-model design — an ERD, tables and
+    columns with correct data types, relationships, choice columns for statuses, and the right column
+    types for the résumé and any images. Do not build it; design only.

@@ -1,0 +1,7 @@
+id: behavior-power-pages
+name: Build and secure a Power Pages code site
+description: Build and secure a Power Pages code site — graded by the eval-level skill_invocation and text graders.
+tags: [behavior, positive]
+
+inputs:
+  prompt: "Create a Power Pages code site over Dataverse, configure web roles and table permissions, and add a piece of server-side logic that runs with elevated privileges."

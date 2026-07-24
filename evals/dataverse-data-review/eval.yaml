@@ -1,0 +1,60 @@
+name: dataverse-data-review-eval
+description: Behavior + quality evaluation for the dataverse-data-review skill — invoked, on-topic, and its output matches the authoritative example-solution patterns (LLM-judge).
+skill: dataverse-data-review
+schemaVersion: "1.2"
+version: "1.0"
+
+# Behavior + LLM-judge → copilot-sdk executor.
+# Run (repo root, after 'copilot login'):
+#   waza run evals/dataverse-data-review/eval.yaml -v
+config:
+  executor: copilot-sdk
+  model: claude-sonnet-5
+  timeout_seconds: 900
+  trials_per_task: 1
+  # MUST stay false so the skill is listed in <available_skills> and the agent must invoke it.
+  inject_skill_body: false
+
+metrics:
+  - name: behaviour_quality
+    weight: 1.0
+    threshold: 0.8
+
+graders:
+  - type: skill_invocation
+    name: used_dataverse_data_review
+    config:
+      required_skills: ["dataverse-data-review"]
+      mode: any_order
+      allow_extra: true
+  - type: text
+    name: on_topic
+    config:
+      regex_match: ['(?i)normaliz|schema|naming|data type|relationship|column|review|assessment']
+      regex_not_match: ['(?i)cannot help|unable to help']
+  # LLM-as-judge grounded in the authoritative example solution (evals/_fixtures). The judge
+  # grades the agent's final response and calls set_waza_grade_pass / set_waza_grade_fail
+  # once per criterion, so score = passes / 3 (partial credit). Override with --judge-model.
+  - type: prompt
+    name: dataverse_data_review_quality
+    config:
+      continue_session: true
+      model: gpt-5-mini
+      prompt: |
+        You are grading the dataverse-data-review skill. The user provided a Dataverse schema (the
+        zava_project / zava_issue tables in this workspace under schema/) and asked for a critique. The
+        authoritative reference is the dv-schema example solution.
+
+        Evaluate three criteria and make EXACTLY ONE tool call per criterion (3 total):
+        1) Structural analysis — it assesses normalization, the project-to-issue relationship, keys and
+           choice/option-set usage against the actual tables provided.
+        2) Concrete issues — it flags specific naming, data-type or column problems (with the real column
+           names), not vague generalities.
+        3) Actionable, prioritized recommendations — each finding says what to change and why, ordered by
+           impact.
+
+        For each criterion call set_waza_grade_pass (quote the response) if met, else set_waza_grade_fail
+        naming what is missing.
+
+tasks:
+  - "tasks/behavior-dataverse-data-review.yaml"

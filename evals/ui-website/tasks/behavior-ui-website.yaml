@@ -1,0 +1,7 @@
+id: behavior-ui-website
+name: Design a themed public website
+description: Design a themed public website — graded by the eval-level skill_invocation and text graders.
+tags: [behavior, positive]
+
+inputs:
+  prompt: "Design the visual theme for a public-facing React website: Google Fonts, a CSS-variable colour palette, a light/dark theme toggle, motion and accessible typography."

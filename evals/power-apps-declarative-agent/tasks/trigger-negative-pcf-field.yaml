@@ -1,0 +1,7 @@
+id: trigger-negative-pcf-field
+name: Negative trigger — PCF field control
+description: Negative trigger — PCF field control.
+tags: [trigger, negative]
+
+inputs:
+  prompt: "Build a PCF field control with the ControlManifest.Input.xml."

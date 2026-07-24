@@ -1,0 +1,7 @@
+id: trigger-positive-whoami
+name: Positive trigger — validate with WhoAmI
+description: Positive trigger — validate with WhoAmI.
+tags: [trigger, positive]
+
+inputs:
+  prompt: "Extract my environment URL and run WhoAmI to validate the Dataverse connection."

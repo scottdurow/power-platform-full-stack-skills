@@ -1,0 +1,7 @@
+id: trigger-negative-declarative-agent
+name: Negative trigger — declarative agent
+description: Negative trigger — declarative agent.
+tags: [trigger, negative]
+
+inputs:
+  prompt: "Deploy a declarative agent to M365 Copilot."

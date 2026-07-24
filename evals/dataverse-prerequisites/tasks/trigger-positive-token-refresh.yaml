@@ -1,0 +1,7 @@
+id: trigger-positive-token-refresh
+name: Positive trigger — token refresh pattern
+description: Positive trigger — token refresh pattern.
+tags: [trigger, positive]
+
+inputs:
+  prompt: "My Dataverse Web API token expired — what is the token refresh pattern?"

@@ -1,0 +1,7 @@
+id: trigger-negative-alm-pipeline
+name: Negative trigger — ALM pipeline
+description: Negative trigger — ALM pipeline.
+tags: [trigger, negative]
+
+inputs:
+  prompt: "Author an ALM CI/CD pipeline with managed solutions."

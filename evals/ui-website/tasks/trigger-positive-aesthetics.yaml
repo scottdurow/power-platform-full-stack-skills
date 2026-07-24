@@ -1,0 +1,7 @@
+id: trigger-positive-aesthetics
+name: Positive trigger — website aesthetics
+description: Positive trigger — website aesthetics.
+tags: [trigger, positive]
+
+inputs:
+  prompt: "Give me website design aesthetics — motion, backgrounds and a responsive layout."

@@ -1,0 +1,7 @@
+id: trigger-positive-approval-loop
+name: Positive trigger — human-in-the-loop approval loop
+description: Positive trigger — add a human-in-the-loop approval loop to a workflow.
+tags: [trigger, positive]
+
+inputs:
+  prompt: "Add a human-in-the-loop approval loop with a retry to my Copilot Studio workflow."

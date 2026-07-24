@@ -1,0 +1,7 @@
+id: trigger-positive-agent-node
+name: Positive trigger — call an agent from an Agent node + Adaptive Card
+description: Positive trigger — call a published agent from an Agent node and post an Adaptive Card.
+tags: [trigger, positive]
+
+inputs:
+  prompt: "In a Copilot Studio workflow, call a published agent from an Agent node and post an Adaptive Card back via the Teams connector."

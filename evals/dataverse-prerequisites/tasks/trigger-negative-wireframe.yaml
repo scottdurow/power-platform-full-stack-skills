@@ -1,0 +1,7 @@
+id: trigger-negative-wireframe
+name: Negative trigger — wireframe the navigation
+description: Negative trigger — wireframe the navigation.
+tags: [trigger, negative]
+
+inputs:
+  prompt: "Create a low-fidelity wireframe of the app navigation and screens."

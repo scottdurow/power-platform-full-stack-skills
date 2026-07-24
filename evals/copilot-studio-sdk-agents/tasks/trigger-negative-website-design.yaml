@@ -1,0 +1,7 @@
+id: trigger-negative-website-design
+name: Negative trigger — website design / theming
+description: Negative trigger — website color palette and CSS theming.
+tags: [trigger, negative]
+
+inputs:
+  prompt: "Design a public website's color palette, typography, and CSS theme."

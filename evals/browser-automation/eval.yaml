@@ -1,0 +1,60 @@
+name: browser-automation-eval
+description: Behavior + quality evaluation for the browser-automation skill — invoked, on-topic, and its output matches the authoritative example-solution patterns (LLM-judge).
+skill: browser-automation
+schemaVersion: "1.2"
+version: "1.0"
+
+# Behavior + LLM-judge → copilot-sdk executor.
+# Run (repo root, after 'copilot login'):
+#   waza run evals/browser-automation/eval.yaml -v
+config:
+  executor: copilot-sdk
+  model: claude-sonnet-5
+  timeout_seconds: 900
+  trials_per_task: 1
+  # MUST stay false so the skill is listed in <available_skills> and the agent must invoke it.
+  inject_skill_body: false
+
+metrics:
+  - name: behaviour_quality
+    weight: 1.0
+    threshold: 0.8
+
+graders:
+  - type: skill_invocation
+    name: used_browser_automation
+    config:
+      required_skills: ["browser-automation"]
+      mode: any_order
+      allow_extra: true
+  - type: text
+    name: on_topic
+    config:
+      regex_match: ['(?i)browser|playwright|visual|screenshot|smoke|navigate|click']
+      regex_not_match: ['(?i)cannot help|unable to help']
+  # LLM-as-judge grounded in the authoritative example solution (evals/_fixtures). The judge
+  # grades the agent's final response and calls set_waza_grade_pass / set_waza_grade_fail
+  # once per criterion, so score = passes / 3 (partial credit). Override with --judge-model.
+  - type: prompt
+    name: browser_automation_quality
+    config:
+      continue_session: true
+      model: gpt-5-mini
+      prompt: |
+        You are grading the browser-automation skill. The user asked it to validate a freshly deployed
+        app interactively in a real browser and capture a visual smoke test. There is no fixture app; grade
+        the METHODOLOGY the response proposes.
+
+        Evaluate three criteria and make EXACTLY ONE tool call per criterion (3 total):
+        1) Concrete driving steps — it proposes real browser actions (navigate to the URL, click/type on
+           specific controls, wait for state) rather than generic advice.
+        2) Post-deploy smoke path — it covers load + at least one key interaction + a visual/DOM assertion,
+           and uses the host browser tool or Playwright MCP (real clicks / screenshots), not fabricated output.
+        3) Evidence + honesty — it captures screenshots or asserts observed state and reports what it actually
+           saw (no invented pass/fail).
+
+        For each criterion call set_waza_grade_pass (quote the response) if met, else set_waza_grade_fail
+        naming what is missing.
+
+tasks:
+  - "tasks/behavior-browser-automation.yaml"

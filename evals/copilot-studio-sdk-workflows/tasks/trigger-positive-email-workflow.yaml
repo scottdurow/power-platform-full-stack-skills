@@ -1,0 +1,7 @@
+id: trigger-positive-email-workflow
+name: Positive trigger — email-triggered workflow with intent routing
+description: Positive trigger — email-triggered workflow that classifies and routes by intent.
+tags: [trigger, positive]
+
+inputs:
+  prompt: "Build an email-triggered Copilot Studio workflow that classifies the incoming message and routes by intent."

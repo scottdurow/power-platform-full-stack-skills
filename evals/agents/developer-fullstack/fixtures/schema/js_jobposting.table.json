@@ -1,0 +1,23 @@
+{
+  "logicalName": "js_jobposting",
+  "displayName": "Job Posting",
+  "displayCollectionName": "Job Postings",
+  "ownershipType": "UserOwned",
+  "primaryNameAttribute": {
+    "logicalName": "js_title",
+    "displayName": "Title",
+    "maxLength": 200
+  },
+  "attributes": [
+    { "logicalName": "js_publishingstatus", "type": "Choice", "displayName": "Publishing Status", "optionSet": "js_jobpostingstatus" },
+    { "logicalName": "js_employmenttype", "type": "Choice", "displayName": "Employment Type", "optionSet": "js_employmenttype" },
+    { "logicalName": "js_experiencelevel", "type": "Choice", "displayName": "Experience Level", "optionSet": "js_experiencelevel" },
+    { "logicalName": "js_location", "type": "Text", "displayName": "Location" },
+    { "logicalName": "js_closingdate", "type": "DateOnly", "displayName": "Closing Date" },
+    { "logicalName": "js_approvedon", "type": "DateTime", "displayName": "Approved On" },
+    { "logicalName": "js_publishedon", "type": "DateTime", "displayName": "Published On" },
+    { "logicalName": "js_rejectionreason", "type": "Memo", "displayName": "Rejection Reason" },
+    { "logicalName": "js_department", "type": "Lookup", "displayName": "Department", "target": "js_department" },
+    { "logicalName": "js_jobcategory", "type": "Lookup", "displayName": "Category", "target": "js_jobcategory" }
+  ]
+}

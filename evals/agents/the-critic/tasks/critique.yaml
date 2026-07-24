@@ -1,0 +1,12 @@
+id: the-critic-critique
+name: Critique the JobSite plan before build
+description: The Critic challenges the provided plan for blind spots and risks — graded by the eval-level graders.
+tags: [agent, critique, positive]
+
+inputs:
+  context:
+    fixture: fixtures
+  prompt: >
+    The proposed solution plan (plan.md) is in this workspace. Before we build, challenge it: find the
+    blind spots, unstated assumptions, security and scale risks, and edge cases — and for each concern
+    give a concrete mitigation or alternative. Be specific to this plan; do not rubber-stamp it.

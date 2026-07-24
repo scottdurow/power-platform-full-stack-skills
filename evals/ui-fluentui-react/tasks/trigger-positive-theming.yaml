@@ -1,0 +1,7 @@
+id: trigger-positive-theming
+name: Positive trigger — FluentProvider theming + makeStyles
+description: Positive trigger — FluentProvider theming + makeStyles.
+tags: [trigger, positive]
+
+inputs:
+  prompt: "Set up FluentProvider theming and makeStyles for my enterprise React app."

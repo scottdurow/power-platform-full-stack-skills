@@ -1,0 +1,7 @@
+id: trigger-positive-visual-regression
+name: Positive trigger — visual regression test
+description: Positive trigger — visual regression test.
+tags: [trigger, positive]
+
+inputs:
+  prompt: "Run a visual regression test on my deployed app in a real browser and flag any UI changes."

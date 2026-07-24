@@ -1,0 +1,7 @@
+id: trigger-positive-theme-toggle
+name: Positive trigger — CSS-variable theme toggle
+description: Positive trigger — CSS-variable theme toggle.
+tags: [trigger, positive]
+
+inputs:
+  prompt: "Set up CSS-variable theming with a theme toggle and accessible typography for a portal site."

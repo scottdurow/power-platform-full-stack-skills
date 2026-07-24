@@ -1,0 +1,7 @@
+id: trigger-positive-arch-decision
+name: Positive trigger — architecture decision
+description: Positive trigger — architecture decision.
+tags: [trigger, positive]
+
+inputs:
+  prompt: "Help me make an architecture decision with a structured trade-off analysis."

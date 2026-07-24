@@ -1,0 +1,7 @@
+id: behavior-workflow-state
+name: Persist and resume workflow state
+description: Persist and resume workflow state — graded by the eval-level skill_invocation and text graders.
+tags: [behavior, positive]
+
+inputs:
+  prompt: "Set up on-disk workflow state under .copilot/state that stays in sync with my todo list so I can resume the plan after the chat state is lost."

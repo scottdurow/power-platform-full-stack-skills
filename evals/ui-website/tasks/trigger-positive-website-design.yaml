@@ -1,0 +1,7 @@
+id: trigger-positive-website-design
+name: Positive trigger — public website design
+description: Positive trigger — public website design.
+tags: [trigger, positive]
+
+inputs:
+  prompt: "Design a public-facing React website with Google Fonts, a colour palette and dark-mode theming."

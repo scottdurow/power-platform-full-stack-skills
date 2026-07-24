@@ -1,0 +1,7 @@
+id: trigger-positive-clickable-wireframes
+name: Positive trigger — clickable HTML wireframes
+description: Positive trigger — clickable HTML wireframes.
+tags: [trigger, positive]
+
+inputs:
+  prompt: "Create low-fidelity clickable HTML wireframes to validate the navigation before we build."

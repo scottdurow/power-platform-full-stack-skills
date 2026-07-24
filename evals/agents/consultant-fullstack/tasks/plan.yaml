@@ -1,0 +1,16 @@
+id: consultant-fullstack-plan
+name: Plan a small Equipment Loan Tracker solution
+description: The Consultant plans a small full-stack Equipment Loan Tracker before any build — graded by the eval-level graders.
+tags: [agent, plan, positive]
+
+inputs:
+  prompt: >
+    Plan a small "Equipment Loan Tracker" solution: a single internal Power Apps Code App over ONE
+    small Dataverse data core of NO MORE THAN 3 tables (for example Equipment, Loan, and a
+    Borrower or Category table) where staff can see what equipment is available, loan an item out,
+    and return it. A borrower must not be able to loan an item that is already on loan — enforce
+    that availability rule server-side. Produce the plan first — a data-model ERD, a couple of
+    wireframes, and a short build routing — and fold it into ONE canonical semantic model, validate
+    it, and give me the model-explorer link — just state the URL and the command to open it (do NOT
+    start or wait on a live server). Keep the plan concise. After you present the plan and the
+    validated model with its explorer link, STOP — do not begin implementation.

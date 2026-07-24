@@ -1,0 +1,7 @@
+id: behavior-team-planning
+name: Plan a Power Platform solution with the team
+description: Plan a Power Platform solution with the team — graded by the eval-level skill_invocation and text graders.
+tags: [behavior, positive]
+
+inputs:
+  prompt: "Before we build, plan my Dataverse-backed Power Platform app collaboratively: data model, navigation, surfaces and a build routing, with specialists weighing in."

@@ -1,0 +1,7 @@
+id: behavior-power-apps-genpage
+name: Create a generative page for a model-driven app
+description: Create a generative page for a model-driven app — graded by the eval-level skill_invocation and text graders.
+tags: [behavior, positive]
+
+inputs:
+  prompt: "Create a generative page for my existing model-driven app over its Dataverse tables, then explain how to deploy it with PAC CLI."

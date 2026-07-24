@@ -1,0 +1,7 @@
+id: trigger-positive-azure-sql
+name: Positive trigger — Azure SQL connector
+description: Positive trigger — Azure SQL connector.
+tags: [trigger, positive]
+
+inputs:
+  prompt: "Add an Azure SQL stored-procedure connector to my Power Apps code app."

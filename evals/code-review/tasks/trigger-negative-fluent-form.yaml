@@ -1,0 +1,7 @@
+id: trigger-negative-fluent-form
+name: Negative trigger — Fluent UI form
+description: Negative trigger — Fluent UI form.
+tags: [trigger, negative]
+
+inputs:
+  prompt: "Build a Fluent UI v9 form with lookup fields and a command bar."

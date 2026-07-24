@@ -1,0 +1,7 @@
+id: trigger-positive-datagrid
+name: Positive trigger — Fluent v9 data grid + drawer
+description: Positive trigger — Fluent v9 data grid + drawer.
+tags: [trigger, positive]
+
+inputs:
+  prompt: "Create a Fluent UI v9 data grid with a drawer and toast notifications."

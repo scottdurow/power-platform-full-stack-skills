@@ -1,0 +1,7 @@
+id: trigger-positive-model-new-solution
+name: Positive trigger — model a new solution architecture
+description: Positive trigger — model the solution architecture before build.
+tags: [trigger, positive]
+
+inputs:
+  prompt: "Model the solution architecture for a new Power Platform solution before we build it and produce a solution blueprint we can review."

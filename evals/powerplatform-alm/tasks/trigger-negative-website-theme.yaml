@@ -1,0 +1,9 @@
+id: trigger-negative-website-theme
+name: Negative trigger — public website theming
+description: >
+  Designing a public marketing website's colour palette and typography is presentation-layer work
+  (ui-website), not Power Platform ALM — the skill should NOT activate.
+tags: [trigger, negative]
+
+inputs:
+  prompt: "Design a colour palette and Google Fonts pairing for a public marketing website."

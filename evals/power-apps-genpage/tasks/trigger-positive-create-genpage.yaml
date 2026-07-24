@@ -1,0 +1,7 @@
+id: trigger-positive-create-genpage
+name: Positive trigger — create a generative page
+description: Positive trigger — create a generative page.
+tags: [trigger, positive]
+
+inputs:
+  prompt: "Create a generative page in my existing Power Apps model-driven app."

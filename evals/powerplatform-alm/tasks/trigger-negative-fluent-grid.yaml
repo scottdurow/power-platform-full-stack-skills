@@ -1,0 +1,7 @@
+id: trigger-negative-fluent-grid
+name: Negative trigger — Fluent UI data grid
+description: Negative trigger — Fluent UI data grid.
+tags: [trigger, negative]
+
+inputs:
+  prompt: "Build a Fluent UI v9 data grid component with sortable columns."

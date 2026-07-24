@@ -1,0 +1,7 @@
+id: trigger-negative-website-theme
+name: Negative trigger — marketing website theme
+description: Negative trigger — marketing website theme.
+tags: [trigger, negative]
+
+inputs:
+  prompt: "Design a colour palette and typography for a public marketing website."

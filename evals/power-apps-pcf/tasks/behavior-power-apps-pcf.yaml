@@ -1,0 +1,7 @@
+id: behavior-power-apps-pcf
+name: Build a PCF grid customizer
+description: Build a PCF grid customizer — graded by the eval-level skill_invocation and text graders.
+tags: [behavior, positive]
+
+inputs:
+  prompt: "Build a PCF grid customizer that conditionally formats cells: set up the ControlManifest, the cell renderer overrides, and the pac pcf push workflow."

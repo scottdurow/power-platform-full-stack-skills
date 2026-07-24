@@ -1,0 +1,7 @@
+id: trigger-positive-evolvability
+name: Positive trigger — evaluate tables for evolvability
+description: Positive trigger — evaluate tables for evolvability.
+tags: [trigger, positive]
+
+inputs:
+  prompt: "Evaluate my proposed Dataverse tables and columns for evolvability and business rules."

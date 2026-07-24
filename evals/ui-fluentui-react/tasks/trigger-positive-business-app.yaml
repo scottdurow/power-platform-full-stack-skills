@@ -1,0 +1,7 @@
+id: trigger-positive-business-app
+name: Positive trigger — Fluent v9 business app UI
+description: Positive trigger — Fluent v9 business app UI.
+tags: [trigger, positive]
+
+inputs:
+  prompt: "Build a business app UI with Fluent UI v9 — a command bar, a record form and a subgrid."

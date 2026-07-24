@@ -1,0 +1,7 @@
+id: trigger-negative-dataverse-schema
+name: Negative trigger — Dataverse schema via Web API
+description: Negative trigger — create Dataverse tables and columns via the Web API.
+tags: [trigger, negative]
+
+inputs:
+  prompt: "Create Dataverse tables and columns via the Web API with EntityDefinitions and AttributeMetadata."

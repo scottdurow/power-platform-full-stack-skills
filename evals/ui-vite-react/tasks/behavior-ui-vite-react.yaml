@@ -1,0 +1,7 @@
+id: behavior-ui-vite-react
+name: Scaffold a Vite + React + TypeScript app
+description: Scaffold a Vite + React + TypeScript app — graded by the eval-level skill_invocation and text graders.
+tags: [behavior, positive]
+
+inputs:
+  prompt: "Scaffold a Vite + React + TypeScript app with a feature-first structure and a build/lint validation workflow, and show me the vite.config."

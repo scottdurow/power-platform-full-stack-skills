@@ -1,0 +1,7 @@
+id: trigger-negative-wireframe-flow
+name: Negative trigger — wireframe flow diagram
+description: Negative trigger — wireframe flow diagram.
+tags: [trigger, negative]
+
+inputs:
+  prompt: "Draw a wireframe flow diagram for the user journey."

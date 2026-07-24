@@ -1,0 +1,7 @@
+id: trigger-positive-architecture-review
+name: Positive trigger — architecture review
+description: Positive trigger — review and critique an existing architecture design.
+tags: [trigger, positive]
+
+inputs:
+  prompt: "Review my solution architecture and critique the design for implementation readiness — I want a traceable review pack."

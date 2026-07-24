@@ -1,0 +1,7 @@
+id: trigger-negative-website-theme
+name: Negative trigger — website colour palette
+description: Negative trigger — website colour palette.
+tags: [trigger, negative]
+
+inputs:
+  prompt: "Pick a Google Fonts pairing and CSS colour palette for a marketing website."

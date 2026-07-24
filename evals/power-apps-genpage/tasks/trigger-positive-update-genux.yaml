@@ -1,0 +1,7 @@
+id: trigger-positive-update-genux
+name: Positive trigger — update and deploy a genux page
+description: Positive trigger — update and deploy a genux page.
+tags: [trigger, positive]
+
+inputs:
+  prompt: "Update the genux page in my model-driven app and deploy it with PAC CLI."

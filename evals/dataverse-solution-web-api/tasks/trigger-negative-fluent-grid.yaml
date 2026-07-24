@@ -1,0 +1,9 @@
+id: trigger-negative-fluent-grid
+name: Negative trigger — front-end Fluent UI component work
+description: >
+  Building a React Fluent UI data grid is presentation-layer work (ui-fluentui-react), not
+  Dataverse schema-as-code — the skill should NOT activate.
+tags: [trigger, negative]
+
+inputs:
+  prompt: "Build a React Fluent UI v9 data grid component with sortable columns and row selection."

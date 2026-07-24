@@ -1,0 +1,7 @@
+id: trigger-positive-screen-flow
+name: Positive trigger — wireframe screens + flow
+description: Positive trigger — wireframe screens + flow.
+tags: [trigger, positive]
+
+inputs:
+  prompt: "Wireframe the app screens and the process/status flow diagram."

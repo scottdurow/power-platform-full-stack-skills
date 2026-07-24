@@ -1,0 +1,10 @@
+id: trigger-negative-azure-sql
+name: Negative trigger — relational Azure SQL schema design
+description: >
+  Designing an Azure SQL database schema with stored procedures is a different data core (the
+  power-apps-code-apps / Azure SQL path), not Dataverse metadata — the skill should NOT activate
+  despite the word "schema".
+tags: [trigger, negative]
+
+inputs:
+  prompt: "Design a normalized Azure SQL database schema with tables, foreign keys and stored procedures for an orders system."

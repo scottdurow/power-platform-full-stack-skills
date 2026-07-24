@@ -1,0 +1,7 @@
+id: trigger-negative-pages-deploy
+name: Negative trigger — deploy a Power Pages site
+description: Negative trigger — deploy a Power Pages site.
+tags: [trigger, negative]
+
+inputs:
+  prompt: "Deploy a Power Pages code site and activate it."

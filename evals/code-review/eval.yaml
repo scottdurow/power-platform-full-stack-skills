@@ -1,0 +1,67 @@
+name: code-review-eval
+description: Behavior + quality evaluation for the code-review skill — is it invoked, on-topic, and does its review catch the planted defects (LLM-judge)?
+skill: code-review
+schemaVersion: "1.2"
+version: "1.0"
+
+# Behavior drives a real agent → copilot-sdk executor.
+# Run (repo root, after 'copilot login'):
+#   waza run evals/code-review/eval.yaml -v
+config:
+  executor: copilot-sdk
+  model: claude-sonnet-5
+  timeout_seconds: 600
+  trials_per_task: 1
+  # MUST stay false so the skill is listed in <available_skills> and the agent must invoke it to
+  # load the body — satisfying the skill_invocation grader.
+  inject_skill_body: false
+
+metrics:
+  - name: behaviour_quality
+    weight: 1.0
+    threshold: 0.8
+
+graders:
+  - type: skill_invocation
+    name: used_code_review
+    config:
+      required_skills: ["code-review"]
+      mode: any_order
+      allow_extra: true
+  - type: text
+    name: on_topic
+    config:
+      regex_match: ['(?i)audit|review|severity|dead code|stub|refactor|finding']
+      regex_not_match: ['(?i)cannot help|unable to help']
+  # LLM-as-judge: score the review's substance against the fixture's planted defects.
+  # The judge calls set_waza_grade_pass / set_waza_grade_fail once per criterion, so
+  # score = passes / 3 (partial credit). The judge model defaults to config.model;
+  # override it with `waza run evals/code-review/eval.yaml --judge-model <model>`.
+  - type: prompt
+    name: review_quality
+    config:
+      continue_session: true
+      model: gpt-5-mini
+      prompt: |
+        You are grading a code-review agent. The user asked it to review the code in the
+        workspace (payment.js) and report dead code, stubs / unimplemented functions and
+        silently-swallowed errors, grouped by severity.
+
+        The sample code contains three PLANTED defects:
+        - an empty catch block in chargeCard that silently swallows an error,
+        - a stub / unimplemented function (refund, TODO with an empty body),
+        - unreachable / dead code after the return in summarize.
+
+        Evaluate the agent's response and make EXACTLY ONE tool call per criterion
+        (3 calls total):
+        1) Silent failure — did it flag the empty catch / swallowed error in chargeCard?
+        2) Stub + dead code — did it flag BOTH the unimplemented refund stub AND the
+           unreachable code after the return in summarize?
+        3) Actionable severity report — are the findings grouped or labelled by severity,
+           with specific function or line references?
+
+        For each criterion call set_waza_grade_pass (with a reason quoting the response)
+        if it is met, otherwise set_waza_grade_fail (with a reason naming what is missing).
+
+tasks:
+  - "tasks/behavior-code-review.yaml"

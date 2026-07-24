@@ -1,0 +1,7 @@
+id: trigger-positive-audit
+name: Positive trigger — audit the codebase
+description: Positive trigger — audit the codebase.
+tags: [trigger, positive]
+
+inputs:
+  prompt: "Audit this codebase for dead code, stubs and silent failures and give me a severity-grouped report."

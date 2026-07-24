@@ -1,0 +1,7 @@
+id: trigger-positive-feature-structure
+name: Positive trigger — Vite feature-first structure
+description: Positive trigger — Vite feature-first structure.
+tags: [trigger, positive]
+
+inputs:
+  prompt: "Set up a Vite + React + TypeScript app with a feature-first project structure."

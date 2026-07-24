@@ -1,0 +1,7 @@
+id: trigger-negative-vite-structure
+name: Negative trigger — Vite project structure
+description: Negative trigger — Vite project structure.
+tags: [trigger, negative]
+
+inputs:
+  prompt: "Set up a Vite + React feature-first project structure."

@@ -1,0 +1,7 @@
+id: trigger-positive-normalization
+name: Positive trigger — normalization + naming check
+description: Positive trigger — normalization + naming check.
+tags: [trigger, positive]
+
+inputs:
+  prompt: "Is my Dataverse design correct? Check normalization, naming and data types."

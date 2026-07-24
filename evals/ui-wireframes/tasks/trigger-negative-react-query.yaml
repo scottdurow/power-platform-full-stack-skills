@@ -1,0 +1,7 @@
+id: trigger-negative-react-query
+name: Negative trigger — React Query cache
+description: Negative trigger — React Query cache.
+tags: [trigger, negative]
+
+inputs:
+  prompt: "Set up React Query cache invalidation in my service layer."

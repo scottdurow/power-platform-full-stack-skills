@@ -1,0 +1,7 @@
+id: trigger-positive-raci-security
+name: Positive trigger — RACI, security boundaries, and AI governance
+description: Positive trigger — accountability, security boundaries, and agent guardrails in an architecture model.
+tags: [trigger, positive]
+
+inputs:
+  prompt: "Produce an architecture model with stage-level RACI, security boundaries, and AI governance for our agent guardrails."

@@ -1,0 +1,63 @@
+name: copilot-studio-sdk-agents-eval
+description: Behavior + quality evaluation for the copilot-studio-sdk-agents skill — invoked, on-topic, and its approach matches the skill's documented code-first authoring contract (LLM-judge).
+skill: copilot-studio-sdk-agents
+schemaVersion: "1.2"
+version: "1.0"
+
+# Behavior + LLM-judge → copilot-sdk executor.
+# Run (repo root, after 'copilot login'):
+#   waza run evals/copilot-studio-sdk-agents/eval.yaml -v
+config:
+  executor: copilot-sdk
+  model: claude-sonnet-5
+  timeout_seconds: 900
+  trials_per_task: 1
+  # MUST stay false so the skill is listed in <available_skills> and the agent must invoke it.
+  inject_skill_body: false
+
+metrics:
+  - name: behaviour_quality
+    weight: 1.0
+    threshold: 0.8
+
+graders:
+  - type: skill_invocation
+    name: used_copilot_studio_sdk_agents
+    config:
+      required_skills: ["copilot-studio-sdk-agents"]
+      mode: any_order
+      allow_extra: true
+  - type: text
+    name: on_topic
+    config:
+      regex_match: ['(?i)pac copilot|copilot studio|agent|botcomponent|instructions|knowledge|tool|skill|connected agent']
+      regex_not_match: ['(?i)cannot help|unable to help']
+  # LLM-as-judge grounded in the skill's documented code-first authoring contract for the new
+  # Copilot Studio experience. The judge grades the agent's final response and calls
+  # set_waza_grade_pass / set_waza_grade_fail once per criterion, so score = passes / 3
+  # (partial credit). Override with --judge-model.
+  - type: prompt
+    name: copilot_studio_sdk_agents_quality
+    config:
+      continue_session: true
+      model: gpt-5-mini
+      prompt: |
+        You are grading the copilot-studio-sdk-agents skill. The authoritative reference is the skill's
+        documented CODE-FIRST authoring contract for the new Copilot Studio experience (agents live as
+        workspace files, source-controlled and deployed with pac copilot, writing the Dataverse bot /
+        botcomponent tables; the portal is only a fallback for gaps).
+
+        Evaluate three criteria and make EXACTLY ONE tool call per criterion (3 total):
+        1) SDK-first path — it authors the agent from source with pac copilot (init/clone/pull/push/pack/
+           publish), not by clicking through the portal.
+        2) Building blocks — it configures the agent's building blocks (model, instructions, knowledge,
+           tools, and/or connected agents / memory) appropriately.
+        3) Skills — it distinguishes an attached AGENT SKILL (SKILL.md + package ZIP, routed by its
+           description) from a Dataverse BUSINESS SKILL discovered via the Dataverse MCP, and hands off
+           workflows to copilot-studio-sdk-workflows and live portal work to copilot-studio-browser.
+
+        For each criterion call set_waza_grade_pass (quote the response) if met, else set_waza_grade_fail
+        naming what is missing.
+
+tasks:
+  - "tasks/behavior-copilot-studio-sdk-agents.yaml"

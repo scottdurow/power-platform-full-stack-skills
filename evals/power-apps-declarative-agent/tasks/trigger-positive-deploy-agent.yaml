@@ -1,0 +1,7 @@
+id: trigger-positive-deploy-agent
+name: Positive trigger — deploy a declarative agent
+description: Positive trigger — deploy a declarative agent.
+tags: [trigger, positive]
+
+inputs:
+  prompt: "Deploy a Power Apps custom MCP App as a declarative agent into M365 Copilot."
