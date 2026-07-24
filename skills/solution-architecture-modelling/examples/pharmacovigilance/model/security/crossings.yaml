@@ -1,0 +1,90 @@
+crossings:
+- id: crossing-reporter-portal
+  edge: reporter-invokes-portal
+  boundary: boundary-public-reporting
+  direction: inbound
+  authentication: {method: OpenID Connect with multifactor and session controls, provider: Microsoft Entra External ID}
+  authorization: {model: Power Pages web role and reporter-owned table permissions, role: Authenticated Safety Reporter}
+  identity: {effectiveIdentity: Authenticated reporter contact and external subject}
+  controls: [Conditional Access where applicable, anti-automation, rate limiting, consent capture, accessible validation, no cross-reporter discovery]
+- id: crossing-portal-server
+  edge: portal-calls-reporting-server
+  boundary: boundary-safety-production
+  direction: inbound
+  authentication: {method: Authenticated Power Pages session and anti-forgery token}
+  authorization: {model: Server API web role and domain-operation privilege, role: Authenticated Safety Reporter}
+  identity: {effectiveIdentity: Authenticated reporter contact}
+  controls: [Reporter ownership check, operation idempotency, field allowlist, request size limits, redacted diagnostics]
+  dataFlows: [dataflow-report-submission]
+- id: crossing-report-identifiable-data
+  edge: reporting-server-invokes-accept-api
+  boundary: boundary-identifiable-health-data
+  direction: inbound
+  authentication: {method: Existing authenticated Power Pages server context}
+  authorization: {model: Custom API privilege plus reporter and case-scope validation}
+  identity: {effectiveIdentity: Authenticated reporter contact}
+  controls: [Minimum-information validation, pseudonymization, transactional separation, source hashing, reporting-clock evidence, immutable audit]
+  dataFlows: [dataflow-report-acceptance]
+- id: crossing-follow-up-reporter
+  edge: reporter-invokes-portal
+  boundary: boundary-public-reporting
+  direction: bidirectional
+  authentication: {method: OpenID Connect authenticated reporter session, provider: Microsoft Entra External ID}
+  authorization: {model: Reporter-owned My Reports scope and purpose-limited follow-up token, role: Authenticated Safety Reporter}
+  identity: {effectiveIdentity: Authenticated reporter contact}
+  controls: [Question allowlist, response deadline, case ownership, immutable response source, no internal medical or regulatory fields]
+  dataFlows: [dataflow-follow-up-handoff, dataflow-follow-up-version]
+- id: crossing-agent-grounding
+  edge: accepted-case-triggers-agent
+  boundary: boundary-pseudonymized-case-data
+  direction: outbound
+  authentication: {method: Dedicated application identity}
+  authorization: {model: Least-privilege Dataverse application-user role, role: Extraction Proposal Writer}
+  identity: {effectiveIdentity: Extraction agent application identity}
+  controls: [Pseudonymized grounding allowlist, no vault access, no final-decision privileges, source-span provenance, evaluation gate]
+  dataFlows: [dataflow-extraction-grounding, dataflow-extraction-proposal]
+- id: crossing-purpose-reidentification
+  edge: workbench-invokes-reidentify-api
+  boundary: boundary-identifiable-health-data
+  direction: inbound
+  authentication: {method: Microsoft Entra workforce identity with Conditional Access}
+  authorization: {model: Purpose-bound Custom API privilege and case-scoped field allowlist, role: Approved Follow-up or Privacy Role}
+  identity: {effectiveIdentity: Delegated named workforce user}
+  controls: [Recorded purpose, expiry, minimum field set, reason, case scope, immutable disclosure audit, denied-attempt correlation]
+  dataFlows: [dataflow-purpose-bound-reidentification]
+- id: crossing-terminology
+  edge: terminology-connector-calls-system
+  boundary: boundary-terminology-provider
+  direction: bidirectional
+  authentication: {method: Provider-approved workload credential}
+  authorization: {model: Read-only licensed terminology scope}
+  identity: {effectiveIdentity: Reference integration workload}
+  controls: [Version pinning, query minimization, encrypted transport, response validation, health alert, no direct identifiers]
+  dataFlows: [dataflow-terminology-query, dataflow-terminology-result]
+- id: crossing-product-master
+  edge: product-connector-calls-system
+  boundary: boundary-product-master
+  direction: bidirectional
+  authentication: {method: Product-platform approved workload credential}
+  authorization: {model: Read-only product and authorization reference scope}
+  identity: {effectiveIdentity: Reference integration workload}
+  controls: [Version pinning, jurisdiction and date scope, encrypted transport, response validation, stale-reference alert, no direct identifiers]
+  dataFlows: [dataflow-product-query, dataflow-product-result]
+- id: crossing-gateway-submit
+  edge: gateway-connector-calls-system
+  boundary: boundary-regulator-gateway
+  direction: outbound
+  authentication: {method: Destination-specific certificate or workload credential}
+  authorization: {model: Gateway profile and sender scope restricted to approved destinations}
+  identity: {effectiveIdentity: Regulatory integration workload}
+  controls: [Released-message check, destination allowlist, message hash, one operation identity, certificate rotation, encrypted transport, no AI provenance or internal notes]
+  dataFlows: [dataflow-gateway-submission, dataflow-gateway-status-query]
+- id: crossing-gateway-result
+  edge: gateway-system-returns-ack
+  boundary: boundary-regulator-gateway
+  direction: inbound
+  authentication: {method: Verified gateway response channel or signed inbound acknowledgement}
+  authorization: {model: Destination profile correlation and message identity validation}
+  identity: {effectiveIdentity: Verified regulator gateway sender}
+  controls: [Schema validation, signature or certificate validation, operation correlation, raw-evidence preservation, parser isolation, unknown-state handling]
+  dataFlows: [dataflow-gateway-result, dataflow-gateway-status-result]

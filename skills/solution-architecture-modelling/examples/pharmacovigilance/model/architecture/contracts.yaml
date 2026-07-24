@@ -1,0 +1,97 @@
+contracts:
+- id: contract-accept-safety-report
+  name: Accept Safety Report domain contract
+  kind: domain-operation
+  status: provisional
+  version: 1.0-draft
+  provider: api-accept-safety-report
+  consumers: [server-api-reporting]
+  dataFlows: [dataflow-report-submission, dataflow-report-acceptance]
+  operations:
+  - id: operation-accept-safety-report
+    intent: Validate reporter scope and minimum information, pseudonymize identifiers, create immutable source and first version, calculate clock evidence, and return the reporter-safe reference.
+    requestSchemas: [schema-report-submission-command]
+    responseSchemas: [schema-report-acceptance-result]
+    errors: [validation-error, minimum-information-missing, reporter-scope-denied, jurisdiction-unconfigured, clock-policy-unconfigured, concurrency-conflict]
+    idempotency: Repeating the same reporter subject and client operation identity returns the original acceptance result without creating another case.
+  authentication: Authenticated Power Pages server context with anti-forgery validation and reporter web role
+- id: contract-reidentify-case
+  name: Purpose-bound re-identification domain contract
+  kind: domain-operation
+  status: provisional
+  version: 1.0-draft
+  provider: api-reidentify-case
+  consumers: [app-case-workbench]
+  dataFlows: [dataflow-purpose-bound-reidentification]
+  operations:
+  - id: operation-reidentify-case
+    intent: Return an allowlisted minimum identifier set for an approved case, role, purpose, and expiry while appending disclosure evidence.
+    requestSchemas: [schema-safety-case]
+    responseSchemas: [schema-identity-vault]
+    errors: [purpose-not-approved, role-not-authorized, case-scope-denied, field-not-allowlisted, request-expired]
+  authentication: Delegated Microsoft Entra workforce identity with Conditional Access and Dataverse Custom API privilege
+- id: contract-terminology
+  name: Safety terminology lookup contract
+  kind: connector
+  status: provisional
+  version: unverified
+  provider: system-terminology
+  consumers: [connector-terminology]
+  dataFlows: [dataflow-terminology-query, dataflow-terminology-result]
+  operations:
+  - id: operation-search-terminology
+    intent: Search the approved licensed terminology version and return an attributable code, label, source identifier, and effective time.
+    requestSchemas: [schema-terminology-query]
+    responseSchemas: [schema-terminology-result]
+    errors: [version-unavailable, term-not-found, license-denied, rate-limited, service-unavailable]
+    timeout: To be agreed before implementation.
+    retry: Retry transient transport errors only; do not substitute a code or sign while authority is unavailable.
+    idempotency: Read-only search by terminology version and normalized query has no case or terminology side effect.
+  authentication: Dedicated read-only workload identity and approved licensed terminology scope
+  assumptions: [ASM-PV-003]
+- id: contract-product-master
+  name: Product master lookup contract
+  kind: connector
+  status: provisional
+  version: unverified
+  provider: system-product-master
+  consumers: [connector-product-master]
+  dataFlows: [dataflow-product-query, dataflow-product-result]
+  operations:
+  - id: operation-resolve-product-context
+    intent: Resolve product identity, authorization, jurisdictions, expectedness reference, and source version for the event date.
+    requestSchemas: [schema-product-query]
+    responseSchemas: [schema-product-result]
+    errors: [product-not-found, ambiguous-product, authorization-not-found, version-unavailable, service-unavailable]
+    timeout: To be agreed before implementation.
+    retry: Retry transient transport errors; block sign-off and destination release when authority remains unavailable.
+    idempotency: Read-only resolution by product identity, event date, and requested source version has no case or product side effect.
+  authentication: Dedicated read-only workload identity and product-reference scope
+  assumptions: [ASM-PV-004]
+- id: contract-regulator-gateway
+  name: Regulator E2B gateway contract
+  kind: connector
+  status: provisional
+  version: profile-unverified
+  provider: system-regulator-gateway
+  consumers: [connector-regulator-gateway, workflow-regulatory-submission, workflow-acknowledgement-recovery]
+  dataFlows: [dataflow-gateway-submission, dataflow-gateway-result, dataflow-gateway-status-query, dataflow-gateway-status-result]
+  operations:
+  - id: operation-submit-e2b
+    intent: Transmit one released immutable message under a destination profile and return transport and acknowledgement evidence without equating transport with acceptance.
+    requestSchemas: [schema-e2b-message]
+    responseSchemas: [schema-gateway-result]
+    errors: [message-rejected, certificate-invalid, authentication-failed, rate-limited, transport-failed, timeout-with-unknown-outcome, acknowledgement-unparseable, acknowledgement-contradictory, acknowledgement-identity-mismatch]
+    timeout: Destination-specific and unresolved.
+    retry: Reuse the original operation identity and reconcile unknown outcomes before any replay.
+    idempotency: Requires a destination-supported message identity or agreed status-query and duplicate-control equivalent.
+  - id: operation-query-e2b-status
+    intent: Obtain authoritative status or acknowledgement evidence for the current released replacement and original operation, attempt, message hash, destination, and gateway profile without inferring success.
+    requestSchemas: [schema-e2b-message]
+    responseSchemas: [schema-gateway-result]
+    errors: [operation-not-found, status-pending, status-unavailable, acknowledgement-contradictory, acknowledgement-identity-mismatch, certificate-invalid, authentication-failed]
+    timeout: A timed-out status query preserves unknown gateway state and escalates without inferring acceptance or creating another submission.
+    retry: Apply the approved polling schedule and escalate to regulator contact without blind resubmission.
+    idempotency: Read-only enquiry by operation identity, message hash, destination, and gateway profile has no submission side effect.
+  authentication: Destination-specific certificate or workload identity held outside source control and mapped by connection reference
+  assumptions: [ASM-PV-005, ASM-PV-006]

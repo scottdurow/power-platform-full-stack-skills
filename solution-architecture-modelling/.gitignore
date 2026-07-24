@@ -1,0 +1,37 @@
+# Dependencies
+node_modules/
+
+# TypeScript build output
+dist/
+*.tsbuildinfo
+
+# Logs
+*.log
+npm-debug.log*
+yarn-error.log*
+
+# Environment
+.env
+.env.*
+
+# Temp / scratch
+.tmp*
+
+# Editors and IDEs
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Distributable viewer (built on demand by npm run build:viewer, then synced into
+# skills/solution-architecture-modelling/viewer-dist by npm run sync:skill)
+viewer-dist/
+
+# Generated review packs (regenerable via npm run generate:portfolio; the shipped
+# skill excludes them, so they are not committed here either)
+examples/**/generated/

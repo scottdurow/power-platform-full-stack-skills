@@ -1,0 +1,8 @@
+validationRules:
+- {id: complete-stage-realization, severity: error, rule: "Every scenario stage has exactly one realization with role, reason, decisions, data flows, and UI screens where applicable.", implementation: complete-stage-realization}
+- {id: actor-only-raci, severity: error, rule: Every stage RACI contains only declared actors and exactly one accountable actor., implementation: actor-only-raci}
+- {id: conflict-enforcement, severity: error, rule: "Assessment access and score writes require current assignment and conflict clearance enforced by a server operation.", implementation: human-review}
+- {id: atomic-budget-integrity, severity: error, rule: "Award and appeal budget changes use the guarded programme update-as-lock transaction rather than a client read-decide-write sequence.", implementation: human-review}
+- {id: external-unknown-outcome, severity: error, rule: "A timeout after a possible external effect enters Unknown Outcome and blocks blind replay until reconciliation.", implementation: external-contract-safety}
+- {id: prototype-storyboard-trace, severity: error, rule: "Every storyboard frame references valid stages, screens, actions, states, and schemas present in the physical prototype contract.", implementation: prototype-storyboard-trace}
+- {id: no-prohibited-platforms, severity: error, rule: "New implementation contains no Canvas App, Custom Page, Power Fx, classic Agent Flow, or Power Automate component.", implementation: no-prohibited-platforms}

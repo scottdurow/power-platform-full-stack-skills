@@ -1,0 +1,19 @@
+capabilities:
+- id: cap-report-intake-follow-up
+  name: Safety report intake and follow-up
+  description: Capture a report, verify minimum information, start an evidenced reporting clock, prepare a grounded extraction proposal, and obtain follow-up.
+- id: cap-case-version-control
+  name: Duplicate and immutable version control
+  description: Compare candidate cases, record accountable duplicate decisions, and preserve immutable case-version lineage.
+- id: cap-medical-governance
+  name: Medical assessment and sign-off
+  description: Validate medical coding and product context, record medical judgement, and bind an electronic signature to an immutable version.
+- id: cap-regulatory-submission
+  name: Regulatory submission and recovery
+  description: Prepare, release, transmit, acknowledge, correct, reconcile, and resubmit E2B messages without false success or duplicate effects.
+- id: cap-data-protection
+  name: Identifiable health-data protection
+  description: Separate identifiable source data from pseudonymized operational processing and tightly govern re-identification.
+- id: cap-controlled-change
+  name: Controlled solution change
+  description: Package, validate, and promote one managed solution artifact with environment-specific settings and rehearsed recovery.

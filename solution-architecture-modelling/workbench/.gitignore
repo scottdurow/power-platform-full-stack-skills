@@ -1,0 +1,13 @@
+# Dependencies
+node_modules/
+
+# Build output
+dist/
+
+# Copied at build time from the repo-root engine (see scripts/prepare-assets.mjs)
+public/engine/
+
+# Local env
+.env
+.env.local
+*.local

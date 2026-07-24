@@ -1,0 +1,91 @@
+scenarios:
+- id: scenario-contractor-outage
+  name: Manage a prolonged contractor scheduling outage
+  capability: cap-service-continuity
+  journey: journey-recover-repair-service
+  rootTrigger: trigger-contractor-outage
+  lineageSummary: Outage alert -> Affected work assessment -> Fallback authorization -> Recovery and reconciliation
+  requirements:
+  - req-operational-readiness
+  - req-contractor-dispatch
+  - req-human-accountability
+  - req-audit-communication
+  - req-prototype-traceability
+  outcome: A prolonged contractor outage is visible, prioritized, safely handled, communicated, and reconciled without duplicate bookings.
+  stages:
+  - id: stage-detect-contractor-outage
+    name: Detect and contain outage
+    responsible:
+    - actor-support-operator
+    accountable: actor-support-operator
+    consulted:
+    - actor-repairs-service-owner
+    informed:
+    - actor-repair-coordinator
+    performedBy:
+    - actor-support-operator
+    - telemetry-repair-service
+    - workflow-dispatch-contractor
+    outcome: The outage is correlated, new unsafe retries are contained, and support ownership is visible.
+    requirements:
+    - req-operational-readiness
+    - req-audit-communication
+  - id: stage-assess-outage-impact
+    name: Assess affected repairs
+    responsible:
+    - actor-repair-coordinator
+    accountable: actor-repair-coordinator
+    consulted:
+    - actor-support-operator
+    - actor-duty-manager
+    informed:
+    - actor-repairs-service-owner
+    performedBy:
+    - actor-repair-coordinator
+    - app-repair-operations
+    - page-repair-command-centre
+    outcome: Affected emergency and standard work orders are prioritized with their last safe state and tenant impact visible.
+    requirements:
+    - req-operational-readiness
+    - req-contractor-dispatch
+    - req-prototype-traceability
+  - id: stage-authorize-outage-fallback
+    name: Authorize fallback and recovery
+    responsible:
+    - actor-repairs-service-owner
+    accountable: actor-repairs-service-owner
+    consulted:
+    - actor-repair-coordinator
+    - actor-support-operator
+    - actor-duty-manager
+    - actor-contractor-dispatcher
+    informed: []
+    performedBy:
+    - actor-repairs-service-owner
+    - workflow-dispatch-contractor
+    - connector-contractor
+    outcome: An authorized fallback or reconciliation strategy is recorded before any manual or automated replay.
+    requirements:
+    - req-operational-readiness
+    - req-human-accountability
+    - req-contractor-dispatch
+  - id: stage-reconcile-outage-recovery
+    name: Reconcile recovery and communicate
+    responsible:
+    - actor-repair-coordinator
+    accountable: actor-repair-coordinator
+    consulted:
+    - actor-support-operator
+    - actor-contractor-dispatcher
+    informed:
+    - actor-repairs-service-owner
+    - actor-tenant
+    performedBy:
+    - workflow-dispatch-contractor
+    - workflow-notify-tenant
+    - actor-repair-coordinator
+    outcome: Contractor outcomes are reconciled once, affected tenants receive approved status, and unresolved work remains visible.
+    requirements:
+    - req-operational-readiness
+    - req-contractor-dispatch
+    - req-audit-communication

@@ -1,0 +1,171 @@
+decisions:
+- id: ADR-001
+  decision: Use an authenticated code-first Power Pages portal for applicants.
+  context: Applicants need accessible application, status, and appeal journeys within the Power Platform delivery boundary.
+  rationale: A source-controlled React client provides precise interaction and accessibility testing while Power Pages provides external identity, web roles, and hosting.
+  alternatives:
+  - option: Standard Power Pages forms
+    tradeOff: Faster assembly but less control over the reviewed states and code-level accessibility checks.
+  - option: Separately hosted web application
+    tradeOff: Greater hosting freedom but adds another identity, hosting, operations, and deployment boundary.
+  consequences:
+  - The team owns the React client, browser tests, and its server contract.
+  - External identity-to-organisation mapping must be proved before applicant writes are enabled.
+  requirements: [req-application-intake, req-independent-appeal, req-reviewable-delivery]
+  targets: [portal-community-grants, portal-grants-client]
+  status: conditional
+  owner: stakeholder-service-owner
+  reviewTriggers: [Identity mapping cannot enforce organisation scope, Accessibility testing misses its threshold]
+- id: ADR-002
+  decision: Use a Copilot Studio policy assistant only for grounded advisory guidance.
+  context: Applicants and officers need help interpreting programme policy, but eligibility and award decisions require accountable judgment.
+  rationale: The agent cites approved content and escalates uncertainty while holding no decision or write privilege.
+  alternatives:
+  - option: Unrestricted generative answers
+    tradeOff: Broader responses but unacceptable grounding and accountability risk.
+  - option: Static FAQ only
+    tradeOff: Predictable but less useful for contextual questions.
+  consequences:
+  - Published policy sources, citations, refusal behavior, and evaluation cases are release artifacts.
+  - The assistant never determines eligibility, scores, awards, or appeals.
+  requirements: [req-registry-policy-check, req-security-privacy]
+  targets: [agent-policy-assistant, workflow-policy-guidance, identity-policy-agent]
+  status: proposed
+  owner: stakeholder-service-owner
+  reviewTriggers: [Policy source changes, Evaluation finds unsupported or decision-like answers]
+- id: ADR-003
+  decision: Put applicant submissions and consequential transitions behind governed server operations.
+  context: Browser and custom control clients cannot own identity scope, idempotency, concurrency, or domain transitions.
+  rationale: Power Pages server logic and Dataverse Custom APIs keep privileged validation reusable, testable, and transactional.
+  alternatives:
+  - option: Direct client writes
+    tradeOff: Less server code but permits rule bypass and duplicates logic across clients.
+  consequences:
+  - Custom API contracts and plug-in tests are required before client integration.
+  - Direct writes to protected transition fields are denied.
+  requirements: [req-application-intake, req-impartial-assessment, req-award-finance-integrity, req-security-privacy]
+  targets: [server-api-grants, api-submit-application, plugin-submit-application, api-record-assessment, plugin-record-assessment, api-reserve-award, plugin-reserve-award, api-reconcile-finance, plugin-reconcile-finance]
+  status: proposed
+  owner: stakeholder-delivery-security
+  reviewTriggers: [A supported server operation cannot meet the transaction or performance threshold]
+- id: ADR-004
+  decision: Use Dataverse as the operational system of record.
+  context: The service needs linked records, named-user auditing, row security, managed solution deployment, and guarded synchronous operations.
+  rationale: Dataverse aligns the operational data model, model-driven workspace, Custom APIs, security roles, and ALM boundary.
+  alternatives:
+  - option: Azure SQL operational store
+    tradeOff: Greater database control but weaker native model-driven security and solution packaging.
+  consequences:
+  - Logical names, ownership, choice values, relationships, retention, and concurrency fields are durable platform decisions.
+  requirements: [req-security-privacy, req-award-finance-integrity, req-reviewable-delivery]
+  targets: [solution-community-grants, dataverse-community-grants, table-organization, table-grant-program, table-grant-application, table-conflict-declaration, table-assessment, table-award, table-appeal, table-integration-attempt]
+  status: proposed
+  owner: stakeholder-service-owner
+  reviewTriggers: [Capacity, licensing, residency, or transaction needs no longer fit Dataverse]
+- id: ADR-005
+  decision: Isolate registry verification behind a custom connector and recoverable Copilot Studio Workflow.
+  context: Registry availability and contract changes must not make an accepted application disappear or become falsely verified.
+  rationale: The connector owns external specifics while the workflow records durable pending, failed, and verified states with node-level tests.
+  alternatives:
+  - option: Synchronous registry call during submission
+    tradeOff: Immediate result but couples applicant availability to an external service.
+  - option: Manual verification only
+    tradeOff: Avoids integration but creates repetitive work and inconsistent evidence.
+  consequences:
+  - Automated verification stays disabled until the versioned contract and service behavior are evidenced.
+  requirements: [req-registry-policy-check, req-operational-readiness]
+  targets: [workflow-registry-verification, connector-community-registry, system-community-registry, identity-registry-integration]
+  status: conditional
+  owner: stakeholder-service-owner
+  reviewTriggers: [Registry operations, authentication, service level, or identifiers change]
+- id: ADR-006
+  decision: Use a model-driven app with a Generative Page for staff decision work.
+  context: Staff need dense, keyboard-first review of evidence, states, moderation, budget, finance, and appeal consequences.
+  rationale: The model-driven shell supplies governed navigation and records while a React and TypeScript Generative Page provides focused decision workspaces.
+  alternatives:
+  - option: Standard main forms only
+    tradeOff: Less code but weaker cross-record comparison and recovery visualization.
+  consequences:
+  - The page follows Fluent UI v9 patterns and must preserve named-user authorization and server operations.
+  requirements: [req-impartial-assessment, req-award-finance-integrity, req-independent-appeal, req-reviewable-delivery]
+  targets: [app-grants-operations, page-grants-command-centre, identity-grants-workforce]
+  status: proposed
+  owner: stakeholder-grants-operations
+  reviewTriggers: [Staff comprehension or accessibility testing misses its threshold]
+- id: ADR-007
+  decision: Combine a PCF blind-scoring control with server-enforced conflict clearance.
+  context: Assessors need immediate blind and blocked states, but client presentation alone cannot enforce confidentiality or score integrity.
+  rationale: The PCF control makes the experience explicit and the Custom API validates assignment, conflict, evidence, and criteria versions on every operation.
+  alternatives:
+  - option: Form scripting only
+    tradeOff: Easier presentation changes but cannot provide a trusted enforcement boundary.
+  - option: Manual conflict administration outside the service
+    tradeOff: Avoids component work but weakens audit and timely access revocation.
+  consequences:
+  - Direct table creates are denied and conflicted assignments must be reassigned.
+  - Blind evidence sufficiency requires assessor usability testing.
+  requirements: [req-impartial-assessment, req-security-privacy]
+  targets: [control-blind-scoring, api-record-assessment, plugin-record-assessment, table-conflict-declaration, table-assessment]
+  status: proposed
+  owner: stakeholder-service-owner
+  reviewTriggers: [A conflict test reveals protected discovery or score bypass]
+- id: ADR-008
+  decision: Reserve programme budget in a synchronous update-as-lock Custom API transaction.
+  context: Two award decisions can concurrently observe the same available amount and overcommit public funds if the client reads then writes.
+  rationale: Updating the programme lock version obtains the Dataverse row lock before checking availability, updating reserved budget, and creating the award in one transaction.
+  alternatives:
+  - option: Client-side budget check followed by award create
+    tradeOff: Simpler but introduces a race condition and cannot preserve atomic integrity.
+  - option: Nightly budget reconciliation
+    tradeOff: Detects rather than prevents overcommitment.
+  consequences:
+  - The budget lock field, plug-in transaction, idempotency key, and concurrent integration test are mandatory.
+  requirements: [req-award-finance-integrity, req-operational-readiness]
+  targets: [api-reserve-award, plugin-reserve-award, table-grant-program, table-award, dataflow-award-reservation]
+  status: proposed
+  owner: stakeholder-service-owner
+  reviewTriggers: [Concurrency testing permits overcommitment or unacceptable lock contention]
+- id: ADR-009
+  decision: Use stable operation identities and status reconciliation for finance commitments.
+  context: Finance may accept a commitment and time out before returning its identifier, so a blind retry can duplicate public commitments.
+  rationale: A custom connector and Copilot Studio Workflow preserve Unknown Outcome, block another create, and query the original operation before amendment or replay.
+  alternatives:
+  - option: Retry create after timeout
+    tradeOff: Faster recovery but unacceptable duplicate-commitment risk.
+  - option: Manual finance entry
+    tradeOff: Avoids API uncertainty but weakens timeliness and end-to-end evidence.
+  consequences:
+  - Automated commitment is blocked until idempotency, status lookup, and amendment behavior are contract-tested.
+  requirements: [req-award-finance-integrity, req-operational-readiness]
+  targets: [workflow-finance-commitment, connector-finance, system-finance, identity-finance-integration, table-integration-attempt]
+  status: conditional
+  owner: stakeholder-service-owner
+  reviewTriggers: [Finance operations, authentication, idempotency, or reconciliation behavior changes]
+- id: ADR-010
+  decision: Preserve original decisions and use an independently owned appeal record and workflow.
+  context: Appeals must correct process or outcome without erasing the original assessment and award evidence.
+  rationale: A separate user-or-team owned appeal, independent reviewer checks, and explicit recovery handoff preserve procedural fairness and audit history.
+  alternatives:
+  - option: Reopen and edit the original award
+    tradeOff: Fewer records but destroys the distinction between original and reviewed outcomes.
+  consequences:
+  - Reviewer independence, admissibility, outcome, and recovery states are mandatory.
+  requirements: [req-independent-appeal, req-security-privacy]
+  targets: [workflow-appeal-review, table-appeal, actor-appeals-officer]
+  status: proposed
+  owner: stakeholder-appeals
+  reviewTriggers: [Appeal policy or organizational independence rules change]
+- id: ADR-011
+  decision: Promote one managed Community Grants solution with separated identities, data policy, telemetry, and environment settings.
+  context: Delivery must avoid environment drift while protecting different interactive and workload authorities.
+  rationale: One managed artifact is tested and promoted; environment variables, connection references, identities, secrets, policy, and monitoring remain target configuration.
+  alternatives:
+  - option: Manual unmanaged imports
+    tradeOff: Flexible in development but unsuitable for controlled production layering and recovery.
+  consequences:
+  - Artifact hashing, Solution Checker, settings validation, smoke tests, and recovery rehearsal are release gates.
+  requirements: [req-security-privacy, req-operational-readiness, req-reviewable-delivery]
+  targets: [pipeline-community-grants, artifact-community-grants-managed, policy-dlp-grants, telemetry-grants, identity-applicant-external, identity-grants-workforce, identity-policy-agent, identity-registry-integration, identity-finance-integration]
+  status: proposed
+  owner: stakeholder-delivery-security
+  reviewTriggers: [Packaging cannot include a required artifact, Deployment introduces unmanaged production layers]

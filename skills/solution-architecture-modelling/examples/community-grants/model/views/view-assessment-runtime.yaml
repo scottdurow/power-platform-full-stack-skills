@@ -1,0 +1,28 @@
+views:
+- id: view-assessment-runtime
+  type: runtimeSequence
+  name: Conflict-safe assessment and award runtime
+  purpose: Show how an assignment becomes a conflict-clear score, moderated recommendation, atomic reservation, and reconciled finance outcome.
+  audiences: [stakeholder-service-owner, stakeholder-grants-operations, stakeholder-assessor, stakeholder-delivery-security]
+  concerns: [concern-impartial-accountability, concern-operational-usability, concern-public-fund-integrity]
+  scenario: scenario-assess-and-award
+  dynamic: true
+  triggerLineage:
+    required: true
+    rootTrigger: trigger-application-ready-for-assessment
+    path: [table-grant-application, workflow-assessment-assignment, actor-independent-assessor, control-blind-scoring, api-record-assessment, plugin-record-assessment, actor-grants-officer, api-record-moderation, plugin-record-moderation, actor-grants-service-owner, api-reserve-award, plugin-reserve-award, workflow-finance-commitment, system-finance]
+    summary: A verified application is assigned blind, conflict-cleared, scored, moderated, budget-reserved atomically, and committed or reconciled in finance.
+  sequence:
+    participants: [table-grant-application, workflow-assessment-assignment, actor-independent-assessor, control-blind-scoring, plugin-record-assessment, table-assessment, actor-grants-officer, api-record-moderation, plugin-record-moderation, actor-grants-service-owner, plugin-reserve-award, table-grant-program, workflow-finance-commitment, system-finance]
+    messages:
+    - {from: table-grant-application, to: workflow-assessment-assignment, label: Ready for assessment, async: true}
+    - {from: workflow-assessment-assignment, to: actor-independent-assessor, label: Blind assignment and declaration request}
+    - {from: actor-independent-assessor, to: control-blind-scoring, label: Declare conflict status and score}
+    - {from: control-blind-scoring, to: plugin-record-assessment, label: Validate clearance and record score}
+    - {from: actor-grants-officer, to: api-record-moderation, label: Submit version-bound moderation rationale}
+    - {from: api-record-moderation, to: plugin-record-moderation, label: Authorize validate and append audit}
+    - {from: plugin-record-moderation, to: table-assessment, label: Record separate moderation decision}
+    - {from: actor-grants-service-owner, to: plugin-reserve-award, label: Decide and reserve award}
+    - {from: plugin-reserve-award, to: table-grant-program, label: Lock and update reserved budget}
+    - {from: plugin-reserve-award, to: workflow-finance-commitment, label: Budget-reserved award, async: true}
+    - {from: workflow-finance-commitment, to: system-finance, label: Create or reconcile commitment}

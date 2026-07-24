@@ -1,0 +1,45 @@
+components:
+- id: actor-corporate-preparer
+  type: actor
+  name: Corporate Trade Preparer
+  description: Prepares a trade application and versioned documentary presentation for one authorized corporate account and legal entity.
+- id: actor-corporate-authorizer
+  type: actor
+  name: Corporate Trade Authorizer
+  description: Checks and submits the corporate instruction without sharing the preparer's session or authority.
+- id: actor-document-examiner
+  type: actor
+  name: Document Examiner
+  description: Examines current documentary versions, records discrepancies, and assesses cures against governing rules.
+- id: actor-trade-operations-maker
+  type: actor
+  name: Trade Operations Maker
+  description: Prepares issuance, amendment, and recovery instructions but cannot approve the same decision.
+- id: actor-trade-operations-checker
+  type: actor
+  name: Trade Operations Checker
+  description: Independently verifies current evidence and authorizes issuance, amendment, or recovery execution.
+- id: actor-sanctions-analyst
+  type: actor
+  name: Sanctions Analyst
+  description: Reviews minimized screening evidence inside a restricted compliance boundary.
+- id: actor-sanctions-officer
+  type: actor
+  name: Sanctions Officer
+  description: Owns release, reject, escalate, and disclosure decisions for restricted sanctions cases.
+- id: actor-credit-officer
+  type: actor
+  name: Credit Officer
+  description: Verifies available authority, conditions, and current exposure before credit approval.
+- id: actor-trade-service-owner
+  type: actor
+  name: Trade Finance Service Owner
+  description: Accountable for service design, operational controls, recovery policy, and release readiness.
+- id: actor-resilience-manager
+  type: actor
+  name: Resilience and Support Manager
+  description: Contains incidents, coordinates regional recovery, and owns reconciliation evidence without approving business issuance.
+- id: actor-usability-facilitator
+  type: actor
+  name: Usability Handoff Study Facilitator
+  description: Coordinates representative participants in separate authenticated role sessions, records handoff evidence, and never performs or approves a modeled business action on their behalf.

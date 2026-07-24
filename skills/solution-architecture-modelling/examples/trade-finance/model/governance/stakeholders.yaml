@@ -1,0 +1,175 @@
+stakeholders:
+- id: stakeholder-corporate-client
+  name: Corporate trade client representative
+  role: Represents preparers and authorizers operating across corporate accounts and legal entities.
+  representedBy: actor-corporate-authorizer
+  concerns: [concern-account-isolation, concern-document-integrity, concern-interaction-safety]
+  reviewResponsibilities:
+  - Walk validation, entitlement denial, version upload, stale seal, and independent authorization tasks.
+  - Confirm corporate disclosures exclude internal and restricted evidence.
+- id: stakeholder-document-examination
+  name: Documentary examination lead
+  role: Owns examination policy, discrepancy quality, cure handling, and documentary timelines.
+  representedBy: actor-document-examiner
+  concerns: [concern-document-integrity, concern-interaction-safety, concern-timers-handoffs]
+  reviewResponsibilities:
+  - Verify source, extraction, discrepancy, cure, and stale-version distinctions.
+  - Approve governing-rule and version evidence required for each disposition.
+- id: stakeholder-compliance
+  name: Financial crime compliance owner
+  role: Owns sanctions minimization, restricted investigation, decision authority, and disclosure controls.
+  representedBy: actor-sanctions-officer
+  concerns: [concern-sanctions-confidentiality, concern-data-governance, concern-segregation-of-duties]
+  reviewResponsibilities:
+  - Review every screening field, restricted role, decision control, and downstream disclosure.
+  - Confirm provider evidence is sufficient before releasing automation.
+- id: stakeholder-credit-operations
+  name: Credit and trade operations owner
+  role: Owns credit evidence, maker-checker issuance, amendment, and operational throughput.
+  representedBy: actor-trade-operations-checker
+  concerns: [concern-segregation-of-duties, concern-external-integrity, concern-interaction-safety]
+  reviewResponsibilities:
+  - Walk stale authority, self-approval denial, issuance, and amendment tasks.
+  - Confirm current evidence and consequences are visible before authorization.
+- id: stakeholder-service-owner
+  name: Trade finance service owner
+  role: Owns service outcomes, residual risk, scope, cost, and release readiness.
+  representedBy: actor-trade-service-owner
+  concerns: [concern-external-integrity, concern-service-continuity, concern-data-governance, concern-delivery-feasibility, concern-timers-handoffs]
+  reviewResponsibilities:
+  - Resolve hard-stop assumptions and accept residual risks.
+  - Confirm ownership, capacity, licensing, and operational evidence before release.
+- id: stakeholder-resilience
+  name: Resilience and support owner
+  role: Owns detection, containment, regional recovery, reconciliation, and runbooks.
+  representedBy: actor-resilience-manager
+  concerns: [concern-service-continuity, concern-external-integrity, concern-timers-handoffs]
+  reviewResponsibilities:
+  - Execute lost-response and regional-failure drills without blind replay.
+  - Confirm alerts, last safe state, recovery locks, authority, and route reopening evidence.
+- id: stakeholder-security-legal
+  name: Security, privacy, and legal reviewer
+  role: Reviews identity, authorization, residency, retention, legal hold, minimization, and nonrepudiation.
+  concerns: [concern-account-isolation, concern-sanctions-confidentiality, concern-data-governance, concern-segregation-of-duties]
+  reviewResponsibilities:
+  - Review every access rule, trust crossing, data classification, residency statement, and legal-hold transition.
+  - Verify restricted fields are absent from unauthorized transport and telemetry.
+- id: stakeholder-delivery
+  name: Power Platform delivery team
+  role: Builds, tests, deploys, and supports the complete code-first solution and server-side logic.
+  concerns: [concern-delivery-feasibility, concern-external-integrity, concern-data-governance]
+  reviewResponsibilities:
+  - Validate provisionable metadata, contracts, artifact ordering, and release gates.
+  - Challenge guessed provider behavior and irreversible platform choices.
+
+concerns:
+- id: concern-account-isolation
+  name: Corporate account and legal-entity isolation
+  category: security-authorization
+  priority: must
+  statement: Corporate identities must not discover or act across account or legal-entity boundaries.
+  addressedBy:
+    requirements: [req-account-legal-entity-scope]
+    qualityScenarios: [quality-account-isolation]
+    risks: [risk-cross-account-access]
+    views: [view-security-overview, view-solution-context]
+    decisions: [ADR-001, ADR-007]
+- id: concern-document-integrity
+  name: Immutable and current documentary evidence
+  category: information-integrity
+  priority: must
+  statement: Examination, cure, approval, and explanation must reference exact immutable versions and reject stale work.
+  addressedBy:
+    requirements: [req-versioned-document-submission, req-document-examination-cure, req-supervised-extraction-explanation]
+    qualityScenarios: [quality-document-version-safety]
+    risks: [risk-stale-document-decision, risk-ai-extraction-error]
+    views: [view-document-examination-detail, view-dataverse-erd]
+    decisions: [ADR-002, ADR-003, ADR-005]
+- id: concern-sanctions-confidentiality
+  name: Restricted and minimized sanctions review
+  category: regulatory-security
+  priority: must
+  statement: Screening uses only necessary facts and match evidence remains undiscoverable outside assigned compliance roles.
+  addressedBy:
+    requirements: [req-restricted-sanctions-decision]
+    qualityScenarios: [quality-sanctions-isolation]
+    risks: [risk-sanctions-disclosure]
+    views: [view-security-overview, view-sanctions-detail]
+    decisions: [ADR-004, ADR-006, ADR-007]
+- id: concern-segregation-of-duties
+  name: Independent consequential authority
+  category: governance-integrity
+  priority: must
+  statement: A maker, analyst, or strategy preparer cannot approve the same credit, issuance, sanctions, amendment, or recovery decision.
+  addressedBy:
+    requirements: [req-maker-checker-authority, req-restricted-sanctions-decision]
+    qualityScenarios: [quality-maker-checker-integrity]
+    risks: [risk-self-approval]
+    views: [view-capability-responsibility, view-unknown-outcome-detail]
+    decisions: [ADR-002, ADR-004]
+- id: concern-external-integrity
+  name: Nonrepudiable external operation integrity
+  category: reliability-financial-integrity
+  priority: must
+  statement: Core and SWIFT timeouts, retries, acknowledgements, and enquiries must not duplicate or conceal financial effects.
+  addressedBy:
+    requirements: [req-external-operation-integrity, req-data-governance-nonrepudiation]
+    qualityScenarios: [quality-unknown-outcome-integrity]
+    risks: [risk-duplicate-external-effect]
+    views: [view-external-recovery-runtime, view-external-integrations-data-flow, view-unknown-outcome-detail]
+    decisions: [ADR-002, ADR-006]
+- id: concern-service-continuity
+  name: Safe regional recovery and amendment
+  category: resilience
+  priority: must
+  statement: Regional failure must preserve accepted work and recover only through authoritative evidence and independent authorization.
+  addressedBy:
+    requirements: [req-regional-recovery-amendment]
+    qualityScenarios: [quality-regional-recovery]
+    risks: [risk-regional-recovery-error]
+    views: [view-external-recovery-runtime, view-unknown-outcome-detail]
+    decisions: [ADR-005, ADR-006]
+- id: concern-data-governance
+  name: Residency, minimization, legal hold, and nonrepudiation
+  category: data-governance-legal
+  priority: must
+  statement: Restricted evidence must remain in approved regions, be minimized, follow retention, suspend disposal under legal hold, and remain provable.
+  addressedBy:
+    requirements: [req-data-governance-nonrepudiation]
+    qualityScenarios: [quality-residency-legal-hold]
+    risks: [risk-residency-breach, risk-legal-hold-disposal]
+    views: [view-dataverse-erd, view-security-overview]
+    decisions: [ADR-002, ADR-007]
+- id: concern-interaction-safety
+  name: Clear decisions, denials, stale state, and recovery
+  category: usability-safety
+  priority: must
+  statement: Users must understand validation, source version, authority, restriction, uncertain outcome, and safe next action without guidance.
+  addressedBy:
+    requirements: [req-prototype-traceability, req-maker-checker-authority]
+    qualityScenarios: [quality-critical-task-usability]
+    risks: [risk-unsafe-user-action]
+    views: [view-scenario-storyboards]
+    decisions: [ADR-001, ADR-003, ADR-004]
+- id: concern-timers-handoffs
+  name: Deterministic cross-team timers and ownership
+  category: operations
+  priority: must
+  statement: Every review clock, assignment, handoff, and escalation needs a named owner and observable history without automated decision-making.
+  addressedBy:
+    requirements: [req-timers-handoffs]
+    qualityScenarios: [quality-timer-handoff]
+    risks: [risk-missed-regulatory-timer]
+    views: [view-capability-responsibility, view-external-recovery-runtime]
+    decisions: [ADR-005]
+- id: concern-delivery-feasibility
+  name: Provisionable and repeatable delivery
+  category: delivery-cost-changeability
+  priority: should
+  statement: The code-first solution needs stable metadata, ordered artifacts, known provider contracts, managed promotion, and tested rollback.
+  addressedBy:
+    requirements: [req-controlled-deployment]
+    qualityScenarios: [quality-repeatable-deployment]
+    risks: [risk-delivery-complexity]
+    views: [view-deployment, view-solution-overview]
+    decisions: [ADR-008]

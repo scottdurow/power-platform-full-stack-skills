@@ -1,0 +1,56 @@
+scenarios:
+- id: scenario-document-examination
+  name: Examine documents and cure discrepancies against current versions
+  capability: cap-document-examination
+  journey: journey-examine-documents
+  rootTrigger: trigger-document-pack-ready
+  lineageSummary: Current pack -> Examination -> Discrepancy -> Corporate cure -> Re-examination
+  requirements: [req-versioned-document-submission, req-document-examination-cure, req-data-governance-nonrepudiation, req-supervised-extraction-explanation, req-timers-handoffs, req-prototype-traceability]
+  story: {asA: document examiner, iWant: "to compare cited facts and control discrepancy cures by version", soThat: the documentary outcome is defensible and never based on stale evidence}
+  outcome: Every discrepancy has a current-version, attributable disposition and the corporate party sees an approved cure path.
+  stages:
+  - id: stage-review-current-document-pack
+    name: Review current document pack
+    responsible: [actor-document-examiner]
+    accountable: actor-document-examiner
+    consulted: []
+    informed: [actor-trade-operations-maker]
+    performedBy: [actor-document-examiner, app-trade-control-tower, control-document-compare, agent-trade-document]
+    outcome: The examiner compares source documents, cited extracted facts, and version differences before judgment.
+    requirements: [req-versioned-document-submission, req-supervised-extraction-explanation, req-prototype-traceability]
+  - id: stage-record-document-discrepancies
+    name: Record documentary discrepancies
+    responsible: [actor-document-examiner]
+    accountable: actor-document-examiner
+    consulted: []
+    informed: [actor-corporate-preparer]
+    performedBy: [actor-document-examiner, app-trade-control-tower, control-document-compare]
+    outcome: Material discrepancies are recorded against exact document versions, cited locations, governing rules, and rationale.
+    requirements: [req-document-examination-cure, req-data-governance-nonrepudiation, req-prototype-traceability]
+  - id: stage-issue-discrepancy-cure-request
+    name: Issue approved cure request
+    responsible: [actor-document-examiner]
+    accountable: actor-document-examiner
+    consulted: [actor-trade-operations-maker]
+    informed: [actor-corporate-preparer, actor-corporate-authorizer]
+    performedBy: [actor-document-examiner, workflow-document-timer-handoff, portal-corporate-client]
+    outcome: The corporate party receives approved discrepancy text, due time, and permitted cure action without restricted internal commentary.
+    requirements: [req-document-examination-cure, req-timers-handoffs, req-prototype-traceability]
+  - id: stage-submit-discrepancy-cure
+    name: Submit discrepancy cure version
+    responsible: [actor-corporate-preparer]
+    accountable: actor-corporate-preparer
+    consulted: []
+    informed: [actor-document-examiner, actor-corporate-authorizer]
+    performedBy: [actor-corporate-preparer, portal-corporate-client, server-api-corporate-trade]
+    outcome: A new immutable cure version is submitted without changing the examined source or discrepancy record.
+    requirements: [req-versioned-document-submission, req-document-examination-cure, req-prototype-traceability]
+  - id: stage-reexamine-cure-version
+    name: Re-examine current cure version
+    responsible: [actor-document-examiner]
+    accountable: actor-document-examiner
+    consulted: []
+    informed: [actor-corporate-preparer, actor-trade-operations-maker]
+    performedBy: [actor-document-examiner, app-trade-control-tower, control-document-compare]
+    outcome: Each discrepancy is closed, remains open, or follows an authorized waiver path against the current cure version.
+    requirements: [req-versioned-document-submission, req-document-examination-cure, req-data-governance-nonrepudiation, req-prototype-traceability]

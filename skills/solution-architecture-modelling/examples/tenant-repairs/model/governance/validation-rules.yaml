@@ -1,0 +1,83 @@
+validationRules:
+- id: scenario-accountability
+  severity: error
+  rule: Every stage must name an accountable actor separately from performedBy actors or systems.
+  implementation: scenario-accountability
+- id: complete-stage-realization
+  severity: error
+  rule: Every scenario stage must have exactly one realization record.
+  implementation: complete-stage-realization
+- id: technology-rationale
+  severity: error
+  rule: Every implementation entry must state its role, why it exists, and the architecture decisions that support it.
+  implementation: technology-rationale
+- id: data-flow-schema
+  severity: error
+  rule: Every data flow must reference at least one named schema.
+  implementation: data-flow-schema
+- id: prototype-storyboard-trace
+  severity: error
+  rule: Storyboard frames must use valid scenario stages, prototype screens, actions, and data schemas.
+  implementation: prototype-storyboard-trace
+- id: dynamic-trigger-lineage
+  severity: error
+  rule: Every dynamic view must declare a root trigger and lineage.
+  implementation: dynamic-trigger-lineage
+- id: security-crossing-completeness
+  severity: error
+  rule: Every crossing must record authentication, authorization, and effective identity.
+  implementation: security-crossing-completeness
+- id: overview-readable
+  severity: error
+  rule: The required overview must contain no more than sixteen primary elements.
+  implementation: overview-readable
+- id: no-single-item-folders
+  severity: error
+  rule: A leaf folder under model must not exist solely to contain one YAML file.
+  implementation: no-single-item-folders
+- id: mermaid-view-mapping
+  severity: error
+  rule: Every generated view type must have a Mermaid renderer.
+  implementation: mermaid-view-mapping
+- id: technology-purpose-trace
+  severity: error
+  rule: Every technology-bearing component must state its purpose and trace to a decision, scenario realization, data flow,
+    UI screen, security identity, or deployment view.
+  implementation: technology-purpose-trace
+- id: stage-requirement-trace
+  severity: error
+  rule: Every scenario stage must reference the requirements it directly fulfils.
+  implementation: stage-requirement-trace
+- id: storyboard-stage-completeness
+  severity: error
+  rule: Every scenario stage must appear at least once in its storyboard.
+  implementation: storyboard-stage-completeness
+- id: dataverse-erd-completeness
+  severity: error
+  rule: When Dataverse tables are present, one required Dataverse ERD view must include every entity schema mapped to a Dataverse
+    table.
+  implementation: dataverse-erd-completeness
+- id: dataverse-table-schema-bijection
+  severity: error
+  rule: Every Dataverse table component must map to exactly one entity schema, and every entity schema must map to a table
+    component.
+  implementation: dataverse-table-schema-bijection
+- id: dataverse-key-integrity
+  severity: error
+  rule: Every Dataverse entity has exactly one primary key, a valid primary name field, unique logical name, and valid alternate
+    keys.
+  implementation: dataverse-key-integrity
+- id: relationship-field-integrity
+  severity: error
+  rule: Every schema relationship names existing, type-compatible source and target fields; foreign-key fields must be used
+    by a relationship.
+  implementation: relationship-field-integrity
+- id: choice-set-integrity
+  severity: error
+  rule: Every choice field references a declared choice set or declares explicit values.
+  implementation: choice-set-integrity
+- id: view-reference-integrity
+  severity: error
+  rule: Every component, relationship, schema, scenario, trigger, boundary, crossing, screen, and storyboard referenced by
+    a view must exist.
+  implementation: view-reference-integrity

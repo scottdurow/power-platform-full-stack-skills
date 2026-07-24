@@ -1,0 +1,154 @@
+choiceSets:
+- id: choice-repair-status
+  name: Repair Status
+  schemaName: nsh_RepairStatus
+  values:
+  - {label: Draft, value: 100000000}
+  - {label: Submitted, value: 100000001}
+  - {label: Under Review, value: 100000002}
+  - {label: Approved, value: 100000003}
+  - {label: Dispatched, value: 100000004}
+  - {label: Scheduled, value: 100000005}
+  - {label: Closed, value: 100000006}
+  - {label: Cancelled, value: 100000007}
+- id: choice-repair-category
+  name: Repair Category
+  schemaName: nsh_RepairCategory
+  values:
+  - {label: Plumbing, value: 100000000}
+  - {label: Electrical, value: 100000001}
+  - {label: Heating, value: 100000002}
+  - {label: Building Fabric, value: 100000003}
+  - {label: Appliance, value: 100000004}
+  - {label: Safety, value: 100000005}
+  - {label: Other, value: 100000006}
+- id: choice-repair-priority
+  name: Repair Priority
+  schemaName: nsh_RepairPriority
+  values:
+  - {label: Emergency, value: 100000000}
+  - {label: Urgent, value: 100000001}
+  - {label: Routine, value: 100000002}
+- id: choice-review-status
+  name: Review Status
+  schemaName: nsh_ReviewStatus
+  values:
+  - {label: Pending, value: 100000000}
+  - {label: Accepted, value: 100000001}
+  - {label: Amended, value: 100000002}
+  - {label: Rejected, value: 100000003}
+- id: choice-safety-decision
+  name: Safety Decision
+  schemaName: nsh_SafetyDecision
+  values:
+  - {label: No Immediate Risk, value: 100000000}
+  - {label: Potential Risk, value: 100000001}
+  - {label: Immediate Risk, value: 100000002}
+  - {label: Safeguarding Concern, value: 100000003}
+- id: choice-next-action
+  name: Next Action
+  schemaName: nsh_NextAction
+  values:
+  - {label: Request More Information, value: 100000000}
+  - {label: Approve Emergency Dispatch, value: 100000001}
+  - {label: Prepare Standard Work Order, value: 100000002}
+  - {label: Close Request, value: 100000003}
+- id: choice-task-status
+  name: Task Status
+  schemaName: nsh_TaskStatus
+  values:
+  - {label: Open, value: 100000000}
+  - {label: In Progress, value: 100000001}
+  - {label: Completed, value: 100000002}
+  - {label: Cancelled, value: 100000003}
+- id: choice-trade
+  name: Trade
+  schemaName: nsh_Trade
+  values:
+  - {label: Plumbing, value: 100000000}
+  - {label: Electrical, value: 100000001}
+  - {label: Heating, value: 100000002}
+  - {label: Carpentry, value: 100000003}
+  - {label: General Maintenance, value: 100000004}
+  - {label: Specialist, value: 100000005}
+- id: choice-approval-status
+  name: Approval Status
+  schemaName: nsh_ApprovalStatus
+  values:
+  - {label: Draft, value: 100000000}
+  - {label: Pending Approval, value: 100000001}
+  - {label: Approved, value: 100000002}
+  - {label: Rejected, value: 100000003}
+- id: choice-work-order-status
+  name: Work Order Status
+  schemaName: nsh_WorkOrderStatus
+  values:
+  - {label: Draft, value: 100000000}
+  - {label: Approved, value: 100000001}
+  - {label: Dispatching, value: 100000002}
+  - {label: Scheduled, value: 100000003}
+  - {label: In Progress, value: 100000004}
+  - {label: Completed, value: 100000005}
+  - {label: Cancelled, value: 100000006}
+  - {label: Failed, value: 100000007}
+- id: choice-channel
+  name: Communication Channel
+  schemaName: nsh_CommunicationChannel
+  values:
+  - {label: Email, value: 100000000}
+  - {label: SMS, value: 100000001}
+  - {label: Portal, value: 100000002}
+  - {label: Telephone, value: 100000003}
+- id: choice-message-type
+  name: Message Type
+  schemaName: nsh_MessageType
+  values:
+  - {label: Acknowledgement, value: 100000000}
+  - {label: Safety Instruction, value: 100000001}
+  - {label: Appointment Confirmation, value: 100000002}
+  - {label: Status Update, value: 100000003}
+  - {label: Cancellation, value: 100000004}
+- id: choice-delivery-status
+  name: Delivery Status
+  schemaName: nsh_DeliveryStatus
+  values:
+  - {label: Queued, value: 100000000}
+  - {label: Sent, value: 100000001}
+  - {label: Delivered, value: 100000002}
+  - {label: Failed, value: 100000003}
+- id: choice-dispatch-attempt-result
+  name: Dispatch Attempt Result
+  schemaName: nsh_DispatchAttemptResult
+  values:
+  - {label: Started, value: 100000000}
+  - {label: Succeeded, value: 100000001}
+  - {label: Failed, value: 100000002}
+  - {label: Unknown Outcome, value: 100000003}
+  - {label: Reconciled, value: 100000004}
+- id: choice-safeguarding-status
+  name: Safeguarding Case Status
+  schemaName: nsh_SafeguardingCaseStatus
+  values:
+  - {label: Restricted Review, value: 100000000}
+  - {label: Action Required, value: 100000001}
+  - {label: Referred Externally, value: 100000002}
+  - {label: Monitoring, value: 100000003}
+  - {label: Closed, value: 100000004}
+- id: choice-data-rights-request-type
+  name: Data Rights Request Type
+  schemaName: nsh_DataRightsRequestType
+  values:
+  - {label: Access, value: 100000000}
+  - {label: Correction, value: 100000001}
+  - {label: Deletion, value: 100000002}
+- id: choice-data-rights-status
+  name: Data Rights Request Status
+  schemaName: nsh_DataRightsRequestStatus
+  values:
+  - {label: Received, value: 100000000}
+  - {label: Identity Verification, value: 100000001}
+  - {label: Assembling Data, value: 100000002}
+  - {label: Awaiting Approval, value: 100000003}
+  - {label: Delivered, value: 100000004}
+  - {label: Partially Fulfilled, value: 100000005}
+  - {label: Rejected, value: 100000006}

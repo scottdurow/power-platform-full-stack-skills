@@ -1,0 +1,65 @@
+model:
+  schemaVersion: 1.1-planning
+  profile:
+    id: power-platform-solution-architecture
+    version: 1.1-planning
+    path: profile.yaml
+  id: pharmacovigilance-safety-case-architecture
+  name: Pharmacovigilance Safety Case Management Architecture
+  description: A supervised Level 2 safety-case service for report intake, follow-up, duplicate and version control, medical sign-off, and E2B regulatory submission recovery.
+  provenance:
+    authorship: ai-assisted
+    humanOwner: actor-safety-service-owner
+    reviewStatus: in-review
+    createdAt: '2026-07-13'
+    modelName: Architecture planning agent
+    promptReference: ../README.md
+  planningIntent:
+    problemStatement: Safety reports must become complete, traceable, medically reviewed, immutable case versions and dependable regulator submissions without allowing automation to own medical or regulatory accountability.
+    designObjectives:
+    - Separate identifiable health data from pseudonymized operational case data.
+    - Make reporting clocks, minimum-information validation, duplicate handling, version lineage, signatures, submission acknowledgements, and recovery explicit.
+    - Keep extraction as a grounded proposal and reserve duplicate, medical, and submission decisions for named human roles.
+    - Trace every scenario stage to one realization and every storyboard to one task-based usability test.
+    inScope:
+    - Authenticated reporter intake, My Reports, and follow-up
+    - Safety operations processing and duplicate/version comparison
+    - Medical assessment and electronic sign-off
+    - E2B submission, rejection correction, and unknown acknowledgement recovery
+    - Terminology, product master, and regulator gateway integration boundaries
+    - Managed-solution deployment and operational handoff
+    outOfScope:
+    - Clinical diagnosis or treatment advice
+    - Signal detection and aggregate benefit-risk analysis
+    - Literature surveillance and clinical-trial case processing
+    - Final jurisdiction-specific reporting policy configuration
+    - Gateway certification itself
+    openQuestions:
+    - Which jurisdictions, product authorizations, clock start rules, calendar rules, and expedited timelines apply to the first release?
+    - Which regulator gateways, E2B(R3) profiles, acknowledgement semantics, and certificate lifecycle requirements are authoritative?
+    - Which terminology and product-master versions, update cadences, and fallback rules are approved?
+    - Which legal retention, residency, pseudonymization, re-identification, and electronic-signature controls apply in each operating country?
+    constraints:
+    - Medical causality, seriousness, expectedness, sign-off, duplicate rejection or deferral, any future confirmed-link decision, and regulatory release remain human-owned.
+    - Identifiable health data must not enter AI prompts, general telemetry, regulator messages beyond approved requirements, or broad operations views.
+    - Production implementation stops until jurisdiction, clock, gateway, signature, terminology, and product-master rules are approved and testable.
+    successMeasures:
+    - Every stage, decision, state transition, external contract, security crossing, and recovery path is reviewable from the canonical model.
+    - Representative reporters and safety staff complete all storyboard tasks within declared quality thresholds.
+    - Coding agents can sequence implementation without guessing data ownership, authorization, contracts, lifecycle, or deployment dependencies.
+  designRules:
+  - Scenario stages state actor-only responsible, accountable, consulted, and informed assignments separately from performedBy systems.
+  - Every scenario stage has exactly one realization linking implementation components, rationale, data flows, and screens.
+  - AI creates extraction proposals only; it cannot decide case validity, duplicates, medical assessment, signature, reportability, or release.
+  - Case versions and signatures are append-only evidence; corrections create a new version and never mutate signed content.
+  - Identifiable reporter and patient data is separated from pseudonymized case processing and disclosed only through named access rules.
+  - External operations preserve correlation, operation identity, contract version, request hash, acknowledgement evidence, and explicit unknown outcomes.
+  - Prototype screens, actions, states, storyboard frames, and usability tests share stable model IDs.
+  - The YAML model is canonical; generated diagrams, plans, reports, and browser artifacts are disposable projections.
+  - Every Dataverse relationship identifies source and target fields.
+  - Unresolved jurisdiction, reporting-clock, and gateway rules remain assumptions or provisional contracts and block production release.
+  maintenanceModel:
+    approach: structural-impact-analysis
+    rules:
+    - Trace requirements, scenarios, realizations, components, relationships, data, UI, security, views, decisions, tests, and implementation artifacts.
+    - Do not infer policy by executing scenarios.

@@ -1,0 +1,304 @@
+qualityScenarios:
+- id: quality-intake-usability
+  name: Tenant completes repair intake without assistance
+  attribute: usability
+  source: A first-time tenant using a mobile device
+  stimulus: Reports a repair with evidence, access needs, consent, and appointment preferences
+  environment: Authenticated production-like prototype on a 390 px viewport
+  artifact: Tenant repair intake and confirmation journey
+  response: The tenant understands required fields, corrects mistakes, submits once, and recognizes the reference and next step
+  measure: At least 80 percent of representative participants complete the task without facilitator help or a critical error; median completion time is at most five minutes
+  priority: must
+  stakeholders: [stakeholder-tenant, stakeholder-service-owner]
+  concerns: [concern-intake-usability]
+  requirements: [req-accessible-intake, req-prototype-traceability]
+- id: quality-intake-accessibility
+  name: Intake is operable with keyboard and assistive technology
+  attribute: accessibility
+  source: A tenant using keyboard navigation, zoom, or a screen reader
+  stimulus: Completes and corrects the repair intake journey
+  environment: Supported mobile and desktop browsers at 200 percent zoom
+  artifact: Tenant portal UI and validation feedback
+  response: All controls, status changes, errors, and focus order remain perceivable and operable
+  measure: WCAG 2.2 AA automated checks have no serious violations and manual keyboard and screen-reader checks pass the defined task
+  priority: must
+  stakeholders: [stakeholder-tenant, stakeholder-security-privacy]
+  concerns: [concern-intake-usability]
+  requirements: [req-accessible-intake]
+- id: quality-staff-decision-usability
+  name: Staff distinguish proposal from accountable decision
+  attribute: usability-safety
+  source: A repair coordinator or duty manager
+  stimulus: Reviews an AI-assisted repair and records or declines a consequential decision
+  environment: Production-like model-driven experience with realistic records
+  artifact: Triage, emergency approval, and work-order review experiences
+  response: Source facts, AI provenance, editable human rationale, authorization, and current state are distinguishable before committing
+  measure: All representative participants identify the accountable decision and current state correctly; no participant mistakes AI advice for the final decision
+  priority: must
+  stakeholders: [stakeholder-repair-coordinator, stakeholder-duty-manager]
+  concerns: [concern-operational-usability, concern-safety-accountability]
+  requirements: [req-supervised-triage, req-human-accountability]
+- id: quality-tenant-isolation
+  name: Cross-tenant access is denied
+  attribute: security
+  source: An authenticated tenant or manipulated client request
+  stimulus: Attempts to read or change a repair linked to another tenant or property
+  environment: Production-like identity, web-role, table-permission, and server-operation configuration
+  artifact: Portal, server API, Custom APIs, and Dataverse records
+  response: The operation is denied without exposing record existence, and the attempt is correlated for investigation
+  measure: Every cross-tenant read and write test returns the approved denial response and causes zero unauthorized data disclosure or mutation
+  priority: must
+  stakeholders: [stakeholder-tenant, stakeholder-security-privacy]
+  concerns: [concern-security-privacy]
+  requirements: [req-security-privacy]
+- id: quality-dispatch-idempotency
+  name: Contractor retry does not duplicate a booking
+  attribute: reliability
+  source: Dispatch orchestration after an approved work order
+  stimulus: Receives a timeout or transient error after the contractor may have accepted the request
+  environment: Production-like integration with retry and reconciliation enabled
+  artifact: Dispatch flow, connector contract, idempotency key, and work-order state
+  response: Reuses the same operation identity, reconciles the authoritative result, and records one appointment or an explicit unresolved state
+  measure: Replaying the same approved dispatch at least five times creates exactly one contractor booking and one authoritative booking identifier
+  priority: must
+  stakeholders: [stakeholder-service-owner, stakeholder-support-operations]
+  concerns: [concern-integration-reliability]
+  requirements: [req-contractor-dispatch, req-operational-readiness]
+- id: quality-submission-performance
+  name: Repair submission responds promptly
+  attribute: performance
+  source: An authenticated tenant
+  stimulus: Submits a valid repair with up to five images within the agreed per-file limit
+  environment: Expected peak first-release load in a production-like environment
+  artifact: Portal server operation, Custom API, plug-in, and Dataverse transaction
+  response: Validates, persists once, and returns a reference without blocking on triage preparation
+  measure: The 95th percentile server response is at most three seconds excluding client upload transfer, with an error rate below one percent
+  priority: should
+  stakeholders: [stakeholder-tenant, stakeholder-support-operations]
+  concerns: [concern-intake-usability, concern-operability]
+  requirements: [req-accessible-intake, req-operational-readiness]
+- id: quality-integration-recovery
+  name: Failed integrations are visible and safely recoverable
+  attribute: operability-recoverability
+  source: Contractor, Microsoft 365, or property integration failure
+  stimulus: Returns repeated errors or becomes unavailable
+  environment: Production with telemetry and support ownership configured
+  artifact: Integration flow, durable state, telemetry, alert, and runbook
+  response: Preserves the last safe state, exposes the failure to staff, alerts support, and permits authorized replay without duplicate effects
+  measure: A failed operation is correlated and visible within five minutes; the documented recovery drill restores processing without unauthorized state transitions or duplicate external effects
+  priority: must
+  stakeholders: [stakeholder-support-operations, stakeholder-service-owner]
+  concerns: [concern-operability, concern-integration-reliability, concern-service-transparency]
+  requirements: [req-operational-readiness]
+- id: quality-repeatable-deployment
+  name: Tested artifact is promoted without drift
+  attribute: deployability
+  source: The delivery pipeline
+  stimulus: Promotes an approved release from test to production
+  environment: Managed Power Platform environments with environment-specific settings
+  artifact: Managed solution, deployment settings, connection references, and pipeline gates
+  response: Validates dependencies and configuration, promotes the same artifact, verifies health, and retains a rollback path
+  measure: Test and production import the same solution artifact hash; automated smoke checks pass before release completion
+  priority: must
+  stakeholders: [stakeholder-delivery-team, stakeholder-service-owner]
+  concerns: [concern-delivery-feasibility, concern-operability]
+  requirements: [req-controlled-deployment, req-operational-readiness]
+- id: quality-evidence-capacity
+  name: Repair evidence remains supportable at first-release volume
+  attribute: capacity-cost
+  source: Expected tenant upload volume
+  stimulus: Stores and retrieves the forecast number and size of repair evidence files through the retention period
+  environment: Production-like Dataverse capacity and licensing allocation
+  artifact: Repair Evidence table, file columns, retention policy, and capacity monitoring
+  response: Accepts supported files, rejects excess safely, reports capacity trend, and preserves retrieval performance
+  measure: The approved first-release volume forecast fits within the agreed capacity and cost headroom, with an alert before 80 percent consumption
+  priority: must
+  stakeholders: [stakeholder-service-owner, stakeholder-delivery-team, stakeholder-security-privacy]
+  concerns: [concern-data-governance, concern-delivery-feasibility]
+  requirements: [req-data-lifecycle]
+
+fitnessChecks:
+- id: fitness-intake-usability
+  name: Moderated tenant intake task study
+  qualityScenario: quality-intake-usability
+  method: Run the generated task-based usability test with representative participants and aggregate completion, assistance, error, and time measures
+  threshold: At least 80 percent unassisted completion, no repeated critical error, and median completion within five minutes
+  owner: stakeholder-service-owner
+  cadence: Before interaction design approval and before each material journey change
+  status: planned
+  evidence: []
+- id: fitness-intake-accessibility
+  name: Accessibility task and automated audit
+  qualityScenario: quality-intake-accessibility
+  method: Run automated WCAG checks plus manual keyboard, 200 percent zoom, and screen-reader completion of the intake task
+  threshold: No serious automated violations and all manual task checks pass
+  owner: stakeholder-delivery-team
+  cadence: Every pull request affecting the journey and before release
+  status: planned
+  evidence: []
+- id: fitness-staff-decision-usability
+  name: Staff decision comprehension study
+  qualityScenario: quality-staff-decision-usability
+  method: Run emergency and standard-dispatch prototype tasks with coordinators and duty managers
+  threshold: Every participant identifies source evidence, AI proposal, accountable decision, and current state correctly
+  owner: stakeholder-service-owner
+  cadence: Before design approval and after consequential workflow changes
+  status: planned
+  evidence: []
+- id: fitness-tenant-isolation
+  name: Tenant authorization abuse test
+  qualityScenario: quality-tenant-isolation
+  method: Execute owner and non-owner read and write requests through the UI and direct server endpoints
+  threshold: Zero unauthorized reads or writes and every denial follows the approved non-disclosing response
+  owner: stakeholder-security-privacy
+  cadence: Before release and after identity, table-permission, or server-operation changes
+  status: planned
+  evidence: []
+- id: fitness-dispatch-idempotency
+  name: Contractor booking replay test
+  qualityScenario: quality-dispatch-idempotency
+  method: Inject timeouts and replay one approved dispatch with an unchanged idempotency key
+  threshold: Exactly one booking and one authoritative booking identifier after at least five replays
+  owner: stakeholder-delivery-team
+  cadence: Contract verification and every dispatch integration change
+  status: planned
+  evidence: []
+- id: fitness-submission-performance
+  name: Repair submission load check
+  qualityScenario: quality-submission-performance
+  method: Exercise realistic payloads and expected peak concurrency in a production-like environment
+  threshold: p95 server response at most three seconds excluding upload transfer and error rate below one percent
+  owner: stakeholder-support-operations
+  cadence: Before production release and after persistence-path changes
+  status: planned
+  evidence: []
+- id: fitness-integration-recovery
+  name: Integration failure recovery drill
+  qualityScenario: quality-integration-recovery
+  method: Disable each external dependency, observe alerting and state, then execute the authorized replay runbook
+  threshold: Failure visible within five minutes and replay completes without duplicate effects or invalid transitions
+  owner: stakeholder-support-operations
+  cadence: Before release and twice yearly
+  status: planned
+  evidence: []
+- id: fitness-repeatable-deployment
+  name: Artifact hash and smoke-test gate
+  qualityScenario: quality-repeatable-deployment
+  method: Compare managed solution hashes and run post-import smoke tests in test and production
+  threshold: Identical artifact hash and all smoke tests pass before release completion
+  owner: stakeholder-delivery-team
+  cadence: Every deployment
+  status: planned
+  evidence: []
+- id: fitness-evidence-capacity
+  name: Evidence volume and cost validation
+  qualityScenario: quality-evidence-capacity
+  method: Apply the forecast volume, file-size distribution, retention period, and licensing rates to a capacity test and cost model
+  threshold: Forecast fits within approved capacity and cost headroom with alerting before 80 percent consumption
+  owner: stakeholder-service-owner
+  cadence: Before storage decision acceptance and quarterly after launch
+  status: planned
+  evidence: []
+
+risks:
+- id: risk-contractor-contract
+  name: Contractor contract cannot guarantee idempotency
+  category: integration
+  statement: The external API may accept a booking but time out before returning its identifier, making a blind retry unsafe.
+  likelihood: medium
+  impact: high
+  status: open
+  owner: stakeholder-service-owner
+  response: Keep ADR-004 and the contractor contract conditional; require an idempotency key or a reconciliation and deduplication design before enabling automated dispatch.
+  residualRisk: A prolonged contractor outage can still delay booking and require manual intervention.
+  affects: [ADR-004, contract-contractor-scheduling, workflow-dispatch-contractor, dataflow-contractor-booking]
+  verification: [test-contract-contractor-idempotency, fitness-dispatch-idempotency]
+- id: risk-cross-tenant-access
+  name: Tenant accesses another tenant's repair
+  category: security
+  threatType: authorization-bypass
+  asset: table-repair-request
+  statement: A manipulated record identifier or incorrectly scoped permission could disclose or mutate another tenant's personal repair data.
+  likelihood: medium
+  impact: critical
+  status: mitigating
+  owner: stakeholder-security-privacy
+  response: Enforce ownership in server operations and table permissions, deny direct writes, and test both UI and direct endpoint paths.
+  residualRisk: Misconfiguration remains possible and must be caught by deployment and abuse tests.
+  affects: [portal-spa-client, server-api-repair, table-repair-request]
+  verification: [test-security-tenant-isolation, fitness-tenant-isolation]
+- id: risk-evidence-capacity
+  name: Evidence storage exceeds practical Dataverse capacity
+  category: capacity-cost
+  asset: table-repair-evidence
+  statement: File volume, size, retention, or licensing cost may make the proposed Dataverse file storage unsuitable.
+  likelihood: medium
+  impact: high
+  status: open
+  owner: stakeholder-service-owner
+  response: Validate forecast volume and cost before accepting the storage decision; retain external object storage as the fallback.
+  residualRisk: Growth may require a later migration even if first-release capacity is acceptable.
+  affects: [table-repair-evidence, schema-repair-evidence, ADR-006]
+  verification: [test-data-evidence-lifecycle, fitness-evidence-capacity]
+- id: risk-ai-overreliance
+  name: Staff mistake AI advice for the accountable decision
+  category: safety-human-factors
+  statement: Presentation or workflow pressure could cause staff to accept an unsafe proposal without reviewing source evidence.
+  likelihood: medium
+  impact: critical
+  status: mitigating
+  owner: stakeholder-service-owner
+  response: Keep proposal and decision records separate, show provenance and source facts, require rationale, and validate comprehension through staff usability tasks.
+  residualRisk: Human reviewers can still make an incorrect judgment and need policy, training, and audit sampling.
+  affects: [agent-repair-triage, page-repair-command-centre, table-triage-proposal, table-triage-decision]
+  verification: [test-usability-emergency-review, fitness-staff-decision-usability]
+- id: risk-unusable-intake
+  name: Tenants cannot complete or recover intake
+  category: usability-accessibility
+  statement: Mobile layout, unclear validation, inaccessible controls, or lost input may push tenants to telephone support or delay urgent repairs.
+  likelihood: medium
+  impact: high
+  status: mitigating
+  owner: stakeholder-service-owner
+  response: Prototype default, validation, submitting, success, and recovery states and test with representative tenants before implementation approval.
+  residualRisk: Additional accessibility needs may emerge after broader service use.
+  affects: [prototype-tenant-repairs, screen-report-repair, portal-spa-client]
+  verification: [test-usability-submit-repair, test-accessibility-intake, fitness-intake-usability, fitness-intake-accessibility]
+- id: risk-operational-recovery
+  name: Integration failure is invisible or replayed unsafely
+  category: operations
+  statement: A failed booking, notification, or synchronization may remain hidden or be retried in a way that causes duplicate or inconsistent state.
+  likelihood: medium
+  impact: high
+  status: mitigating
+  owner: stakeholder-support-operations
+  response: Model durable failure states, correlated telemetry, alerts, ownership, and authorized replay runbooks.
+  residualRisk: Extended dependency outages still require manual communication and prioritization.
+  affects: [workflow-dispatch-contractor, workflow-notify-tenant, telemetry-repair-service]
+  verification: [test-recovery-contractor-failure, fitness-integration-recovery]
+- id: risk-invalid-state-transition
+  name: Privileged state transition bypasses business rules
+  category: security-domain-integrity
+  threatType: workflow-bypass
+  asset: table-work-order
+  statement: Direct table writes or stale clients could approve, dispatch, or complete work from an invalid state or without the required role.
+  likelihood: medium
+  impact: critical
+  status: mitigating
+  owner: stakeholder-security-privacy
+  response: Route consequential transitions through server operations that enforce current state, concurrency, authorization, and audit fields.
+  residualRisk: Administrator-level bypass remains governed by environment administration and audit review.
+  affects: [table-triage-decision, table-work-order, app-repair-operations]
+  verification: [test-security-workflow-transitions]
+- id: risk-delivery-cost
+  name: Platform capacity or licensing invalidates the planned shape
+  category: delivery-cost
+  statement: Premium connector, AI, storage, environment, or telemetry costs may exceed the approved operating envelope.
+  likelihood: medium
+  impact: medium
+  status: open
+  owner: stakeholder-service-owner
+  response: Record the first-release volume and user assumptions, validate licensing and capacity before build commitment, and retain lower-cost alternatives in decision records.
+  residualRisk: Usage growth may change the preferred architecture after launch.
+  affects: [solution-tenant-repairs, ADR-001, ADR-006]
+  verification: [test-delivery-cost-review, fitness-evidence-capacity]

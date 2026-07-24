@@ -1,0 +1,33 @@
+views:
+- id: view-submit-repair-detail
+  type: focusedComponentDetail
+  name: Submit Repair domain operation detail
+  purpose: Show the complete server-side command path and affected data stores for repair acceptance.
+  audiences: [stakeholder-delivery-team, stakeholder-security-privacy]
+  concerns: [concern-security-privacy, concern-delivery-feasibility, concern-operability]
+  focus: api-submit-repair
+  dynamic: true
+  triggerLineage:
+    required: true
+    rootTrigger: trigger-tenant-submits-repair
+    path:
+    - actor-tenant
+    - portal-spa-client
+    - server-api-repair
+    - api-submit-repair
+    - plugin-submit-repair
+  includeElements:
+  - server-api-repair
+  - api-submit-repair
+  - plugin-submit-repair
+  - table-tenant
+  - table-property
+  - table-repair-request
+  - table-repair-evidence
+  includeRelationships:
+  - server-invokes-submit-api
+  - submit-api-implemented-by-plugin
+  - plugin-reads-tenant
+  - plugin-reads-property
+  - plugin-writes-repair-request
+  - plugin-writes-repair-evidence

@@ -1,0 +1,205 @@
+stateModels:
+- id: state-model-trade-application
+  name: Trade application lifecycle
+  schema: schema-trade-application
+  stateField: status
+  initialState: application-draft
+  states:
+  - {id: application-draft, name: Draft, terminal: false}
+  - {id: application-sealed, name: Sealed, terminal: false}
+  - {id: application-submitted, name: Submitted, terminal: false}
+  - {id: application-under-examination, name: Under Examination, terminal: false}
+  - {id: application-discrepant, name: Discrepant, terminal: false}
+  - {id: application-compliance-hold, name: Compliance Hold, terminal: false}
+  - {id: application-credit-review, name: Credit Review, terminal: false}
+  - {id: application-authorized, name: Authorized, terminal: false}
+  - {id: application-dispatching, name: Dispatching, terminal: false}
+  - {id: application-unknown-outcome, name: Unknown Outcome, terminal: false}
+  - {id: application-active, name: Active, terminal: false}
+  transitions:
+  - id: transition-seal-application
+    from: application-draft
+    to: application-sealed
+    trigger: stage-validate-and-seal-submission
+    authorizedBy: [actor-trade-service-owner]
+    preconditions: [Account and legal-entity scope is valid, Required terms and document hashes are complete]
+    effects: [Seal the current application and document version set with one evidence hash]
+  - id: transition-submit-application
+    from: application-sealed
+    to: application-submitted
+    trigger: stage-authorize-corporate-submission
+    authorizedBy: [actor-corporate-authorizer]
+    preconditions: [Authorizer differs from preparer, Sealed version remains current]
+    effects: [Record independent corporate authorization and submission evidence]
+  - id: transition-start-examination
+    from: application-submitted
+    to: application-under-examination
+    trigger: stage-extract-and-assign-examination
+    authorizedBy: [actor-trade-service-owner, identity-agent-app]
+    preconditions: [Current document pack is sealed]
+    effects: [Create cited extraction proposals and timed examination assignment]
+  - id: transition-record-discrepancy
+    from: application-under-examination
+    to: application-discrepant
+    trigger: stage-record-document-discrepancies
+    authorizedBy: [actor-document-examiner]
+    preconditions: [Examiner reviews the current version set]
+    effects: [Record version-bound discrepancies]
+  - id: transition-submit-cure
+    from: application-discrepant
+    to: application-under-examination
+    trigger: stage-submit-discrepancy-cure
+    authorizedBy: [actor-corporate-preparer]
+    preconditions: [Cure is a new immutable version for open discrepancies]
+    effects: [Assign current cure version for re-examination]
+  - id: transition-place-compliance-hold
+    from: application-under-examination
+    to: application-compliance-hold
+    trigger: stage-restrict-and-assign-sanctions-case
+    authorizedBy: [actor-sanctions-analyst]
+    preconditions: [Screening evidence requires restricted review]
+    effects: [Expose bounded hold status and restrict evidence]
+  - id: transition-release-to-credit
+    from: application-compliance-hold
+    to: application-credit-review
+    trigger: stage-decide-sanctions-outcome
+    authorizedBy: [actor-sanctions-officer]
+    preconditions: [Current restricted case is released]
+    effects: [Publish approved released status without match detail]
+  - id: transition-authorize-application
+    from: application-credit-review
+    to: application-authorized
+    trigger: stage-check-and-authorize-issuance
+    authorizedBy: [actor-trade-operations-checker]
+    preconditions: [Current credit and sanctions prerequisites permit issuance, Checker differs from maker]
+    effects: [Record immutable issuance approval]
+  - id: transition-start-dispatch
+    from: application-authorized
+    to: application-dispatching
+    trigger: stage-dispatch-authorized-issuance
+    authorizedBy: [actor-trade-operations-checker, identity-core-integration, identity-swift-integration]
+    preconditions: [One operation identity and recovery lock are reserved]
+    effects: [Start core and SWIFT processing without claiming success]
+    failureState: application-unknown-outcome
+  - id: transition-application-unknown
+    from: application-dispatching
+    to: application-unknown-outcome
+    trigger: trigger-external-outcome-uncertain
+    authorizedBy: [actor-resilience-manager]
+    preconditions: [Response is missing or authoritative evidence conflicts]
+    effects: [Preserve last safe state and prohibit blind replay]
+  - id: transition-application-active
+    from: application-dispatching
+    to: application-active
+    trigger: dataflow-core-trade-result
+    authorizedBy: [identity-core-integration]
+    preconditions: [Authoritative core and required SWIFT evidence match the reserved operation identities]
+    effects: [Record verified external references and active state]
+  - id: transition-recover-application
+    from: application-unknown-outcome
+    to: application-active
+    trigger: stage-execute-and-verify-recovery
+    authorizedBy: [actor-trade-operations-checker, actor-resilience-manager]
+    preconditions: [Checker-authorized strategy and authoritative reconciliation evidence exist]
+    effects: [Execute no action or safe recovery and record final verified state]
+- id: state-model-discrepancy
+  name: Documentary discrepancy lifecycle
+  schema: schema-discrepancy
+  stateField: status
+  initialState: discrepancy-open
+  states:
+  - {id: discrepancy-open, name: Open, terminal: false}
+  - {id: discrepancy-cure-requested, name: Cure Requested, terminal: false}
+  - {id: discrepancy-cure-submitted, name: Cure Submitted, terminal: false}
+  - {id: discrepancy-cured, name: Cured, terminal: true}
+  - {id: discrepancy-waiver-required, name: Waiver Required, terminal: false}
+  - {id: discrepancy-outstanding, name: Outstanding, terminal: false}
+  transitions:
+  - {id: transition-request-cure, from: discrepancy-open, to: discrepancy-cure-requested, trigger: stage-issue-discrepancy-cure-request, authorizedBy: [actor-document-examiner], preconditions: [Approved corporate disclosure text and due time exist], effects: [Publish bounded cure request]}
+  - {id: transition-record-cure, from: discrepancy-cure-requested, to: discrepancy-cure-submitted, trigger: stage-submit-discrepancy-cure, authorizedBy: [actor-corporate-preparer], preconditions: [New immutable cure version references the discrepancy], effects: [Bind cure version without changing original evidence]}
+  - {id: transition-cure-discrepancy, from: discrepancy-cure-submitted, to: discrepancy-cured, trigger: stage-reexamine-cure-version, authorizedBy: [actor-document-examiner], preconditions: [Examiner reviews current cure version], effects: [Record cured rationale and version]}
+  - {id: transition-require-waiver, from: discrepancy-cure-submitted, to: discrepancy-waiver-required, trigger: stage-reexamine-cure-version, authorizedBy: [actor-document-examiner], preconditions: [Discrepancy remains but may follow waiver policy], effects: [Require separate authorized waiver decision]}
+  - {id: transition-mark-outstanding, from: discrepancy-cure-submitted, to: discrepancy-outstanding, trigger: stage-reexamine-cure-version, authorizedBy: [actor-document-examiner], preconditions: [Discrepancy remains material], effects: [Preserve outstanding status and evidence]}
+- id: state-model-sanctions-case
+  name: Restricted sanctions case lifecycle
+  schema: schema-sanctions-case
+  stateField: status
+  initialState: sanctions-screening
+  states:
+  - {id: sanctions-screening, name: Screening, terminal: false}
+  - {id: sanctions-restricted-review, name: Restricted Review, terminal: false}
+  - {id: sanctions-investigating, name: Investigating, terminal: false}
+  - {id: sanctions-released, name: Released, terminal: true}
+  - {id: sanctions-rejected, name: Rejected, terminal: true}
+  - {id: sanctions-escalated, name: Escalated, terminal: false}
+  transitions:
+  - {id: transition-restrict-sanctions, from: sanctions-screening, to: sanctions-restricted-review, trigger: stage-restrict-and-assign-sanctions-case, authorizedBy: [actor-sanctions-analyst], preconditions: [Screening requires human review], effects: [Create restricted case and bounded operations hold]}
+  - {id: transition-investigate-sanctions, from: sanctions-restricted-review, to: sanctions-investigating, trigger: stage-investigate-sanctions-evidence, authorizedBy: [actor-sanctions-analyst], preconditions: [Case is assigned to the analyst], effects: [Record findings without deciding outcome]}
+  - {id: transition-release-sanctions, from: sanctions-investigating, to: sanctions-released, trigger: stage-decide-sanctions-outcome, authorizedBy: [actor-sanctions-officer], preconditions: [Officer reviews current evidence and analyst findings], effects: [Record release and publish bounded status]}
+  - {id: transition-reject-sanctions, from: sanctions-investigating, to: sanctions-rejected, trigger: stage-decide-sanctions-outcome, authorizedBy: [actor-sanctions-officer], preconditions: [Officer reviews current evidence and analyst findings], effects: [Record rejection and publish bounded status]}
+  - {id: transition-escalate-sanctions, from: sanctions-investigating, to: sanctions-escalated, trigger: stage-decide-sanctions-outcome, authorizedBy: [actor-sanctions-officer], preconditions: [Policy requires escalation], effects: [Record escalation authority and restrictions]}
+- id: state-model-external-operation
+  name: External operation lifecycle
+  schema: schema-external-operation
+  stateField: status
+  initialState: operation-reserved
+  states:
+  - {id: operation-reserved, name: Reserved, terminal: false}
+  - {id: operation-dispatching, name: Dispatching, terminal: false}
+  - {id: operation-acknowledged, name: Acknowledged, terminal: true}
+  - {id: operation-unknown, name: Unknown Outcome, terminal: false}
+  - {id: operation-reconciling, name: Reconciling, terminal: false}
+  - {id: operation-confirmed, name: Confirmed, terminal: true}
+  - {id: operation-failed, name: Failed, terminal: true}
+  - {id: operation-amendment-required, name: Amendment Required, terminal: false}
+  transitions:
+  - {id: transition-dispatch-operation, from: operation-reserved, to: operation-dispatching, trigger: stage-dispatch-authorized-issuance, authorizedBy: [identity-core-integration, identity-swift-integration], preconditions: [Recovery lock and request hash match the current authorization], effects: [Increment attempt and call the approved route], failureState: operation-unknown}
+  - {id: transition-acknowledge-operation, from: operation-dispatching, to: operation-acknowledged, trigger: dataflow-core-trade-result, authorizedBy: [identity-core-integration], preconditions: [Acknowledgement matches operation identity and request hash], effects: [Record external reference and immutable evidence]}
+  - {id: transition-operation-unknown, from: operation-dispatching, to: operation-unknown, trigger: trigger-external-outcome-uncertain, authorizedBy: [actor-resilience-manager], preconditions: [Response is lost or contradictory], effects: [Retain recovery lock and prohibit blind replay]}
+  - {id: transition-reconcile-operation, from: operation-unknown, to: operation-reconciling, trigger: stage-reconcile-authoritative-outcome, authorizedBy: [actor-resilience-manager], preconditions: [Original operation identity and request hash are available], effects: [Query authoritative systems and append evidence]}
+  - {id: transition-confirm-operation, from: operation-reconciling, to: operation-confirmed, trigger: stage-execute-and-verify-recovery, authorizedBy: [actor-trade-operations-checker, actor-resilience-manager], preconditions: [Consistent authoritative evidence proves effect], effects: [Record final state and release recovery lock]}
+  - {id: transition-fail-operation, from: operation-reconciling, to: operation-failed, trigger: stage-execute-and-verify-recovery, authorizedBy: [actor-trade-operations-checker, actor-resilience-manager], preconditions: [Authoritative evidence proves no effect and no replay is authorized], effects: [Record final failure and release recovery lock]}
+  - {id: transition-amend-operation, from: operation-reconciling, to: operation-amendment-required, trigger: stage-prepare-safe-recovery-strategy, authorizedBy: [actor-trade-operations-maker], preconditions: [Existing effect requires versioned correction], effects: [Create linked amendment draft and keep lock]}
+- id: state-model-amendment
+  name: Trade amendment lifecycle
+  schema: schema-amendment
+  stateField: status
+  initialState: amendment-draft
+  states:
+  - {id: amendment-draft, name: Draft, terminal: false}
+  - {id: amendment-pending-check, name: Pending Check, terminal: false}
+  - {id: amendment-authorized, name: Authorized, terminal: false}
+  - {id: amendment-dispatching, name: Dispatching, terminal: false}
+  - {id: amendment-confirmed, name: Confirmed, terminal: true}
+  - {id: amendment-rejected, name: Rejected, terminal: true}
+  transitions:
+  - {id: transition-submit-amendment-check, from: amendment-draft, to: amendment-pending-check, trigger: stage-prepare-safe-recovery-strategy, authorizedBy: [actor-trade-operations-maker], preconditions: [Base version and reconciled evidence are current], effects: [Bind maker and evidence hash]}
+  - {id: transition-authorize-amendment, from: amendment-pending-check, to: amendment-authorized, trigger: stage-authorize-recovery-strategy, authorizedBy: [actor-trade-operations-checker], preconditions: [Checker differs from maker and evidence remains current], effects: [Bind checker and immutable approval]}
+  - {id: transition-dispatch-amendment, from: amendment-authorized, to: amendment-dispatching, trigger: stage-execute-and-verify-recovery, authorizedBy: [identity-core-integration, identity-swift-integration], preconditions: [New operation identity is linked to original operation and amendment version], effects: [Dispatch authorized amendment once]}
+  - {id: transition-confirm-amendment, from: amendment-dispatching, to: amendment-confirmed, trigger: dataflow-core-trade-result, authorizedBy: [identity-core-integration], preconditions: [Authoritative evidence confirms amendment], effects: [Record final version and references]}
+  - {id: transition-reject-amendment, from: amendment-pending-check, to: amendment-rejected, trigger: stage-authorize-recovery-strategy, authorizedBy: [actor-trade-operations-checker], preconditions: [Checker declines with rationale], effects: [Record immutable rejection and preserve original operation state]}
+- id: state-model-route-incident
+  name: Route incident lifecycle
+  schema: schema-route-incident
+  stateField: status
+  initialState: route-incident-detected
+  states:
+  - {id: route-incident-detected, name: Detected, terminal: false}
+  - {id: route-incident-contained, name: Contained, terminal: false}
+  - {id: route-incident-reconciling, name: Reconciling, terminal: false}
+  - {id: route-incident-partially-reconciled, name: Partially Reconciled, terminal: false}
+  - {id: route-incident-recovery-authorized, name: Recovery Authorized, terminal: false}
+  - {id: route-incident-verifying, name: Verifying, terminal: false}
+  - {id: route-incident-reopen-pending, name: Reopen Pending, terminal: false}
+  - {id: route-incident-reopened, name: Reopened, terminal: true}
+  - {id: route-incident-escalated, name: Escalated, terminal: false}
+  transitions:
+  - {id: transition-contain-route-incident, from: route-incident-detected, to: route-incident-contained, trigger: stage-detect-and-contain-external-failure, authorizedBy: [actor-resilience-manager], preconditions: [Route health threshold is breached, Route version is current, Affected operation identities and last safe states are sealed under one snapshot hash], effects: [Disable new dispatch atomically, Persist immutable affected-operation snapshot, Assign containment owner and timer]}
+  - {id: transition-start-route-reconciliation, from: route-incident-contained, to: route-incident-reconciling, trigger: stage-reconcile-authoritative-outcome, authorizedBy: [actor-resilience-manager], preconditions: [Containment is verified and the sealed snapshot hash remains current], effects: [Query authoritative status for every snapshot operation without changing snapshot membership]}
+  - {id: transition-partial-route-reconciliation, from: route-incident-reconciling, to: route-incident-partially-reconciled, trigger: stage-reconcile-authoritative-outcome, authorizedBy: [actor-resilience-manager], preconditions: [At least one snapshot operation has authoritative evidence and at least one remains unresolved], effects: [Record reconciled and unresolved counts, Keep route contained, Prohibit reopen and bulk replay]}
+  - {id: transition-resume-route-reconciliation, from: route-incident-partially-reconciled, to: route-incident-reconciling, trigger: stage-reconcile-authoritative-outcome, authorizedBy: [actor-resilience-manager], preconditions: [New authoritative evidence is available for an unresolved snapshot operation], effects: [Append evidence and retain containment]}
+  - {id: transition-authorize-route-recovery, from: route-incident-reconciling, to: route-incident-recovery-authorized, trigger: stage-authorize-recovery-strategy, authorizedBy: [actor-trade-operations-checker], preconditions: [All snapshot operations have authoritative dispositions, Unresolved count is zero, Checker differs from strategy maker, Decision binds snapshot and evidence hashes], effects: [Record immutable recovery decision and approved per-operation actions]}
+  - {id: transition-verify-route-recovery, from: route-incident-recovery-authorized, to: route-incident-verifying, trigger: stage-execute-and-verify-recovery, authorizedBy: [actor-resilience-manager, actor-trade-operations-checker], preconditions: [Only checker-authorized no-action, same-key replay, or versioned amendment paths execute], effects: [Verify every approved effect and append evidence without reopening route]}
+  - {id: transition-request-route-reopen, from: route-incident-verifying, to: route-incident-reopen-pending, trigger: stage-execute-and-verify-recovery, authorizedBy: [actor-resilience-manager], preconditions: [Every snapshot operation is terminal or explicitly transferred to a separately authorized incident, Verification evidence hash is complete, Route health probes pass], effects: [Record reopen request subject and immutable verification evidence]}
+  - {id: transition-reopen-route-incident, from: route-incident-reopen-pending, to: route-incident-reopened, trigger: dataflow-route-reopening, authorizedBy: [actor-trade-service-owner], preconditions: [Service owner differs from containment owner and recovery maker, Independent recovery decision remains current, Snapshot hash and row version match, Unresolved count is zero, Monitoring and provider health gates pass], effects: [Enable new dispatch atomically, Record reopening authority and timestamp, Preserve sealed incident history]}
+  - {id: transition-escalate-route-incident, from: route-incident-partially-reconciled, to: route-incident-escalated, trigger: stage-reconcile-authoritative-outcome, authorizedBy: [actor-resilience-manager], preconditions: [Reconciliation timer expires or authoritative evidence remains contradictory], effects: [Keep route contained, Escalate ownership, Preserve unresolved operation list and evidence]}

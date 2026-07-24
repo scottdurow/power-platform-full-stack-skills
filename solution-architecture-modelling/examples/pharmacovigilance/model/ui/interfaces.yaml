@@ -1,0 +1,333 @@
+prototypes:
+- id: prototype-pharmacovigilance
+  name: Pharmacovigilance Safety Case Review Prototype
+  technology: Self-contained HTML, CSS, and JavaScript
+  uri: ../prototype.html
+  status: conceptual
+  description: A navigable review artifact whose data-screen-id, data-action-id, and data-state-id attributes match the canonical model.
+uiScreens:
+- id: screen-report-and-follow-up
+  name: Report and My Reports
+  prototype: prototype-pharmacovigilance
+  route: '#report-and-follow-up'
+  selector: '[data-screen-id="screen-report-and-follow-up"]'
+  component: portal-reporting-client
+  actors: [actor-reporter]
+  purpose: Submit a safety report, understand minimum-information validation, view reporter-safe status, and answer follow-up.
+  dataBindings:
+  - {control: reporter-identity, schema: schema-report-submission-command, field: reporterIdentity, direction: input}
+  - {control: patient-identity, schema: schema-report-submission-command, field: patientIdentity, direction: input}
+  - {control: product-exposure, schema: schema-report-submission-command, field: productExposure, direction: input}
+  - {control: adverse-event, schema: schema-report-submission-command, field: adverseEvent, direction: input}
+  - {control: case-reference, schema: schema-report-acceptance-result, field: caseReference, direction: output}
+  - {control: follow-up-status, schema: schema-follow-up-request, field: status, direction: output}
+  actions:
+  - id: action-submit-safety-report
+    label: Submit safety report
+    trigger: trigger-reporter-submits-report
+    stage: stage-capture-safety-report
+    invokes: server-api-reporting
+  - id: action-correct-minimum-information
+    label: Review missing information
+    stage: stage-verify-minimum-information
+    invokes: server-api-reporting
+  - id: action-submit-follow-up
+    label: Submit requested follow-up
+    trigger: trigger-follow-up-received
+    stage: stage-record-follow-up-version
+    invokes: api-create-case-version
+  - id: action-reauthenticate-my-reports
+    label: Reauthenticate and restore My Reports
+    stage: stage-capture-safety-report
+    invokes: portal-reporting-client
+  states:
+  - id: state-report-default
+    name: Report ready
+    kind: default
+    description: The authenticated form explains source use, required minimum information, consent, and what the reporter will see afterward.
+    selector: '[data-state-id="state-report-default"]'
+  - id: state-report-minimum-info-error
+    name: Minimum information missing
+    kind: validation-error
+    description: The exact missing reporter, patient, suspect product, or adverse-event element is identified while valid values remain.
+    selector: '[data-state-id="state-report-minimum-info-error"]'
+  - id: state-report-session-expired
+    name: Reporter session expired
+    kind: validation-error
+    description: My Reports and protected draft or follow-up content are hidden, entered values remain protected, and reauthentication restores only reporter-owned records.
+    selector: '[data-state-id="state-report-session-expired"]'
+  - id: state-report-accepted
+    name: Report accepted
+    kind: success
+    description: The reporter sees a reference, accepted time, reporter-safe status, and follow-up expectation without internal medical or regulatory data.
+    selector: '[data-state-id="state-report-accepted"]'
+  - id: state-report-processing
+    name: Report processing
+    kind: default
+    description: The reporter sees only a safe processing status while internal extraction and accountable review remain hidden.
+    selector: '[data-state-id="state-report-processing"]'
+  - id: state-report-follow-up-requested
+    name: Follow-up requested
+    kind: default
+    description: Purpose-limited questions, due date, and safe response context are visible in My Reports.
+    selector: '[data-state-id="state-report-follow-up-requested"]'
+  - id: state-report-follow-up-submitted
+    name: Follow-up accepted as new version
+    kind: success
+    description: The reporter sees that the response was accepted and prior submitted information was not overwritten.
+    selector: '[data-state-id="state-report-follow-up-submitted"]'
+- id: screen-case-processing
+  name: Safety Case Processing Workbench
+  prototype: prototype-pharmacovigilance
+  route: '#case-processing'
+  selector: '[data-screen-id="screen-case-processing"]'
+  component: app-case-workbench
+  actors: [actor-intake-specialist, actor-case-processor]
+  purpose: Review accepted source, proposal provenance, clock evidence, follow-up work, and candidate duplicates.
+  dataBindings:
+  - {control: case-status, schema: schema-safety-case, field: status, direction: output}
+  - {control: current-version, schema: schema-case-version, field: versionNumber, direction: output}
+  - {control: proposal-facts, schema: schema-extraction-proposal, field: proposedFacts, direction: output}
+  - {control: proposal-uncertainty, schema: schema-extraction-proposal, field: uncertainty, direction: output}
+  - {control: clock-due-at, schema: schema-reporting-clock, field: dueAt, direction: output}
+  actions:
+  - id: action-approve-extraction-proposal
+    label: Accept facts with changes
+    stage: stage-plan-follow-up
+    invokes: app-case-workbench
+  - id: action-request-follow-up
+    label: Request follow-up
+    stage: stage-plan-follow-up
+    invokes: workflow-follow-up-handoff
+  - id: action-open-duplicate-review
+    label: Review candidate duplicate
+    stage: stage-identify-duplicate-candidates
+    invokes: pcf-duplicate-version-compare
+  states:
+  - id: state-case-source-received
+    name: Authenticated source received
+    kind: default
+    description: The processor sees pseudonymized inbound source and provenance after reporter capture, without acting as the reporter.
+    selector: '[data-state-id="state-case-source-received"]'
+  - id: state-case-processing-default
+    name: Case processing ready
+    kind: default
+    description: Pseudonymous case facts, current version, reporting clock, source provenance, and next owned action are visible.
+    selector: '[data-state-id="state-case-processing-default"]'
+  - id: state-case-extraction-proposal-ready
+    name: Extraction proposal ready
+    kind: default
+    description: Proposed facts, source spans, uncertainty, model and prompt versions remain distinct from accepted case data.
+    selector: '[data-state-id="state-case-extraction-proposal-ready"]'
+  - id: state-case-follow-up-planned
+    name: Follow-up assigned
+    kind: success
+    description: Approved questions, reporter-safe delivery, owner, and due date are recorded.
+    selector: '[data-state-id="state-case-follow-up-planned"]'
+  - id: state-case-follow-up-version-ready
+    name: Follow-up version ready for processor review
+    kind: success
+    description: Reporter-owned follow-up arrived through My Reports and produced a new immutable current version for processor review.
+    selector: '[data-state-id="state-case-follow-up-version-ready"]'
+  - id: state-case-duplicate-candidates
+    name: Candidate duplicates identified
+    kind: default
+    description: Ranked candidates show pseudonymized matching evidence and require explicit processor review.
+    selector: '[data-state-id="state-case-duplicate-candidates"]'
+- id: screen-duplicate-version-review
+  name: Duplicate and Version Review
+  prototype: prototype-pharmacovigilance
+  route: '#duplicate-version-review'
+  selector: '[data-screen-id="screen-duplicate-version-review"]'
+  component: app-case-workbench
+  actors: [actor-case-processor, actor-medical-reviewer]
+  purpose: Compare chronology and immutable versions, reject or defer a candidate, and create an independent correction version; confirmed linking and unmerge are not enabled.
+  dataBindings:
+  - {control: primary-version, schema: schema-case-version, field: contentHash, direction: output}
+  - {control: candidate-version, schema: schema-case-version, field: contentHash, direction: output}
+  - {control: duplicate-outcome, schema: schema-duplicate-decision, field: outcome, direction: input-output}
+  - {control: duplicate-rationale, schema: schema-duplicate-decision, field: rationale, direction: input-output}
+  actions:
+  - id: action-reload-duplicate-comparison
+    label: Reload current candidate versions
+    stage: stage-compare-chronology-versions
+    invokes: app-case-workbench
+  - id: action-reject-duplicate-suggestion
+    label: Reject duplicate suggestion
+    trigger: trigger-duplicate-decision-recorded
+    stage: stage-decide-duplicate-linkage
+    invokes: api-record-duplicate-decision
+  - id: action-create-superseding-version
+    label: Create superseding version
+    stage: stage-create-superseding-version
+    invokes: api-create-case-version
+  states:
+  - id: state-duplicate-review-default
+    name: Chronology and versions ready
+    kind: default
+    description: Source chronology, product, event, pseudonym, version lineage, hashes, and differences are visible side by side.
+    selector: '[data-state-id="state-duplicate-review-default"]'
+  - id: state-duplicate-review-stale
+    name: Candidate versions changed during review
+    kind: validation-error
+    description: The decision is blocked, entered rationale is preserved, and the processor must reload both current hashes before deciding.
+    selector: '[data-state-id="state-duplicate-review-stale"]'
+  - id: state-duplicate-suggestion-rejected
+    name: Duplicate suggestion rejected
+    kind: success
+    description: Both cases remain distinct and the reviewed hashes, processor, time, and rationale are immutable.
+    selector: '[data-state-id="state-duplicate-suggestion-rejected"]'
+  - id: state-duplicate-version-created
+    name: Superseding version created
+    kind: success
+    description: A new current version with parent lineage is visible while all earlier source, decisions, and versions remain unchanged.
+    selector: '[data-state-id="state-duplicate-version-created"]'
+- id: screen-medical-signoff
+  name: Medical Assessment and Sign-off
+  prototype: prototype-pharmacovigilance
+  route: '#medical-signoff'
+  selector: '[data-screen-id="screen-medical-signoff"]'
+  component: page-medical-signoff
+  actors: [actor-medical-reviewer, actor-case-processor]
+  purpose: Review the current version, validate terminology and product context, record judgement, detect stale currency, and sign.
+  dataBindings:
+  - {control: case-version-hash, schema: schema-case-version, field: contentHash, direction: output}
+  - {control: terminology-code, schema: schema-reference-snapshot, field: selectedCode, direction: output}
+  - {control: reference-version, schema: schema-reference-snapshot, field: referenceVersion, direction: output}
+  - {control: medical-rationale, schema: schema-medical-assessment, field: rationale, direction: input}
+  - {control: signature-status, schema: schema-electronic-signature, field: status, direction: output}
+  actions:
+  - id: action-retry-reference-lookup
+    label: Retry authoritative reference lookup
+    stage: stage-validate-reference-context
+    invokes: connector-terminology
+  - id: action-record-medical-assessment
+    label: Record medical assessment
+    stage: stage-record-medical-judgement
+    invokes: api-record-medical-assessment
+  - id: action-sign-current-version
+    label: Sign current version
+    trigger: trigger-medical-signature-requested
+    stage: stage-sign-current-version
+    invokes: api-sign-case-version
+  states:
+  - id: state-medical-default
+    name: Current version ready for review
+    kind: default
+    description: Version 3 facts, chronology, recovered reference provenance, unsigned fields, due date, and exact current hash are visible before assessment.
+    selector: '[data-state-id="state-medical-default"]'
+  - id: state-medical-terminology-outage
+    name: Terminology unavailable
+    kind: external-error
+    description: Entered work and version context remain, support owns the outage, and assessment commit and sign-off are disabled without an invented code.
+    selector: '[data-state-id="state-medical-terminology-outage"]'
+  - id: state-medical-assessment-ready
+    name: Medical assessment recorded
+    kind: success
+    description: Seriousness, causality, expectedness, listedness, reportability, rationale, reviewer, current version hash, and recovered reference hash are ready for currency verification and signature.
+    selector: '[data-state-id="state-medical-assessment-ready"]'
+  - id: state-medical-signature-stale
+    name: Signature is stale
+    kind: validation-error
+    description: Version 4 differs from the version 3 assessment; signing is disabled until references remain recovered and a renewed assessment matches version 4.
+    selector: '[data-state-id="state-medical-signature-stale"]'
+  - id: state-medical-signed
+    name: Current version signed
+    kind: success
+    description: Signer identity, intent, time, assessment, version hash, and reference snapshot are immutable and current.
+    selector: '[data-state-id="state-medical-signed"]'
+- id: screen-regulatory-submission
+  name: Regulatory Submission and Recovery
+  prototype: prototype-pharmacovigilance
+  route: '#regulatory-submission'
+  selector: '[data-screen-id="screen-regulatory-submission"]'
+  component: app-case-workbench
+  actors: [actor-regulatory-specialist, actor-support-operator, actor-case-processor, actor-medical-reviewer]
+  purpose: Prepare, release, transmit, interpret rejection, reconcile unknown acknowledgement, correct, and resubmit E2B evidence.
+  dataBindings:
+  - {control: destination, schema: schema-regulatory-submission, field: destinationCode, direction: input-output}
+  - {control: message-hash, schema: schema-regulatory-submission, field: messageHash, direction: output}
+  - {control: submission-status, schema: schema-regulatory-submission, field: status, direction: output}
+  - {control: due-at, schema: schema-reporting-clock, field: dueAt, direction: output}
+  - {control: attempt-result, schema: schema-submission-attempt, field: result, direction: output}
+  - {control: acknowledgement-outcome, schema: schema-acknowledgement, field: outcome, direction: output}
+  actions:
+  - id: action-release-e2b
+    label: Validate and release in certified sandbox
+    trigger: trigger-submission-release-requested
+    stage: stage-release-e2b-message
+    invokes: api-release-submission
+  - id: action-reconcile-acknowledgement
+    label: Reconcile original operation
+    stage: stage-reconcile-unknown-acknowledgement
+    invokes: workflow-acknowledgement-recovery
+  - id: action-create-correction
+    label: Create corrected version
+    stage: stage-correct-and-resubmit
+    invokes: api-create-case-version
+  - id: action-resubmit-e2b
+    label: Release and resubmit correction
+    trigger: trigger-correction-approved
+    stage: stage-correct-and-resubmit
+    invokes: workflow-regulatory-submission
+  states:
+  - id: state-regulatory-default
+    name: Production release blocked
+    kind: validation-error
+    description: Current evidence is reviewable, but unresolved jurisdiction, clock, gateway, certificate, and acknowledgement contracts expose no release action.
+    selector: '[data-state-id="state-regulatory-default"]'
+  - id: state-regulatory-release-ready
+    name: Certified sandbox release ready
+    kind: default
+    description: Destination, clock, signature, profile, certificate, validation, and message hash checks pass in the certified sandbox only; the sole next action is release.
+    selector: '[data-state-id="state-regulatory-release-ready"]'
+  - id: state-regulatory-transmitting
+    name: Released message transmitting
+    kind: loading
+    description: The original operation identity is visible and transport is not represented as regulatory acceptance.
+    selector: '[data-state-id="state-regulatory-transmitting"]'
+  - id: state-regulatory-rejected
+    name: Submission rejected
+    kind: external-error
+    description: Raw acknowledgement, interpreted errors, affected owners, rejected message hash, and correction route are visible.
+    selector: '[data-state-id="state-regulatory-rejected"]'
+  - id: state-regulatory-ack-unknown
+    name: Acknowledgement unknown
+    kind: external-error
+    description: No acceptance is claimed, blind replay is blocked, and support owns reconciliation of the original operation.
+    selector: '[data-state-id="state-regulatory-ack-unknown"]'
+  - id: state-regulatory-ack-pending
+    name: Authoritative status pending
+    kind: recovery
+    description: The matched operation remains pending under the approved polling schedule; acceptance, correction release, replay, and resubmission stay blocked.
+    selector: '[data-state-id="state-regulatory-ack-pending"]'
+  - id: state-regulatory-ack-not-found
+    name: Original operation not found
+    kind: external-error
+    description: The matched gateway cannot find the original operation; regulator contact and owned escalation continue without replacement or acceptance.
+    selector: '[data-state-id="state-regulatory-ack-not-found"]'
+  - id: state-regulatory-ack-contradictory
+    name: Contradictory acknowledgement evidence
+    kind: external-error
+    description: Conflicting evidence is quarantined for dual review; acceptance, correction release, replay, and resubmission are blocked.
+    selector: '[data-state-id="state-regulatory-ack-contradictory"]'
+  - id: state-regulatory-late-rejected
+    name: Late authoritative rejection
+    kind: external-error
+    description: Verified late negative evidence matches the current replacement, operation, attempt, hash, destination, and profile; the sole next action is accountable correction.
+    selector: '[data-state-id="state-regulatory-late-rejected"]'
+  - id: state-regulatory-reconciling
+    name: Reconciliation in progress
+    kind: loading
+    description: Gateway status and inbound evidence are queried against the original operation and message hash.
+    selector: '[data-state-id="state-regulatory-reconciling"]'
+  - id: state-regulatory-correction-ready
+    name: Corrected version ready
+    kind: recovery
+    description: Correction lineage, renewed medical signature requirement, replacement message, and prior rejection remain visible before resubmission.
+    selector: '[data-state-id="state-regulatory-correction-ready"]'
+  - id: state-regulatory-accepted
+    name: Authoritative acknowledgement accepted
+    kind: success
+    description: Verified gateway identity and raw positive evidence match the current released replacement, original operation, attempt, message hash, destination, and profile with no unresolved contradiction.
+    selector: '[data-state-id="state-regulatory-accepted"]'

@@ -1,0 +1,367 @@
+dataFlows:
+- id: dataflow-tenant-sync
+  name: Synchronize tenant identity reference data
+  purpose: Keep the external identity-to-tenant reference current before property and repair validation uses it.
+  from: system-property-master
+  to: table-tenant
+  via: []
+  schemas:
+  - schema-tenant
+  operation: upsert
+  transport: Scheduled integration
+  trigger: trigger-property-sync
+  classification: personal
+  minimisation: Synchronize only the stable external subject, display name, approved contact address, and lifecycle status required by the repairs service.
+- id: dataflow-property-sync
+  name: Synchronize property reference data
+  purpose: Keep property and tenancy reference data current for validation and triage.
+  from: system-property-master
+  to: table-property
+  via: []
+  schemas:
+  - schema-property
+  operation: upsert
+  transport: Scheduled integration
+  trigger: trigger-property-sync
+  classification: personal-sensitive
+  minimisation: Synchronize only property identity, address, active tenant relationship, and approved access notes required by repair validation and triage.
+- id: dataflow-repair-submission
+  name: Submit repair command
+  purpose: Move the tenant-entered repair details into the governed server-side operation.
+  from: portal-spa-client
+  to: api-submit-repair
+  via:
+  - server-api-repair
+  schemas:
+  - schema-repair-submission-command
+  operation: command
+  transport: Authenticated HTTPS JSON
+  scenario: scenario-submit-repair
+  stage: stage-accept-repair
+  classification: personal-sensitive
+- id: dataflow-repair-persistence
+  name: Create repair records
+  purpose: Validate references and persist the accepted repair request and its evidence in one Dataverse transaction.
+  from: api-submit-repair
+  to: dataverse-repairs
+  via:
+  - plugin-submit-repair
+  schemas:
+  - schema-repair-request
+  - schema-repair-evidence
+  operation: create
+  transport: Dataverse transaction
+  scenario: scenario-submit-repair
+  stage: stage-accept-repair
+  classification: personal-sensitive
+- id: dataflow-agent-triage-input
+  name: Ground triage preparation
+  purpose: Provide the agent only the repair and property facts required to prepare a proposal.
+  from: dataverse-repairs
+  to: agent-repair-triage
+  via:
+  - workflow-build-triage-pack
+  schemas:
+  - schema-repair-request
+  - schema-property
+  operation: read
+  transport: Dataverse connector
+  scenario: scenario-submit-repair
+  stage: stage-prepare-triage
+  classification: personal-sensitive
+- id: dataflow-agent-triage-output
+  name: Write triage proposal and review task
+  purpose: Persist the AI proposal separately from the human decision and request review.
+  from: agent-repair-triage
+  to: dataverse-repairs
+  via:
+  - workflow-build-triage-pack
+  - workflow-request-review
+  schemas:
+  - schema-triage-proposal
+  - schema-agent-review-task
+  operation: create
+  transport: Dataverse connector
+  scenario: scenario-submit-repair
+  stage: stage-prepare-triage
+  classification: personal-sensitive
+- id: dataflow-human-triage-decision
+  name: Record accountable triage decision
+  purpose: Store the named coordinator decision and any changes to the AI proposal.
+  from: app-repair-operations
+  to: table-triage-decision
+  via:
+  - page-repair-command-centre
+  schemas:
+  - schema-triage-decision
+  operation: create
+  transport: Dataverse form transaction
+  scenario: scenario-submit-repair
+  stage: stage-review-triage
+  classification: personal-sensitive
+- id: dataflow-emergency-work-order-draft
+  name: Create emergency work-order draft
+  purpose: Create the pending emergency instruction from the accountable triage decision before the duty manager approves or declines it.
+  from: app-repair-operations
+  to: table-work-order
+  via:
+  - page-repair-command-centre
+  schemas:
+  - schema-work-order
+  operation: create-draft
+  transport: Governed Dataverse server operation
+  scenario: scenario-approve-emergency
+  stage: stage-assess-emergency
+  classification: personal-sensitive
+- id: dataflow-contractor-booking
+  name: Create contractor booking
+  purpose: Send only the approved and necessary work-order information to the contractor.
+  from: workflow-dispatch-contractor
+  to: system-contractor-scheduling
+  via:
+  - connector-contractor
+  schemas:
+  - schema-contractor-booking-command
+  operation: create
+  transport: OAuth 2.0 HTTPS JSON
+  classification: personal-sensitive
+  minimisation: Exclude tenant contact details unless the contractor contract explicitly requires them.
+  usedByScenarios:
+  - scenario-approve-emergency
+  - scenario-dispatch-standard
+  usedByStages:
+  - stage-dispatch-emergency
+  - stage-book-contractor
+- id: dataflow-contractor-booking-result
+  name: Record contractor booking result
+  purpose: Store the confirmed contractor appointment against the work order.
+  from: system-contractor-scheduling
+  to: table-work-order
+  via:
+  - connector-contractor
+  - workflow-dispatch-contractor
+  schemas:
+  - schema-contractor-booking-result
+  - schema-work-order
+  operation: update
+  transport: HTTPS response and Dataverse update
+  classification: internal
+  usedByScenarios:
+  - scenario-approve-emergency
+  - scenario-dispatch-standard
+  usedByStages:
+  - stage-dispatch-emergency
+  - stage-book-contractor
+- id: dataflow-dispatch-attempt-audit
+  name: Record contractor dispatch attempt
+  purpose: Append one audit record for each initial call, retry, uncertain outcome, reconciliation, and authoritative result.
+  from: workflow-dispatch-contractor
+  to: table-dispatch-attempt
+  via: []
+  schemas:
+  - schema-dispatch-attempt
+  operation: create
+  transport: Dataverse connector
+  classification: internal
+  usedByScenarios:
+  - scenario-approve-emergency
+  - scenario-dispatch-standard
+  usedByStages:
+  - stage-dispatch-emergency
+  - stage-book-contractor
+- id: dataflow-tenant-notification
+  name: Send tenant notification
+  purpose: Deliver approved appointment or emergency information through the selected Microsoft 365 channel.
+  from: workflow-notify-tenant
+  to: system-m365
+  via:
+  - connector-m365
+  schemas:
+  - schema-tenant-notification
+  operation: send
+  transport: Microsoft 365 connector
+  classification: personal
+  usedByScenarios:
+  - scenario-approve-emergency
+  - scenario-dispatch-standard
+  - scenario-safeguarding-escalation
+  - scenario-contractor-outage
+  usedByStages:
+  - stage-confirm-emergency
+  - stage-confirm-appointment
+  - stage-communicate-safeguarding-next-step
+  - stage-reconcile-outage-recovery
+- id: dataflow-work-order-approval
+  name: Record work-order approval
+  purpose: Persist the named human approval and rationale before any contractor booking is attempted.
+  from: app-repair-operations
+  to: table-work-order
+  via: []
+  schemas:
+  - schema-work-order
+  operation: update
+  transport: Dataverse form transaction
+  usedByScenarios:
+  - scenario-approve-emergency
+  - scenario-dispatch-standard
+  usedByStages:
+  - stage-approve-emergency
+  - stage-approve-standard-dispatch
+  classification: personal-sensitive
+- id: dataflow-work-order-draft
+  name: Prepare draft work order
+  purpose: Store AI-prepared scope as a draft that the coordinator must review and approve.
+  from: agent-repair-triage
+  to: table-work-order
+  via: []
+  schemas:
+  - schema-work-order
+  operation: create-draft
+  transport: Dataverse connector
+  scenario: scenario-dispatch-standard
+  stage: stage-prepare-work-order
+  classification: personal-sensitive
+- id: dataflow-communication-audit
+  name: Record communication outcome
+  purpose: Persist the selected channel, recipient, send time, and delivery result separately from the outbound notification
+    message.
+  from: workflow-notify-tenant
+  to: table-communication-log
+  via: []
+  schemas:
+  - schema-communication-log
+  operation: create
+  transport: Dataverse connector
+  usedByScenarios:
+  - scenario-approve-emergency
+  - scenario-dispatch-standard
+  - scenario-safeguarding-escalation
+  - scenario-contractor-outage
+  usedByStages:
+  - stage-confirm-emergency
+  - stage-confirm-appointment
+  - stage-communicate-safeguarding-next-step
+  - stage-reconcile-outage-recovery
+  classification: personal
+- id: dataflow-safeguarding-case-create
+  name: Create restricted safeguarding case
+  purpose: Persist the minimum restricted indicators and mandatory review assignment separately from general repair notes.
+  from: workflow-safeguarding-escalation
+  to: table-safeguarding-case
+  via: []
+  schemas: [schema-safeguarding-case]
+  operation: create
+  transport: Governed Dataverse server operation
+  scenario: scenario-safeguarding-escalation
+  stage: stage-restrict-safeguarding-case
+  classification: restricted-sensitive
+- id: dataflow-safeguarding-decision
+  name: Record safeguarding decision
+  purpose: Store the named lead decision, rationale, actions, and disclosure restrictions.
+  from: app-repair-operations
+  to: table-safeguarding-case
+  via: [page-repair-command-centre]
+  schemas: [schema-safeguarding-case]
+  operation: update
+  transport: Governed Dataverse server operation
+  scenario: scenario-safeguarding-escalation
+  stage: stage-decide-safeguarding-response
+  classification: restricted-sensitive
+- id: dataflow-safeguarding-approved-communication
+  name: Send approved safeguarding-safe communication
+  purpose: Provide only content approved for the recipient and channel while retaining disclosure evidence.
+  from: workflow-safeguarding-escalation
+  to: workflow-notify-tenant
+  via: []
+  schemas: [schema-tenant-notification]
+  operation: handoff
+  transport: Copilot Studio Workflow child workflow
+  scenario: scenario-safeguarding-escalation
+  stage: stage-communicate-safeguarding-next-step
+  classification: personal
+  minimisation: Exclude restricted indicators, third-party details, referral destinations, and internal safeguarding rationale.
+- id: dataflow-outage-impact
+  name: Assemble affected dispatch operations
+  purpose: Present affected work orders, attempt history, tenant impact, and last safe state for prioritization.
+  from: telemetry-repair-service
+  to: app-repair-operations
+  via: [workflow-service-recovery]
+  schemas: [schema-work-order, schema-dispatch-attempt]
+  operation: read
+  transport: Copilot Studio Workflow and Dataverse connector
+  scenario: scenario-contractor-outage
+  stage: stage-assess-outage-impact
+  classification: personal-sensitive
+- id: dataflow-outage-fallback-decision
+  name: Record outage fallback authorization
+  purpose: Record who authorized the fallback or reconciliation strategy and which operations it covers.
+  from: app-repair-operations
+  to: table-dispatch-attempt
+  via: [workflow-service-recovery]
+  schemas: [schema-dispatch-attempt]
+  operation: create
+  transport: Governed Dataverse server operation
+  scenario: scenario-contractor-outage
+  stage: stage-authorize-outage-fallback
+  classification: internal
+- id: dataflow-outage-reconciliation
+  name: Reconcile outage recovery
+  purpose: Reconcile original operation identities, append each result, update authoritative booking state, and identify unresolved work.
+  from: workflow-service-recovery
+  to: dataverse-repairs
+  via: [workflow-dispatch-contractor]
+  schemas: [schema-dispatch-attempt, schema-work-order, schema-contractor-booking-result]
+  operation: reconcile
+  transport: Copilot Studio Workflows and Dataverse connector
+  scenario: scenario-contractor-outage
+  stage: stage-reconcile-outage-recovery
+  classification: personal-sensitive
+- id: dataflow-data-rights-request
+  name: Submit tenant data-rights request
+  purpose: Create a trackable request without disclosing repair data before identity and authority are verified.
+  from: portal-spa-client
+  to: table-data-rights-request
+  via: [server-api-repair, workflow-data-rights]
+  schemas: [schema-data-rights-request]
+  operation: create
+  transport: Authenticated HTTPS and governed Dataverse operation
+  scenario: scenario-tenant-data-request
+  stage: stage-capture-data-request
+  classification: personal-sensitive
+- id: dataflow-data-rights-verification
+  name: Record data-rights identity verification
+  purpose: Record verified identity, authority, scope, and statutory due date before disclosure or deletion.
+  from: workflow-data-rights
+  to: table-data-rights-request
+  via: []
+  schemas: [schema-data-rights-request]
+  operation: update
+  transport: Governed Dataverse server operation
+  scenario: scenario-tenant-data-request
+  stage: stage-verify-data-request
+  classification: personal-sensitive
+- id: dataflow-data-rights-assembly
+  name: Assemble and redact tenant repair data
+  purpose: Assemble in-scope records while excluding or redacting third-party and restricted safeguarding information.
+  from: dataverse-repairs
+  to: workflow-data-rights
+  via: []
+  schemas: [schema-repair-request, schema-repair-evidence, schema-triage-decision, schema-work-order, schema-communication-log, schema-data-rights-request]
+  operation: read-and-redact
+  transport: Dataverse connector and Copilot Studio Workflow
+  scenario: scenario-tenant-data-request
+  stage: stage-assemble-redact-data
+  classification: restricted-sensitive
+  minimisation: Include only verified-tenant records and approved fields; exclude another person's data and restricted safeguarding content unless separately authorized.
+- id: dataflow-data-rights-delivery
+  name: Deliver data-rights outcome
+  purpose: Deliver the approved response through the verified portal channel and record disclosure, deletion, rejection, or retention exceptions.
+  from: workflow-data-rights
+  to: portal-spa-client
+  via: [workflow-notify-tenant]
+  schemas: [schema-data-rights-request]
+  operation: deliver
+  transport: Verified Power Pages session and approved notification
+  scenario: scenario-tenant-data-request
+  stage: stage-deliver-data-request-outcome
+  classification: personal-sensitive

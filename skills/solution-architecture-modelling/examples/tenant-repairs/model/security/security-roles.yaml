@@ -1,0 +1,98 @@
+securityRoles:
+- id: role-repair-operations
+  name: Repair Operations
+  purpose: Operational access to repair intake, triage, dispatch, work-order, and communication tables within the owning business unit.
+  tablePrivileges:
+  - schema: schema-tenant
+    read: businessUnit
+    create: businessUnit
+    write: businessUnit
+    append: businessUnit
+    appendTo: businessUnit
+  - schema: schema-property
+    read: businessUnit
+    create: businessUnit
+    write: businessUnit
+    append: businessUnit
+    appendTo: businessUnit
+  - schema: schema-repair-request
+    read: businessUnit
+    create: businessUnit
+    write: businessUnit
+    append: businessUnit
+    appendTo: businessUnit
+    assign: user
+  - schema: schema-repair-evidence
+    read: businessUnit
+    create: businessUnit
+    write: businessUnit
+    append: businessUnit
+    appendTo: businessUnit
+  - schema: schema-triage-proposal
+    read: businessUnit
+    create: businessUnit
+    write: businessUnit
+    append: businessUnit
+    appendTo: businessUnit
+  - schema: schema-triage-decision
+    read: businessUnit
+    create: businessUnit
+    write: businessUnit
+    append: businessUnit
+    appendTo: businessUnit
+  - schema: schema-agent-review-task
+    read: businessUnit
+    create: businessUnit
+    write: businessUnit
+    append: businessUnit
+    appendTo: businessUnit
+  - schema: schema-work-order
+    read: businessUnit
+    create: businessUnit
+    write: businessUnit
+    append: businessUnit
+    appendTo: businessUnit
+  - schema: schema-dispatch-attempt
+    read: businessUnit
+    create: businessUnit
+    write: businessUnit
+    append: businessUnit
+    appendTo: businessUnit
+  - schema: schema-communication-log
+    read: businessUnit
+    create: businessUnit
+    write: businessUnit
+    append: businessUnit
+    appendTo: businessUnit
+- id: role-safeguarding-case-management
+  name: Safeguarding Case Management
+  purpose: Restricted access to safeguarding case records for the safeguarding function.
+  tablePrivileges:
+  - schema: schema-safeguarding-case
+    read: businessUnit
+    create: businessUnit
+    write: businessUnit
+    append: businessUnit
+    appendTo: businessUnit
+    assign: businessUnit
+- id: role-data-rights-management
+  name: Data Rights Management
+  purpose: Access to data subject rights requests for the data protection function.
+  tablePrivileges:
+  - schema: schema-data-rights-request
+    read: businessUnit
+    create: businessUnit
+    write: businessUnit
+    append: businessUnit
+    appendTo: businessUnit
+    assign: businessUnit
+- id: role-repair-context-reader
+  name: Repair Context Reader
+  purpose: Read-only access to tenant, property, and repair request context for cross-function reviewers scoped to the repairs business unit.
+  tablePrivileges:
+  - schema: schema-tenant
+    read: businessUnit
+  - schema: schema-property
+    read: businessUnit
+  - schema: schema-repair-request
+    read: businessUnit

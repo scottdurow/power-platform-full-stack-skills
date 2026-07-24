@@ -1,0 +1,151 @@
+stateModels:
+- id: state-model-repair-request
+  name: Repair request lifecycle
+  schema: schema-repair-request
+  stateField: status
+  initialState: repair-draft
+  states:
+  - id: repair-draft
+    name: Draft
+    terminal: false
+  - id: repair-submitted
+    name: Submitted
+    terminal: false
+  - id: repair-under-review
+    name: Under Review
+    terminal: false
+  - id: repair-approved
+    name: Approved
+    terminal: false
+  - id: repair-dispatched
+    name: Dispatched
+    terminal: false
+  - id: repair-scheduled
+    name: Scheduled
+    terminal: false
+  transitions:
+  - id: transition-submit-repair
+    from: repair-draft
+    to: repair-submitted
+    trigger: action-submit-repair
+    authorizedBy: [actor-tenant]
+    preconditions:
+    - Authenticated tenant resolves to the occupied property.
+    - Required command fields and evidence limits pass validation.
+    effects:
+    - Create the repair and evidence atomically and return the reference number.
+  - id: transition-start-triage
+    from: repair-submitted
+    to: repair-under-review
+    trigger: stage-prepare-triage
+    authorizedBy: [identity-agent-app]
+    preconditions:
+    - The repair is accepted and no active triage proposal exists for the same version.
+    effects:
+    - Create a proposal and mandatory human review task without creating a decision.
+  - id: transition-approve-triage
+    from: repair-under-review
+    to: repair-approved
+    trigger: action-record-triage-decision
+    authorizedBy: [actor-repair-coordinator]
+    preconditions:
+    - The coordinator is authorized and reviews the current repair version and source evidence.
+    effects:
+    - Record a separate accountable decision, rationale, actor, timestamp, and correlation identifier.
+  - id: transition-repair-dispatched
+    from: repair-approved
+    to: repair-dispatched
+    trigger: stage-book-contractor
+    authorizedBy: [identity-contractor-app]
+    preconditions:
+    - A linked work order is approved and starts dispatch with one operation identity.
+    effects:
+    - Expose dispatch progress without claiming that an appointment exists.
+  - id: transition-repair-scheduled
+    from: repair-dispatched
+    to: repair-scheduled
+    trigger: dataflow-contractor-booking-result
+    authorizedBy: [identity-contractor-app]
+    preconditions:
+    - The response or reconciliation matches the active dispatch operation and contains an authoritative booking identifier.
+    effects:
+    - Record the appointment and make the confirmed status available to the tenant.
+- id: state-model-work-order
+  name: Work-order approval and booking lifecycle
+  schema: schema-work-order
+  stateField: status
+  initialState: work-order-draft
+  states:
+  - id: work-order-draft
+    name: Draft
+    terminal: false
+  - id: work-order-approved
+    name: Approved
+    terminal: false
+  - id: work-order-dispatching
+    name: Dispatching
+    terminal: false
+  - id: work-order-scheduled
+    name: Scheduled
+    terminal: false
+  - id: work-order-failed
+    name: Failed
+    terminal: false
+  transitions:
+  - id: transition-approve-standard-work-order
+    from: work-order-draft
+    to: work-order-approved
+    trigger: action-approve-dispatch
+    authorizedBy: [actor-repair-coordinator]
+    preconditions:
+    - An approved triage decision requires standard contractor work.
+    - Scope, trade, priority, and rationale are complete and the record version is current.
+    effects:
+    - Record approver, approval time, rationale, prior state, resulting state, and correlation identifier.
+  - id: transition-approve-emergency-work-order
+    from: work-order-draft
+    to: work-order-approved
+    trigger: action-approve-emergency
+    authorizedBy: [actor-duty-manager]
+    preconditions:
+    - The coordinator assessment requires emergency approval and the duty manager reviews current evidence.
+    effects:
+    - Record the duty-manager decision and approved safety instructions before dispatch.
+  - id: transition-start-work-order-dispatch
+    from: work-order-approved
+    to: work-order-dispatching
+    trigger: trigger-coordinator-approves-dispatch
+    authorizedBy: [identity-contractor-app]
+    preconditions:
+    - No active dispatch operation exists and the approval version remains current.
+    effects:
+    - Create one correlation and idempotency identity and start the external operation.
+    failureState: work-order-failed
+  - id: transition-record-work-order-booking
+    from: work-order-dispatching
+    to: work-order-scheduled
+    trigger: dataflow-contractor-booking-result
+    authorizedBy: [identity-contractor-app]
+    preconditions:
+    - The authoritative result matches the active dispatch operation and includes the booking identifier and window.
+    effects:
+    - Store the contractor result and make the scheduled state visible.
+  - id: transition-record-work-order-failure
+    from: work-order-dispatching
+    to: work-order-failed
+    trigger: trigger-contractor-dispatch-failed
+    authorizedBy: [identity-contractor-app]
+    preconditions:
+    - Retries are exhausted or the external outcome remains unknown after reconciliation.
+    effects:
+    - Preserve approval, record failure details, alert support, and prevent a false scheduled state.
+  - id: transition-retry-work-order-dispatch
+    from: work-order-failed
+    to: work-order-dispatching
+    trigger: trigger-coordinator-retries-dispatch
+    authorizedBy: [actor-repair-coordinator, identity-contractor-app]
+    preconditions:
+    - An authorized operator follows the runbook and reuses or reconciles the original operation identity.
+    effects:
+    - Record replay authorization and resume without duplicating an external booking.
+    failureState: work-order-failed

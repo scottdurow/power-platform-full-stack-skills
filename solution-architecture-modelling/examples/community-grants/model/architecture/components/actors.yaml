@@ -1,0 +1,6 @@
+components:
+- {id: actor-applicant, type: actor, name: Community Organisation Applicant, description: "Authenticated representative preparing, submitting, tracking, and appealing an application."}
+- {id: actor-grants-officer, type: actor, name: Grants Officer, description: "Validates applications, coordinates assessment, moderates recommendations, and supports recovery."}
+- {id: actor-independent-assessor, type: actor, name: Independent Assessor, description: Declares conflicts and records blind criteria scores and rationale.}
+- {id: actor-grants-service-owner, type: actor, name: Grants Service Owner and Panel Chair, description: "Owns service controls, conflict resolution, award accountability, budget authority, and residual risk."}
+- {id: actor-appeals-officer, type: actor, name: Appeals Officer, description: "Independently owns admissibility, review, and appeal outcomes."}

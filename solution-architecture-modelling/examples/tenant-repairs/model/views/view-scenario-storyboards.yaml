@@ -1,0 +1,18 @@
+views:
+- id: view-scenario-storyboards
+  type: scenarioStoryboard
+  name: Tenant Repairs scenario storyboards
+  purpose: Show each scenario as a sequence of prototype screens, actions, data, and expected outcomes.
+  audiences: [stakeholder-tenant, stakeholder-repair-coordinator, stakeholder-duty-manager, stakeholder-service-owner]
+  concerns: [concern-intake-usability, concern-operational-usability, concern-safety-accountability, concern-service-transparency]
+  dynamic: true
+  storyboards:
+  - storyboard-submit-repair
+  - storyboard-approve-emergency
+  - storyboard-dispatch-standard
+  - storyboard-safeguarding-escalation
+  - storyboard-contractor-outage
+  - storyboard-tenant-data-request
+  triggerLineage:
+    required: true
+    source: storyboard.scenario.rootTrigger

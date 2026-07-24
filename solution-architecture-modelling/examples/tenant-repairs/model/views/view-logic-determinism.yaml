@@ -1,0 +1,12 @@
+views:
+- id: view-logic-determinism
+  type: logicDeterminism
+  name: Tenant Repairs deterministic and probabilistic logic
+  purpose: Identify prompt-based probabilistic proposal logic, its deterministic orchestration guards, evaluations, and the RACI stages that retain human accountability.
+  audiences: [stakeholder-service-owner, stakeholder-repair-coordinator, stakeholder-delivery-team, stakeholder-security-privacy]
+  concerns: [concern-safety-accountability, concern-service-transparency, concern-delivery-feasibility]
+  required: true
+  includeElements:
+  - agent-repair-triage
+  - workflow-build-triage-pack
+  - workflow-request-review

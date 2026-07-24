@@ -1,0 +1,50 @@
+scenarios:
+- id: scenario-submit-application
+  name: Submit and verify a community grant application
+  capability: cap-application-intake
+  journey: journey-apply-for-grant
+  rootTrigger: trigger-applicant-submits-application
+  lineageSummary: Applicant submission -> validation -> registry verification -> acceptance
+  requirements: [req-application-intake, req-registry-policy-check, req-security-privacy, req-operational-readiness, req-reviewable-delivery]
+  story:
+    asA: community organisation representative
+    iWant: to submit an application and know whether it is ready for assessment
+    soThat: my organisation can participate without hidden eligibility or technical uncertainty
+  outcome: A complete application has a reference, verified organisation status, and an explicit assessment-readiness state.
+  stages:
+  - id: stage-prepare-application
+    name: Prepare application
+    responsible: [actor-applicant]
+    accountable: actor-applicant
+    consulted: []
+    informed: []
+    performedBy: [actor-applicant, portal-grants-client, agent-policy-assistant]
+    outcome: The applicant has complete answers, evidence, declarations, and grounded policy guidance ready for submission.
+    requirements: [req-application-intake, req-registry-policy-check, req-reviewable-delivery]
+  - id: stage-accept-application
+    name: Accept application submission
+    responsible: [actor-grants-officer]
+    accountable: actor-grants-service-owner
+    consulted: []
+    informed: [actor-applicant]
+    performedBy: [server-api-grants, api-submit-application, plugin-submit-application]
+    outcome: A valid application is accepted once and receives a stable reference.
+    requirements: [req-application-intake, req-security-privacy]
+  - id: stage-verify-organisation
+    name: Verify organisation registration
+    responsible: [actor-grants-officer]
+    accountable: actor-grants-service-owner
+    consulted: [actor-applicant]
+    informed: []
+    performedBy: [workflow-registry-verification, system-community-registry]
+    outcome: Current registration evidence is recorded, or the application remains safely pending with a recovery owner.
+    requirements: [req-registry-policy-check, req-operational-readiness, req-security-privacy]
+  - id: stage-confirm-assessment-readiness
+    name: Confirm assessment readiness
+    responsible: [actor-grants-officer]
+    accountable: actor-grants-service-owner
+    consulted: []
+    informed: [actor-applicant, actor-independent-assessor]
+    performedBy: [actor-grants-officer, app-grants-operations, page-grants-command-centre, api-confirm-assessment-readiness, plugin-confirm-assessment-readiness]
+    outcome: A named officer confirms the application is ready for impartial assessment and the applicant can see the next step.
+    requirements: [req-registry-policy-check, req-reviewable-delivery]

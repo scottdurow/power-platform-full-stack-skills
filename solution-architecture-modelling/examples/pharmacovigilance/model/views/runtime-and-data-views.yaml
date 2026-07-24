@@ -1,0 +1,116 @@
+views:
+- id: view-report-runtime
+  type: runtimeSequence
+  name: Report acceptance and supervised extraction runtime
+  purpose: Show authenticated report acceptance, identity separation, immutable first version, proposal preparation, and human follow-up review.
+  audiences: [stakeholder-delivery-team, stakeholder-security-privacy, stakeholder-intake-processing, stakeholder-support]
+  concerns: [concern-reporter-usability, concern-health-data-privacy, concern-ai-accountability]
+  scenario: scenario-report-follow-up
+  dynamic: true
+  triggerLineage:
+    required: true
+    rootTrigger: trigger-reporter-submits-report
+    path: [actor-reporter, portal-reporting-client, server-api-reporting, api-accept-safety-report, plugin-accept-safety-report, dataverse-safety, agent-case-extraction, actor-case-processor]
+    summary: Authenticated source is accepted transactionally, separated, versioned, proposed as advice, and reviewed by a named processor.
+  sequence:
+    participants: [actor-reporter, portal-reporting-client, server-api-reporting, api-accept-safety-report, plugin-accept-safety-report, dataverse-safety, agent-case-extraction, actor-case-processor]
+    messages:
+    - {from: actor-reporter, to: portal-reporting-client, label: Enter report source and consent}
+    - {from: portal-reporting-client, to: server-api-reporting, label: Submit authenticated command}
+    - {from: server-api-reporting, to: api-accept-safety-report, label: Invoke governed acceptance}
+    - {from: api-accept-safety-report, to: plugin-accept-safety-report, label: Enforce minimum information and clock}
+    - {from: plugin-accept-safety-report, to: dataverse-safety, label: "Create separated source, case, version, and clock"}
+    - {from: dataverse-safety, to: agent-case-extraction, label: Request pseudonymized proposal, async: true}
+    - {from: agent-case-extraction, to: dataverse-safety, label: Write source-cited proposal}
+    - {from: actor-case-processor, to: dataverse-safety, label: Review facts and plan follow-up}
+- id: view-medical-runtime
+  type: runtimeSequence
+  name: Medical reference and signature runtime
+  purpose: Show attributable reference resolution, outage behavior, medical assessment, currency check, and electronic signature.
+  audiences: [stakeholder-medical, stakeholder-support, stakeholder-delivery-team]
+  concerns: [concern-medical-accountability, concern-reference-integrity, concern-version-integrity]
+  scenario: scenario-medical-signoff
+  dynamic: true
+  triggerLineage:
+    required: true
+    rootTrigger: trigger-case-ready-for-medical-review
+    path: [actor-medical-reviewer, page-medical-signoff, connector-terminology, system-terminology, connector-product-master, system-product-master, api-record-medical-assessment, api-sign-case-version]
+    summary: Current version obtains attributable references, records human judgement, verifies currency, and creates signature evidence.
+  sequence:
+    participants: [actor-medical-reviewer, page-medical-signoff, connector-terminology, system-terminology, connector-product-master, system-product-master, api-record-medical-assessment, api-sign-case-version]
+    messages:
+    - {from: actor-medical-reviewer, to: page-medical-signoff, label: Open current version}
+    - {from: page-medical-signoff, to: connector-terminology, label: Resolve medical term}
+    - {from: connector-terminology, to: system-terminology, label: Query approved version}
+    - {from: page-medical-signoff, to: connector-product-master, label: Resolve product context}
+    - {from: connector-product-master, to: system-product-master, label: Query product and authorization}
+    - {from: actor-medical-reviewer, to: api-record-medical-assessment, label: Record accountable judgement}
+    - {from: actor-medical-reviewer, to: api-sign-case-version, label: Sign exact current hash}
+- id: view-regulatory-runtime
+  type: runtimeSequence
+  name: E2B release, acknowledgement, and recovery runtime
+  purpose: Show release, transmission, rejection, unknown acknowledgement, reconciliation, correction, and accepted resubmission.
+  audiences: [stakeholder-regulatory, stakeholder-support, stakeholder-service-owner, stakeholder-delivery-team]
+  concerns: [concern-reporting-clock, concern-gateway-reliability, concern-service-transparency]
+  scenario: scenario-regulatory-submission
+  dynamic: true
+  triggerLineage:
+    required: true
+    rootTrigger: trigger-case-ready-for-submission
+    path: [actor-regulatory-specialist, api-release-submission, workflow-regulatory-submission, connector-regulator-gateway, system-regulator-gateway, workflow-acknowledgement-recovery, actor-support-operator]
+    summary: One released message is transmitted under an operation identity and remains rejected or unknown until authoritative recovery evidence exists.
+  sequence:
+    participants: [actor-regulatory-specialist, api-release-submission, workflow-regulatory-submission, connector-regulator-gateway, system-regulator-gateway, workflow-acknowledgement-recovery, actor-support-operator]
+    messages:
+    - {from: actor-regulatory-specialist, to: api-release-submission, label: Validate and release current signed message}
+    - {from: api-release-submission, to: workflow-regulatory-submission, label: Start released operation, async: true}
+    - {from: workflow-regulatory-submission, to: connector-regulator-gateway, label: Transmit original operation}
+    - {from: connector-regulator-gateway, to: system-regulator-gateway, label: Send E2B message}
+    - {from: system-regulator-gateway, to: connector-regulator-gateway, label: Return transport or acknowledgement}
+    - {from: actor-support-operator, to: workflow-acknowledgement-recovery, label: Reconcile unknown outcome}
+    - {from: workflow-acknowledgement-recovery, to: connector-regulator-gateway, label: Query original operation}
+- id: view-report-data-flow
+  type: dataFlow
+  name: Report, identity separation, proposal, and follow-up data flow
+  purpose: Show identifiable source crossing into restricted storage, pseudonymized AI grounding, reporter-safe handoff, and immutable follow-up versioning.
+  audiences: [stakeholder-security-privacy, stakeholder-intake-processing, stakeholder-delivery-team]
+  concerns: [concern-health-data-privacy, concern-ai-accountability, concern-reporter-usability]
+  dataFlows: [dataflow-report-submission, dataflow-report-acceptance, dataflow-extraction-grounding, dataflow-extraction-proposal, dataflow-follow-up-handoff, dataflow-follow-up-version, dataflow-purpose-bound-reidentification]
+  dynamic: true
+  triggerLineage: {required: true, rootTrigger: trigger-reporter-submits-report, path: [actor-reporter, portal-reporting-client, dataverse-safety, agent-case-extraction, actor-case-processor], summary: Identifiable source is separated before pseudonymized processing and any later re-identification is purpose-bound.}
+- id: view-duplicate-version-data-flow
+  type: dataFlow
+  name: Duplicate comparison and immutable version data flow
+  purpose: Show pseudonymized candidate comparison, accountable decision, and append-only superseding version.
+  audiences: [stakeholder-intake-processing, stakeholder-medical, stakeholder-delivery-team]
+  concerns: [concern-version-integrity, concern-processing-usability]
+  dataFlows: [dataflow-duplicate-candidates, dataflow-duplicate-decision, dataflow-superseding-version]
+  dynamic: true
+  triggerLineage: {required: true, rootTrigger: trigger-case-needs-duplicate-review, path: [table-safety-case, app-case-workbench, pcf-duplicate-version-compare, api-record-duplicate-decision, api-create-case-version], summary: Candidate evidence leads to an explicit decision and any correction creates a new immutable version.}
+- id: view-reference-data-flow
+  type: dataFlow
+  name: Terminology and product reference data flow
+  purpose: Show minimized authoritative queries, results, snapshots, outage behavior, and medical use.
+  audiences: [stakeholder-medical, stakeholder-support, stakeholder-security-privacy, stakeholder-delivery-team]
+  concerns: [concern-reference-integrity, concern-health-data-privacy]
+  dataFlows: [dataflow-terminology-query, dataflow-terminology-result, dataflow-product-query, dataflow-product-result, dataflow-reference-snapshot, dataflow-medical-assessment, dataflow-electronic-signature]
+  dynamic: true
+  triggerLineage: {required: true, rootTrigger: trigger-case-ready-for-medical-review, path: [page-medical-signoff, connector-terminology, system-terminology, connector-product-master, system-product-master, table-reference-snapshot, api-sign-case-version], summary: "Versioned external authority is minimized, snapshotted, and bound to medical judgement and signature."}
+- id: view-regulatory-data-flow
+  type: dataFlow
+  name: E2B submission and acknowledgement data flow
+  purpose: Show message release, gateway crossing, attempts, acknowledgement evidence, correction handoff, status reconciliation, and resubmission.
+  audiences: [stakeholder-regulatory, stakeholder-support, stakeholder-security-privacy, stakeholder-delivery-team]
+  concerns: [concern-reporting-clock, concern-gateway-reliability, concern-version-integrity]
+  dataFlows: [dataflow-submission-release, dataflow-gateway-submission, dataflow-gateway-result, dataflow-submission-attempt-audit, dataflow-regulatory-correction-handoff, dataflow-gateway-status-query, dataflow-gateway-status-result, dataflow-superseding-version]
+  dynamic: true
+  triggerLineage: {required: true, rootTrigger: trigger-case-ready-for-submission, path: [api-release-submission, workflow-regulatory-submission, connector-regulator-gateway, system-regulator-gateway, workflow-acknowledgement-recovery, table-acknowledgement], summary: Released content crosses the gateway once and cannot become accepted without authoritative evidence.}
+- id: view-technology-traceability
+  type: technologyTraceability
+  name: Modern Power Platform technology trace
+  purpose: Show why each code-first, Generative Page, PCF, proposal-agent, Workflow, connector, Dataverse, and telemetry component participates in the report-to-submission path.
+  audiences: [stakeholder-delivery-team, stakeholder-service-owner]
+  concerns: [concern-delivery-readiness, concern-ai-accountability, concern-gateway-reliability]
+  scenario: scenario-regulatory-submission
+  dynamic: true
+  triggerLineage: {required: true, rootTrigger: trigger-case-ready-for-submission, path: [portal-safety-reporting, app-case-workbench, page-medical-signoff, pcf-case-chronology, agent-case-extraction, workflow-regulatory-submission, connector-regulator-gateway, dataverse-safety, telemetry-safety-service], summary: Modern Power Platform surfaces and guarded domain operations form one source-controlled safety service.}

@@ -1,0 +1,136 @@
+dataSchemas:
+- id: schema-corporate-account
+  name: Corporate Account
+  kind: entity
+  classification: confidential-customer
+  owner: actor-trade-service-owner
+  sourceOfTruth: Enterprise KYC Registry for customer identity; Dataverse is the operational entitlement projection.
+  residency: United Kingdom Power Platform geography with backup residency confirmed before production.
+  retention: Retain while the relationship is active and for ten years after the final related instrument closes, subject to legal hold.
+  component: table-corporate-account
+  fields:
+  - {id: corporateAccountId, type: guid, required: true, key: primary, logicalName: mtf_corporateaccountid, schemaName: mtf_CorporateAccountId, displayName: Corporate Account}
+  - {id: accountNumber, type: string, required: true, key: alternate, logicalName: mtf_accountnumber, schemaName: mtf_AccountNumber, displayName: Account Number, maxLength: 50}
+  - {id: accountName, type: string, required: true, logicalName: mtf_accountname, schemaName: mtf_AccountName, displayName: Account Name, maxLength: 200}
+  - {id: externalOrganizationId, type: string, required: true, logicalName: mtf_externalorganizationid, schemaName: mtf_ExternalOrganizationId, displayName: External Organization ID, maxLength: 200}
+  - {id: homeRegion, type: string, required: true, logicalName: mtf_homeregion, schemaName: mtf_HomeRegion, displayName: Home Region, maxLength: 50}
+  dataverse: {logicalName: mtf_corporateaccount, schemaName: mtf_CorporateAccount, displayName: Corporate Account, displayCollectionName: Corporate Accounts, ownership: organization, primaryNameField: accountName, auditing: true, changeTracking: true, isActivity: false}
+- id: schema-legal-entity
+  name: Legal Entity
+  kind: entity
+  classification: confidential-customer
+  owner: actor-trade-service-owner
+  sourceOfTruth: Enterprise KYC Registry; Dataverse is the account-scoped operational projection.
+  residency: United Kingdom Power Platform geography; legal-entity source evidence remains in its authoritative registry region.
+  retention: Retain while active and for ten years after the final related instrument closes, subject to legal hold.
+  component: table-legal-entity
+  fields:
+  - {id: legalEntityId, type: guid, required: true, key: primary, logicalName: mtf_legalentityid, schemaName: mtf_LegalEntityId, displayName: Legal Entity}
+  - {id: legalEntityCode, type: string, required: true, key: alternate, logicalName: mtf_legalentitycode, schemaName: mtf_LegalEntityCode, displayName: Legal Entity Code, maxLength: 80}
+  - {id: legalName, type: string, required: true, logicalName: mtf_legalname, schemaName: mtf_LegalName, displayName: Legal Name, maxLength: 300}
+  - {id: corporateAccountId, type: lookup, required: true, key: foreign, lookupTarget: schema-corporate-account, logicalName: mtf_corporateaccountid, schemaName: mtf_CorporateAccountId, displayName: Corporate Account}
+  - {id: incorporationCountry, type: string, required: true, logicalName: mtf_incorporationcountry, schemaName: mtf_IncorporationCountry, displayName: Incorporation Country, maxLength: 2}
+  - {id: kycEvidenceReference, type: string, required: true, logicalName: mtf_kycevidencereference, schemaName: mtf_KycEvidenceReference, displayName: KYC Evidence Reference, maxLength: 120}
+  relationships:
+  - id: rel-legal-entity-account
+    to: schema-corporate-account
+    cardinality: many-to-one
+    sourceField: corporateAccountId
+    targetField: corporateAccountId
+    label: belongs to
+    schemaName: mtf_CorporateAccount_LegalEntity
+    cascade: {assign: no-cascade, delete: restrict, merge: no-cascade, reparent: no-cascade, share: no-cascade, unshare: no-cascade}
+  dataverse: {logicalName: mtf_legalentity, schemaName: mtf_LegalEntity, displayName: Legal Entity, displayCollectionName: Legal Entities, ownership: organization, primaryNameField: legalName, auditing: true, changeTracking: true, isActivity: false}
+- id: schema-trade-application
+  name: Trade Application
+  kind: entity
+  classification: restricted-financial
+  lifecycleRequired: true
+  owner: actor-trade-service-owner
+  sourceOfTruth: Trade Finance Dataverse after governed submission; Core Trade becomes authoritative for booked instrument state.
+  residency: United Kingdom Power Platform geography with country-specific routing controls for restricted document processing.
+  retention: Retain application, decisions, and external-operation evidence for ten years after closure; suspend disposal under active legal hold.
+  component: table-trade-application
+  fields:
+  - {id: tradeApplicationId, type: guid, required: true, key: primary, logicalName: mtf_tradeapplicationid, schemaName: mtf_TradeApplicationId, displayName: Trade Application}
+  - {id: applicationReference, type: string, required: true, key: alternate, logicalName: mtf_applicationreference, schemaName: mtf_ApplicationReference, displayName: Application Reference, maxLength: 50, format: 'autonumber:TF-{SEQNUM:8}'}
+  - {id: legalEntityId, type: lookup, required: true, key: foreign, lookupTarget: schema-legal-entity, logicalName: mtf_legalentityid, schemaName: mtf_LegalEntityId, displayName: Legal Entity}
+  - {id: instrumentType, type: choice, required: true, choiceSet: choice-instrument-type, logicalName: mtf_instrumenttype, schemaName: mtf_InstrumentType, displayName: Instrument Type}
+  - {id: amount, type: money, required: true, precision: 2, logicalName: mtf_amount, schemaName: mtf_Amount, displayName: Amount}
+  - {id: currency, type: string, required: true, logicalName: mtf_currency, schemaName: mtf_Currency, displayName: Currency, maxLength: 3}
+  - {id: expiryPlace, type: string, required: true, logicalName: mtf_expiryplace, schemaName: mtf_ExpiryPlace, displayName: Expiry Place, maxLength: 160}
+  - {id: latestShipmentDate, type: date, required: true, logicalName: mtf_latestshipmentdate, schemaName: mtf_LatestShipmentDate, displayName: Latest Shipment Date, dateBehavior: date-only}
+  - {id: chargeAllocation, type: string, required: true, logicalName: mtf_chargeallocation, schemaName: mtf_ChargeAllocation, displayName: Charge Allocation, maxLength: 120}
+  - {id: currentVersion, type: integer, required: true, logicalName: mtf_currentversion, schemaName: mtf_CurrentVersion, displayName: Current Version, defaultValue: 1}
+  - {id: sealedEvidenceHash, type: string, required: false, logicalName: mtf_sealedevidencehash, schemaName: mtf_SealedEvidenceHash, displayName: Sealed Evidence Hash, maxLength: 128}
+  - {id: status, type: choice, required: true, choiceSet: choice-application-status, logicalName: mtf_status, schemaName: mtf_Status, displayName: Status, defaultValue: 210000000}
+  - {id: submittedAt, type: datetime, required: false, logicalName: mtf_submittedat, schemaName: mtf_SubmittedAt, displayName: Submitted At, dateBehavior: user-independent}
+  relationships:
+  - id: rel-application-legal-entity
+    to: schema-legal-entity
+    cardinality: many-to-one
+    sourceField: legalEntityId
+    targetField: legalEntityId
+    label: instructed by
+    schemaName: mtf_LegalEntity_TradeApplication
+    cascade: {assign: no-cascade, delete: restrict, merge: no-cascade, reparent: no-cascade, share: no-cascade, unshare: no-cascade}
+  dataverse: {logicalName: mtf_tradeapplication, schemaName: mtf_TradeApplication, displayName: Trade Application, displayCollectionName: Trade Applications, ownership: organization, primaryNameField: applicationReference, auditing: true, changeTracking: true, isActivity: false}
+- id: schema-document-version
+  name: Document Version
+  kind: entity
+  classification: restricted-financial-document
+  owner: actor-trade-service-owner
+  sourceOfTruth: Trade Finance Dataverse for accepted immutable versions and content hashes.
+  residency: Store and process in the application-approved region; cross-region extraction is prohibited unless residency evidence permits it.
+  retention: Retain source files for ten years after instrument closure or longer under legal hold; retain hashes and version metadata with audit evidence.
+  component: table-document-version
+  fields:
+  - {id: documentVersionId, type: guid, required: true, key: primary, logicalName: mtf_documentversionid, schemaName: mtf_DocumentVersionId, displayName: Document Version}
+  - {id: documentVersionReference, type: string, required: true, key: alternate, logicalName: mtf_documentversionreference, schemaName: mtf_DocumentVersionReference, displayName: Document Version Reference, maxLength: 80, format: 'autonumber:DV-{SEQNUM:10}'}
+  - {id: tradeApplicationId, type: lookup, required: true, key: foreign, lookupTarget: schema-trade-application, logicalName: mtf_tradeapplicationid, schemaName: mtf_TradeApplicationId, displayName: Trade Application}
+  - {id: documentType, type: string, required: true, logicalName: mtf_documenttype, schemaName: mtf_DocumentType, displayName: Document Type, maxLength: 100}
+  - {id: versionNumber, type: integer, required: true, logicalName: mtf_versionnumber, schemaName: mtf_VersionNumber, displayName: Version Number}
+  - {id: contentHash, type: string, required: true, logicalName: mtf_contenthash, schemaName: mtf_ContentHash, displayName: Content Hash, maxLength: 128}
+  - {id: fileName, type: string, required: true, logicalName: mtf_filename, schemaName: mtf_FileName, displayName: File Name, maxLength: 255}
+  - {id: fileContent, type: file, required: true, classification: restricted-financial-document, logicalName: mtf_filecontent, schemaName: mtf_FileContent, displayName: File Content, fileMaxSizeMb: 50}
+  - {id: uploadedBySubject, type: string, required: true, logicalName: mtf_uploadedbysubject, schemaName: mtf_UploadedBySubject, displayName: Uploaded By Subject, maxLength: 200}
+  - {id: uploadedAt, type: datetime, required: true, logicalName: mtf_uploadedat, schemaName: mtf_UploadedAt, displayName: Uploaded At, dateBehavior: user-independent}
+  - {id: status, type: choice, required: true, choiceSet: choice-document-status, logicalName: mtf_status, schemaName: mtf_Status, displayName: Status, defaultValue: 210000000}
+  relationships:
+  - id: rel-document-application
+    to: schema-trade-application
+    cardinality: many-to-one
+    sourceField: tradeApplicationId
+    targetField: tradeApplicationId
+    label: versions documents for
+    schemaName: mtf_TradeApplication_DocumentVersion
+    cascade: {assign: no-cascade, delete: restrict, merge: no-cascade, reparent: no-cascade, share: no-cascade, unshare: no-cascade}
+  dataverse: {logicalName: mtf_documentversion, schemaName: mtf_DocumentVersion, displayName: Document Version, displayCollectionName: Document Versions, ownership: organization, primaryNameField: documentVersionReference, auditing: true, changeTracking: true, isActivity: false}
+- id: schema-extraction-result
+  name: Extraction Result
+  kind: entity
+  classification: restricted-derived
+  owner: actor-trade-service-owner
+  sourceOfTruth: Trade Finance Dataverse for cited extraction proposals and generation provenance.
+  residency: Same approved processing geography as the source document; no unrestricted model retention.
+  retention: Retain with the related document and examination evidence for ten years after instrument closure, subject to legal hold.
+  component: table-extraction-result
+  fields:
+  - {id: extractionResultId, type: guid, required: true, key: primary, logicalName: mtf_extractionresultid, schemaName: mtf_ExtractionResultId, displayName: Extraction Result}
+  - {id: extractionReference, type: string, required: true, key: alternate, logicalName: mtf_extractionreference, schemaName: mtf_ExtractionReference, displayName: Extraction Reference, maxLength: 80, format: 'autonumber:EX-{SEQNUM:10}'}
+  - {id: documentVersionId, type: lookup, required: true, key: foreign, lookupTarget: schema-document-version, logicalName: mtf_documentversionid, schemaName: mtf_DocumentVersionId, displayName: Document Version}
+  - {id: facts, type: json, required: true, classification: restricted-derived, logicalName: mtf_facts, schemaName: mtf_Facts, displayName: Extracted Facts}
+  - {id: citations, type: json, required: true, classification: restricted-derived, logicalName: mtf_citations, schemaName: mtf_Citations, displayName: Citations}
+  - {id: modelVersion, type: string, required: true, logicalName: mtf_modelversion, schemaName: mtf_ModelVersion, displayName: Model Version, maxLength: 120}
+  - {id: confidence, type: decimal, required: true, precision: 5, scale: 4, logicalName: mtf_confidence, schemaName: mtf_Confidence, displayName: Confidence}
+  - {id: generatedAt, type: datetime, required: true, logicalName: mtf_generatedat, schemaName: mtf_GeneratedAt, displayName: Generated At, dateBehavior: user-independent}
+  relationships:
+  - id: rel-extraction-document
+    to: schema-document-version
+    cardinality: many-to-one
+    sourceField: documentVersionId
+    targetField: documentVersionId
+    label: extracts facts from
+    schemaName: mtf_DocumentVersion_ExtractionResult
+    cascade: {assign: no-cascade, delete: restrict, merge: no-cascade, reparent: no-cascade, share: no-cascade, unshare: no-cascade}
+  dataverse: {logicalName: mtf_extractionresult, schemaName: mtf_ExtractionResult, displayName: Extraction Result, displayCollectionName: Extraction Results, ownership: organization, primaryNameField: extractionReference, auditing: true, changeTracking: true, isActivity: false}

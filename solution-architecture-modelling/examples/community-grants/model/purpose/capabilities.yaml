@@ -1,0 +1,6 @@
+capabilities:
+- {id: cap-application-intake, name: Grant application intake, description: "Capture, validate, verify, and acknowledge a complete community grant application."}
+- {id: cap-policy-assistance, name: Grounded policy assistance, description: Help applicants and officers understand published grant policy without making eligibility or award decisions.}
+- {id: cap-impartial-assessment, name: Impartial grant assessment, description: "Assign blind assessment, control conflicts, record scores, and moderate recommendations."}
+- {id: cap-award-control, name: Award and budget control, description: "Decide awards, reserve budget safely, create finance commitments, and reconcile uncertain outcomes."}
+- {id: cap-appeal-recovery, name: Appeal and award recovery, description: Review appeals independently and recover any resulting budget or finance change safely.}

@@ -1,0 +1,84 @@
+scenarios:
+- id: scenario-safeguarding-escalation
+  name: Escalate and govern a safeguarding concern
+  capability: cap-safeguarding-response
+  journey: journey-protect-tenant
+  rootTrigger: trigger-safeguarding-concern
+  lineageSummary: Safeguarding indicator -> Restricted assessment -> Safeguarding lead decision -> Safe communication
+  requirements:
+  - req-safeguarding-response
+  - req-human-accountability
+  - req-security-privacy
+  - req-audit-communication
+  - req-prototype-traceability
+  outcome: A safeguarding concern is restricted, reviewed by an authorized lead, acted on, and communicated without unsafe disclosure.
+  stages:
+  - id: stage-assess-safeguarding
+    name: Assess safeguarding indicators
+    responsible:
+    - actor-repair-coordinator
+    accountable: actor-repair-coordinator
+    consulted:
+    - actor-safeguarding-lead
+    informed: []
+    performedBy:
+    - actor-repair-coordinator
+    - page-repair-command-centre
+    outcome: The source evidence and tenant circumstances are assessed without exposing the concern beyond authorized roles.
+    requirements:
+    - req-safeguarding-response
+    - req-human-accountability
+    - req-security-privacy
+    - req-prototype-traceability
+  - id: stage-restrict-safeguarding-case
+    name: Create restricted safeguarding case
+    responsible:
+    - actor-safeguarding-lead
+    accountable: actor-safeguarding-lead
+    consulted:
+    - actor-repair-coordinator
+    informed: []
+    performedBy:
+    - workflow-safeguarding-escalation
+    - table-safeguarding-case
+    outcome: A restricted case and mandatory safeguarding review task exist separately from general repair notes.
+    requirements:
+    - req-safeguarding-response
+    - req-security-privacy
+    - req-audit-communication
+  - id: stage-decide-safeguarding-response
+    name: Decide safeguarding response
+    responsible:
+    - actor-safeguarding-lead
+    accountable: actor-safeguarding-lead
+    consulted:
+    - actor-repair-coordinator
+    - actor-duty-manager
+    informed: []
+    performedBy:
+    - actor-safeguarding-lead
+    - app-repair-operations
+    - page-repair-command-centre
+    outcome: An authorized safeguarding lead records the decision, rationale, actions, and disclosure restrictions.
+    requirements:
+    - req-safeguarding-response
+    - req-human-accountability
+    - req-security-privacy
+    - req-prototype-traceability
+  - id: stage-communicate-safeguarding-next-step
+    name: Communicate safe next step
+    responsible:
+    - actor-safeguarding-lead
+    accountable: actor-safeguarding-lead
+    consulted:
+    - actor-repair-coordinator
+    informed:
+    - actor-tenant
+    performedBy:
+    - workflow-safeguarding-escalation
+    - workflow-notify-tenant
+    outcome: Only approved, safe information is communicated and every disclosure is recorded.
+    requirements:
+    - req-safeguarding-response
+    - req-audit-communication
+    - req-security-privacy

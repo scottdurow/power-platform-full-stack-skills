@@ -1,0 +1,134 @@
+choiceSets:
+- id: choice-instrument-type
+  name: Trade Instrument Type
+  schemaName: mtf_InstrumentType
+  values:
+  - {label: Import Letter of Credit, value: 210000000}
+  - {label: Export Letter of Credit, value: 210000001}
+  - {label: Standby Letter of Credit, value: 210000002}
+  - {label: Documentary Collection, value: 210000003}
+  - {label: Guarantee, value: 210000004}
+- id: choice-application-status
+  name: Trade Application Status
+  schemaName: mtf_ApplicationStatus
+  values:
+  - {label: Draft, value: 210000000}
+  - {label: Sealed, value: 210000001}
+  - {label: Submitted, value: 210000002}
+  - {label: Under Examination, value: 210000003}
+  - {label: Discrepant, value: 210000004}
+  - {label: Compliance Hold, value: 210000005}
+  - {label: Credit Review, value: 210000006}
+  - {label: Authorized, value: 210000007}
+  - {label: Dispatching, value: 210000008}
+  - {label: Unknown Outcome, value: 210000009}
+  - {label: Active, value: 210000010}
+  - {label: Closed, value: 210000011}
+- id: choice-document-status
+  name: Document Version Status
+  schemaName: mtf_DocumentStatus
+  values:
+  - {label: Uploaded, value: 210000000}
+  - {label: Extracting, value: 210000001}
+  - {label: Ready for Review, value: 210000002}
+  - {label: Examined, value: 210000003}
+  - {label: Superseded, value: 210000004}
+  - {label: Rejected File, value: 210000005}
+- id: choice-discrepancy-status
+  name: Discrepancy Status
+  schemaName: mtf_DiscrepancyStatus
+  values:
+  - {label: Open, value: 210000000}
+  - {label: Cure Requested, value: 210000001}
+  - {label: Cure Submitted, value: 210000002}
+  - {label: Cured, value: 210000003}
+  - {label: Waiver Required, value: 210000004}
+  - {label: Outstanding, value: 210000006}
+- id: choice-discrepancy-severity
+  name: Discrepancy Severity
+  schemaName: mtf_DiscrepancySeverity
+  values:
+  - {label: Critical, value: 210000000}
+  - {label: High, value: 210000001}
+  - {label: Medium, value: 210000002}
+  - {label: Low, value: 210000003}
+- id: choice-sanctions-status
+  name: Sanctions Case Status
+  schemaName: mtf_SanctionsStatus
+  values:
+  - {label: Screening, value: 210000000}
+  - {label: Restricted Review, value: 210000001}
+  - {label: Investigating, value: 210000002}
+  - {label: Released, value: 210000003}
+  - {label: Rejected, value: 210000004}
+  - {label: Escalated, value: 210000005}
+- id: choice-decision-outcome
+  name: Decision Outcome
+  schemaName: mtf_DecisionOutcome
+  values:
+  - {label: Pending, value: 210000000}
+  - {label: Approved, value: 210000001}
+  - {label: Rejected, value: 210000002}
+  - {label: Escalated, value: 210000003}
+  - {label: Withdrawn, value: 210000004}
+- id: choice-decision-type
+  name: Decision Type
+  schemaName: mtf_DecisionType
+  values:
+  - {label: Sanctions, value: 210000000}
+  - {label: Credit, value: 210000001}
+  - {label: Issuance, value: 210000002}
+  - {label: Amendment, value: 210000003}
+  - {label: Recovery, value: 210000004}
+  - {label: Discrepancy Waiver, value: 210000005}
+- id: choice-external-operation-type
+  name: External Operation Type
+  schemaName: mtf_ExternalOperationType
+  values:
+  - {label: Core Booking, value: 210000000}
+  - {label: Core Amendment, value: 210000001}
+  - {label: SWIFT Submission, value: 210000002}
+  - {label: Core Status Enquiry, value: 210000003}
+  - {label: SWIFT Status Enquiry, value: 210000004}
+- id: choice-external-operation-status
+  name: External Operation Status
+  schemaName: mtf_ExternalOperationStatus
+  values:
+  - {label: Reserved, value: 210000000}
+  - {label: Dispatching, value: 210000001}
+  - {label: Acknowledged, value: 210000002}
+  - {label: Unknown Outcome, value: 210000003}
+  - {label: Reconciling, value: 210000004}
+  - {label: Confirmed, value: 210000005}
+  - {label: Failed, value: 210000006}
+  - {label: Amendment Required, value: 210000007}
+- id: choice-amendment-status
+  name: Amendment Status
+  schemaName: mtf_AmendmentStatus
+  values:
+  - {label: Draft, value: 210000000}
+  - {label: Pending Check, value: 210000001}
+  - {label: Authorized, value: 210000002}
+  - {label: Dispatching, value: 210000003}
+  - {label: Confirmed, value: 210000004}
+  - {label: Rejected, value: 210000005}
+- id: choice-route-incident-status
+  name: Route Incident Status
+  schemaName: mtf_RouteIncidentStatus
+  values:
+  - {label: Detected, value: 210000000}
+  - {label: Contained, value: 210000001}
+  - {label: Reconciling, value: 210000002}
+  - {label: Partially Reconciled, value: 210000003}
+  - {label: Recovery Authorized, value: 210000004}
+  - {label: Verifying, value: 210000005}
+  - {label: Reopen Pending, value: 210000006}
+  - {label: Reopened, value: 210000007}
+  - {label: Escalated, value: 210000008}
+- id: choice-legal-hold-status
+  name: Legal Hold Status
+  schemaName: mtf_LegalHoldStatus
+  values:
+  - {label: Active, value: 210000000}
+  - {label: Under Review, value: 210000001}
+  - {label: Released, value: 210000002}

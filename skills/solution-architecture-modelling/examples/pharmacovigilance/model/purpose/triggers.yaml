@@ -1,0 +1,65 @@
+triggers:
+- id: trigger-reporter-submits-report
+  type: externalActorAction
+  actor: actor-reporter
+  name: Reporter submits a suspected adverse event
+  description: An authenticated reporter submits source facts, contact details, patient information, product exposure, event narrative, and consent for follow-up.
+- id: trigger-case-needs-duplicate-review
+  type: businessEvent
+  source: table-safety-case
+  name: Case has candidate duplicate or follow-up lineage
+  description: A new or changed case version has one or more candidate records requiring accountable comparison.
+- id: trigger-case-ready-for-medical-review
+  type: businessEvent
+  source: table-case-version
+  name: Current case version is ready for medical review
+  description: Processing completeness, current version, terminology context, and product context are ready for medical judgement.
+- id: trigger-case-ready-for-submission
+  type: businessEvent
+  source: table-electronic-signature
+  name: Signed current version is ready for submission
+  description: A current, valid medical signature and approved reportability decision permit regulatory preparation.
+- id: trigger-follow-up-received
+  type: externalActorAction
+  actor: actor-reporter
+  name: Reporter supplies requested follow-up
+  description: The reporter answers a follow-up request through the authenticated My Reports experience.
+- id: trigger-duplicate-decision-recorded
+  type: externalActorAction
+  actor: actor-case-processor
+  name: Case processor records duplicate decision
+- id: trigger-medical-signature-requested
+  type: externalActorAction
+  actor: actor-medical-reviewer
+  name: Medical reviewer requests signature
+- id: trigger-submission-release-requested
+  type: externalActorAction
+  actor: actor-regulatory-specialist
+  name: Regulatory specialist releases current version
+- id: trigger-gateway-rejects-message
+  type: businessEvent
+  source: system-regulator-gateway
+  name: Gateway rejects the submitted message
+- id: trigger-gateway-acceptance-verified
+  type: businessEvent
+  source: workflow-acknowledgement-recovery
+  name: Authoritative positive acknowledgement is verified
+  description: Authenticated acknowledgement evidence matches the current released replacement, original operation, attempt, message hash, destination, and gateway profile with no unresolved contradiction.
+- id: trigger-acknowledgement-unknown
+  type: businessEvent
+  source: workflow-acknowledgement-recovery
+  name: Submission acknowledgement remains unknown
+- id: trigger-acknowledgement-reconciliation-unresolved
+  type: businessEvent
+  source: workflow-acknowledgement-recovery
+  name: Reconciliation remains pending, not found, unavailable, or contradictory
+  description: The authoritative status query cannot yet prove acceptance or rejection for the matched original operation and evidence is retained without replay.
+- id: trigger-gateway-late-rejection-verified
+  type: businessEvent
+  source: workflow-acknowledgement-recovery
+  name: Authoritative late negative acknowledgement is verified
+  description: Authenticated negative acknowledgement evidence matches the current released replacement, original operation, attempt, message hash, destination, and gateway profile after an unknown outcome.
+- id: trigger-correction-approved
+  type: externalActorAction
+  actor: actor-regulatory-specialist
+  name: Regulatory specialist approves correction and resubmission

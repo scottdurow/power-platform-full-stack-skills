@@ -1,0 +1,31 @@
+components:
+- id: system-kyc-registry
+  type: externalSystem
+  name: Enterprise KYC Registry
+  purpose: Provide authoritative due-diligence status, evidence reference, expiry, and legal-entity identifiers.
+  technology: {platform: Enterprise financial-crime platform, product: KYC Registry}
+- id: system-sanctions-screening
+  type: externalSystem
+  name: Sanctions Screening Service
+  purpose: Screen minimized parties, countries, goods, vessels, and identifiers and return attributable match evidence.
+  technology: {platform: Regulated screening platform, product: Sanctions Screening API}
+- id: system-credit-engine
+  type: externalSystem
+  name: Credit Authority Engine
+  purpose: Provide current facility, exposure, authority, conditions, and decision expiry evidence.
+  technology: {platform: Enterprise credit platform, product: Credit Decision Service}
+- id: system-core-trade
+  type: externalSystem
+  name: Core Trade Platform
+  purpose: Own authoritative instrument booking, version, amendment, and transaction status.
+  technology: {platform: Core banking, product: Core Trade Finance}
+- id: system-swift-gateway
+  type: externalSystem
+  name: SWIFT Gateway
+  purpose: Validate, submit, acknowledge, and report authoritative status for financial messages.
+  technology: {platform: Bank messaging gateway, product: SWIFT Alliance Gateway}
+- id: system-document-intelligence
+  type: externalSystem
+  name: Document Intelligence Service
+  purpose: Extract cited facts and confidence from an immutable document version in the approved processing region.
+  technology: {platform: Microsoft Azure, product: Azure AI Document Intelligence}

@@ -1,0 +1,10 @@
+views:
+- id: view-capability-responsibility
+  type: capabilityResponsibility
+  name: Community Grants capability RACI and execution
+  purpose: Show actor-only RACI, performers, and outcomes for every stage.
+  audiences: [stakeholder-service-owner, stakeholder-grants-operations, stakeholder-assessor, stakeholder-appeals]
+  concerns: [concern-impartial-accountability, concern-operational-usability, concern-public-fund-integrity]
+  dynamic: true
+  scenarios: [scenario-submit-application, scenario-assess-and-award, scenario-appeal-and-recover]
+  triggerLineage: {required: true, source: scenario.rootTrigger, display: compact}

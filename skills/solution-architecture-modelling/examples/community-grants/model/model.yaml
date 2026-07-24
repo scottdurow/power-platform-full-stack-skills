@@ -1,0 +1,60 @@
+model:
+  schemaVersion: 1.1-planning
+  profile:
+    id: power-platform-solution-architecture
+    version: 1.1-planning
+    path: profile.yaml
+  id: community-grants-solution-architecture
+  name: Community Grant Awards and Appeals Solution Architecture
+  description: A supervised Power Platform service for grant application, conflict-safe assessment, award, appeal, and budget recovery.
+  provenance:
+    authorship: ai-assisted
+    humanOwner: actor-grants-service-owner
+    reviewStatus: in-review
+    createdAt: '2026-07-13'
+    modelName: Architecture planning agent
+    promptReference: ../README.md
+  planningIntent:
+    problemStatement: Community organisations need an accessible grant application service, while the council needs impartial assessment, controlled award decisions, dependable registry and finance integration, and a safe appeal and recovery path.
+    designObjectives:
+    - Make the signed-in organisation scope and session-expiry recovery explicit before an applicant opens protected grant records.
+    - Make eligibility, scoring, conflicts, award authority, and appeal accountability visible to reviewers.
+    - Prevent an assessor from viewing or scoring an application when a declared or detected conflict is unresolved.
+    - Protect a finite grant budget from duplicate reservation and uncertain finance outcomes.
+    - Trace every scenario stage to implementation, data, security, and a reviewable prototype state.
+    inScope:
+    - Authenticated community organisation application and evidence submission
+    - Registry verification and policy guidance
+    - Blind assessment, conflict control, moderation, and award decision
+    - Finance commitment, uncertain-outcome reconciliation, notification, and appeal
+    outOfScope:
+    - Grant programme design and political approval of the total fund
+    - Post-award project monitoring and payment claims
+    - Procurement of the external registry or finance platforms
+    - Unauthenticated or anonymous applications
+    openQuestions:
+    - What availability and lookup contract will the community organisation registry provide?
+    - Can the finance platform expose idempotent commitment creation and authoritative status lookup?
+    constraints:
+    - Eligibility, conflict resolution, scoring moderation, award, and appeal outcomes remain human-accountable.
+    - The award budget cannot be overcommitted, including during concurrent decisions or uncertain external outcomes.
+    - Delivery uses managed-solution ALM across development, test, and production environments.
+    successMeasures:
+    - Applicants and staff complete every storyboard usability task within its declared threshold.
+    - Every must-priority acceptance criterion maps to an observable test.
+    - No conflicted assessor can discover protected application content or submit a score.
+    - Budget reservation and finance reconciliation preserve one authoritative commitment per award.
+  designRules:
+  - RACI fields contain only human or business actors; automation appears only in performedBy.
+  - Every scenario stage has exactly one realization with reasoned implementation choices.
+  - Every storyboard stage is visible and uses stable prototype screen, action, and state identifiers.
+  - The YAML model is canonical; generated review artifacts are not edited by hand.
+  - External data movement uses named contracts and explicit security crossings.
+  - Consequential readiness moderation award and recovery mutations use named domain operations; UI actions never invoke Dataverse tables directly.
+  - Dataverse relationships identify source and target fields.
+  - Only current Power Platform extensibility surfaces are used for new implementation.
+  maintenanceModel:
+    approach: structural-impact-analysis
+    rules:
+    - Trace requirements, stages, realizations, components, schemas, flows, screens, storyboards, decisions, risks, tests, and work items.
+    - Stop implementation when an external contract or budget-integrity assumption remains unresolved.

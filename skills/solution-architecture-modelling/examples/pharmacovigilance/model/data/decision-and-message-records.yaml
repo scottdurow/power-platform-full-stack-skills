@@ -1,0 +1,258 @@
+dataSchemas:
+- id: schema-reference-snapshot
+  name: Reference Snapshot
+  kind: entity
+  classification: internal
+  owner: actor-case-processor
+  sourceOfTruth: Safety Case Dataverse copy of the exact authoritative reference selected for a case version.
+  residency: Approved Power Platform geography; source-service residency is governed by separate contracts.
+  retention: Retain with the case version, medical assessment, signature, and submission evidence.
+  component: table-reference-snapshot
+  fields:
+  - {id: referenceSnapshotId, type: guid, required: true, key: primary, logicalName: pv_referencesnapshotid, schemaName: pv_ReferenceSnapshotId, displayName: Reference Snapshot}
+  - {id: snapshotReference, type: string, required: true, key: alternate, logicalName: pv_snapshotreference, schemaName: pv_SnapshotReference, displayName: Snapshot Reference, maxLength: 60, format: 'autonumber:PV-REF-{SEQNUM:9}'}
+  - {id: caseVersionId, type: lookup, required: true, key: foreign, lookupTarget: schema-case-version, logicalName: pv_caseversionid, schemaName: pv_CaseVersionId, displayName: Case Version}
+  - {id: referenceType, type: choice, required: true, choiceSet: choice-reference-type, logicalName: pv_referencetype, schemaName: pv_ReferenceType, displayName: Reference Type}
+  - {id: sourceSystem, type: string, required: true, logicalName: pv_sourcesystem, schemaName: pv_SourceSystem, displayName: Source System, maxLength: 100}
+  - {id: sourceIdentifier, type: string, required: true, logicalName: pv_sourceidentifier, schemaName: pv_SourceIdentifier, displayName: Source Identifier, maxLength: 200}
+  - {id: referenceVersion, type: string, required: true, logicalName: pv_referenceversion, schemaName: pv_ReferenceVersion, displayName: Reference Version, maxLength: 100}
+  - {id: selectedCode, type: string, required: true, logicalName: pv_selectedcode, schemaName: pv_SelectedCode, displayName: Selected Code, maxLength: 100}
+  - {id: selectedLabel, type: string, required: true, logicalName: pv_selectedlabel, schemaName: pv_SelectedLabel, displayName: Selected Label, maxLength: 500}
+  - {id: effectiveAt, type: datetime, required: true, logicalName: pv_effectiveat, schemaName: pv_EffectiveAt, displayName: Effective At, dateBehavior: user-independent}
+  - {id: lookedUpAt, type: datetime, required: true, logicalName: pv_lookupat, schemaName: pv_LookedUpAt, displayName: Looked Up At, dateBehavior: user-independent}
+  relationships:
+  - {id: rel-reference-snapshot-case-version, to: schema-case-version, cardinality: many-to-one, sourceField: caseVersionId, targetField: caseVersionId, label: references for, schemaName: pv_CaseVersion_ReferenceSnapshot, cascade: {delete: restrict}}
+  dataverse: {logicalName: pv_referencesnapshot, schemaName: pv_ReferenceSnapshot, displayName: Reference Snapshot, displayCollectionName: Reference Snapshots, ownership: organization, primaryNameField: snapshotReference, auditing: true, changeTracking: true, isActivity: false}
+- id: schema-medical-assessment
+  name: Medical Assessment
+  kind: entity
+  classification: pseudonymized-health-sensitive
+  owner: actor-medical-reviewer
+  sourceOfTruth: Immutable accountable medical judgement created by the governed assessment operation.
+  residency: Approved Power Platform geography.
+  retention: Retain with the assessed version, signature, and all regulatory evidence.
+  component: table-medical-assessment
+  fields:
+  - {id: medicalAssessmentId, type: guid, required: true, key: primary, logicalName: pv_medicalassessmentid, schemaName: pv_MedicalAssessmentId, displayName: Medical Assessment}
+  - {id: assessmentReference, type: string, required: true, key: alternate, logicalName: pv_assessmentreference, schemaName: pv_AssessmentReference, displayName: Assessment Reference, maxLength: 60, format: 'autonumber:PV-MED-{SEQNUM:9}'}
+  - {id: caseVersionId, type: lookup, required: true, key: foreign, lookupTarget: schema-case-version, logicalName: pv_caseversionid, schemaName: pv_CaseVersionId, displayName: Case Version}
+  - {id: referenceSnapshotHash, type: string, required: true, logicalName: pv_referencesnapshothash, schemaName: pv_ReferenceSnapshotHash, displayName: Reference Snapshot Hash, maxLength: 128}
+  - {id: seriousness, type: boolean, required: true, logicalName: pv_seriousness, schemaName: pv_Seriousness, displayName: Seriousness}
+  - {id: causality, type: string, required: true, logicalName: pv_causality, schemaName: pv_Causality, displayName: Causality, maxLength: 100}
+  - {id: expectedness, type: boolean, required: true, logicalName: pv_expectedness, schemaName: pv_Expectedness, displayName: Expectedness}
+  - {id: listedness, type: boolean, required: true, logicalName: pv_listedness, schemaName: pv_Listedness, displayName: Listedness}
+  - {id: reportability, type: string, required: true, logicalName: pv_reportability, schemaName: pv_Reportability, displayName: Reportability, maxLength: 100}
+  - {id: rationale, type: multiline, required: true, logicalName: pv_rationale, schemaName: pv_Rationale, displayName: Medical Rationale, maxLength: 8000}
+  - {id: assessedBy, type: owner, required: true, lookupTarget: systemuser-or-team, logicalName: ownerid, schemaName: OwnerId, displayName: Assessed By}
+  - {id: assessedAt, type: datetime, required: true, logicalName: pv_assessedat, schemaName: pv_AssessedAt, displayName: Assessed At, dateBehavior: user-independent}
+  relationships:
+  - {id: rel-medical-assessment-case-version, to: schema-case-version, cardinality: many-to-one, sourceField: caseVersionId, targetField: caseVersionId, label: assesses, schemaName: pv_CaseVersion_MedicalAssessment, cascade: {delete: restrict}}
+  dataverse: {logicalName: pv_medicalassessment, schemaName: pv_MedicalAssessment, displayName: Medical Assessment, displayCollectionName: Medical Assessments, ownership: organization, primaryNameField: assessmentReference, auditing: true, changeTracking: true, isActivity: false}
+- id: schema-electronic-signature
+  name: Electronic Signature
+  kind: entity
+  classification: regulated-audit
+  owner: actor-medical-reviewer
+  sourceOfTruth: Immutable signature evidence created only by the governed signature operation.
+  residency: Approved Power Platform geography under electronic-record controls.
+  retention: Retain with the signed version and regulatory evidence for the full approved pharmacovigilance period.
+  component: table-electronic-signature
+  fields:
+  - {id: electronicSignatureId, type: guid, required: true, key: primary, logicalName: pv_electronicsignatureid, schemaName: pv_ElectronicSignatureId, displayName: Electronic Signature}
+  - {id: signatureReference, type: string, required: true, key: alternate, logicalName: pv_signaturereference, schemaName: pv_SignatureReference, displayName: Signature Reference, maxLength: 60, format: 'autonumber:PV-SIG-{SEQNUM:9}'}
+  - {id: caseVersionId, type: lookup, required: true, key: foreign, lookupTarget: schema-case-version, logicalName: pv_caseversionid, schemaName: pv_CaseVersionId, displayName: Case Version}
+  - {id: medicalAssessmentId, type: lookup, required: true, key: foreign, lookupTarget: schema-medical-assessment, logicalName: pv_medicalassessmentid, schemaName: pv_MedicalAssessmentId, displayName: Medical Assessment}
+  - {id: signedHash, type: string, required: true, key: alternate, logicalName: pv_signedhash, schemaName: pv_SignedHash, displayName: Signed Hash, maxLength: 128}
+  - {id: intent, type: multiline, required: true, logicalName: pv_intent, schemaName: pv_Intent, displayName: Signature Intent, maxLength: 2000}
+  - {id: signer, type: owner, required: true, lookupTarget: systemuser, logicalName: ownerid, schemaName: OwnerId, displayName: Signer}
+  - {id: signedAt, type: datetime, required: true, logicalName: pv_signedat, schemaName: pv_SignedAt, displayName: Signed At, dateBehavior: user-independent}
+  - {id: status, type: choice, required: true, choiceSet: choice-signature-status, logicalName: pv_status, schemaName: pv_Status, displayName: Status, defaultValue: 760006000}
+  relationships:
+  - {id: rel-signature-case-version, to: schema-case-version, cardinality: many-to-one, sourceField: caseVersionId, targetField: caseVersionId, label: signs, schemaName: pv_CaseVersion_ElectronicSignature, cascade: {delete: restrict}}
+  - {id: rel-signature-medical-assessment, to: schema-medical-assessment, cardinality: many-to-one, sourceField: medicalAssessmentId, targetField: medicalAssessmentId, label: attests to, schemaName: pv_MedicalAssessment_ElectronicSignature, cascade: {delete: restrict}}
+  dataverse: {logicalName: pv_electronicsignature, schemaName: pv_ElectronicSignature, displayName: Electronic Signature, displayCollectionName: Electronic Signatures, ownership: organization, primaryNameField: signatureReference, auditing: true, changeTracking: true, isActivity: false}
+- id: schema-reporting-clock
+  name: Reporting Clock
+  kind: entity
+  classification: regulated-audit
+  owner: actor-regulatory-specialist
+  sourceOfTruth: Safety Case Dataverse evidence of the approved jurisdiction rule and calculation applied to the case.
+  residency: Approved Power Platform geography.
+  retention: Retain every calculation and authorized override with the case and submission history.
+  component: table-reporting-clock
+  fields:
+  - {id: reportingClockId, type: guid, required: true, key: primary, logicalName: pv_reportingclockid, schemaName: pv_ReportingClockId, displayName: Reporting Clock}
+  - {id: clockReference, type: string, required: true, key: alternate, logicalName: pv_clockreference, schemaName: pv_ClockReference, displayName: Clock Reference, maxLength: 60, format: 'autonumber:PV-CLK-{SEQNUM:9}'}
+  - {id: safetyCaseId, type: lookup, required: true, key: foreign, lookupTarget: schema-safety-case, logicalName: pv_safetycaseid, schemaName: pv_SafetyCaseId, displayName: Safety Case}
+  - {id: jurisdictionCode, type: string, required: true, logicalName: pv_jurisdictioncode, schemaName: pv_JurisdictionCode, displayName: Jurisdiction Code, maxLength: 20}
+  - {id: policyVersion, type: string, required: true, logicalName: pv_policyversion, schemaName: pv_PolicyVersion, displayName: Policy Version, maxLength: 100}
+  - {id: clockStartAt, type: datetime, required: true, logicalName: pv_clockstartat, schemaName: pv_ClockStartAt, displayName: Clock Start At, dateBehavior: user-independent}
+  - {id: sourceEvidence, type: multiline, required: true, logicalName: pv_sourceevidence, schemaName: pv_SourceEvidence, displayName: Source Evidence, maxLength: 4000}
+  - {id: dueAt, type: datetime, required: true, logicalName: pv_dueat, schemaName: pv_DueAt, displayName: Due At, dateBehavior: user-independent}
+  - {id: calculationInputs, type: json, required: true, logicalName: pv_calculationinputs, schemaName: pv_CalculationInputs, displayName: Calculation Inputs}
+  - {id: overrideReason, type: multiline, required: false, logicalName: pv_overridereason, schemaName: pv_OverrideReason, displayName: Override Reason, maxLength: 4000}
+  relationships:
+  - {id: rel-reporting-clock-safety-case, to: schema-safety-case, cardinality: many-to-one, sourceField: safetyCaseId, targetField: safetyCaseId, label: governs deadline for, schemaName: pv_SafetyCase_ReportingClock, cascade: {delete: restrict}}
+  dataverse: {logicalName: pv_reportingclock, schemaName: pv_ReportingClock, displayName: Reporting Clock, displayCollectionName: Reporting Clocks, ownership: organization, primaryNameField: clockReference, auditing: true, changeTracking: true, isActivity: false}
+- id: schema-regulatory-submission
+  name: Regulatory Submission
+  kind: entity
+  classification: regulated-pseudonymized-health
+  lifecycleRequired: true
+  owner: actor-regulatory-specialist
+  sourceOfTruth: Safety Case Dataverse for frozen released message metadata and authoritative acknowledgement state.
+  residency: Approved Power Platform geography plus destination-specific gateway residency; unresolved per gateway.
+  retention: Retain released messages, replacements, attempts, and acknowledgement evidence under the applicable regulatory schedule.
+  component: table-regulatory-submission
+  fields:
+  - {id: regulatorySubmissionId, type: guid, required: true, key: primary, logicalName: pv_regulatorysubmissionid, schemaName: pv_RegulatorySubmissionId, displayName: Regulatory Submission}
+  - {id: submissionReference, type: string, required: true, key: alternate, logicalName: pv_submissionreference, schemaName: pv_SubmissionReference, displayName: Submission Reference, maxLength: 60, format: 'autonumber:PV-SUB-{SEQNUM:9}'}
+  - {id: safetyCaseId, type: lookup, required: true, key: foreign, lookupTarget: schema-safety-case, logicalName: pv_safetycaseid, schemaName: pv_SafetyCaseId, displayName: Safety Case}
+  - {id: caseVersionId, type: lookup, required: true, key: foreign, lookupTarget: schema-case-version, logicalName: pv_caseversionid, schemaName: pv_CaseVersionId, displayName: Case Version}
+  - {id: electronicSignatureId, type: lookup, required: true, key: foreign, lookupTarget: schema-electronic-signature, logicalName: pv_electronicsignatureid, schemaName: pv_ElectronicSignatureId, displayName: Electronic Signature}
+  - {id: reportingClockId, type: lookup, required: true, key: foreign, lookupTarget: schema-reporting-clock, logicalName: pv_reportingclockid, schemaName: pv_ReportingClockId, displayName: Reporting Clock}
+  - {id: replacedSubmissionId, type: lookup, required: false, key: foreign, lookupTarget: schema-regulatory-submission, logicalName: pv_replacedsubmissionid, schemaName: pv_ReplacedSubmissionId, displayName: Replaced Submission}
+  - {id: destinationCode, type: string, required: true, logicalName: pv_destinationcode, schemaName: pv_DestinationCode, displayName: Destination Code, maxLength: 50}
+  - {id: gatewayProfileVersion, type: string, required: true, logicalName: pv_gatewayprofileversion, schemaName: pv_GatewayProfileVersion, displayName: Gateway Profile Version, maxLength: 100}
+  - {id: messageHash, type: string, required: true, key: alternate, logicalName: pv_messagehash, schemaName: pv_MessageHash, displayName: Message Hash, maxLength: 128}
+  - {id: status, type: choice, required: true, choiceSet: choice-submission-status, logicalName: pv_status, schemaName: pv_Status, displayName: Status, defaultValue: 760007000}
+  - {id: dueAt, type: datetime, required: true, logicalName: pv_dueat, schemaName: pv_DueAt, displayName: Due At, dateBehavior: user-independent}
+  - {id: releasedBy, type: owner, required: false, lookupTarget: systemuser, logicalName: ownerid, schemaName: OwnerId, displayName: Released By}
+  - {id: releasedAt, type: datetime, required: false, logicalName: pv_releasedat, schemaName: pv_ReleasedAt, displayName: Released At, dateBehavior: user-independent}
+  relationships:
+  - {id: rel-submission-safety-case, to: schema-safety-case, cardinality: many-to-one, sourceField: safetyCaseId, targetField: safetyCaseId, label: submits, schemaName: pv_SafetyCase_RegulatorySubmission, cascade: {delete: restrict}}
+  - {id: rel-submission-case-version, to: schema-case-version, cardinality: many-to-one, sourceField: caseVersionId, targetField: caseVersionId, label: transmits version, schemaName: pv_CaseVersion_RegulatorySubmission, cascade: {delete: restrict}}
+  - {id: rel-submission-signature, to: schema-electronic-signature, cardinality: many-to-one, sourceField: electronicSignatureId, targetField: electronicSignatureId, label: authorized by, schemaName: pv_ElectronicSignature_RegulatorySubmission, cascade: {delete: restrict}}
+  - {id: rel-submission-clock, to: schema-reporting-clock, cardinality: many-to-one, sourceField: reportingClockId, targetField: reportingClockId, label: scheduled by, schemaName: pv_ReportingClock_RegulatorySubmission, cascade: {delete: restrict}}
+  - {id: rel-submission-replacement, to: schema-regulatory-submission, cardinality: many-to-one, sourceField: replacedSubmissionId, targetField: regulatorySubmissionId, label: replaces, schemaName: pv_RegulatorySubmission_Replacement, cascade: {delete: restrict}}
+  dataverse: {logicalName: pv_regulatorysubmission, schemaName: pv_RegulatorySubmission, displayName: Regulatory Submission, displayCollectionName: Regulatory Submissions, ownership: organization, primaryNameField: submissionReference, auditing: true, changeTracking: true, isActivity: false}
+- id: schema-submission-attempt
+  name: Submission Attempt
+  kind: entity
+  classification: regulated-audit
+  owner: actor-support-operator
+  sourceOfTruth: Append-only record of each gateway send or status-query operation.
+  residency: Approved Power Platform geography; exclude E2B content and direct identifiers from diagnostics.
+  retention: Retain with the regulatory submission and gateway evidence.
+  component: table-submission-attempt
+  fields:
+  - {id: submissionAttemptId, type: guid, required: true, key: primary, logicalName: pv_submissionattemptid, schemaName: pv_SubmissionAttemptId, displayName: Submission Attempt}
+  - {id: attemptReference, type: string, required: true, key: alternate, logicalName: pv_attemptreference, schemaName: pv_AttemptReference, displayName: Attempt Reference, maxLength: 60, format: 'autonumber:PV-ATT-{SEQNUM:10}'}
+  - {id: regulatorySubmissionId, type: lookup, required: true, key: foreign, lookupTarget: schema-regulatory-submission, logicalName: pv_regulatorysubmissionid, schemaName: pv_RegulatorySubmissionId, displayName: Regulatory Submission}
+  - {id: operationId, type: string, required: true, logicalName: pv_operationid, schemaName: pv_OperationId, displayName: Operation ID, maxLength: 100}
+  - {id: attemptNumber, type: integer, required: true, logicalName: pv_attemptnumber, schemaName: pv_AttemptNumber, displayName: Attempt Number}
+  - {id: requestHash, type: string, required: true, logicalName: pv_requesthash, schemaName: pv_RequestHash, displayName: Request Hash, maxLength: 128}
+  - {id: attemptedAt, type: datetime, required: true, logicalName: pv_attemptedat, schemaName: pv_AttemptedAt, displayName: Attempted At, dateBehavior: user-independent}
+  - {id: result, type: choice, required: true, choiceSet: choice-attempt-result, logicalName: pv_result, schemaName: pv_Result, displayName: Result}
+  - {id: externalCorrelation, type: string, required: false, logicalName: pv_externalcorrelation, schemaName: pv_ExternalCorrelation, displayName: External Correlation, maxLength: 200}
+  - {id: transportDetail, type: multiline, required: false, logicalName: pv_transportdetail, schemaName: pv_TransportDetail, displayName: Transport Detail, maxLength: 4000}
+  relationships:
+  - {id: rel-submission-attempt-submission, to: schema-regulatory-submission, cardinality: many-to-one, sourceField: regulatorySubmissionId, targetField: regulatorySubmissionId, label: attempts delivery of, schemaName: pv_RegulatorySubmission_SubmissionAttempt, cascade: {delete: restrict}}
+  dataverse: {logicalName: pv_submissionattempt, schemaName: pv_SubmissionAttempt, displayName: Submission Attempt, displayCollectionName: Submission Attempts, ownership: organization, primaryNameField: attemptReference, auditing: true, changeTracking: true, isActivity: false}
+- id: schema-acknowledgement
+  name: Gateway Acknowledgement
+  kind: entity
+  classification: regulated-audit
+  owner: actor-regulatory-specialist
+  sourceOfTruth: Immutable raw and interpreted acknowledgement evidence received from the configured regulator gateway.
+  residency: Approved Power Platform and gateway geography; gateway-specific retention remains provisional.
+  retention: Retain raw evidence and interpretation with the submission and attempt history.
+  component: table-acknowledgement
+  fields:
+  - {id: acknowledgementId, type: guid, required: true, key: primary, logicalName: pv_acknowledgementid, schemaName: pv_AcknowledgementId, displayName: Gateway Acknowledgement}
+  - {id: acknowledgementReference, type: string, required: true, key: alternate, logicalName: pv_acknowledgementreference, schemaName: pv_AcknowledgementReference, displayName: Acknowledgement Reference, maxLength: 60, format: 'autonumber:PV-ACK-{SEQNUM:10}'}
+  - {id: regulatorySubmissionId, type: lookup, required: true, key: foreign, lookupTarget: schema-regulatory-submission, logicalName: pv_regulatorysubmissionid, schemaName: pv_RegulatorySubmissionId, displayName: Regulatory Submission}
+  - {id: submissionAttemptId, type: lookup, required: true, key: foreign, lookupTarget: schema-submission-attempt, logicalName: pv_submissionattemptid, schemaName: pv_SubmissionAttemptId, displayName: Submission Attempt}
+  - {id: outcome, type: choice, required: true, choiceSet: choice-acknowledgement-outcome, logicalName: pv_outcome, schemaName: pv_Outcome, displayName: Outcome}
+  - {id: gatewayMessageId, type: string, required: false, logicalName: pv_gatewaymessageid, schemaName: pv_GatewayMessageId, displayName: Gateway Message ID, maxLength: 200}
+  - {id: rawEvidence, type: file, required: true, logicalName: pv_rawevidence, schemaName: pv_RawEvidence, displayName: Raw Evidence, fileMaxSizeMb: 10}
+  - {id: interpretation, type: multiline, required: true, logicalName: pv_interpretation, schemaName: pv_Interpretation, displayName: Interpretation, maxLength: 8000}
+  - {id: receivedAt, type: datetime, required: true, logicalName: pv_receivedat, schemaName: pv_ReceivedAt, displayName: Received At, dateBehavior: user-independent}
+  - {id: parsedAt, type: datetime, required: true, logicalName: pv_parsedat, schemaName: pv_ParsedAt, displayName: Parsed At, dateBehavior: user-independent}
+  relationships:
+  - {id: rel-acknowledgement-submission, to: schema-regulatory-submission, cardinality: many-to-one, sourceField: regulatorySubmissionId, targetField: regulatorySubmissionId, label: acknowledges, schemaName: pv_RegulatorySubmission_Acknowledgement, cascade: {delete: restrict}}
+  - {id: rel-acknowledgement-attempt, to: schema-submission-attempt, cardinality: many-to-one, sourceField: submissionAttemptId, targetField: submissionAttemptId, label: responds to, schemaName: pv_SubmissionAttempt_Acknowledgement, cascade: {delete: restrict}}
+  dataverse: {logicalName: pv_acknowledgement, schemaName: pv_Acknowledgement, displayName: Gateway Acknowledgement, displayCollectionName: Gateway Acknowledgements, ownership: organization, primaryNameField: acknowledgementReference, auditing: true, changeTracking: true, isActivity: false}
+- id: schema-report-submission-command
+  name: Safety Report Submission Command
+  kind: message
+  classification: identifiable-health-restricted
+  fields:
+  - {id: clientOperationId, type: string, required: true}
+  - {id: reporterIdentity, type: json, required: true}
+  - {id: patientIdentity, type: json, required: true}
+  - {id: productExposure, type: json, required: true}
+  - {id: adverseEvent, type: json, required: true}
+  - {id: reporterQualification, type: string, required: true}
+  - {id: consentForFollowUp, type: boolean, required: true}
+  - {id: jurisdictionHint, type: string, required: false}
+- id: schema-report-acceptance-result
+  name: Safety Report Acceptance Result
+  kind: message
+  classification: personal
+  fields:
+  - {id: caseReference, type: string, required: true}
+  - {id: status, type: string, required: true}
+  - {id: clockStartAt, type: datetime, required: true}
+  - {id: dueAt, type: datetime, required: true}
+  - {id: followUpRequired, type: boolean, required: true}
+- id: schema-terminology-query
+  name: Terminology Query
+  kind: message
+  classification: pseudonymized-health-sensitive
+  fields:
+  - {id: searchText, type: string, required: true}
+  - {id: requestedVersion, type: string, required: false}
+  - {id: language, type: string, required: true}
+- id: schema-terminology-result
+  name: Terminology Result
+  kind: message
+  classification: internal
+  fields:
+  - {id: sourceIdentifier, type: string, required: true}
+  - {id: referenceVersion, type: string, required: true}
+  - {id: code, type: string, required: true}
+  - {id: label, type: string, required: true}
+  - {id: effectiveAt, type: datetime, required: true}
+- id: schema-product-result
+  name: Product Master Result
+  kind: message
+  classification: internal
+  fields:
+  - {id: productIdentifier, type: string, required: true}
+  - {id: productName, type: string, required: true}
+  - {id: authorizationIdentifier, type: string, required: true}
+  - {id: jurisdictions, type: json, required: true}
+  - {id: expectednessReference, type: string, required: true}
+  - {id: referenceVersion, type: string, required: true}
+- id: schema-product-query
+  name: Product Master Query
+  kind: message
+  classification: pseudonymized-health-sensitive
+  fields:
+  - {id: productText, type: string, required: true}
+  - {id: jurisdictionCode, type: string, required: true}
+  - {id: eventDate, type: date, required: true}
+  - {id: requestedVersion, type: string, required: false}
+- id: schema-e2b-message
+  name: Released E2B Message
+  kind: message
+  classification: regulated-pseudonymized-health
+  fields:
+  - {id: submissionReference, type: string, required: true}
+  - {id: destinationCode, type: string, required: true}
+  - {id: gatewayProfileVersion, type: string, required: true}
+  - {id: operationId, type: string, required: true}
+  - {id: messageHash, type: string, required: true}
+  - {id: e2bContent, type: json, required: true}
+- id: schema-gateway-result
+  name: Gateway Transport and Acknowledgement Result
+  kind: message
+  classification: regulated-audit
+  fields:
+  - {id: operationId, type: string, required: true}
+  - {id: transportStatus, type: string, required: true}
+  - {id: gatewayMessageId, type: string, required: false}
+  - {id: acknowledgementOutcome, type: string, required: false}
+  - {id: rawEvidenceHash, type: string, required: false}
+  - {id: receivedAt, type: datetime, required: true}

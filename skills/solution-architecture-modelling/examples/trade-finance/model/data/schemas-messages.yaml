@@ -1,0 +1,159 @@
+dataSchemas:
+- id: schema-trade-submission-command
+  name: Trade Submission Command
+  kind: message
+  classification: restricted-financial
+  fields:
+  - {id: clientOperationId, type: string, required: true}
+  - {id: legalEntityCode, type: string, required: true}
+  - {id: applicationVersion, type: integer, required: true}
+  - {id: instrumentTerms, type: json, required: true}
+  - {id: documentVersionReferences, type: json, required: true}
+  - {id: sealedEvidenceHash, type: string, required: true}
+- id: schema-document-extraction-command
+  name: Document Extraction Command
+  kind: message
+  classification: restricted-financial-document
+  fields:
+  - {id: documentVersionReference, type: string, required: true}
+  - {id: contentHash, type: string, required: true}
+  - {id: filePointer, type: string, required: true}
+  - {id: processingRegion, type: string, required: true}
+- id: schema-document-extraction-result
+  name: Document Extraction Result
+  kind: message
+  classification: restricted-derived
+  fields:
+  - {id: documentVersionReference, type: string, required: true}
+  - {id: modelVersion, type: string, required: true}
+  - {id: extractedFacts, type: json, required: true}
+  - {id: citations, type: json, required: true}
+  - {id: confidence, type: decimal, required: true}
+- id: schema-sanctions-screening-request
+  name: Sanctions Screening Request
+  kind: message
+  classification: restricted-sanctions
+  fields:
+  - {id: screeningOperationId, type: string, required: true}
+  - {id: parties, type: json, required: true}
+  - {id: countries, type: json, required: true}
+  - {id: identifiers, type: json, required: true}
+  - {id: goodsAndVessels, type: json, required: false}
+  - {id: minimizedFactsHash, type: string, required: true}
+- id: schema-sanctions-screening-result
+  name: Sanctions Screening Result
+  kind: message
+  classification: restricted-sanctions
+  fields:
+  - {id: screeningReference, type: string, required: true}
+  - {id: disposition, type: string, required: true}
+  - {id: matchEvidence, type: json, required: false}
+  - {id: policyVersion, type: string, required: true}
+  - {id: completedAt, type: datetime, required: true}
+- id: schema-kyc-query
+  name: KYC Evidence Query
+  kind: message
+  classification: confidential-customer
+  fields:
+  - {id: legalEntityCode, type: string, required: true}
+  - {id: purpose, type: string, required: true}
+- id: schema-kyc-result
+  name: KYC Evidence Result
+  kind: message
+  classification: confidential-customer
+  fields:
+  - {id: legalEntityCode, type: string, required: true}
+  - {id: status, type: string, required: true}
+  - {id: evidenceReference, type: string, required: true}
+  - {id: expiresAt, type: datetime, required: true}
+- id: schema-credit-query
+  name: Credit Authority Query
+  kind: message
+  classification: restricted-financial
+  fields:
+  - {id: legalEntityCode, type: string, required: true}
+  - {id: amount, type: money, required: true}
+  - {id: currency, type: string, required: true}
+  - {id: instrumentType, type: string, required: true}
+- id: schema-credit-result
+  name: Credit Authority Result
+  kind: message
+  classification: restricted-financial
+  fields:
+  - {id: facilityReference, type: string, required: true}
+  - {id: authorityReference, type: string, required: true}
+  - {id: currentExposure, type: money, required: true}
+  - {id: availableAmount, type: money, required: true}
+  - {id: conditions, type: json, required: false}
+  - {id: expiresAt, type: datetime, required: true}
+- id: schema-core-trade-command
+  name: Core Trade Command
+  kind: message
+  classification: restricted-financial
+  fields:
+  - {id: operationIdentity, type: string, required: true}
+  - {id: requestHash, type: string, required: true}
+  - {id: applicationReference, type: string, required: true}
+  - {id: applicationVersion, type: integer, required: true}
+  - {id: authorizedTerms, type: json, required: true}
+- id: schema-swift-message-command
+  name: SWIFT Message Command
+  kind: message
+  classification: restricted-financial
+  fields:
+  - {id: operationIdentity, type: string, required: true}
+  - {id: requestHash, type: string, required: true}
+  - {id: messageType, type: string, required: true}
+  - {id: validatedMessage, type: string, required: true}
+- id: schema-operation-acknowledgement
+  name: External Operation Acknowledgement
+  kind: message
+  classification: restricted-financial
+  fields:
+  - {id: operationIdentity, type: string, required: true}
+  - {id: externalReference, type: string, required: false}
+  - {id: status, type: string, required: true}
+  - {id: evidenceHash, type: string, required: true}
+  - {id: receivedAt, type: datetime, required: true}
+- id: schema-operation-status-query
+  name: External Operation Status Query
+  kind: message
+  classification: confidential-operational
+  fields:
+  - {id: operationIdentity, type: string, required: true}
+  - {id: requestHash, type: string, required: true}
+  - {id: externalReference, type: string, required: false}
+- id: schema-operation-status-result
+  name: External Operation Status Result
+  kind: message
+  classification: restricted-financial
+  fields:
+  - {id: operationIdentity, type: string, required: true}
+  - {id: authoritativeStatus, type: string, required: true}
+  - {id: externalReference, type: string, required: false}
+  - {id: evidence, type: json, required: true}
+  - {id: observedAt, type: datetime, required: true}
+- id: schema-route-containment-command
+  name: Route Containment Command
+  kind: message
+  classification: confidential-operational
+  fields:
+  - {id: routeKey, type: string, required: true}
+  - {id: routeRegion, type: string, required: true}
+  - {id: detectionEvidenceHash, type: string, required: true}
+  - {id: affectedOperationSnapshot, type: json, required: true}
+  - {id: snapshotHash, type: string, required: true}
+  - {id: requestedBySubject, type: string, required: true}
+  - {id: expectedRouteVersion, type: string, required: true}
+- id: schema-route-reopen-command
+  name: Route Reopen Command
+  kind: message
+  classification: confidential-operational
+  fields:
+  - {id: routeIncidentId, type: guid, required: true}
+  - {id: snapshotHash, type: string, required: true}
+  - {id: recoveryDecisionId, type: guid, required: true}
+  - {id: verificationEvidenceHash, type: string, required: true}
+  - {id: requestedBySubject, type: string, required: true}
+  - {id: checkerSubject, type: string, required: true}
+  - {id: expectedRowVersion, type: string, required: true}

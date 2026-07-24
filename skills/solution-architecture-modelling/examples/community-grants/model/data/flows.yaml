@@ -1,0 +1,258 @@
+dataFlows:
+- id: dataflow-owned-grant-records
+  name: Return authenticated organisation grant summaries
+  purpose: Resolve organisation scope from the authenticated External ID subject and return only that organisation's application, award, and appeal summaries.
+  from: dataverse-community-grants
+  to: portal-grants-client
+  via: [server-api-grants, identity-applicant-external]
+  schemas: [schema-organization, schema-grant-application, schema-award, schema-appeal]
+  operation: owner-scoped-read
+  transport: Authenticated HTTPS JSON with server-side scope resolution
+  scenario: scenario-submit-application
+  stage: stage-prepare-application
+  classification: personal-sensitive
+  minimisation: Return references, titles, lifecycle status, decision summary, and next action only; exclude internal operation identifiers, staff-only rationale, and other organisations.
+- id: dataflow-policy-guidance-query
+  name: Submit programme guidance query
+  purpose: Send an authenticated applicant question to the grounded policy assistant without widening organisation scope.
+  from: portal-grants-client
+  to: agent-policy-assistant
+  via: [server-api-grants, workflow-policy-guidance]
+  schemas: [schema-policy-guidance-query]
+  operation: query
+  transport: Authenticated Copilot Studio agent interaction
+  scenario: scenario-submit-application
+  stage: stage-prepare-application
+  classification: internal
+- id: dataflow-policy-guidance-response
+  name: Return cited programme guidance
+  purpose: Validate and return a source-cited advisory answer without allowing eligibility or award decisions.
+  from: agent-policy-assistant
+  to: portal-grants-client
+  via: [workflow-policy-guidance, server-api-grants]
+  schemas: [schema-policy-guidance-response]
+  operation: respond
+  transport: Authenticated HTTPS JSON
+  scenario: scenario-submit-application
+  stage: stage-prepare-application
+  classification: internal
+  failureBehavior: Reject invalid, uncited, or consequential output and route the applicant to human support without returning generated guidance.
+- id: dataflow-application-submission
+  name: Submit grant application command
+  purpose: Move applicant-entered data into the governed submission operation.
+  from: portal-grants-client
+  to: api-submit-application
+  via: [server-api-grants]
+  schemas: [schema-application-submission-command]
+  operation: command
+  transport: Authenticated HTTPS JSON
+  scenario: scenario-submit-application
+  stage: stage-accept-application
+  classification: personal-sensitive
+- id: dataflow-application-persistence
+  name: Persist accepted grant application
+  purpose: Resolve applicant scope and create the application exactly once in a Dataverse transaction.
+  from: api-submit-application
+  to: dataverse-community-grants
+  via: [plugin-submit-application]
+  schemas: [schema-grant-application]
+  operation: create
+  transport: Dataverse transaction
+  scenario: scenario-submit-application
+  stage: stage-accept-application
+  classification: personal-sensitive
+- id: dataflow-registry-verification-request
+  name: Request organisation verification
+  purpose: Send the minimum registry identifier and stable operation identity for verification.
+  from: workflow-registry-verification
+  to: system-community-registry
+  via: [connector-community-registry]
+  schemas: [schema-registry-verification-command]
+  operation: lookup
+  transport: OAuth 2.0 HTTPS JSON
+  scenario: scenario-submit-application
+  stage: stage-verify-organisation
+  classification: personal
+  minimisation: Send only the registry number and operation identity; exclude application content and applicant contact data.
+- id: dataflow-registry-verification-result
+  name: Record organisation verification result
+  purpose: Persist authoritative registration status and evidence against the organisation and application.
+  from: system-community-registry
+  to: table-organization
+  via: [connector-community-registry, workflow-registry-verification]
+  schemas: [schema-registry-verification-result, schema-organization]
+  operation: update
+  transport: HTTPS response and Dataverse connector
+  scenario: scenario-submit-application
+  stage: stage-verify-organisation
+  classification: personal
+- id: dataflow-integration-attempt
+  name: Record external integration attempt
+  purpose: Append every registry or finance call, retry, unknown outcome, and reconciliation without copying protected payloads.
+  from: solution-community-grants
+  to: table-integration-attempt
+  via: []
+  schemas: [schema-integration-attempt]
+  operation: create
+  transport: Dataverse connector
+  classification: internal
+  usedByScenarios: [scenario-submit-application, scenario-assess-and-award, scenario-appeal-and-recover]
+  usedByStages: [stage-verify-organisation, stage-decide-and-commit-award, stage-reconcile-award-recovery]
+- id: dataflow-readiness-decision
+  name: Record assessment readiness
+  purpose: Atomically validate officer authority, application state, registry evidence, and row version before persisting an attributable decision and audit record.
+  from: app-grants-operations
+  to: table-grant-application
+  via: [page-grants-command-centre, api-confirm-assessment-readiness, plugin-confirm-assessment-readiness]
+  schemas: [schema-assessment-readiness-command, schema-grant-application, schema-registry-verification-result]
+  operation: guarded-transition
+  transport: Dataverse Custom API synchronous transaction
+  scenario: scenario-submit-application
+  stage: stage-confirm-assessment-readiness
+  classification: personal-sensitive
+- id: dataflow-assessment-assignment
+  name: Assign blind assessment
+  purpose: Create an assessor assignment and pending conflict declaration without exposing applicant identity.
+  from: workflow-assessment-assignment
+  to: table-conflict-declaration
+  via: []
+  schemas: [schema-conflict-declaration]
+  operation: create
+  transport: Dataverse connector
+  scenario: scenario-assess-and-award
+  stage: stage-assign-blind-assessment
+  classification: restricted-sensitive
+- id: dataflow-conflict-declaration
+  name: Record assessor conflict declaration
+  purpose: Persist clear or conflicted status before evidence discovery or scoring is authorized.
+  from: control-blind-scoring
+  to: table-conflict-declaration
+  via: [api-record-assessment, plugin-record-assessment]
+  schemas: [schema-conflict-declaration]
+  operation: update
+  transport: Governed Dataverse Custom API
+  scenario: scenario-assess-and-award
+  stage: stage-clear-assessor-conflict
+  classification: restricted-sensitive
+- id: dataflow-assessment-score
+  name: Record blind assessment score
+  purpose: Persist criteria scores and rationale only after server-side conflict and version checks pass.
+  from: control-blind-scoring
+  to: table-assessment
+  via: [api-record-assessment, plugin-record-assessment]
+  schemas: [schema-assessment-moderation-command, schema-assessment]
+  operation: create
+  transport: Governed Dataverse Custom API
+  scenario: scenario-assess-and-award
+  stage: stage-record-blind-score
+  classification: restricted-sensitive
+- id: dataflow-moderation-decision
+  name: Record moderated recommendation
+  purpose: Atomically validate moderator authority, source completion, conflict clearance, and assessment versions while preserving original scores and appending a separate attributable moderation decision.
+  from: app-grants-operations
+  to: table-assessment
+  via: [page-grants-command-centre, api-record-moderation, plugin-record-moderation]
+  schemas: [schema-assessment]
+  operation: guarded-transition
+  transport: Dataverse Custom API synchronous transaction
+  scenario: scenario-assess-and-award
+  stage: stage-moderate-recommendation
+  classification: restricted-sensitive
+- id: dataflow-award-reservation
+  name: Reserve programme budget and record award
+  purpose: Lock the programme row, validate available budget, update the reservation, and create the accountable award in one transaction.
+  from: app-grants-operations
+  to: dataverse-community-grants
+  via: [api-reserve-award, plugin-reserve-award]
+  schemas: [schema-grant-program, schema-award]
+  operation: atomic-reserve
+  transport: Dataverse Custom API transaction
+  scenario: scenario-assess-and-award
+  stage: stage-decide-and-commit-award
+  classification: financial-sensitive
+- id: dataflow-finance-commitment-request
+  name: Create finance commitment
+  purpose: Send the budget-reserved award to finance with one stable operation identity.
+  from: workflow-finance-commitment
+  to: system-finance
+  via: [connector-finance]
+  schemas: [schema-finance-commitment-command]
+  operation: create
+  transport: OAuth 2.0 HTTPS JSON
+  classification: financial-sensitive
+  usedByScenarios: [scenario-assess-and-award]
+  usedByStages: [stage-decide-and-commit-award]
+  minimisation: Send only award reference, programme code, approved amount, and operation identity.
+- id: dataflow-finance-commitment-result
+  name: Record finance commitment result
+  purpose: Store the authoritative commitment identifier or explicit unknown outcome against the award.
+  from: system-finance
+  to: table-award
+  via: [connector-finance, workflow-finance-commitment]
+  schemas: [schema-finance-commitment-result, schema-award]
+  operation: update
+  transport: HTTPS response and Dataverse update
+  classification: financial-sensitive
+  usedByScenarios: [scenario-assess-and-award]
+  usedByStages: [stage-decide-and-commit-award]
+- id: dataflow-appeal-submission
+  name: Submit grant appeal
+  purpose: Create an appeal owned by the applicant organisation without changing the original award.
+  from: portal-grants-client
+  to: table-appeal
+  via: [server-api-grants]
+  schemas: [schema-appeal]
+  operation: create
+  transport: Authenticated HTTPS and governed Dataverse operation
+  scenario: scenario-appeal-and-recover
+  stage: stage-submit-appeal
+  classification: personal-sensitive
+- id: dataflow-appeal-review
+  name: Assemble and review appeal evidence
+  purpose: Present immutable original decision, process evidence, and permitted grounds to an independent reviewer.
+  from: dataverse-community-grants
+  to: app-grants-operations
+  via: [workflow-appeal-review, page-grants-command-centre]
+  schemas: [schema-grant-application, schema-assessment, schema-award, schema-appeal]
+  operation: read
+  transport: Dataverse connector
+  classification: restricted-sensitive
+  usedByScenarios: [scenario-appeal-and-recover]
+  usedByStages: [stage-check-appeal-admissibility, stage-review-appeal]
+- id: dataflow-appeal-outcome
+  name: Record independent appeal outcome
+  purpose: Store the reviewer, rationale, outcome, and effective award amount separately from the original award.
+  from: app-grants-operations
+  to: table-appeal
+  via: [workflow-appeal-review]
+  schemas: [schema-appeal]
+  operation: update
+  transport: Governed Dataverse server operation
+  scenario: scenario-appeal-and-recover
+  stage: stage-record-appeal-outcome
+  classification: personal-sensitive
+- id: dataflow-award-recovery
+  name: Adjust budget for appeal outcome
+  purpose: Match the original reservation and apply one guarded release or additional reservation under the programme lock.
+  from: app-grants-operations
+  to: dataverse-community-grants
+  via: [api-reconcile-finance, plugin-reconcile-finance]
+  schemas: [schema-grant-program, schema-award, schema-appeal]
+  operation: atomic-adjust
+  transport: Dataverse Custom API transaction
+  scenario: scenario-appeal-and-recover
+  stage: stage-reconcile-award-recovery
+  classification: financial-sensitive
+- id: dataflow-finance-reconciliation
+  name: Reconcile or amend finance commitment
+  purpose: Query or amend the original commitment using its operation lineage and record the authoritative result.
+  from: workflow-finance-commitment
+  to: system-finance
+  via: [connector-finance]
+  schemas: [schema-finance-commitment-command, schema-finance-commitment-result]
+  operation: reconcile
+  transport: OAuth 2.0 HTTPS JSON
+  scenario: scenario-appeal-and-recover
+  stage: stage-reconcile-award-recovery
+  classification: financial-sensitive
+  minimisation: Send only the original commitment or operation identity, award reference, and approved amended amount.

@@ -1,0 +1,59 @@
+scenarios:
+- id: scenario-appeal-and-recover
+  name: Review an appeal and recover the award outcome
+  capability: cap-appeal-recovery
+  journey: journey-appeal-and-recover
+  rootTrigger: trigger-applicant-submits-appeal
+  lineageSummary: Appeal submission -> admissibility -> independent review -> outcome -> controlled recovery
+  requirements: [req-independent-appeal, req-award-finance-integrity, req-security-privacy, req-operational-readiness, req-reviewable-delivery]
+  story:
+    asA: community organisation representative
+    iWant: an independent review of my award decision
+    soThat: errors can be corrected without obscuring the original decision or public-fund impact
+  outcome: The appeal outcome is independently recorded and any award change is reconciled safely across budget and finance.
+  stages:
+  - id: stage-submit-appeal
+    name: Submit appeal
+    responsible: [actor-applicant]
+    accountable: actor-applicant
+    consulted: []
+    informed: [actor-appeals-officer]
+    performedBy: [actor-applicant, portal-grants-client, server-api-grants]
+    outcome: A timely appeal with grounds and evidence receives a stable reference without altering the original decision.
+    requirements: [req-independent-appeal, req-security-privacy, req-reviewable-delivery]
+  - id: stage-check-appeal-admissibility
+    name: Check appeal admissibility
+    responsible: [actor-appeals-officer]
+    accountable: actor-appeals-officer
+    consulted: [actor-grants-service-owner]
+    informed: [actor-applicant]
+    performedBy: [actor-appeals-officer, workflow-appeal-review]
+    outcome: Scope, timing, independence, and evidence are confirmed before substantive review.
+    requirements: [req-independent-appeal]
+  - id: stage-review-appeal
+    name: Review appeal independently
+    responsible: [actor-appeals-officer]
+    accountable: actor-appeals-officer
+    consulted: [actor-independent-assessor]
+    informed: []
+    performedBy: [actor-appeals-officer, page-grants-command-centre]
+    outcome: The reviewer compares the original evidence, process, and appeal grounds without rewriting the original record.
+    requirements: [req-independent-appeal, req-security-privacy]
+  - id: stage-record-appeal-outcome
+    name: Record appeal outcome
+    responsible: [actor-appeals-officer]
+    accountable: actor-appeals-officer
+    consulted: []
+    informed: [actor-applicant, actor-grants-service-owner]
+    performedBy: [actor-appeals-officer, workflow-appeal-review]
+    outcome: A named independent reviewer records upheld, varied, or rejected with rationale and effective award amount.
+    requirements: [req-independent-appeal, req-reviewable-delivery]
+  - id: stage-reconcile-award-recovery
+    name: Reconcile award and finance recovery
+    responsible: [actor-grants-officer]
+    accountable: actor-grants-service-owner
+    consulted: [actor-appeals-officer]
+    informed: [actor-applicant]
+    performedBy: [actor-grants-officer, api-reconcile-finance, plugin-reconcile-finance, workflow-finance-commitment, system-finance]
+    outcome: Budget and finance reflect the appeal outcome once, or remain explicitly unresolved with ownership and a safe next action.
+    requirements: [req-independent-appeal, req-award-finance-integrity, req-operational-readiness]

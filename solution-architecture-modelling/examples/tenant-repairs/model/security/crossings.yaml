@@ -1,0 +1,102 @@
+crossings:
+- id: crossing-tenant-portal
+  edge: tenant-invokes-portal
+  boundary: boundary-public-tenant
+  direction: inbound
+  authentication:
+    method: OpenID Connect
+    provider: Microsoft Entra External ID
+  authorization:
+    model: Power Pages web role
+    role: Tenant
+  identity:
+    effectiveIdentity: authenticated tenant contact
+  controls:
+  - Conditional Access where applicable
+  - rate limiting
+  - anti-automation controls
+- id: crossing-spa-server
+  edge: portal-calls-server
+  boundary: boundary-repairs-production
+  direction: inbound
+  authentication:
+    method: authenticated Power Pages session and anti-forgery token
+  authorization:
+    model: server API web-role assignment
+    role: Tenant
+  identity:
+    effectiveIdentity: authenticated tenant contact
+- id: crossing-server-data
+  edge: server-invokes-submit-api
+  boundary: boundary-repair-personal-data
+  direction: inbound
+  authentication:
+    method: existing Power Pages server context
+  authorization:
+    model: web role, table permission, and custom API privilege
+  identity:
+    effectiveIdentity: authenticated tenant contact
+- id: crossing-coordinator-app
+  edge: coordinator-invokes-app
+  boundary: boundary-repairs-production
+  direction: inbound
+  authentication:
+    method: Microsoft Entra ID with Conditional Access
+  authorization:
+    model: Dataverse security role
+    role: Repair Coordinator
+  identity:
+    effectiveIdentity: delegated workforce user
+- id: crossing-agent-data
+  edge: agent-writes-review-task
+  boundary: boundary-repair-personal-data
+  direction: inbound
+  authentication:
+    method: application identity
+  authorization:
+    model: least-privilege Dataverse application user role
+  identity:
+    effectiveIdentity: repair agent application identity
+- id: crossing-contractor-api
+  edge: contractor-connector-calls-api
+  boundary: boundary-contractor
+  direction: outbound
+  authentication:
+    method: OAuth 2.0 client credentials
+  authorization:
+    model: contractor scheduling application scope
+  identity:
+    effectiveIdentity: contractor integration application
+  dataFlows:
+  - dataflow-contractor-booking
+  - dataflow-contractor-booking-result
+- id: crossing-m365-notification
+  edge: m365-connector-calls-m365
+  boundary: boundary-m365
+  direction: outbound
+  authentication:
+    method: managed identity or service account connection
+  authorization:
+    model: approved Microsoft 365 connector permissions
+  identity:
+    effectiveIdentity: repairs communication service identity
+  dataFlows:
+  - dataflow-tenant-notification
+- id: crossing-property-sync
+  edge: property-master-syncs-property
+  boundary: boundary-property-master
+  direction: inbound
+  authentication:
+    method: workload identity using the property-platform approved credential flow
+  authorization:
+    model: read-only property reference scope restricted to the approved synchronization fields
+  identity:
+    effectiveIdentity: property reference synchronization workload
+  controls:
+  - source watermark and stale-data monitoring
+  - field allowlist and minimisation
+  - encrypted transport
+  - correlated failure alert and replay runbook
+  dataFlows:
+  - dataflow-tenant-sync
+  - dataflow-property-sync

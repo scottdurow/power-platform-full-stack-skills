@@ -1,0 +1,23 @@
+views:
+- id: view-security-overview
+  type: securityBoundary
+  name: Tenant Repairs security architecture
+  purpose: Show trust and data boundaries with authentication, authorization, effective identity, and related data flows.
+  audiences: [stakeholder-security-privacy, stakeholder-delivery-team, stakeholder-service-owner]
+  concerns: [concern-security-privacy, concern-data-governance, concern-safety-accountability]
+  boundaries:
+  - boundary-public-tenant
+  - boundary-repairs-production
+  - boundary-repair-personal-data
+  - boundary-m365
+  - boundary-contractor
+  - boundary-property-master
+  crossings:
+  - crossing-tenant-portal
+  - crossing-spa-server
+  - crossing-server-data
+  - crossing-coordinator-app
+  - crossing-agent-data
+  - crossing-contractor-api
+  - crossing-m365-notification
+  - crossing-property-sync

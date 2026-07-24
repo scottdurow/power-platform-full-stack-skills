@@ -1,0 +1,47 @@
+views:
+- id: view-solution-overview
+  type: solutionOverview
+  name: Tenant Repairs whole-solution overview
+  purpose: Communicate the principal experiences, supervised automation, data platform, integrations, and human roles.
+  audiences: [stakeholder-service-owner, stakeholder-delivery-team, stakeholder-repair-coordinator, stakeholder-security-privacy]
+  concerns: [concern-delivery-feasibility, concern-safety-accountability, concern-security-privacy, concern-integration-reliability]
+  required: true
+  groups:
+  - name: People
+    elements:
+    - actor-tenant
+    - actor-repair-coordinator
+    - actor-duty-manager
+  - name: Experiences
+    elements:
+    - portal-tenant-repairs
+    - app-repair-operations
+    - page-repair-command-centre
+  - name: Supervised automation
+    elements:
+    - agent-repair-triage
+    - workflow-dispatch-contractor
+    - workflow-notify-tenant
+  - name: Data and integration
+    elements:
+    - dataverse-repairs
+    - connector-contractor
+    - system-contractor-scheduling
+    - system-m365
+  presentation:
+    maximumPrimaryElements: 14
+    showRelationshipLabels: true
+    showTechnology: true
+  includeRelationships:
+  - tenant-uses-portal
+  - portal-stores-repairs
+  - dataverse-starts-triage
+  - agent-supports-operations
+  - operations-uses-dataverse
+  - dataverse-starts-dispatch
+  - dispatch-uses-contractor-connector
+  - contractor-connector-calls-api
+  - dataverse-starts-notification
+  - notification-integrates-m365
+  - coordinator-invokes-app
+  - duty-manager-invokes-app

@@ -1,0 +1,24 @@
+references:
+- {id: REF-PORTAL, target: portal-corporate-trade, type: source, uri: 'repo://trade-finance/apps/corporate-portal', status: planned}
+- {id: REF-CODEAPP, target: app-trade-control-tower, type: source, uri: 'repo://trade-finance/apps/control-tower', status: planned}
+- {id: REF-PCF, target: control-document-compare, type: source, uri: 'repo://trade-finance/components/document-compare', status: planned}
+- {id: REF-GENPAGE, target: page-sanctions-review, type: source, uri: 'repo://trade-finance/pages/sanctions-review', status: planned}
+- {id: REF-MCPAPP, target: widget-transaction-brief, type: source, uri: 'repo://trade-finance/widgets/transaction-brief', status: planned}
+- id: REF-WORKFLOWS
+  target: workflow-recovery-amendment
+  type: external-documentation
+  uri: https://learn.microsoft.com/microsoft-copilot-studio/workflows-experience/flows-overview
+  title: Copilot Studio Workflows overview
+  status: available
+  claims: [Workflows are the new Copilot Studio automation experience with native AI actions, handoffs, and node-level testing.]
+- id: REF-AGENT
+  target: agent-trade-document
+  type: source
+  uri: repo://trade-finance/agents/document-explanation
+  status: planned
+- {id: REF-CORE, target: system-core-trade, type: contract, uri: 'docs://trade-finance/contracts/core-trade', status: planned}
+- {id: REF-SWIFT, target: system-swift-gateway, type: contract, uri: 'docs://trade-finance/contracts/swift-gateway', status: planned}
+- {id: REF-SANCTIONS, target: system-sanctions-screening, type: contract, uri: 'docs://trade-finance/contracts/sanctions-screening', status: planned}
+- {id: REF-DOCUMENT, target: system-document-intelligence, type: contract, uri: 'docs://trade-finance/contracts/document-intelligence', status: planned}
+- {id: REF-RESIDENCY, target: env-trade-prod, type: assessment, uri: 'docs://trade-finance/governance/data-residency-assessment', status: planned}
+- {id: REF-ALM, target: pipeline-trade-finance, type: runbook, uri: 'docs://trade-finance/runbooks/managed-release', status: planned}

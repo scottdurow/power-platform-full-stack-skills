@@ -1,0 +1,88 @@
+choiceSets:
+- id: choice-safety-case-status
+  name: Safety Case Status
+  schemaName: pv_SafetyCaseStatus
+  values:
+  - {label: Draft, value: 760000000}
+  - {label: Missing Minimum Information, value: 760000001}
+  - {label: Processing, value: 760000002}
+  - {label: Medical Review, value: 760000003}
+  - {label: Signed, value: 760000004}
+  - {label: Submission In Progress, value: 760000005}
+  - {label: Closed, value: 760000006}
+  - {label: Void, value: 760000007}
+- id: choice-case-version-status
+  name: Case Version Status
+  schemaName: pv_CaseVersionStatus
+  values:
+  - {label: Draft, value: 760001000}
+  - {label: Current, value: 760001001}
+  - {label: Signed, value: 760001002}
+  - {label: Superseded, value: 760001003}
+- id: choice-review-status
+  name: Proposal Review Status
+  schemaName: pv_ProposalReviewStatus
+  values:
+  - {label: Awaiting Review, value: 760002000}
+  - {label: Accepted with Changes, value: 760002001}
+  - {label: Accepted, value: 760002002}
+  - {label: Rejected, value: 760002003}
+- id: choice-follow-up-status
+  name: Follow-up Status
+  schemaName: pv_FollowUpStatus
+  values:
+  - {label: Draft, value: 760003000}
+  - {label: Requested, value: 760003001}
+  - {label: Response Received, value: 760003002}
+  - {label: Completed, value: 760003003}
+  - {label: Cancelled, value: 760003004}
+- id: choice-duplicate-outcome
+  name: Duplicate Decision Outcome
+  schemaName: pv_DuplicateOutcome
+  values:
+  - {label: Confirmed Duplicate - Reserved and Disabled, value: 760004000}
+  - {label: Not a Duplicate, value: 760004001}
+  - {label: More Information Required, value: 760004002}
+- id: choice-reference-type
+  name: Reference Snapshot Type
+  schemaName: pv_ReferenceType
+  values:
+  - {label: Terminology, value: 760005000}
+  - {label: Product, value: 760005001}
+  - {label: Product Authorization, value: 760005002}
+  - {label: Expectedness, value: 760005003}
+- id: choice-signature-status
+  name: Electronic Signature Status
+  schemaName: pv_SignatureStatus
+  values:
+  - {label: Current, value: 760006000}
+  - {label: Stale, value: 760006001}
+  - {label: Revoked by Correction, value: 760006002}
+- id: choice-submission-status
+  name: Regulatory Submission Status
+  schemaName: pv_SubmissionStatus
+  values:
+  - {label: Draft, value: 760007000}
+  - {label: Released, value: 760007001}
+  - {label: Transmitted, value: 760007002}
+  - {label: Acknowledgement Unknown, value: 760007003}
+  - {label: Rejected, value: 760007004}
+  - {label: Accepted, value: 760007005}
+  - {label: Superseded, value: 760007006}
+- id: choice-attempt-result
+  name: Submission Attempt Result
+  schemaName: pv_AttemptResult
+  values:
+  - {label: Started, value: 760008000}
+  - {label: Transport Confirmed, value: 760008001}
+  - {label: Transport Failed, value: 760008002}
+  - {label: Outcome Unknown, value: 760008003}
+  - {label: Status Reconciled, value: 760008004}
+- id: choice-acknowledgement-outcome
+  name: Gateway Acknowledgement Outcome
+  schemaName: pv_AcknowledgementOutcome
+  values:
+  - {label: Accepted, value: 760009000}
+  - {label: Rejected, value: 760009001}
+  - {label: Pending, value: 760009002}
+  - {label: Unparseable, value: 760009003}

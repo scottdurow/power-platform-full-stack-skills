@@ -1,0 +1,25 @@
+views:
+- id: view-solution-context
+  type: solutionContext
+  name: Tenant Repairs solution context
+  purpose: Show the people and external systems that interact with the Tenant Repairs Service.
+  audiences: [stakeholder-service-owner, stakeholder-tenant, stakeholder-repair-coordinator, stakeholder-delivery-team]
+  concerns: [concern-service-transparency, concern-delivery-feasibility, concern-integration-reliability]
+  actors:
+  - actor-tenant
+  - actor-repair-coordinator
+  - actor-duty-manager
+  - actor-contractor-dispatcher
+  system: solution-tenant-repairs
+  externalSystems:
+  - system-contractor-scheduling
+  - system-m365
+  - system-property-master
+  includeRelationships:
+  - tenant-uses-service
+  - coordinator-uses-service
+  - duty-manager-uses-service
+  - service-integrates-contractor
+  - service-integrates-m365
+  - property-master-supplies-service
+  - contractor-dispatcher-uses-system

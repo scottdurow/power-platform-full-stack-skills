@@ -1,0 +1,66 @@
+relationships:
+- {id: rel-corporate-preparer-portal, type: uses, from: actor-corporate-preparer, to: portal-corporate-trade, label: prepares applications and cures}
+- {id: rel-corporate-authorizer-portal, type: uses, from: actor-corporate-authorizer, to: portal-corporate-trade, label: independently authorizes submissions}
+- {id: rel-portal-client-server, type: invokes, from: portal-corporate-client, to: server-api-corporate-trade, label: submits scoped commands}
+- {id: rel-server-submit-api, type: invokes, from: server-api-corporate-trade, to: api-submit-trade-application, label: invokes governed submission}
+- {id: rel-operations-control-tower, type: uses, from: actor-trade-operations-maker, to: app-trade-control-tower, label: prepares instructions and recovery}
+- {id: rel-checker-control-tower, type: uses, from: actor-trade-operations-checker, to: app-trade-control-tower, label: checks and authorizes}
+- {id: rel-examiner-control-tower, type: uses, from: actor-document-examiner, to: app-trade-control-tower, label: examines document versions}
+- {id: rel-sanctions-analyst-page, type: uses, from: actor-sanctions-analyst, to: page-sanctions-review, label: investigates restricted evidence}
+- {id: rel-sanctions-officer-page, type: uses, from: actor-sanctions-officer, to: page-sanctions-review, label: records restricted decision}
+- {id: rel-credit-officer-control-tower, type: uses, from: actor-credit-officer, to: app-trade-control-tower, label: verifies and decides credit}
+# Solution context: every human role and external provider connects to the solution boundary.
+- {id: rel-preparer-solution, type: uses, from: actor-corporate-preparer, to: solution-trade-finance, label: prepare trade applications and cures}
+- {id: rel-authorizer-solution, type: uses, from: actor-corporate-authorizer, to: solution-trade-finance, label: authorize submissions independently}
+- {id: rel-examiner-solution, type: uses, from: actor-document-examiner, to: solution-trade-finance, label: examine document versions}
+- {id: rel-maker-solution, type: uses, from: actor-trade-operations-maker, to: solution-trade-finance, label: prepare instructions and recovery}
+- {id: rel-checker-solution, type: uses, from: actor-trade-operations-checker, to: solution-trade-finance, label: check and authorize instructions}
+- {id: rel-analyst-solution, type: uses, from: actor-sanctions-analyst, to: solution-trade-finance, label: investigate restricted evidence}
+- {id: rel-officer-solution, type: uses, from: actor-sanctions-officer, to: solution-trade-finance, label: record restricted decisions}
+- {id: rel-credit-solution, type: uses, from: actor-credit-officer, to: solution-trade-finance, label: verify and decide credit}
+- {id: rel-owner-solution, type: uses, from: actor-trade-service-owner, to: solution-trade-finance, label: own policy and release readiness}
+- {id: rel-resilience-solution, type: uses, from: actor-resilience-manager, to: solution-trade-finance, label: manage resilience and recovery}
+- {id: rel-facilitator-solution, type: uses, from: actor-usability-facilitator, to: solution-trade-finance, label: validate usability and accessibility}
+- {id: rel-solution-integrates-kyc, type: integratesWith, from: solution-trade-finance, to: system-kyc-registry, label: query due-diligence evidence}
+- {id: rel-solution-integrates-sanctions, type: integratesWith, from: solution-trade-finance, to: system-sanctions-screening, label: screen minimized trade facts}
+- {id: rel-solution-integrates-credit, type: integratesWith, from: solution-trade-finance, to: system-credit-engine, label: query current credit authority}
+- {id: rel-solution-integrates-core, type: integratesWith, from: solution-trade-finance, to: system-core-trade, label: submit and enquire on core operations}
+- {id: rel-solution-integrates-swift, type: integratesWith, from: solution-trade-finance, to: system-swift-gateway, label: submit and enquire on financial messages}
+- {id: rel-solution-integrates-document, type: integratesWith, from: solution-trade-finance, to: system-document-intelligence, label: extract immutable document versions}
+- {id: rel-agent-dataverse, type: reads-writes, from: agent-trade-document, to: dataverse-trade, label: reads grounding and writes proposals}
+- id: rel-extraction-api-guards-agent
+  type: guards
+  from: api-record-extraction-result
+  to: agent-trade-document
+  label: Validate document-agent proposals before persistence
+  guard: {outputContract: schema-extraction-result, enforcementPoint: dataflow-document-extraction-result, controlObjective: Enforce cited document identity content hash producer provenance and proposal-only authority., failureAction: Reject the result preserve source documents and route the document to manual preparation.}
+- id: rel-extraction-api-guards-workflow
+  type: guards
+  from: api-record-extraction-result
+  to: workflow-extract-documents
+  label: Validate hybrid extraction workflow output before persistence
+  guard: {outputContract: schema-extraction-result, enforcementPoint: dataflow-document-extraction-result, controlObjective: Enforce cited document identity content hash producer provenance and proposal-only authority after orchestration., failureAction: Reject the result preserve source documents and route the document to manual preparation.}
+- {id: rel-document-connector-system, type: integrates, from: connector-document-intelligence, to: system-document-intelligence, label: extracts immutable document versions}
+- {id: rel-sanctions-connector-system, type: integrates, from: connector-sanctions, to: system-sanctions-screening, label: screens minimized trade facts}
+- {id: rel-kyc-connector-system, type: integrates, from: connector-kyc, to: system-kyc-registry, label: queries due-diligence evidence}
+- {id: rel-credit-connector-system, type: integrates, from: connector-credit, to: system-credit-engine, label: queries current credit authority}
+- {id: rel-core-connector-system, type: integrates, from: connector-core-trade, to: system-core-trade, label: submits and enquires on core operations}
+- {id: rel-swift-connector-system, type: integrates, from: connector-swift, to: system-swift-gateway, label: submits and enquires on financial messages}
+- {id: rel-control-tower-dataverse, type: reads-writes, from: app-trade-control-tower, to: dataverse-trade, label: manages operational records}
+- {id: rel-compliance-dataverse, type: reads-writes, from: app-trade-compliance, to: dataverse-trade, label: manages restricted compliance records}
+- {id: rel-widget-dataverse, type: reads, from: widget-transaction-brief, to: dataverse-trade, label: reads role-filtered brief data}
+- {id: rel-telemetry-solution, type: observes, from: telemetry-trade-service, to: solution-trade-finance, label: observes correlated service behavior}
+- {id: rel-policy-solution, type: governs, from: policy-trade-data, to: solution-trade-finance, label: restricts connector and data use}
+- {id: rel-pipeline-artifact, type: produces, from: pipeline-trade-finance, to: artifact-trade-finance-managed, label: builds immutable managed artifact}
+- {id: rel-artifact-test, type: deploys, from: artifact-trade-finance-managed, to: deployment-trade-managed-test, label: promotes checked artifact}
+- {id: rel-artifact-prod, type: deploys, from: artifact-trade-finance-managed, to: deployment-trade-managed-prod, label: promotes approved artifact}
+- {id: rel-pipeline-uses-identity, type: uses, from: pipeline-trade-finance, to: identity-deployment, label: authenticate promotion with least privilege}
+# Whole-solution overview: summary edges so every experience, automation, and provider connects.
+- {id: rel-portal-stores-trade, type: usesDataPlatform, from: portal-corporate-trade, to: dataverse-trade, label: submit and track trade applications}
+- {id: rel-compare-reads-trade, type: reads, from: control-document-compare, to: dataverse-trade, label: compare document and case versions}
+- {id: rel-agent-integrates-document, type: integratesWith, from: agent-trade-document, to: system-document-intelligence, label: extract immutable document versions}
+- {id: rel-sanctions-workflow-integrates, type: integratesWith, from: workflow-sanctions-handoff, to: system-sanctions-screening, label: screen minimized trade facts}
+- {id: rel-control-integrates-kyc, type: integratesWith, from: app-trade-control-tower, to: system-kyc-registry, label: query due-diligence evidence}
+- {id: rel-control-integrates-credit, type: integratesWith, from: app-trade-control-tower, to: system-credit-engine, label: query current credit authority}
+- {id: rel-recovery-integrates-core, type: integratesWith, from: workflow-recovery-amendment, to: system-core-trade, label: submit and reconcile core operations}
+- {id: rel-recovery-integrates-swift, type: integratesWith, from: workflow-recovery-amendment, to: system-swift-gateway, label: submit and reconcile financial messages}

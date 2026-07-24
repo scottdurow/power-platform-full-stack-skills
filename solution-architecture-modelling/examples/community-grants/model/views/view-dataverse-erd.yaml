@@ -1,0 +1,10 @@
+views:
+- id: view-dataverse-erd
+  type: dataverseErd
+  name: Community Grants Dataverse ERD
+  purpose: Show every persistent table, key, lookup join, ownership, and physical mapping.
+  audiences: [stakeholder-delivery-security, stakeholder-service-owner, stakeholder-grants-operations]
+  concerns: [concern-security-privacy, concern-public-fund-integrity, concern-delivery-feasibility]
+  required: true
+  schemas: [schema-organization, schema-grant-program, schema-grant-application, schema-conflict-declaration, schema-assessment, schema-award, schema-appeal, schema-integration-attempt]
+  presentation: {showLogicalNames: true, showRequiredFields: true, showChoiceSets: false}

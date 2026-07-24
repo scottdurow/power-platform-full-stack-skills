@@ -1,0 +1,343 @@
+storyboards:
+- id: storyboard-submit-repair
+  name: Submit and triage a repair
+  scenario: scenario-submit-repair
+  actor: actor-tenant
+  prototype: prototype-tenant-repairs
+  frames:
+  - sequence: 1
+    stage: stage-capture-repair
+    screen: screen-report-repair
+    action: action-submit-repair
+    state: state-report-default
+    narrative: The tenant enters the issue, evidence, access needs, and appointment preferences.
+    dataSchemas:
+    - schema-repair-submission-command
+    expectedOutcome: A complete submission is ready.
+  - sequence: 2
+    stage: stage-capture-repair
+    screen: screen-report-repair
+    action: action-submit-repair
+    state: state-report-validation-error
+    narrative: The form identifies a missing consent confirmation while preserving the repair details already entered.
+    dataSchemas:
+    - schema-repair-submission-command
+    expectedOutcome: The tenant understands and corrects the specific problem without re-entering valid information.
+  - sequence: 3
+    stage: stage-capture-repair
+    screen: screen-report-repair
+    action: action-submit-repair
+    state: state-report-submitting
+    narrative: The corrected request is submitted once while duplicate submission is disabled.
+    dataSchemas:
+    - schema-repair-submission-command
+    expectedOutcome: The tenant knows submission is in progress and does not submit again.
+  - sequence: 4
+    stage: stage-accept-repair
+    screen: screen-repair-submitted
+    action: action-view-repair-status
+    state: state-submission-accepted
+    narrative: The service confirms acceptance and returns a reference number.
+    dataSchemas:
+    - schema-repair-request
+    expectedOutcome: The tenant knows the request was accepted.
+  - sequence: 5
+    stage: stage-prepare-triage
+    screen: screen-triage-queue
+    state: state-triage-queue-ready
+    narrative: The service prepares an AI proposal and creates a human review task; the queue is the first visible evidence
+      of that automated step.
+    dataSchemas:
+    - schema-triage-proposal
+    - schema-agent-review-task
+    expectedOutcome: A proposal and mandatory review task are ready.
+  - sequence: 6
+    stage: stage-review-triage
+    screen: screen-triage-queue
+    action: action-open-triage-review
+    state: state-triage-queue-ready
+    narrative: The coordinator sees the required review task.
+    dataSchemas:
+    - schema-agent-review-task
+    - schema-triage-proposal
+    expectedOutcome: The correct repair is opened for review.
+  - sequence: 7
+    stage: stage-review-triage
+    screen: screen-repair-review
+    action: action-record-triage-decision
+    state: state-triage-review-ready
+    narrative: The coordinator compares the facts and AI proposal, then records the accountable decision.
+    dataSchemas:
+    - schema-repair-request
+    - schema-triage-proposal
+    - schema-triage-decision
+    expectedOutcome: A named human decision is stored.
+- id: storyboard-approve-emergency
+  name: Approve and dispatch an emergency repair
+  scenario: scenario-approve-emergency
+  actor: actor-repair-coordinator
+  prototype: prototype-tenant-repairs
+  frames:
+  - sequence: 1
+    stage: stage-assess-emergency
+    screen: screen-repair-review
+    action: action-open-emergency-approval
+    state: state-triage-review-ready
+    narrative: The coordinator confirms the evidence requires emergency review.
+    dataSchemas:
+    - schema-repair-request
+    - schema-triage-proposal
+    - schema-triage-decision
+    expectedOutcome: The emergency evidence is ready for duty-manager review.
+  - sequence: 2
+    stage: stage-approve-emergency
+    screen: screen-emergency-approval
+    state: state-emergency-permission-denied
+    narrative: An unauthorized staff session cannot perform the emergency transition and identifies the duty-manager role that must own the decision.
+    dataSchemas:
+    - schema-triage-decision
+    - schema-work-order
+    expectedOutcome: Permission denial exposes no approval side effect and gives a safe escalation path.
+  - sequence: 3
+    stage: stage-approve-emergency
+    screen: screen-emergency-approval
+    action: action-approve-emergency
+    state: state-emergency-approval-ready
+    narrative: The duty manager records approval and safety instructions.
+    dataSchemas:
+    - schema-triage-decision
+    - schema-work-order
+    expectedOutcome: The emergency response is explicitly approved.
+  - sequence: 4
+    stage: stage-dispatch-emergency
+    screen: screen-work-order-review
+    state: state-work-order-dispatching
+    narrative: The approved contractor instruction is visible while automated dispatch runs.
+    dataSchemas:
+    - schema-work-order
+    - schema-contractor-booking-command
+    expectedOutcome: A booking request is sent once.
+  - sequence: 5
+    stage: stage-dispatch-emergency
+    screen: screen-work-order-review
+    state: state-work-order-scheduled
+    narrative: The authoritative contractor result appears against the approved emergency work order.
+    dataSchemas:
+    - schema-work-order
+    - schema-contractor-booking-result
+    expectedOutcome: Staff can distinguish a confirmed booking from an in-progress attempt.
+  - sequence: 6
+    stage: stage-confirm-emergency
+    screen: screen-repair-status
+    state: state-repair-status-scheduled
+    narrative: The tenant sees the appointment and approved safety instructions.
+    dataSchemas:
+    - schema-work-order
+    - schema-tenant-notification
+    expectedOutcome: The tenant knows what will happen next.
+- id: storyboard-dispatch-standard
+  name: Approve and dispatch a standard repair
+  scenario: scenario-dispatch-standard
+  actor: actor-repair-coordinator
+  prototype: prototype-tenant-repairs
+  frames:
+  - sequence: 1
+    stage: stage-prepare-work-order
+    screen: screen-work-order-review
+    state: state-work-order-draft
+    narrative: The coordinator reviews and edits the AI-prepared contractor scope before it can be dispatched.
+    dataSchemas:
+    - schema-work-order
+    expectedOutcome: A contractor-ready draft exists, but remains unapproved.
+  - sequence: 2
+    stage: stage-approve-standard-dispatch
+    screen: screen-work-order-review
+    action: action-approve-dispatch
+    state: state-work-order-draft
+    narrative: The coordinator confirms scope, trade, priority, and dispatch authority.
+    dataSchemas:
+    - schema-work-order
+    expectedOutcome: The work order is approved for booking.
+  - sequence: 3
+    stage: stage-book-contractor
+    screen: screen-work-order-review
+    state: state-work-order-dispatching
+    narrative: The original booking operation is visibly in progress while repeated approval is disabled.
+    dataSchemas:
+    - schema-contractor-booking-command
+    - schema-work-order
+    expectedOutcome: The coordinator understands that no appointment is confirmed yet.
+  - sequence: 4
+    stage: stage-book-contractor
+    screen: screen-work-order-review
+    state: state-work-order-booking-failed
+    narrative: An uncertain contractor outcome preserves approval but does not claim an appointment.
+    dataSchemas:
+    - schema-work-order
+    expectedOutcome: The coordinator sees the failure owner and safe recovery action.
+  - sequence: 5
+    stage: stage-book-contractor
+    screen: screen-work-order-review
+    action: action-retry-dispatch
+    state: state-work-order-booking-failed
+    narrative: The coordinator authorizes a safe replay that reuses or reconciles the original operation identity.
+    dataSchemas:
+    - schema-contractor-booking-command
+    - schema-work-order
+    expectedOutcome: Recovery starts without creating an untracked second booking.
+  - sequence: 6
+    stage: stage-book-contractor
+    screen: screen-work-order-review
+    state: state-work-order-scheduled
+    narrative: The reconciled booking result appears against the work order.
+    dataSchemas:
+    - schema-contractor-booking-result
+    - schema-work-order
+    expectedOutcome: The contractor appointment is recorded.
+  - sequence: 7
+    stage: stage-confirm-appointment
+    screen: screen-repair-status
+    state: state-repair-status-scheduled
+    narrative: The tenant sees the confirmed appointment and access instructions.
+    dataSchemas:
+    - schema-work-order
+    - schema-tenant-notification
+    expectedOutcome: The tenant has the final appointment details.
+- id: storyboard-safeguarding-escalation
+  name: Escalate and govern a safeguarding concern
+  scenario: scenario-safeguarding-escalation
+  actor: actor-safeguarding-lead
+  prototype: prototype-tenant-repairs
+  frames:
+  - sequence: 1
+    stage: stage-assess-safeguarding
+    screen: screen-repair-review
+    action: action-open-safeguarding-review
+    state: state-triage-review-ready
+    narrative: The coordinator recognizes a possible safeguarding concern from source evidence and requests restricted review.
+    dataSchemas: [schema-repair-request, schema-triage-proposal, schema-triage-decision]
+    expectedOutcome: The concern enters the restricted path without copying sensitive detail into general notes.
+  - sequence: 2
+    stage: stage-restrict-safeguarding-case
+    screen: screen-safeguarding-review
+    state: state-safeguarding-access-denied
+    narrative: A general repairs role cannot discover or open restricted safeguarding content and receives no sensitive details.
+    dataSchemas: [schema-safeguarding-case]
+    expectedOutcome: Restricted content remains undiscoverable outside the safeguarding role.
+  - sequence: 3
+    stage: stage-restrict-safeguarding-case
+    screen: screen-safeguarding-review
+    state: state-safeguarding-restricted
+    narrative: The workflow creates a restricted case and makes it visible only to the safeguarding role.
+    dataSchemas: [schema-safeguarding-case]
+    expectedOutcome: A mandatory restricted review exists and general repair users cannot discover its content.
+  - sequence: 4
+    stage: stage-decide-safeguarding-response
+    screen: screen-safeguarding-review
+    action: action-record-safeguarding-decision
+    state: state-safeguarding-restricted
+    narrative: The safeguarding lead records the accountable response, actions, and disclosure restrictions.
+    dataSchemas: [schema-safeguarding-case, schema-repair-request]
+    expectedOutcome: A named restricted decision is ready for governed action.
+  - sequence: 5
+    stage: stage-decide-safeguarding-response
+    screen: screen-safeguarding-review
+    state: state-safeguarding-saving
+    narrative: The governed workflow commits the restricted decision and audit evidence.
+    dataSchemas: [schema-safeguarding-case]
+    expectedOutcome: The decision cannot be duplicated or mistaken for an uncommitted draft.
+  - sequence: 6
+    stage: stage-communicate-safeguarding-next-step
+    screen: screen-safeguarding-review
+    action: action-approve-safe-communication
+    state: state-safeguarding-communication-approved
+    narrative: The lead reviews recipient, channel, approved content, and excluded restricted details before delivery.
+    dataSchemas: [schema-safeguarding-case, schema-tenant-notification, schema-communication-log]
+    expectedOutcome: Only safe approved information leaves the restricted boundary.
+- id: storyboard-contractor-outage
+  name: Recover from a prolonged contractor outage
+  scenario: scenario-contractor-outage
+  actor: actor-support-operator
+  prototype: prototype-tenant-repairs
+  frames:
+  - sequence: 1
+    stage: stage-detect-contractor-outage
+    screen: screen-outage-recovery
+    state: state-outage-detected
+    narrative: Telemetry identifies a systemic outage, contains unsafe retries, and assigns support ownership.
+    dataSchemas: [schema-dispatch-attempt, schema-work-order]
+    expectedOutcome: The outage is visible and no blind retry storm continues.
+  - sequence: 2
+    stage: stage-assess-outage-impact
+    screen: screen-outage-recovery
+    state: state-outage-impact-ready
+    narrative: Staff prioritize emergency, vulnerable-tenant, standard, and unknown-outcome repairs by last safe state.
+    dataSchemas: [schema-work-order, schema-dispatch-attempt]
+    expectedOutcome: The service understands tenant impact before choosing a fallback.
+  - sequence: 3
+    stage: stage-authorize-outage-fallback
+    screen: screen-outage-recovery
+    action: action-authorize-outage-fallback
+    state: state-outage-fallback-pending
+    narrative: The service owner completes fallback scope, authority, reconciliation, and communication details.
+    dataSchemas: [schema-dispatch-attempt, schema-work-order]
+    expectedOutcome: Recovery has an accountable authorization bound to original operations.
+  - sequence: 4
+    stage: stage-reconcile-outage-recovery
+    screen: screen-outage-recovery
+    action: action-reconcile-outage
+    state: state-outage-reconciling
+    narrative: The recovery workflow reconciles original operation identities without issuing blind replacements.
+    dataSchemas: [schema-dispatch-attempt, schema-work-order, schema-contractor-booking-result]
+    expectedOutcome: Each affected operation is processed once and remains observable.
+  - sequence: 5
+    stage: stage-reconcile-outage-recovery
+    screen: screen-outage-recovery
+    state: state-outage-recovered
+    narrative: Reconciled, scheduled, manually handled, and unresolved repairs are separated and tenant status is updated.
+    dataSchemas: [schema-dispatch-attempt, schema-work-order, schema-communication-log]
+    expectedOutcome: Recovery is complete without duplicate bookings or hidden unresolved work.
+- id: storyboard-tenant-data-request
+  name: Fulfil a tenant repair-data request
+  scenario: scenario-tenant-data-request
+  actor: actor-tenant
+  prototype: prototype-tenant-repairs
+  frames:
+  - sequence: 1
+    stage: stage-capture-data-request
+    screen: screen-data-rights-request
+    action: action-submit-data-rights-request
+    state: state-data-rights-request-ready
+    narrative: The tenant selects access, correction, or deletion and reviews verification and timing information.
+    dataSchemas: [schema-data-rights-request]
+    expectedOutcome: The tenant understands the request without seeing repair data prematurely.
+  - sequence: 2
+    stage: stage-capture-data-request
+    screen: screen-data-rights-request
+    state: state-data-rights-request-submitted
+    narrative: The service returns a request reference and verification next step.
+    dataSchemas: [schema-data-rights-request]
+    expectedOutcome: A trackable request exists without unauthorized disclosure.
+  - sequence: 3
+    stage: stage-verify-data-request
+    screen: screen-data-rights-review
+    action: action-verify-data-rights-identity
+    state: state-data-rights-verification
+    narrative: The Data Protection Officer verifies identity, authority, scope, and due date.
+    dataSchemas: [schema-data-rights-request, schema-tenant]
+    expectedOutcome: No repair data is assembled before verification succeeds.
+  - sequence: 4
+    stage: stage-assemble-redact-data
+    screen: screen-data-rights-review
+    action: action-approve-data-rights-response
+    state: state-data-rights-redaction-review
+    narrative: Included, redacted, excluded, deleted, and retained records are reviewed with reasons.
+    dataSchemas: [schema-data-rights-request, schema-repair-request, schema-repair-evidence, schema-triage-decision, schema-work-order, schema-communication-log]
+    expectedOutcome: Third-party and safeguarding information is protected and exceptions are accountable.
+  - sequence: 5
+    stage: stage-deliver-data-request-outcome
+    screen: screen-data-rights-status
+    state: state-data-rights-status-ready
+    narrative: The verified tenant receives the approved response or deletion outcome through the authenticated portal.
+    dataSchemas: [schema-data-rights-request]
+    expectedOutcome: Delivery and the complete outcome are auditable.

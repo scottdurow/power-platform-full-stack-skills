@@ -1,0 +1,235 @@
+realizations:
+- id: realize-prepare-corporate-application
+  scenario: scenario-corporate-submission
+  stage: stage-prepare-corporate-application
+  purpose: Provide a visible account and legal-entity-scoped corporate drafting experience.
+  implementations:
+  - {component: portal-corporate-client, role: Corporate drafting interface, why: The code-first portal keeps account scope visible and supports tested validation states before server acceptance., decisions: [ADR-001]}
+  dataFlows: []
+  uiScreens: [screen-my-transactions, screen-corporate-application]
+- id: realize-upload-document-versions
+  scenario: scenario-corporate-submission
+  stage: stage-upload-document-versions
+  purpose: Preserve each upload as an immutable attributable version rather than replacing source evidence.
+  implementations:
+  - {component: portal-corporate-client, role: Versioned upload interface, why: Corporate users can inspect current and superseded versions and hashes in the same account-scoped journey., decisions: [ADR-001, ADR-007]}
+  - {component: table-document-version, role: Immutable documentary record, why: A separate record per version protects examination and decision evidence from later replacement., decisions: [ADR-002, ADR-007]}
+  dataFlows: []
+  uiScreens: [screen-document-versions]
+- id: realize-validate-and-seal-submission
+  scenario: scenario-corporate-submission
+  stage: stage-validate-and-seal-submission
+  purpose: Revalidate scope and seal the current terms and documentary evidence atomically.
+  implementations:
+  - {component: server-api-corporate-trade, role: Untrusted-client boundary, why: Account claims and anti-forgery are checked outside the browser before any domain operation., decisions: [ADR-001]}
+  - {component: api-submit-trade-application, role: Versioned domain contract, why: "All portal clients use one explicit operation for scope, version, hash, and idempotency rules.", decisions: [ADR-002]}
+  - {component: plugin-submit-trade-application, role: Atomic domain implementation, why: "Scope validation, version sealing, persistence, and audit either complete together or roll back.", decisions: [ADR-002]}
+  dataFlows: [dataflow-application-persistence, dataflow-audit-evidence]
+  uiScreens: [screen-submission-review]
+- id: realize-authorize-corporate-submission
+  scenario: scenario-corporate-submission
+  stage: stage-authorize-corporate-submission
+  purpose: Record independent corporate authorization against the exact sealed version.
+  implementations:
+  - {component: portal-corporate-client, role: Corporate authorization interface, why: "The authorizer sees preparer, legal entity, terms, versions, and evidence hash together.", decisions: [ADR-001]}
+  - {component: api-submit-trade-application, role: Authorization gate, why: "The server rejects self-authorization, stale seals, or changed scope without changing the draft.", decisions: [ADR-002]}
+  dataFlows: [dataflow-corporate-submission, dataflow-audit-evidence]
+  uiScreens: [screen-submission-review]
+- id: realize-extract-and-assign-examination
+  scenario: scenario-corporate-submission
+  stage: stage-extract-and-assign-examination
+  purpose: Create cited extraction proposals and a timed human examination handoff.
+  implementations:
+  - {component: agent-trade-document, role: Supervised extraction and explanation assistant, why: It reduces preparation effort while citations and separate human examination prevent it from owning judgment., decisions: [ADR-005]}
+  - {component: workflow-extract-documents, role: Regional extraction orchestration, why: It binds immutable version and hash to the approved service and records provenance., decisions: [ADR-005, ADR-006]}
+  - {component: api-record-extraction-result, role: Deterministic proposal gate, why: It rejects malformed stale uncited or over-privileged extraction output before persistence., decisions: [ADR-002, ADR-005]}
+  - {component: app-trade-control-tower, role: Deterministic human-review boundary, why: It presents cited proposals to the assigned examiner and prevents extraction output from becoming a trade decision., decisions: [ADR-002, ADR-005]}
+  - {component: workflow-document-timer-handoff, role: Examination assignment and timer, why: It creates named ownership and escalation without making the examination decision., decisions: [ADR-005]}
+  dataFlows: [dataflow-document-extraction-request, dataflow-document-extraction-result]
+  uiScreens: [screen-examination-workbench]
+- id: realize-review-current-document-pack
+  scenario: scenario-document-examination
+  stage: stage-review-current-document-pack
+  purpose: Present current source, prior versions, citations, and differences in one examiner workspace.
+  implementations:
+  - {component: app-trade-control-tower, role: Examiner workspace, why: The code app supports dense keyboard-first review and explicit timer context., decisions: [ADR-003]}
+  - {component: control-document-compare, role: Version and citation comparison, why: The reusable PCF control keeps source versions and proposed facts visually distinct., decisions: [ADR-003]}
+  - {component: agent-trade-document, role: Explanation assistant, why: It explains cited differences but cannot create examiner discrepancies or decisions., decisions: [ADR-005]}
+  dataFlows: []
+  uiScreens: [screen-examination-workbench]
+- id: realize-record-document-discrepancies
+  scenario: scenario-document-examination
+  stage: stage-record-document-discrepancies
+  purpose: Record attributable rule-based discrepancies against exact document versions.
+  implementations:
+  - {component: app-trade-control-tower, role: Discrepancy workbench, why: "It presents governing rule, cited source, materiality, internal rationale, and corporate text together.", decisions: [ADR-003]}
+  - {component: table-discrepancy, role: Version-bound discrepancy record, why: Separate records preserve each finding and cure lifecycle without changing source evidence., decisions: [ADR-002]}
+  dataFlows: [dataflow-discrepancy-record, dataflow-audit-evidence]
+  uiScreens: [screen-examination-workbench]
+- id: realize-issue-discrepancy-cure-request
+  scenario: scenario-document-examination
+  stage: stage-issue-discrepancy-cure-request
+  purpose: Handoff approved discrepancy text and due time without internal commentary.
+  implementations:
+  - {component: workflow-document-timer-handoff, role: Cure timer and corporate handoff, why: It applies deterministic due times and escalation while exposing only approved disclosure text., decisions: [ADR-005]}
+  - {component: portal-corporate-client, role: Corporate cure interface, why: It presents bounded findings and permitted correction actions in the account-scoped portal., decisions: [ADR-001]}
+  dataFlows: []
+  uiScreens: [screen-examination-workbench, screen-corporate-cure]
+- id: realize-submit-discrepancy-cure
+  scenario: scenario-document-examination
+  stage: stage-submit-discrepancy-cure
+  purpose: Create a new immutable cure version without changing examined evidence.
+  implementations:
+  - {component: portal-corporate-client, role: Cure upload interface, why: Corporate users can link new versions to approved discrepancy requests and retain prior versions., decisions: [ADR-001]}
+  - {component: plugin-submit-trade-application, role: Atomic cure-version implementation, why: It validates current scope and discrepancy linkage before creating the version and transition together., decisions: [ADR-002]}
+  dataFlows: [dataflow-cure-submission]
+  uiScreens: [screen-corporate-cure]
+- id: realize-reexamine-cure-version
+  scenario: scenario-document-examination
+  stage: stage-reexamine-cure-version
+  purpose: Decide each discrepancy against the current cure version with stale-version protection.
+  implementations:
+  - {component: app-trade-control-tower, role: Re-examination workspace, why: It reloads current versions and displays stale-data refusal before any disposition., decisions: [ADR-003]}
+  - {component: control-document-compare, role: Cure comparison, why: "It compares original evidence, requested correction, and current cure version side by side.", decisions: [ADR-003]}
+  dataFlows: [dataflow-discrepancy-record, dataflow-audit-evidence]
+  uiScreens: [screen-examination-workbench]
+- id: realize-minimize-and-screen-trade
+  scenario: scenario-sanctions-decision
+  stage: stage-minimize-and-screen-trade
+  purpose: Derive the approved minimum facts and obtain attributable screening evidence.
+  implementations:
+  - {component: workflow-sanctions-handoff, role: Minimization and restricted handoff, why: It applies a field allowlist and prevents unrestricted evidence from entering general operations., decisions: [ADR-005, ADR-007]}
+  - {component: connector-sanctions, role: Versioned screening boundary, why: "It isolates provider authentication, schema, timeout, and same-key retry semantics.", decisions: [ADR-006]}
+  - {component: system-sanctions-screening, role: Authoritative screening provider, why: It evaluates policy-approved facts and returns attributable match evidence., decisions: [ADR-006]}
+  dataFlows: [dataflow-sanctions-screening-request]
+  uiScreens: [screen-sanctions-review]
+- id: realize-restrict-and-assign-sanctions-case
+  scenario: scenario-sanctions-decision
+  stage: stage-restrict-and-assign-sanctions-case
+  purpose: Persist match evidence in restricted ownership and show only a bounded hold outside compliance.
+  implementations:
+  - {component: table-sanctions-case, role: Restricted case record, why: User-or-team ownership and column security keep match evidence separate from general trade data., decisions: [ADR-004, ADR-007]}
+  - {component: app-trade-compliance, role: Restricted operational shell, why: Dataverse roles and assigned teams constrain discovery and access before the focused page loads., decisions: [ADR-004]}
+  dataFlows: [dataflow-sanctions-screening-result]
+  uiScreens: [screen-sanctions-review]
+- id: realize-investigate-sanctions-evidence
+  scenario: scenario-sanctions-decision
+  stage: stage-investigate-sanctions-evidence
+  purpose: Present restricted provenance and allow analyst findings without creating the officer outcome.
+  implementations:
+  - {component: page-sanctions-review, role: Focused compliance review page, why: The Generative Page can present dense restricted evidence and provenance under model-driven security., decisions: [ADR-004]}
+  - {component: widget-transaction-brief, role: Role-filtered transaction context, why: It shows only the fields allowed for the invoking compliance role and never transports hidden restricted fields to other roles., decisions: [ADR-004]}
+  dataFlows: []
+  uiScreens: [screen-sanctions-review]
+- id: realize-decide-sanctions-outcome
+  scenario: scenario-sanctions-decision
+  stage: stage-decide-sanctions-outcome
+  purpose: Record the accountable officer outcome against current restricted evidence.
+  implementations:
+  - {component: page-sanctions-review, role: Officer decision surface, why: "It keeps evidence, analyst recommendation, current version, and decision consequences visible together.", decisions: [ADR-004]}
+  - {component: plugin-record-trade-decision, role: Restricted decision guard, why: "It enforces officer authority, current evidence, immutable outcome, and bounded downstream status atomically.", decisions: [ADR-002]}
+  dataFlows: [dataflow-sanctions-decision-record, dataflow-audit-evidence]
+  uiScreens: [screen-sanctions-review]
+- id: realize-verify-due-diligence-and-credit
+  scenario: scenario-credit-issuance
+  stage: stage-verify-due-diligence-and-credit
+  purpose: Assemble current KYC, facility, exposure, authority, conditions, and expiry evidence.
+  implementations:
+  - {component: app-trade-control-tower, role: Credit evidence workspace, why: The credit officer sees attributable current evidence and stale warnings in one operational surface., decisions: [ADR-003]}
+  - {component: connector-kyc, role: KYC evidence boundary, why: It queries bounded due-diligence status without copying the full customer file., decisions: [ADR-006, ADR-007]}
+  - {component: connector-credit, role: Credit authority boundary, why: It obtains current authority and expiry under a dedicated read-only identity., decisions: [ADR-006, ADR-007]}
+  dataFlows: [dataflow-kyc-query, dataflow-kyc-result, dataflow-credit-query, dataflow-credit-result]
+  uiScreens: [screen-credit-issuance]
+- id: realize-approve-credit-decision
+  scenario: scenario-credit-issuance
+  stage: stage-approve-credit-decision
+  purpose: Record a named credit decision against current evidence and authority.
+  implementations:
+  - {component: table-credit-decision, role: Accountable credit record, why: "It stores facility, exposure, authority, conditions, expiry, officer, and rationale separately from issuance approval.", decisions: [ADR-002]}
+  - {component: plugin-record-trade-decision, role: Credit decision guard, why: "It rejects expired authority, stale terms, missing KYC, or duplicate decisions atomically.", decisions: [ADR-002]}
+  dataFlows: [dataflow-decision-record, dataflow-audit-evidence]
+  uiScreens: [screen-credit-issuance]
+- id: realize-prepare-issuance-instruction
+  scenario: scenario-credit-issuance
+  stage: stage-prepare-issuance-instruction
+  purpose: Prepare material issuance terms and evidence without checker authority.
+  implementations:
+  - {component: app-trade-control-tower, role: Maker preparation workspace, why: It displays prerequisites and material terms while excluding checker actions from the maker role., decisions: [ADR-003, ADR-007]}
+  - {component: workflow-credit-issuance, role: Maker-to-checker handoff and timer, why: It assigns an independent checker and escalates delay without approving the instruction., decisions: [ADR-005]}
+  dataFlows: []
+  uiScreens: [screen-credit-issuance]
+- id: realize-check-and-authorize-issuance
+  scenario: scenario-credit-issuance
+  stage: stage-check-and-authorize-issuance
+  purpose: Independently verify and authorize the current evidence-bound issuance instruction.
+  implementations:
+  - {component: app-trade-control-tower, role: Checker authorization workspace, why: "It shows maker identity, source version, prerequisites, evidence hash, and consequences before authorization.", decisions: [ADR-003]}
+  - {component: plugin-record-trade-decision, role: Segregation and version guard, why: "It atomically rejects self-approval, stale evidence, expired authority, missing prerequisites, and duplicate approval.", decisions: [ADR-002]}
+  dataFlows: [dataflow-decision-record, dataflow-audit-evidence]
+  uiScreens: [screen-credit-issuance]
+- id: realize-dispatch-authorized-issuance
+  scenario: scenario-credit-issuance
+  stage: stage-dispatch-authorized-issuance
+  purpose: Reserve durable identities and send authorized core and SWIFT operations without inferring uncertain outcomes.
+  implementations:
+  - {component: workflow-external-dispatch, role: Dual external dispatch orchestration, why: It preserves independent core and SWIFT progress and routes uncertainty into recovery., decisions: [ADR-005, ADR-006]}
+  - {component: plugin-dispatch-trade-operation, role: Operation reservation and lock, why: "It atomically binds authorization, operation identity, request hash, route, and recovery lock before any call.", decisions: [ADR-002, ADR-006]}
+  - {component: connector-core-trade, role: Core command boundary, why: It isolates versioned command and status-enquiry semantics., decisions: [ADR-006]}
+  - {component: connector-swift, role: Financial messaging boundary, why: "It isolates certificate, validation, submission, acknowledgement, and enquiry behavior.", decisions: [ADR-006]}
+  dataFlows: [dataflow-core-trade-submit, dataflow-core-trade-result, dataflow-swift-submit, dataflow-swift-result]
+  uiScreens: [screen-external-operations]
+- id: realize-detect-and-contain-external-failure
+  scenario: scenario-external-recovery
+  stage: stage-detect-and-contain-external-failure
+  purpose: Detect route-level failure, stop unsafe dispatch, and preserve accepted work and last safe state.
+  implementations:
+  - {component: telemetry-trade-service, role: Correlated failure detection, why: It detects architecture-significant failure patterns using operation identifiers without logging restricted payloads., decisions: [ADR-007]}
+  - {component: workflow-recovery-amendment, role: Containment and support handoff, why: "It submits the detected route, watermark, and bounded affected-operation facts to the guarded operation and starts ownership timers.", decisions: [ADR-005, ADR-006]}
+  - {component: table-route-control, role: Persistent route lock target, why: It owns dispatch enablement and the optimistic concurrency version changed by containment and reopening., decisions: [ADR-002]}
+  - {component: plugin-contain-route-incident, role: Atomic route lock and snapshot seal, why: "It update-locks Route Control, creates exactly one incident, and seals immutable operation identities, hashes, observed states, and last safe states in one transaction.", decisions: [ADR-002]}
+  - {component: table-route-incident, role: Route-level control aggregate, why: It owns containment state and the fixed population that every reconciliation and reopen precondition must satisfy., decisions: [ADR-002]}
+  - {component: app-trade-control-tower, role: Incident impact console, why: "It shows the sealed population, last safe states, counts, owner, and disabled actions to support staff.", decisions: [ADR-003]}
+  dataFlows: [dataflow-route-containment]
+  uiScreens: [screen-recovery-console]
+- id: realize-reconcile-authoritative-outcome
+  scenario: scenario-external-recovery
+  stage: stage-reconcile-authoritative-outcome
+  purpose: Correlate authoritative core and SWIFT evidence to the original identities and hashes.
+  implementations:
+  - {component: workflow-recovery-amendment, role: Reconciliation orchestration, why: It queries each authoritative system using the original operation evidence and keeps the recovery lock held., decisions: [ADR-005, ADR-006]}
+  - {component: connector-core-trade, role: Core status enquiry, why: It retrieves authoritative booking or amendment status instead of inferring from transport failure., decisions: [ADR-006]}
+  - {component: connector-swift, role: Gateway status enquiry, why: "It retrieves validation, queue, network, rejection, or not-found evidence for the original message.", decisions: [ADR-006]}
+  - {component: plugin-reconcile-trade-operation, role: Atomic evidence reconciliation, why: It rejects mismatched or contradictory evidence and preserves Unknown Outcome until consistent., decisions: [ADR-002, ADR-006]}
+  - {component: table-route-incident, role: Aggregate reconciliation progress, why: It records reconciled and unresolved counts while keeping the sealed snapshot and containment unchanged., decisions: [ADR-002]}
+  dataFlows: [dataflow-core-status-enquiry, dataflow-swift-status-enquiry]
+  uiScreens: [screen-recovery-console]
+- id: realize-prepare-safe-recovery-strategy
+  scenario: scenario-external-recovery
+  stage: stage-prepare-safe-recovery-strategy
+  purpose: Prepare no action, same-key replay, or a linked amendment from reconciled evidence.
+  implementations:
+  - {component: app-trade-control-tower, role: Recovery strategy workspace, why: "It presents authoritative evidence, original effect, contractual replay safety, and amendment consequences together.", decisions: [ADR-003]}
+  - {component: workflow-recovery-amendment, role: Maker handoff and timer, why: It binds the strategy to current reconciliation evidence and assigns a separate checker., decisions: [ADR-005]}
+  - {component: table-amendment, role: Versioned correction record, why: "It preserves base version, proposed version, evidence hash, maker, checker, and operation linkage.", decisions: [ADR-002]}
+  dataFlows: []
+  uiScreens: [screen-recovery-console]
+- id: realize-authorize-recovery-strategy
+  scenario: scenario-external-recovery
+  stage: stage-authorize-recovery-strategy
+  purpose: Independently authorize the current recovery strategy and evidence.
+  implementations:
+  - {component: app-trade-control-tower, role: Recovery checker workspace, why: "It makes maker identity, strategy, authoritative evidence, and consequences visible before approval.", decisions: [ADR-003]}
+  - {component: plugin-record-trade-decision, role: Recovery segregation guard, why: "It rejects self-approval, stale reconciliation, changed source version, or a released lock atomically.", decisions: [ADR-002]}
+  dataFlows: [dataflow-recovery-decision, dataflow-audit-evidence]
+  uiScreens: [screen-recovery-console]
+- id: realize-execute-and-verify-recovery
+  scenario: scenario-external-recovery
+  stage: stage-execute-and-verify-recovery
+  purpose: Execute only the checker-authorized path and verify authoritative final state before reopening routing.
+  implementations:
+  - {component: workflow-recovery-amendment, role: Authorized recovery orchestration, why: "It executes no action, same-key replay, or linked amendment exactly as approved and then re-enquires.", decisions: [ADR-005, ADR-006]}
+  - {component: plugin-dispatch-trade-operation, role: Replay or amendment lock, why: It reuses the original identity only when contractually safe or reserves a linked amendment identity once., decisions: [ADR-002, ADR-006]}
+  - {component: plugin-reconcile-trade-operation, role: Final authoritative verification, why: It records consistent evidence and releases the recovery lock only after final state is proven., decisions: [ADR-002, ADR-006]}
+  - {component: plugin-reopen-route-incident, role: Atomic reopen authority and health gate, why: "It rejects unresolved operations, stale hashes, failed health probes, and non-distinct authority before atomically enabling the Route Control record and closing the incident.", decisions: [ADR-002]}
+  dataFlows: [dataflow-core-trade-submit, dataflow-core-trade-result, dataflow-swift-submit, dataflow-swift-result, dataflow-route-reopening, dataflow-audit-evidence]
+  uiScreens: [screen-recovery-console]

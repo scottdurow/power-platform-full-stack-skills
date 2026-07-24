@@ -1,0 +1,25 @@
+businessUnits:
+- id: bu-housing-root
+  name: Housing Provider
+  purpose: Root business unit and top-level security boundary for the housing provider tenant.
+  isRoot: true
+  entraGroup: sg-housing-all
+  businessDomain: Corporate
+- id: bu-repairs-operations
+  name: Repairs Operations
+  purpose: Owns day-to-day repair intake, triage, dispatch, work-order, and communication records.
+  parent: bu-housing-root
+  entraGroup: sg-repairs-operations
+  businessDomain: Repairs
+- id: bu-safeguarding
+  name: Safeguarding
+  purpose: Owns safeguarding case records that require restricted, need-to-know access.
+  parent: bu-housing-root
+  entraGroup: sg-safeguarding
+  businessDomain: Safeguarding
+- id: bu-data-governance
+  name: Data Governance
+  purpose: Owns data subject rights records handled by the data protection function.
+  parent: bu-housing-root
+  entraGroup: sg-data-governance
+  businessDomain: Governance

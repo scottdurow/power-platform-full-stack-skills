@@ -1,0 +1,75 @@
+scenarios:
+- id: scenario-dispatch-standard
+  name: Approve and dispatch a standard repair
+  capability: cap-contractor-coordination
+  journey: journey-resolve-repair
+  rootTrigger: trigger-repair-ready-for-work-order
+  lineageSummary: "Accountable triage decision \u2192 Work-order preparation \u2192 Coordinator approval \u2192 Automated\
+    \ booking \u2192 Tenant confirmation"
+  requirements:
+  - req-human-accountability
+  - req-contractor-dispatch
+  - req-audit-communication
+  - req-security-privacy
+  - req-prototype-traceability
+  outcome: A standard repair appointment is booked, recorded, and communicated.
+  stages:
+  - id: stage-prepare-work-order
+    name: Prepare work order
+    responsible:
+    - actor-repair-coordinator
+    accountable: actor-repair-coordinator
+    consulted:
+    - actor-contractor-dispatcher
+    informed: []
+    performedBy:
+    - agent-repair-triage
+    - app-repair-operations
+    outcome: A contractor-ready work order is prepared from the approved repair decision.
+    requirements:
+    - req-contractor-dispatch
+    - req-human-accountability
+    - req-prototype-traceability
+  - id: stage-approve-standard-dispatch
+    name: Approve standard dispatch
+    responsible:
+    - actor-repair-coordinator
+    accountable: actor-repair-coordinator
+    consulted: []
+    informed: []
+    performedBy:
+    - actor-repair-coordinator
+    - app-repair-operations
+    outcome: The coordinator confirms the scope, trade, priority, and authority to dispatch.
+    requirements:
+    - req-human-accountability
+    - req-contractor-dispatch
+  - id: stage-book-contractor
+    name: Book contractor appointment
+    responsible:
+    - actor-repair-coordinator
+    - actor-contractor-dispatcher
+    accountable: actor-repair-coordinator
+    consulted: []
+    informed: []
+    performedBy:
+    - workflow-dispatch-contractor
+    - connector-contractor
+    outcome: An appointment is reserved and its contractor booking identifier is recorded.
+    requirements:
+    - req-contractor-dispatch
+    - req-security-privacy
+  - id: stage-confirm-appointment
+    name: Confirm appointment
+    responsible:
+    - actor-repair-coordinator
+    accountable: actor-repair-coordinator
+    consulted: []
+    informed:
+    - actor-tenant
+    performedBy:
+    - workflow-notify-tenant
+    - connector-m365
+    outcome: The tenant receives appointment details and access instructions.
+    requirements:
+    - req-audit-communication

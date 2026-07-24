@@ -1,0 +1,16 @@
+triggers:
+- id: trigger-applicant-submits-application
+  type: externalActorAction
+  actor: actor-applicant
+  name: Applicant submits a grant application
+  description: An authenticated organisation representative submits a complete application and supporting evidence.
+- id: trigger-application-ready-for-assessment
+  type: businessEvent
+  source: table-grant-application
+  name: Verified application is ready for assessment
+  description: Registry verification and application validation are complete for the current application version.
+- id: trigger-applicant-submits-appeal
+  type: externalActorAction
+  actor: actor-applicant
+  name: Applicant submits an appeal
+  description: An authenticated applicant challenges the recorded award decision within the published appeal window.

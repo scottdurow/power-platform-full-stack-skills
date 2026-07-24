@@ -1,0 +1,59 @@
+components:
+- id: pipeline-repairs
+  type: deploymentPipeline
+  name: Tenant Repairs Deployment Pipeline
+  purpose: Export, validate, and promote one managed solution artifact.
+  technology:
+    platform: Microsoft Power Platform
+    product: Pipelines
+- id: artifact-repairs-managed
+  type: solutionArtifact
+  name: Tenant Repairs Managed Solution Artifact
+  purpose: Immutable solution package promoted through test and production.
+- id: tenant-north-shore
+  type: tenant
+  name: North Shore Housing Tenant
+  components:
+  - id: env-group-business-apps
+    type: environmentGroup
+    name: Business Applications Environment Group
+    components:
+    - id: env-repairs-dev
+      type: environment
+      name: Repairs Development
+      properties:
+        environmentType: development
+        managedEnvironment: false
+        region: Canada
+      components:
+      - id: deployment-repairs-unmanaged-dev
+        type: solutionDeployment
+        name: Tenant Repairs Unmanaged Development Solution
+        properties:
+          solutionType: unmanaged
+    - id: env-repairs-test
+      type: environment
+      name: Repairs Test
+      properties:
+        environmentType: test
+        managedEnvironment: true
+        region: Canada
+      components:
+      - id: deployment-repairs-managed-test
+        type: solutionDeployment
+        name: Tenant Repairs Managed Test Deployment
+        properties:
+          solutionType: managed
+    - id: env-repairs-prod
+      type: environment
+      name: Repairs Production
+      properties:
+        environmentType: production
+        managedEnvironment: true
+        region: Canada
+      components:
+      - id: deployment-repairs-managed-prod
+        type: solutionDeployment
+        name: Tenant Repairs Managed Production Deployment
+        properties:
+          solutionType: managed

@@ -1,0 +1,59 @@
+scenarios:
+- id: scenario-assess-and-award
+  name: Assess impartially and make a controlled award
+  capability: cap-impartial-assessment
+  journey: journey-assess-and-award
+  rootTrigger: trigger-application-ready-for-assessment
+  lineageSummary: Safe assignment -> conflict clearance -> blind scoring -> moderation -> award and finance control
+  requirements: [req-impartial-assessment, req-award-finance-integrity, req-security-privacy, req-operational-readiness, req-reviewable-delivery]
+  story:
+    asA: grants decision panel
+    iWant: conflict-safe blind scores and a budget-safe award operation
+    soThat: public funds are awarded impartially and without overcommitment
+  outcome: A human-owned award decision has conflict-clear evidence, moderated scores, a protected budget reservation, and an authoritative or explicitly unresolved finance state.
+  stages:
+  - id: stage-assign-blind-assessment
+    name: Assign blind assessment
+    responsible: [actor-grants-officer]
+    accountable: actor-grants-service-owner
+    consulted: [actor-independent-assessor]
+    informed: []
+    performedBy: [actor-grants-officer, workflow-assessment-assignment]
+    outcome: An eligible assessor receives only an identity-minimized assessment assignment.
+    requirements: [req-impartial-assessment, req-security-privacy]
+  - id: stage-clear-assessor-conflict
+    name: Clear assessor conflict
+    responsible: [actor-independent-assessor]
+    accountable: actor-grants-service-owner
+    consulted: [actor-grants-officer]
+    informed: []
+    performedBy: [actor-independent-assessor, control-blind-scoring, api-record-assessment, plugin-record-assessment]
+    outcome: The assignment is either conflict-clear for the current version or blocked and reassigned without exposing protected content.
+    requirements: [req-impartial-assessment, req-security-privacy]
+  - id: stage-record-blind-score
+    name: Record blind assessment score
+    responsible: [actor-independent-assessor]
+    accountable: actor-grants-service-owner
+    consulted: []
+    informed: [actor-grants-officer]
+    performedBy: [actor-independent-assessor, control-blind-scoring, api-record-assessment, plugin-record-assessment]
+    outcome: A conflict-clear assessor records criteria scores and rationale against the approved evidence set.
+    requirements: [req-impartial-assessment]
+  - id: stage-moderate-recommendation
+    name: Moderate assessment recommendation
+    responsible: [actor-grants-officer]
+    accountable: actor-grants-service-owner
+    consulted: [actor-independent-assessor]
+    informed: []
+    performedBy: [actor-grants-officer, page-grants-command-centre, api-record-moderation, plugin-record-moderation]
+    outcome: The panel has a reasoned recommendation that preserves individual scores and moderation rationale.
+    requirements: [req-impartial-assessment, req-reviewable-delivery]
+  - id: stage-decide-and-commit-award
+    name: Decide and commit award
+    responsible: [actor-grants-service-owner]
+    accountable: actor-grants-service-owner
+    consulted: [actor-grants-officer]
+    informed: [actor-applicant]
+    performedBy: [actor-grants-service-owner, api-reserve-award, plugin-reserve-award, workflow-finance-commitment, system-finance]
+    outcome: The award is decided, budget is reserved once, and finance is confirmed or held in an explicit unknown-outcome state.
+    requirements: [req-award-finance-integrity, req-operational-readiness, req-security-privacy, req-reviewable-delivery]

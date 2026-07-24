@@ -1,0 +1,271 @@
+implementationArtifacts:
+- id: artifact-prototype
+  name: Pharmacovigilance interaction prototype
+  artifactType: html-prototype
+  component: portal-reporting-client
+  sourceRoot: examples/pharmacovigilance/prototype.html
+  dependsOn: []
+  contracts: []
+  testCases: [test-usability-report-follow-up, test-usability-process-report-follow-up, test-usability-duplicate-version, test-usability-medical-signoff, test-usability-regulatory-recovery, test-model-prototype-traceability]
+  testCommand: node ./bin/solution-architecture.mjs validate ./examples/pharmacovigilance/model
+  deploymentUnit: Review artifact only
+  notes: Iterate with reporters, processors, medical reviewers, regulatory specialists, privacy, and support before implementation structure is fixed.
+- id: artifact-policy-pack
+  name: Jurisdiction, clock, signature, privacy, retention, and gateway policy pack
+  artifactType: governed-configuration-and-evidence
+  component: table-reporting-clock
+  sourceRoot: src/policy/pharmacovigilance
+  dependsOn: []
+  contracts: [contract-terminology, contract-product-master, contract-regulator-gateway]
+  testCases: [test-reporting-clock-policy, test-medical-signature-integrity, test-security-health-data-separation, test-deployment-promotion]
+  deploymentUnit: Signed policy configuration and release evidence
+  notes: This artifact remains incomplete until all production stop conditions have approved sources, owners, versions, and effective dates.
+- id: artifact-dataverse-schema
+  name: Pharmacovigilance Dataverse schema and stable choices
+  artifactType: power-platform-solution-schema
+  component: dataverse-safety
+  sourceRoot: src/solutions/PharmacovigilanceSafetyCase
+  dependsOn: [artifact-policy-pack]
+  contracts: [contract-accept-safety-report, contract-reidentify-case]
+  testCases: [test-version-immutability, test-security-health-data-separation, test-capacity-and-cost]
+  buildCommand: pac solution pack --zipfile out/PharmacovigilanceSafetyCase.zip --folder src/solutions/PharmacovigilanceSafetyCase --packagetype Both
+  testCommand: node ./bin/solution-architecture.mjs validate ./examples/pharmacovigilance/model
+  deploymentUnit: Pharmacovigilance Safety Case solution
+  notes: Provision through idempotent scripts under scripts/; approve publisher, logical names, stable choices, ownership, cascades, field security, retention, and capacity first.
+- id: artifact-domain-plugins
+  name: Safety case integrity Custom APIs and plug-ins
+  artifactType: dataverse-plugin-project
+  component: plugin-create-case-version
+  sourceRoot: src/plugins/Pharmacovigilance.Commands
+  dependsOn: [artifact-dataverse-schema, artifact-policy-pack]
+  contracts: [contract-accept-safety-report, contract-reidentify-case]
+  testCases: [test-contract-report-acceptance, test-version-immutability, test-duplicate-version-integrity, test-medical-signature-integrity, test-reporting-clock-policy, test-e2b-release-and-recovery, test-purpose-bound-reidentification]
+  buildCommand: dotnet build src/plugins/Pharmacovigilance.Commands
+  testCommand: dotnet test tests/Pharmacovigilance.Commands.Tests
+  deploymentUnit: Pharmacovigilance Safety Case solution
+  notes: Includes Accept Safety Report, Create Case Version, Record Duplicate Decision, Record Medical Assessment, Sign Case Version, Release Regulatory Submission, and Re-identify Safety Case operations and registration scripts.
+- id: artifact-security-configuration
+  name: Safety identities, roles, field security, web roles, table permissions, and data policy
+  artifactType: power-platform-security-configuration
+  component: policy-dlp-safety
+  sourceRoot: src/solutions/PharmacovigilanceSafetyCase/security
+  dependsOn: [artifact-dataverse-schema, artifact-domain-plugins]
+  contracts: [contract-accept-safety-report, contract-reidentify-case, contract-terminology, contract-product-master, contract-regulator-gateway]
+  testCases: [test-security-reporter-isolation, test-agent-proposal-boundary, test-security-health-data-separation, test-purpose-bound-reidentification]
+  deploymentUnit: Pharmacovigilance solution and environment governance
+- id: artifact-reporting-site
+  name: Authenticated safety reporting and My Reports code site
+  artifactType: power-pages-code-site
+  component: portal-reporting-client
+  sourceRoot: src/apps/safety-reporting
+  dependsOn: [artifact-prototype, artifact-domain-plugins, artifact-security-configuration]
+  contracts: [contract-accept-safety-report]
+  testCases: [test-usability-report-follow-up, test-security-reporter-isolation, test-contract-report-acceptance]
+  buildCommand: npm --prefix src/apps/safety-reporting run build
+  testCommand: npm --prefix src/apps/safety-reporting test
+  deploymentUnit: Safety Reporting Power Pages code site
+- id: artifact-case-workbench
+  name: Safety Case Processing Code App
+  artifactType: power-apps-code-app
+  component: app-case-workbench
+  sourceRoot: src/apps/case-workbench
+  dependsOn: [artifact-prototype, artifact-domain-plugins, artifact-security-configuration]
+  contracts: [contract-reidentify-case]
+  testCases: [test-usability-process-report-follow-up, test-usability-duplicate-version, test-usability-regulatory-recovery, test-duplicate-version-integrity, test-security-health-data-separation]
+  buildCommand: npm --prefix src/apps/case-workbench run build
+  testCommand: npm --prefix src/apps/case-workbench test
+  deploymentUnit: Pharmacovigilance Safety Case solution
+- id: artifact-pcf-controls
+  name: Case chronology and duplicate-version PCF controls
+  artifactType: pcf-react-controls
+  component: pcf-duplicate-version-compare
+  sourceRoot: src/pcf
+  dependsOn: [artifact-prototype, artifact-dataverse-schema, artifact-security-configuration]
+  contracts: []
+  testCases: [test-usability-duplicate-version, test-duplicate-version-integrity, test-version-immutability]
+  buildCommand: npm --prefix src/pcf run build
+  testCommand: npm --prefix src/pcf test
+  deploymentUnit: Pharmacovigilance Safety Case solution
+- id: artifact-medical-page
+  name: Medical assessment and sign-off Generative Page
+  artifactType: model-driven-generative-page
+  component: page-medical-signoff
+  sourceRoot: src/pages/medical-signoff
+  dependsOn: [artifact-prototype, artifact-domain-plugins, artifact-pcf-controls, artifact-security-configuration]
+  contracts: [contract-terminology, contract-product-master]
+  testCases: [test-usability-medical-signoff, test-medical-signature-integrity, test-recovery-terminology-outage]
+  buildCommand: npm --prefix src/pages/medical-signoff run build
+  testCommand: npm --prefix src/pages/medical-signoff test
+  deploymentUnit: Pharmacovigilance Safety Case solution
+- id: artifact-extraction-agent
+  name: Grounded extraction proposal agent
+  artifactType: copilot-studio-agent
+  component: agent-case-extraction
+  sourceRoot: src/agents/case-extraction
+  dependsOn: [artifact-dataverse-schema, artifact-security-configuration]
+  contracts: []
+  testCases: [test-agent-proposal-boundary, test-usability-process-report-follow-up, test-security-health-data-separation]
+  deploymentUnit: Pharmacovigilance Safety Case solution
+  notes: Application identity has proposal-only privileges; evaluation and privacy gates must pass before pv_ExtractionAgentEnabled is true.
+- id: artifact-workflows
+  name: Follow-up, correction, submission, and acknowledgement Workflows
+  artifactType: copilot-studio-workflows
+  component: workflow-regulatory-submission
+  sourceRoot: src/workflows
+  dependsOn: [artifact-domain-plugins, artifact-security-configuration, artifact-extraction-agent]
+  contracts: [contract-regulator-gateway]
+  testCases: [test-usability-report-follow-up, test-usability-process-report-follow-up, test-usability-regulatory-recovery, test-e2b-release-and-recovery, test-recovery-unknown-acknowledgement]
+  deploymentUnit: Pharmacovigilance Safety Case solution
+  notes: Includes new Copilot Studio Workflows only; human decisions and atomic integrity operations remain in named roles and Custom APIs.
+- id: artifact-reference-connectors
+  name: Terminology and product master custom connectors
+  artifactType: power-platform-custom-connectors
+  component: connector-terminology
+  sourceRoot: src/connectors/reference-services
+  dependsOn: [artifact-policy-pack, artifact-security-configuration]
+  contracts: [contract-terminology, contract-product-master]
+  testCases: [test-contract-reference-services, test-recovery-terminology-outage, test-security-health-data-separation]
+  deploymentUnit: Pharmacovigilance Safety Case solution
+- id: artifact-gateway-connector
+  name: Regulatory gateway custom connector and destination profiles
+  artifactType: power-platform-custom-connector
+  component: connector-regulator-gateway
+  sourceRoot: src/connectors/regulator-gateway
+  dependsOn: [artifact-policy-pack, artifact-security-configuration]
+  contracts: [contract-regulator-gateway]
+  testCases: [test-e2b-release-and-recovery, test-recovery-unknown-acknowledgement, test-security-health-data-separation]
+  deploymentUnit: Pharmacovigilance Safety Case solution
+  notes: Do not implement against guessed profile, certificate, acknowledgement, retry, or status semantics; unresolved ASM-PV-005 and ASM-PV-006 block enablement.
+- id: artifact-telemetry-runbooks
+  name: Redacted telemetry, alerts, recovery runbooks, and regulator contact procedures
+  artifactType: operations-configuration
+  component: telemetry-safety-service
+  sourceRoot: ops/pharmacovigilance
+  dependsOn: [artifact-reporting-site, artifact-case-workbench, artifact-medical-page, artifact-workflows, artifact-reference-connectors, artifact-gateway-connector]
+  contracts: [contract-terminology, contract-product-master, contract-regulator-gateway]
+  testCases: [test-recovery-terminology-outage, test-recovery-unknown-acknowledgement, test-security-health-data-separation]
+  deploymentUnit: Safety service monitoring and support configuration
+- id: artifact-managed-release
+  name: Managed solution, deployment settings, migrations, and release evidence
+  artifactType: power-platform-managed-solution
+  component: artifact-safety-managed
+  sourceRoot: src/solutions/PharmacovigilanceSafetyCase
+  dependsOn: [artifact-reporting-site, artifact-case-workbench, artifact-pcf-controls, artifact-medical-page, artifact-extraction-agent, artifact-workflows, artifact-reference-connectors, artifact-gateway-connector, artifact-telemetry-runbooks]
+  contracts: [contract-accept-safety-report, contract-reidentify-case, contract-terminology, contract-product-master, contract-regulator-gateway]
+  testCases: [test-deployment-promotion, test-capacity-and-cost, test-model-prototype-traceability]
+  buildCommand: pac solution pack --zipfile out/PharmacovigilanceSafetyCase_managed.zip --folder src/solutions/PharmacovigilanceSafetyCase --packagetype Managed
+  testCommand: node ./bin/solution-architecture.mjs lint ./examples/pharmacovigilance/model --strict
+  deploymentUnit: Immutable managed solution artifact
+
+workItems:
+- id: work-review-prototype
+  name: Validate reporter and specialist interaction contracts
+  objective: Walk all five persona-specific storyboards and every requested exception and recovery state with representative users before implementation structure is fixed.
+  owner: stakeholder-service-owner
+  dependsOn: []
+  artifacts: [artifact-prototype]
+  acceptanceTests: [test-usability-report-follow-up, test-usability-process-report-follow-up, test-usability-duplicate-version, test-usability-medical-signoff, test-usability-regulatory-recovery, test-model-prototype-traceability]
+  exitCriteria:
+  - Critical usability, accessibility, privacy-comprehension, and state-comprehension findings are resolved in the prototype and model.
+  - Users distinguish source, AI advice, accepted facts, human decisions, versions, signatures, transport, acknowledgement, and recovery ownership.
+  parallelizable: true
+- id: work-resolve-stop-conditions
+  name: Resolve policy, legal, privacy, signature, reference, gateway, capacity, and cost stop conditions
+  objective: Replace every conceptual placeholder and provisional external contract with approved versioned evidence or narrow the release scope.
+  owner: stakeholder-service-owner
+  dependsOn: []
+  artifacts: [artifact-policy-pack]
+  acceptanceTests: [test-reporting-clock-policy, test-contract-reference-services, test-security-health-data-separation, test-medical-signature-integrity, test-e2b-release-and-recovery, test-capacity-and-cost]
+  exitCriteria:
+  - ASM-PV-001 through ASM-PV-008 are confirmed or rejected with an approved fallback and scope.
+  - Jurisdiction, clock, terminology, product, gateway, certificate, signature, privacy, residency, retention, capacity, licensing, and support evidence is approved.
+  parallelizable: true
+- id: work-provision-data-core
+  name: Finalize and provision the Dataverse data core
+  objective: Establish stable metadata, field security, ownership, immutable lineage, auditing, retention, capacity controls, and migration versioning.
+  owner: stakeholder-delivery-team
+  dependsOn: [work-resolve-stop-conditions]
+  artifacts: [artifact-dataverse-schema]
+  acceptanceTests: [test-version-immutability, test-security-health-data-separation, test-capacity-and-cost]
+  exitCriteria:
+  - Irreversible names, stable choice values, relationships, ownership, cascade, field security, retention, and capacity are approved.
+  - Idempotent scripts under scripts/ provision and verify the schema in development and test.
+  parallelizable: false
+- id: work-build-integrity-boundaries
+  name: Build and register all safety integrity Custom APIs and plug-ins
+  objective: Enforce acceptance, pseudonymization, clock, version, duplicate, medical, signature, release, and re-identification decisions atomically before exposing client writes.
+  owner: stakeholder-delivery-team
+  dependsOn: [work-provision-data-core]
+  artifacts: [artifact-domain-plugins, artifact-security-configuration]
+  acceptanceTests: [test-contract-report-acceptance, test-version-immutability, test-duplicate-version-integrity, test-medical-signature-integrity, test-reporting-clock-policy, test-purpose-bound-reidentification]
+  exitCriteria:
+  - All seven Custom APIs and plug-ins are built, unit tested, registered by scripts, added to the custom solution, and verified in test.
+  - Direct clients cannot bypass immutable, current-version, actor, purpose, clock, signature, or release rules.
+  parallelizable: false
+- id: work-build-experiences
+  name: Build reporter, processing, comparison, and medical experiences
+  objective: Implement reviewed stable-ID screens and states through connector-first service interfaces and guarded server operations.
+  owner: stakeholder-delivery-team
+  dependsOn: [work-review-prototype, work-build-integrity-boundaries]
+  artifacts: [artifact-reporting-site, artifact-case-workbench, artifact-pcf-controls, artifact-medical-page]
+  acceptanceTests: [test-usability-report-follow-up, test-usability-process-report-follow-up, test-usability-duplicate-version, test-usability-medical-signoff, test-security-reporter-isolation, test-security-health-data-separation]
+  exitCriteria:
+  - All reviewed tasks pass against in-memory data, then real Dataverse locally with inspected network traces and no direct data-access bypass.
+  - Reporter, processor, medical, and regulatory roles see only approved projections and actions.
+  parallelizable: true
+- id: work-build-supervised-automation
+  name: Build proposal agent and modern handoff Workflows
+  objective: Implement bounded extraction advice and deterministic follow-up, correction, submission, and acknowledgement handoffs without transferring human accountability.
+  owner: stakeholder-delivery-team
+  dependsOn: [work-build-integrity-boundaries]
+  artifacts: [artifact-extraction-agent, artifact-workflows]
+  acceptanceTests: [test-agent-proposal-boundary, test-usability-process-report-follow-up, test-e2b-release-and-recovery, test-recovery-unknown-acknowledgement]
+  exitCriteria:
+  - Agent evaluations prove source-cited proposal behavior and identity restrictions.
+  - Every Workflow node, failure path, handoff, wait, replay, and escalation has automated tests and correlated evidence.
+  parallelizable: true
+- id: work-build-reference-integrations
+  name: Build terminology and product master integrations
+  objective: Implement approved contracts with minimization, version provenance, health checks, fail-closed behavior, snapshots, and outage recovery.
+  owner: stakeholder-delivery-team
+  dependsOn: [work-resolve-stop-conditions, work-build-integrity-boundaries]
+  artifacts: [artifact-reference-connectors]
+  acceptanceTests: [test-contract-reference-services, test-recovery-terminology-outage, test-security-health-data-separation]
+  exitCriteria:
+  - Historical-version, ambiguity, outage, minimization, snapshot, and recovery tests pass against approved sandboxes or contract-faithful stubs.
+  - Medical sign-off cannot use invented, unattributed, or unapproved stale references.
+  parallelizable: true
+- id: work-build-gateway-integration
+  name: Build certified gateway submission and acknowledgement recovery
+  objective: Implement approved destination profiles with immutable release, operation identity, attempts, raw evidence, authoritative status, correction, and safe reconciliation.
+  owner: stakeholder-delivery-team
+  dependsOn: [work-resolve-stop-conditions, work-build-integrity-boundaries, work-build-supervised-automation]
+  artifacts: [artifact-gateway-connector]
+  acceptanceTests: [test-e2b-release-and-recovery, test-recovery-unknown-acknowledgement, test-security-health-data-separation]
+  exitCriteria:
+  - Gateway certification, certificate rotation, accepted, rejected, timeout, delayed, malformed, duplicate, and status-query tests pass for each enabled destination.
+  - No transport-only or unknown outcome can become Accepted and no recovery creates a duplicate accepted message.
+  parallelizable: true
+- id: work-operationalize-service
+  name: Add redacted telemetry, alerts, runbooks, and service ownership
+  objective: Make reference, workflow, identity, signature, clock, release, and gateway failures visible and safely recoverable before release rehearsal.
+  owner: stakeholder-support
+  dependsOn: [work-build-experiences, work-build-supervised-automation, work-build-reference-integrations, work-build-gateway-integration]
+  artifacts: [artifact-telemetry-runbooks]
+  acceptanceTests: [test-recovery-terminology-outage, test-recovery-unknown-acknowledgement, test-security-health-data-separation]
+  exitCriteria:
+  - Alerts route to named owners within thresholds and recovery drills pass without bypass or duplicate effect.
+  - Logs, traces, alerts, and dashboards use pseudonymous correlation and contain no direct identifiers or source narratives.
+  parallelizable: false
+- id: work-package-validate-release
+  name: Package, independently validate, and promote one managed artifact
+  objective: Promote the same tested artifact through test and validation, enforce stop conditions, rehearse recovery, and release only approved destinations and jurisdictions.
+  owner: stakeholder-delivery-team
+  dependsOn: [work-operationalize-service]
+  artifacts: [artifact-managed-release]
+  acceptanceTests: [test-deployment-promotion, test-capacity-and-cost, test-model-prototype-traceability]
+  exitCriteria:
+  - Full build, model validation, normal and strict lint policy, unit, integration, contract, security, accessibility, usability, evaluation, workflow, recovery, migration, and smoke gates pass.
+  - Test, validation, and production artifact hashes match and target settings and connection ownership are verified separately.
+  - No unresolved production stop condition remains for enabled scope; otherwise production promotion is denied.
+  parallelizable: false

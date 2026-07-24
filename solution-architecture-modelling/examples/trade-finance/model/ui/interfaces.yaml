@@ -1,0 +1,215 @@
+prototypes:
+- id: prototype-trade-finance
+  name: Meridian Trade Finance Exception Orchestration Prototype
+  technology: Self-contained HTML, CSS, and JavaScript
+  uri: ../prototype.html
+  status: review-ready
+  description: A role-aware, responsive prototype for corporate submission, documentary examination, restricted compliance, maker-checker issuance, uncertain outcomes, and safe recovery.
+uiScreens:
+- id: screen-my-transactions
+  name: My Trade Transactions
+  prototype: prototype-trade-finance
+  route: '#my-transactions'
+  selector: '[data-screen-id="screen-my-transactions"]'
+  component: portal-corporate-client
+  actors: [actor-corporate-preparer, actor-corporate-authorizer]
+  purpose: Recover an expired authenticated session and list only transactions owned by the signed-in account and entitled legal entities.
+  dataBindings:
+  - {control: owned-transactions, schema: schema-trade-application, field: status, direction: output}
+  actions:
+  - {id: action-reauthenticate-transactions, label: Sign in again, stage: stage-prepare-corporate-application, invokes: identity-corporate-external}
+  - {id: action-open-owned-transaction, label: Open owned transaction, stage: stage-prepare-corporate-application, invokes: server-api-corporate-trade}
+  states:
+  - {id: state-transactions-session-expired, name: Session expired, kind: permission-denied, description: Protected transaction content is hidden and reauthentication returns only the same account and entitled legal-entity records., selector: '[data-state-id="state-transactions-session-expired"]'}
+  - {id: state-transactions-owned, name: Owner-scoped transactions, kind: default, description: "The signed-in account, legal-entity entitlement, assignment, status, and next owned action are visible without exposing other records.", selector: '[data-state-id="state-transactions-owned"]'}
+- id: screen-corporate-application
+  name: Corporate Application
+  prototype: prototype-trade-finance
+  route: '#corporate-application'
+  selector: '[data-screen-id="screen-corporate-application"]'
+  component: portal-corporate-client
+  actors: [actor-corporate-preparer]
+  purpose: Prepare required instrument terms within the visible account and legal-entity scope.
+  dataBindings:
+  - {control: legal-entity, schema: schema-trade-application, field: legalEntityId, direction: input-output}
+  - {control: amount, schema: schema-trade-application, field: amount, direction: input-output}
+  - {control: expiry-place, schema: schema-trade-application, field: expiryPlace, direction: input-output}
+  - {control: latest-shipment-date, schema: schema-trade-application, field: latestShipmentDate, direction: input-output}
+  - {control: charge-allocation, schema: schema-trade-application, field: chargeAllocation, direction: input-output}
+  - {control: status, schema: schema-trade-application, field: status, direction: output}
+  actions:
+  - {id: action-save-application, label: Save application draft, stage: stage-prepare-corporate-application, invokes: server-api-corporate-trade}
+  states:
+  - {id: state-application-default, name: Scoped draft, kind: default, description: Shows the authenticated account and entitled legal entity beside editable terms., selector: '[data-state-id="state-application-default"]'}
+  - {id: state-application-validation, name: Validation errors, kind: validation-error, description: Identifies missing terms while retaining entered values., selector: '[data-state-id="state-application-validation"]'}
+  - {id: state-application-permission-denied, name: Legal entity denied, kind: permission-denied, description: Refuses an unentitled legal entity without disclosing its records., selector: '[data-state-id="state-application-permission-denied"]'}
+- id: screen-document-versions
+  name: Versioned Document Upload
+  prototype: prototype-trade-finance
+  route: '#document-versions'
+  selector: '[data-screen-id="screen-document-versions"]'
+  component: portal-corporate-client
+  actors: [actor-corporate-preparer]
+  purpose: Upload immutable files, inspect hashes, and distinguish current from superseded versions.
+  dataBindings:
+  - {control: document-list, schema: schema-document-version, field: documentVersionReference, direction: output}
+  - {control: content-hash, schema: schema-document-version, field: contentHash, direction: output}
+  actions:
+  - {id: action-upload-document-version, label: Upload new document version, stage: stage-upload-document-versions, invokes: server-api-corporate-trade}
+  states:
+  - {id: state-documents-default, name: Current version set, kind: default, description: Shows immutable current and prior versions with hashes., selector: '[data-state-id="state-documents-default"]'}
+  - {id: state-document-upload-validation, name: File rejected, kind: validation-error, description: "Explains unsupported type, size, or hash failure without removing valid versions.", selector: '[data-state-id="state-document-upload-validation"]'}
+  - {id: state-document-uploaded, name: Version uploaded, kind: success, description: Confirms a new immutable version and leaves the prior version visible., selector: '[data-state-id="state-document-uploaded"]'}
+- id: screen-submission-review
+  name: Seal and Authorize Submission
+  prototype: prototype-trade-finance
+  route: '#submission-review'
+  selector: '[data-screen-id="screen-submission-review"]'
+  component: portal-corporate-client
+  actors: [actor-corporate-preparer, actor-corporate-authorizer]
+  purpose: Review the sealed version, preparer identity, evidence hash, and independent authorization status.
+  dataBindings:
+  - {control: current-version, schema: schema-trade-application, field: currentVersion, direction: output}
+  - {control: evidence-hash, schema: schema-trade-application, field: sealedEvidenceHash, direction: output}
+  actions:
+  - {id: action-seal-submission, label: Validate and seal current version, stage: stage-validate-and-seal-submission, invokes: api-submit-trade-application}
+  - {id: action-authorize-submission, label: Authorize and submit, stage: stage-authorize-corporate-submission, invokes: api-submit-trade-application}
+  states:
+  - {id: state-submission-ready, name: Ready for independent authorization, kind: default, description: "Shows sealed terms, versions, preparer, and evidence hash.", selector: '[data-state-id="state-submission-ready"]'}
+  - {id: state-submission-self-approval-denied, name: Self-approval denied, kind: permission-denied, description: Explains that the preparer cannot authorize the same instruction., selector: '[data-state-id="state-submission-self-approval-denied"]'}
+  - {id: state-submission-stale, name: Sealed version stale, kind: validation-error, description: Prevents authorization after a new document version and identifies the current version., selector: '[data-state-id="state-submission-stale"]'}
+  - {id: state-submission-accepted, name: Submission accepted, kind: success, description: "Shows the accepted reference, version, authorizer, and examination handoff.", selector: '[data-state-id="state-submission-accepted"]'}
+- id: screen-examination-workbench
+  name: Documentary Examination Workbench
+  prototype: prototype-trade-finance
+  route: '#examination'
+  selector: '[data-screen-id="screen-examination-workbench"]'
+  component: app-trade-control-tower
+  actors: [actor-document-examiner]
+  purpose: Compare source versions, cited extraction, discrepancies, cure versions, and examination clock.
+  dataBindings:
+  - {control: version-compare, schema: schema-document-version, field: contentHash, direction: output}
+  - {control: discrepancy-register, schema: schema-discrepancy, field: status, direction: input-output}
+  actions:
+  - {id: action-review-document-pack, label: Review current document pack, stage: stage-review-current-document-pack, invokes: control-document-compare}
+  - {id: action-record-discrepancy, label: Record discrepancy, stage: stage-record-document-discrepancies, invokes: control-document-compare}
+  - {id: action-issue-cure-request, label: Issue approved cure request, stage: stage-issue-discrepancy-cure-request, invokes: workflow-document-timer-handoff}
+  - {id: action-attempt-cure-disposition, label: Attempt stale cure disposition, stage: stage-reexamine-cure-version, invokes: control-document-compare}
+  - {id: action-reload-current-cure, label: Reload current cure version, stage: stage-reexamine-cure-version, invokes: control-document-compare}
+  - {id: action-record-cure-disposition, label: Record current cure disposition, stage: stage-reexamine-cure-version, invokes: control-document-compare}
+  states:
+  - {id: state-examination-current, name: Current pack under examination, kind: default, description: "Shows the current version, citations, differences, and due time.", selector: '[data-state-id="state-examination-current"]'}
+  - {id: state-examination-stale-version, name: Examination version stale, kind: validation-error, description: Blocks a disposition after a newer cure version arrives and reloads current evidence., selector: '[data-state-id="state-examination-stale-version"]'}
+  - {id: state-examination-discrepant, name: Discrepancies recorded, kind: success, description: Shows version-bound discrepancies and approved corporate disclosure text., selector: '[data-state-id="state-examination-discrepant"]'}
+  - {id: state-examination-cured, name: Cure accepted, kind: success, description: Shows the current cure version and attributable disposition for each discrepancy., selector: '[data-state-id="state-examination-cured"]'}
+- id: screen-corporate-cure
+  name: Corporate Discrepancy Cure
+  prototype: prototype-trade-finance
+  route: '#corporate-cure'
+  selector: '[data-screen-id="screen-corporate-cure"]'
+  component: portal-corporate-client
+  actors: [actor-corporate-preparer]
+  purpose: Review approved discrepancy text and submit a new immutable cure version.
+  dataBindings:
+  - {control: discrepancy-list, schema: schema-discrepancy, field: corporateDisclosureText, direction: output}
+  - {control: cure-version, schema: schema-document-version, field: versionNumber, direction: input-output}
+  actions:
+  - {id: action-submit-cure-version, label: Submit cure version, trigger: trigger-corporate-submits-cure, stage: stage-submit-discrepancy-cure, invokes: server-api-corporate-trade}
+  states:
+  - {id: state-cure-requested, name: Cure requested, kind: default, description: "Shows approved discrepancy text, due time, and permitted uploads.", selector: '[data-state-id="state-cure-requested"]'}
+  - {id: state-cure-validation, name: Cure validation error, kind: validation-error, description: Retains selected files and identifies missing discrepancy linkage or invalid file., selector: '[data-state-id="state-cure-validation"]'}
+  - {id: state-cure-submitted, name: Cure submitted, kind: success, description: Confirms the new immutable version and examination handoff., selector: '[data-state-id="state-cure-submitted"]'}
+- id: screen-sanctions-review
+  name: Restricted Sanctions Review
+  prototype: prototype-trade-finance
+  route: '#sanctions-review'
+  selector: '[data-screen-id="screen-sanctions-review"]'
+  component: page-sanctions-review
+  actors: [actor-sanctions-analyst, actor-sanctions-officer]
+  purpose: Show minimized screening provenance, restricted evidence, analyst findings, and accountable officer decision.
+  dataBindings:
+  - {control: screening-reference, schema: schema-sanctions-case, field: screeningReference, direction: output}
+  - {control: restricted-evidence, schema: schema-sanctions-case, field: restrictedEvidence, direction: output}
+  actions:
+  - {id: action-create-restricted-case, label: Assign restricted case, stage: stage-restrict-and-assign-sanctions-case, invokes: workflow-sanctions-handoff}
+  - {id: action-record-sanctions-investigation, label: Record analyst findings, stage: stage-investigate-sanctions-evidence, invokes: page-sanctions-review}
+  - {id: action-decide-sanctions, label: Record officer decision, stage: stage-decide-sanctions-outcome, invokes: api-record-trade-decision}
+  states:
+  - {id: state-sanctions-screening, name: Screening in progress, kind: loading, description: Shows only bounded hold status while minimized facts are screened., selector: '[data-state-id="state-sanctions-screening"]'}
+  - {id: state-sanctions-restricted, name: Restricted evidence available, kind: default, description: Shows match evidence only to assigned compliance roles., selector: '[data-state-id="state-sanctions-restricted"]'}
+  - {id: state-sanctions-permission-denied, name: Restricted access denied, kind: permission-denied, description: Reveals neither match detail nor case existence to unauthorized roles., selector: '[data-state-id="state-sanctions-permission-denied"]'}
+  - {id: state-sanctions-decided, name: Compliance outcome recorded, kind: success, description: Shows the accountable officer outcome and bounded downstream status., selector: '[data-state-id="state-sanctions-decided"]'}
+- id: screen-credit-issuance
+  name: Credit and Issuance Authorization
+  prototype: prototype-trade-finance
+  route: '#credit-issuance'
+  selector: '[data-screen-id="screen-credit-issuance"]'
+  component: app-trade-control-tower
+  actors: [actor-credit-officer, actor-trade-operations-maker, actor-trade-operations-checker]
+  purpose: Verify current authority, prepare issuance, and independently approve or reject the evidence-bound instruction.
+  dataBindings:
+  - {control: credit-evidence, schema: schema-credit-decision, field: authorityReference, direction: output}
+  - {control: approval-evidence, schema: schema-approval-decision, field: evidenceHash, direction: output}
+  actions:
+  - {id: action-refresh-credit-evidence, label: Verify current due diligence and credit, stage: stage-verify-due-diligence-and-credit, invokes: connector-credit}
+  - {id: action-record-credit-decision, label: Record credit decision, stage: stage-approve-credit-decision, invokes: api-record-trade-decision}
+  - {id: action-prepare-issuance, label: Prepare issuance instruction, stage: stage-prepare-issuance-instruction, invokes: workflow-credit-issuance}
+  - {id: action-authorize-issuance, label: Independently authorize issuance, stage: stage-check-and-authorize-issuance, invokes: api-record-trade-decision}
+  states:
+  - {id: state-credit-current, name: Current authority evidence, kind: default, description: "Shows current KYC, facility, exposure, conditions, expiry, and sanctions status.", selector: '[data-state-id="state-credit-current"]'}
+  - {id: state-credit-stale, name: Authority or source version stale, kind: validation-error, description: Blocks approval and identifies the evidence that must be refreshed., selector: '[data-state-id="state-credit-stale"]'}
+  - {id: state-issuance-self-approval-denied, name: Maker cannot approve, kind: permission-denied, description: Shows the distinct-checker requirement without changing the instruction., selector: '[data-state-id="state-issuance-self-approval-denied"]'}
+  - {id: state-issuance-authorized, name: Issuance authorized, kind: success, description: "Shows maker, checker, version, evidence hash, and dispatch readiness.", selector: '[data-state-id="state-issuance-authorized"]'}
+- id: screen-external-operations
+  name: External Operation Monitor
+  prototype: prototype-trade-finance
+  route: '#external-operations'
+  selector: '[data-screen-id="screen-external-operations"]'
+  component: app-trade-control-tower
+  actors: [actor-trade-operations-checker, actor-resilience-manager]
+  purpose: Monitor operation identities, request hashes, core and SWIFT acknowledgements, and uncertain outcomes.
+  dataBindings:
+  - {control: operation-status, schema: schema-external-operation, field: status, direction: output}
+  - {control: external-reference, schema: schema-external-operation, field: externalReference, direction: output}
+  actions:
+  - {id: action-dispatch-issuance, label: Dispatch authorized issuance, stage: stage-dispatch-authorized-issuance, invokes: api-dispatch-trade-operation}
+  - {id: action-open-recovery, label: Open recovery for original SWIFT operation, stage: stage-detect-and-contain-external-failure, invokes: workflow-recovery-amendment}
+  states:
+  - {id: state-operation-ready, name: Operation ready, kind: default, description: Shows reserved operation identities and immutable request hashes before dispatch., selector: '[data-state-id="state-operation-ready"]'}
+  - {id: state-operation-dispatching, name: Dispatching, kind: loading, description: Shows independent core and SWIFT progress without claiming completion., selector: '[data-state-id="state-operation-dispatching"]'}
+  - {id: state-operation-lost-response, name: Lost response and unknown outcome, kind: external-error, description: Shows that no retry is permitted until authoritative reconciliation., selector: '[data-state-id="state-operation-lost-response"]'}
+  - {id: state-operation-confirmed, name: External outcome confirmed, kind: success, description: Shows matching core and SWIFT references and evidence hashes., selector: '[data-state-id="state-operation-confirmed"]'}
+- id: screen-recovery-console
+  name: Regional Recovery and Amendment Console
+  prototype: prototype-trade-finance
+  route: '#recovery'
+  selector: '[data-screen-id="screen-recovery-console"]'
+  component: app-trade-control-tower
+  actors: [actor-resilience-manager, actor-trade-operations-maker, actor-trade-operations-checker, actor-trade-service-owner]
+  purpose: Contain failed routes, reconcile authoritative status, prepare a safe strategy, independently authorize it, and verify recovery.
+  dataBindings:
+  - {control: recovery-operation, schema: schema-external-operation, field: authoritativeEvidence, direction: output}
+  - {control: route-incident, schema: schema-route-incident, field: status, direction: input-output}
+  - {control: affected-operation-snapshot, schema: schema-route-incident, field: affectedOperationSnapshot, direction: output}
+  - {control: unresolved-operation-count, schema: schema-route-incident, field: unresolvedOperationCount, direction: output}
+  - {control: amendment, schema: schema-amendment, field: status, direction: input-output}
+  actions:
+  - {id: action-contain-regional-failure, label: Contain route and seal affected operations, stage: stage-detect-and-contain-external-failure, invokes: api-contain-route-incident}
+  - {id: action-reconcile-outcome, label: Reconcile authoritative outcome, stage: stage-reconcile-authoritative-outcome, invokes: api-reconcile-trade-operation}
+  - {id: action-prepare-recovery, label: Prepare recovery or amendment, stage: stage-prepare-safe-recovery-strategy, invokes: workflow-recovery-amendment}
+  - {id: action-authorize-recovery, label: Independently authorize recovery, trigger: trigger-checker-authorizes-recovery, stage: stage-authorize-recovery-strategy, invokes: api-record-trade-decision}
+  - {id: action-execute-recovery, label: Execute and verify recovery, stage: stage-execute-and-verify-recovery, invokes: api-dispatch-trade-operation}
+  - {id: action-reopen-route, label: Reopen verified route, stage: stage-execute-and-verify-recovery, invokes: api-reopen-route-incident}
+  states:
+  - {id: state-regional-failure, name: Regional route contained, kind: external-error, description: "Shows the immutable affected-operation snapshot, last safe states, containment owner, and disabled new dispatch.", selector: '[data-state-id="state-regional-failure"]'}
+  - {id: state-recovery-reconciling, name: Reconciliation in progress, kind: recovery, description: Shows core and SWIFT enquiries tied to original operation identities., selector: '[data-state-id="state-recovery-reconciling"]'}
+  - {id: state-recovery-partially-reconciled, name: Partially reconciled, kind: recovery, description: Shows resolved and unresolved snapshot operations while containment and replay prohibition remain active., selector: '[data-state-id="state-recovery-partially-reconciled"]'}
+  - {id: state-recovery-reconciled, name: Snapshot fully reconciled, kind: success, description: Shows zero unresolved operations and authoritative disposition for the complete immutable snapshot., selector: '[data-state-id="state-recovery-reconciled"]'}
+  - {id: state-recovery-strategy-ready, name: Recovery strategy ready for check, kind: default, description: "Shows no-action, same-key replay, or versioned amendment with evidence.", selector: '[data-state-id="state-recovery-strategy-ready"]'}
+  - {id: state-recovery-authorized, name: Recovery independently authorized, kind: success, description: Shows the distinct checker and decision bound to current snapshot and evidence hashes., selector: '[data-state-id="state-recovery-authorized"]'}
+  - {id: state-recovery-self-approval-denied, name: Recovery self-approval denied, kind: permission-denied, description: Prevents the maker from authorizing the same recovery strategy., selector: '[data-state-id="state-recovery-self-approval-denied"]'}
+  - {id: state-recovery-verifying, name: Approved recovery verifying, kind: recovery, description: Shows approved effects being re-enquired without reopening the route., selector: '[data-state-id="state-recovery-verifying"]'}
+  - {id: state-recovery-reopen-pending, name: Route reopen pending, kind: default, description: Shows complete verification evidence awaiting distinct service-owner reopening authority., selector: '[data-state-id="state-recovery-reopen-pending"]'}
+  - {id: state-recovery-reopen-blocked, name: Route reopen blocked, kind: validation-error, description: "Keeps the route contained when unresolved operations, stale evidence, or route-health gates remain.", selector: '[data-state-id="state-recovery-reopen-blocked"]'}
+  - {id: state-recovery-reopen-denied, name: Route reopen authority denied, kind: permission-denied, description: Refuses reopening by a subject without distinct service-owner authority., selector: '[data-state-id="state-recovery-reopen-denied"]'}
+  - {id: state-recovery-safe, name: Route safely reopened, kind: success, description: "Shows authoritative final state, snapshot hash, verification evidence, reopening authority, and time.", selector: '[data-state-id="state-recovery-safe"]'}

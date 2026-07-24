@@ -1,0 +1,73 @@
+views:
+- id: view-plan-traceability
+  type: planTraceability
+  name: Pharmacovigilance plan traceability
+  purpose: Show how safety, privacy, regulatory, operational, interaction, and deployment requirements lead to planned scenarios and implementation.
+  audiences: [stakeholder-service-owner, stakeholder-regulatory, stakeholder-medical, stakeholder-security-privacy, stakeholder-delivery-team]
+  concerns: [concern-reporting-clock, concern-medical-accountability, concern-health-data-privacy, concern-gateway-reliability, concern-delivery-readiness]
+  required: true
+  requirements: [req-authenticated-reporting, req-reporting-clock, req-supervised-extraction, req-immutable-versioning, req-duplicate-governance, req-medical-signature, req-reference-integrity, req-e2b-recovery, req-health-data-separation, req-operational-readiness, req-controlled-deployment, req-prototype-traceability]
+- id: view-solution-context
+  type: solutionContext
+  name: Pharmacovigilance service context
+  purpose: Show human roles, the service boundary, and authoritative external systems.
+  audiences: [stakeholder-service-owner, stakeholder-regulatory, stakeholder-security-privacy, stakeholder-delivery-team]
+  concerns: [concern-medical-accountability, concern-health-data-privacy, concern-reference-integrity, concern-gateway-reliability]
+  actors: [actor-reporter, actor-intake-specialist, actor-case-processor, actor-medical-reviewer, actor-regulatory-specialist, actor-safety-service-owner, actor-privacy-officer, actor-support-operator]
+  system: solution-pharmacovigilance
+  externalSystems: [system-terminology, system-product-master, system-regulator-gateway]
+- id: view-solution-overview
+  type: solutionOverview
+  name: Pharmacovigilance whole-solution overview
+  purpose: Communicate the principal experiences, supervised AI, workflows, protected data core, and integrations without showing every implementation detail.
+  audiences: [stakeholder-service-owner, stakeholder-intake-processing, stakeholder-medical, stakeholder-regulatory, stakeholder-security-privacy, stakeholder-delivery-team]
+  concerns: [concern-processing-usability, concern-ai-accountability, concern-health-data-privacy, concern-gateway-reliability, concern-delivery-readiness]
+  required: true
+  groups:
+  - {name: People, elements: [actor-reporter, actor-case-processor, actor-medical-reviewer, actor-regulatory-specialist]}
+  - {name: Experiences, elements: [portal-safety-reporting, app-case-workbench, page-medical-signoff, pcf-duplicate-version-compare]}
+  - {name: Supervised automation, elements: [agent-case-extraction, workflow-follow-up-handoff, workflow-regulatory-submission, workflow-acknowledgement-recovery]}
+  - {name: Data and external authority, elements: [dataverse-safety, system-terminology, system-product-master, system-regulator-gateway]}
+  presentation: {maximumPrimaryElements: 16, showRelationshipLabels: true, showTechnology: true}
+  includeRelationships: [reporter-invokes-portal, processor-invokes-workbench, medical-reviewer-invokes-app, regulatory-invokes-workbench, accepted-case-triggers-agent, followup-workflow-writes-request, workbench-uses-chronology, workbench-uses-comparison, terminology-connector-calls-system, product-connector-calls-system, gateway-connector-calls-system, reporting-experience-stores-safety, signoff-experience-stores-safety, submission-integrates-gateway, recovery-integrates-gateway]
+- id: view-capability-responsibility
+  type: capabilityResponsibility
+  name: Safety case capability, actor-only RACI, and execution
+  purpose: Show responsible, accountable, consulted, and informed actors separately from systems performing every stage.
+  audiences: [stakeholder-service-owner, stakeholder-intake-processing, stakeholder-medical, stakeholder-regulatory, stakeholder-delivery-team]
+  concerns: [concern-processing-usability, concern-medical-accountability, concern-reporting-clock, concern-version-integrity]
+  dynamic: true
+  scenarios: [scenario-report-follow-up, scenario-duplicate-version, scenario-medical-signoff, scenario-regulatory-submission]
+  triggerLineage: {required: true, source: scenario.rootTrigger, display: compact}
+- id: view-scenario-storyboards
+  type: scenarioStoryboard
+  name: Safety case storyboard review
+  purpose: Review every scenario stage through stable prototype screens, normal states, exceptions, and recovery outcomes.
+  audiences: [stakeholder-reporter, stakeholder-intake-processing, stakeholder-medical, stakeholder-regulatory, stakeholder-service-owner]
+  concerns: [concern-reporter-usability, concern-processing-usability, concern-service-transparency]
+  dynamic: true
+  storyboards: [storyboard-report-follow-up, storyboard-process-report-follow-up, storyboard-duplicate-version, storyboard-medical-signoff, storyboard-regulatory-submission]
+  triggerLineage: {required: true, source: storyboard.scenario.rootTrigger, display: lanes}
+- id: view-dataverse-erd
+  type: dataverseErd
+  name: Safety Case Dataverse ERD
+  purpose: Show every persistent table, explicit lookup field, immutable lineage, and regulated evidence relationship.
+  audiences: [stakeholder-delivery-team, stakeholder-security-privacy, stakeholder-intake-processing, stakeholder-regulatory]
+  concerns: [concern-version-integrity, concern-health-data-privacy, concern-delivery-readiness]
+  required: true
+  schemas: [schema-identity-vault, schema-safety-case, schema-source-report, schema-case-version, schema-extraction-proposal, schema-follow-up-request, schema-duplicate-decision, schema-reference-snapshot, schema-medical-assessment, schema-electronic-signature, schema-reporting-clock, schema-regulatory-submission, schema-submission-attempt, schema-acknowledgement]
+- id: view-security-overview
+  type: securityBoundary
+  name: Identifiable health-data and external trust boundaries
+  purpose: Show reporter, production, identifiable, pseudonymized, regulated-evidence, reference-provider, and regulator-gateway boundaries and crossings.
+  audiences: [stakeholder-security-privacy, stakeholder-service-owner, stakeholder-support, stakeholder-delivery-team]
+  concerns: [concern-health-data-privacy, concern-reference-integrity, concern-gateway-reliability]
+  boundaries: [boundary-public-reporting, boundary-safety-production, boundary-identifiable-health-data, boundary-pseudonymized-case-data, boundary-regulated-evidence, boundary-terminology-provider, boundary-product-master, boundary-regulator-gateway]
+  crossings: [crossing-reporter-portal, crossing-portal-server, crossing-report-identifiable-data, crossing-follow-up-reporter, crossing-agent-grounding, crossing-purpose-reidentification, crossing-terminology, crossing-product-master, crossing-gateway-submit, crossing-gateway-result]
+- id: view-deployment
+  type: deployment
+  name: Managed pharmacovigilance deployment
+  purpose: Show the tenant, managed environments, one managed artifact, pipeline, and target deployments.
+  audiences: [stakeholder-delivery-team, stakeholder-service-owner, stakeholder-security-privacy, stakeholder-support]
+  concerns: [concern-delivery-readiness, concern-health-data-privacy, concern-service-transparency]
+  nodes: [tenant-safety, environment-group-safety, environment-safety-dev, environment-safety-test, environment-safety-validation, environment-safety-prod, artifact-safety-managed, deployment-safety-unmanaged-dev, deployment-safety-managed-test, deployment-safety-managed-validation, deployment-safety-managed-prod, pipeline-safety]

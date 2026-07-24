@@ -1,0 +1,109 @@
+accessRules:
+- id: access-reporter-submit-own-report
+  name: Reporter submits a safety report under their identity
+  subject: actor-reporter
+  resource: api-accept-safety-report
+  operations: [create-report]
+  scope: The authenticated external subject may submit a new report and receive only the reporter-safe acceptance result.
+  enforcement: Power Pages web role, anti-forgery, server-side identity resolution, client operation idempotency, minimum-information rules, and field allowlist.
+  deniedBehavior: Return a non-disclosing denial or field-level validation and create no partial identity, case, clock, or version records.
+  testCases: [test-security-reporter-isolation, test-contract-report-acceptance]
+- id: access-reporter-read-my-reports
+  name: Reporter reads only My Reports
+  subject: actor-reporter
+  resource: table-safety-case
+  operations: [read-reporter-status, answer-follow-up]
+  scope: Cases linked through the restricted identity-vault reporter subject to the authenticated contact, with reporter-safe projected fields only.
+  enforcement: Power Pages table permissions plus server-side reporter ownership check and projection allowlist.
+  deniedBehavior: Do not disclose whether another reporter, patient, case, follow-up, or regulatory record exists.
+  testCases: [test-security-reporter-isolation, test-usability-report-follow-up]
+- id: access-intake-restricted-source
+  name: Intake specialist verifies accepted source and follow-up
+  subject: actor-intake-specialist
+  resource: table-source-report
+  operations: [read-assigned-source, create-follow-up-request]
+  scope: Assigned cases requiring minimum-information, source, clock, or follow-up review.
+  enforcement: User-or-team ownership, Dataverse role, field security profile, and work-queue assignment.
+  deniedBehavior: Deny unassigned source and direct-identifier access and show the approved escalation route.
+  testCases: [test-security-health-data-separation]
+- id: access-processor-pseudonymized-case
+  name: Case processor manages pseudonymized case data
+  subject: actor-case-processor
+  resource: table-case-version
+  operations: [read, prepare-draft, request-version, compare]
+  scope: Assigned safety cases and pseudonymized case versions, proposals, chronology, and reference snapshots.
+  enforcement: Dataverse security role, connector-first service layer, field security, and guarded version operation for immutable publish.
+  deniedBehavior: Direct identifiers remain unavailable and direct edits to frozen versions are rejected.
+  testCases: [test-security-health-data-separation, test-version-immutability]
+- id: access-processor-duplicate-decision
+  name: Case processor records duplicate decisions
+  subject: actor-case-processor
+  resource: api-record-duplicate-decision
+  operations: [accept-candidate, reject-candidate, request-information]
+  scope: Assigned candidate pairs whose compared versions remain current and have not already received a terminal decision.
+  enforcement: Dedicated Custom API privilege and plug-in checks for role, version hashes, rationale, state, concurrency, and append-only evidence.
+  deniedBehavior: Reject stale, unauthorized, incomplete, or repeated decisions and preserve both cases.
+  testCases: [test-duplicate-version-integrity, test-usability-duplicate-version]
+- id: access-medical-reviewer-assess
+  name: Medical reviewer records assessment
+  subject: actor-medical-reviewer
+  resource: api-record-medical-assessment
+  operations: [record-medical-assessment]
+  scope: Assigned current case versions with complete processing data and approved reference snapshots.
+  enforcement: Medical Reviewer role plus plug-in validation of version currency, completeness, required rationale, and reference hash.
+  deniedBehavior: Preserve the case in medical review and explain missing or stale prerequisites without creating partial assessment evidence.
+  testCases: [test-medical-signature-integrity, test-usability-medical-signoff]
+- id: access-medical-reviewer-sign
+  name: Medical reviewer signs the exact current version
+  subject: actor-medical-reviewer
+  resource: api-sign-case-version
+  operations: [sign-current-version]
+  scope: The reviewer's current assessment, exact case-version hash, approved reference hash, and explicit signature intent.
+  enforcement: Dedicated signature privilege, strong workforce authentication, reauthentication where policy requires, and atomic stale-hash checks.
+  deniedBehavior: Return the stale-signature state and create no signature when version, references, assessment, identity, or intent changed.
+  testCases: [test-medical-signature-integrity, test-usability-medical-signoff]
+- id: access-regulatory-release
+  name: Regulatory specialist releases a current signed message
+  subject: actor-regulatory-specialist
+  resource: api-release-submission
+  operations: [validate-release, release-message, approve-correction]
+  scope: Assigned destinations with configured jurisdiction, clock, product authorization, gateway profile, and current signature.
+  enforcement: Regulatory Specialist role and atomic plug-in checks against policy version, due date, signature hash, message hash, destination allowlist, and current state.
+  deniedBehavior: Keep the message in Draft and surface each missing, stale, or unconfigured prerequisite without starting transmission.
+  testCases: [test-e2b-release-and-recovery, test-usability-regulatory-recovery]
+- id: access-agent-proposal-only
+  name: Extraction agent creates proposals only
+  subject: identity-agent-app
+  resource: table-extraction-proposal
+  operations: [read-approved-grounding, create-proposal]
+  scope: Approved pseudonymized source and current case version for cases awaiting extraction review.
+  enforcement: Least-privilege application-user role with no vault, accepted case-field, duplicate, medical, signature, clock override, release, or submission privileges.
+  deniedBehavior: Reject and alert any attempt to read identifiers or create accountable decisions.
+  testCases: [test-agent-proposal-boundary, test-security-health-data-separation]
+- id: access-reference-workload
+  name: Reference workload queries approved services
+  subject: identity-reference-integration
+  resource: table-reference-snapshot
+  operations: [query-terminology, query-product, create-reference-snapshot]
+  scope: Minimum case-version lookup inputs and approved response fields only.
+  enforcement: Workload identity, connector connection references, DLP policy, destination allowlists, and no identity-vault privileges.
+  deniedBehavior: Reject unauthorized destinations or fields, retain the unresolved reference state, and alert support.
+  testCases: [test-contract-reference-services, test-recovery-terminology-outage]
+- id: access-regulatory-workload
+  name: Regulatory workload transmits released messages and records outcomes
+  subject: identity-regulator-integration
+  resource: table-regulatory-submission
+  operations: [read-released-message, append-attempt, append-acknowledgement, query-status, update-authoritative-status]
+  scope: Released messages, original operation identities, configured destination, and matching inbound evidence only.
+  enforcement: Least-privilege application-user role, gateway connection reference, guarded status transitions, destination allowlist, hash and correlation checks.
+  deniedBehavior: Reject draft or stale content, mismatched outcomes, blind replay, and any identity-vault access; preserve the last safe state.
+  testCases: [test-e2b-release-and-recovery, test-recovery-unknown-acknowledgement]
+- id: access-purpose-bound-reidentification
+  name: Approved workforce role re-identifies a case for a recorded purpose
+  subject: actor-privacy-officer
+  resource: api-reidentify-case
+  operations: [read-minimum-identifiers, approve-disclosure]
+  scope: One case, approved purpose, allowlisted fields, expiry, and named requester; follow-up roles use a separately scoped privilege under the same operation.
+  enforcement: Dedicated Custom API, privacy role, field allowlist, purpose code, expiry, reason, case assignment, and immutable disclosure evidence.
+  deniedBehavior: Return no identifier values, record the denied attempt and correlation, and notify security when policy thresholds are exceeded.
+  testCases: [test-purpose-bound-reidentification, test-security-health-data-separation]

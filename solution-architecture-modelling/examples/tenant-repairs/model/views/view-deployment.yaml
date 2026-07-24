@@ -1,0 +1,26 @@
+views:
+- id: view-deployment
+  type: deployment
+  name: Tenant Repairs environment deployment
+  purpose: Show the managed solution artifact and its promotion through development, test, and production.
+  audiences: [stakeholder-delivery-team, stakeholder-support-operations, stakeholder-service-owner]
+  concerns: [concern-delivery-feasibility, concern-operability]
+  nodes:
+  - tenant-north-shore
+  - env-group-business-apps
+  - env-repairs-dev
+  - env-repairs-test
+  - env-repairs-prod
+  - deployment-repairs-unmanaged-dev
+  - artifact-repairs-managed
+  - pipeline-repairs
+  - deployment-repairs-managed-test
+  - deployment-repairs-managed-prod
+  - solution-tenant-repairs
+  includeRelationships:
+  - dev-exports-managed-artifact
+  - pipeline-promotes-artifact
+  - pipeline-deploys-test
+  - pipeline-deploys-prod
+  - test-deployment-realizes-solution
+  - prod-deployment-realizes-solution

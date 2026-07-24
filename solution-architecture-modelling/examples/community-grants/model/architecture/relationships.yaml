@@ -1,0 +1,86 @@
+relationships:
+- {id: applicant-uses-service, type: uses, from: actor-applicant, to: solution-community-grants, label: Apply and appeal}
+- {id: officer-uses-service, type: uses, from: actor-grants-officer, to: solution-community-grants, label: Validate and administer grants}
+- {id: assessor-uses-service, type: uses, from: actor-independent-assessor, to: solution-community-grants, label: Declare conflict and assess blind}
+- {id: owner-uses-service, type: uses, from: actor-grants-service-owner, to: solution-community-grants, label: Decide awards and own controls}
+- {id: appeals-officer-uses-service, type: uses, from: actor-appeals-officer, to: solution-community-grants, label: Review appeals independently}
+- {id: service-integrates-registry, type: integratesWith, from: solution-community-grants, to: system-community-registry, label: Verify organisation registration}
+- {id: service-integrates-finance, type: integratesWith, from: solution-community-grants, to: system-finance, label: Commit and reconcile awards}
+- {id: applicant-invokes-portal, type: invokes, from: actor-applicant, to: portal-grants-client, label: Submit application or appeal}
+- {id: portal-calls-grants-server, type: callsApi, from: portal-grants-client, to: server-api-grants, label: Invoke applicant-scoped operation}
+- {id: grants-server-resolves-owned-organization, type: reads, from: server-api-grants, to: table-organization, label: Resolve authenticated organisation}
+- {id: grants-server-reads-owned-records, type: reads, from: server-api-grants, to: table-grant-application, label: Query owned applications}
+- {id: grants-server-reads-owned-awards, type: reads, from: server-api-grants, to: table-award, label: Query owned awards}
+- {id: grants-server-reads-owned-appeals, type: reads, from: server-api-grants, to: table-appeal, label: Query owned appeals}
+- {id: owned-records-return-to-grants-server, type: returns, from: table-grant-application, to: server-api-grants, label: Return allowlisted owner-scoped summaries}
+- {id: server-invokes-submit-application, type: invokes, from: server-api-grants, to: api-submit-application, label: Submit application}
+- {id: submit-application-implemented-by-plugin, type: implementedBy, from: api-submit-application, to: plugin-submit-application, label: Implemented by}
+- {id: submit-plugin-writes-application, type: writes, from: plugin-submit-application, to: table-grant-application, label: Create application once}
+- {id: officer-invokes-operations, type: invokes, from: actor-grants-officer, to: app-grants-operations, label: Review and moderate}
+- {id: operations-invokes-readiness-api, type: invokes, from: app-grants-operations, to: api-confirm-assessment-readiness, label: Confirm guarded readiness}
+- {id: readiness-api-implemented-by-plugin, type: implementedBy, from: api-confirm-assessment-readiness, to: plugin-confirm-assessment-readiness, label: Implemented by}
+- {id: readiness-plugin-writes-application, type: writes, from: plugin-confirm-assessment-readiness, to: table-grant-application, label: Transition and audit readiness}
+- {id: owner-invokes-operations, type: invokes, from: actor-grants-service-owner, to: app-grants-operations, label: Decide award}
+- {id: appeals-officer-invokes-operations, type: invokes, from: actor-appeals-officer, to: app-grants-operations, label: Review appeal}
+- {id: app-contains-grants-page, type: contains, from: app-grants-operations, to: page-grants-command-centre, label: Contains focused decision page}
+- {id: app-contains-blind-control, type: contains, from: app-grants-operations, to: control-blind-scoring, label: Contains blind scoring control}
+- {id: policy-agent-uses-workflow, type: usesTool, from: agent-policy-assistant, to: workflow-policy-guidance, label: Prepare cited guidance}
+- id: grants-server-guards-policy-agent
+  type: guards
+  from: server-api-grants
+  to: agent-policy-assistant
+  label: Validate cited advisory output before portal delivery
+  guard: {outputContract: schema-policy-guidance-response, enforcementPoint: dataflow-policy-guidance-response, controlObjective: Enforce response schema citations and advisory-only authority before the browser receives guidance., failureAction: Reject invalid or consequential output and route the applicant to human support.}
+- id: grants-server-guards-policy-workflow
+  type: guards
+  from: server-api-grants
+  to: workflow-policy-guidance
+  label: Validate hybrid guidance workflow output before portal delivery
+  guard: {outputContract: schema-policy-guidance-response, enforcementPoint: dataflow-policy-guidance-response, controlObjective: Enforce response schema citations and advisory-only authority after hybrid orchestration., failureAction: Reject invalid or consequential output and route the applicant to human support.}
+- {id: registry-workflow-uses-connector, type: usesConnector, from: workflow-registry-verification, to: connector-community-registry, label: Verify organisation}
+- {id: registry-connector-calls-system, type: callsApi, from: connector-community-registry, to: system-community-registry, label: Lookup registration}
+- {id: assignment-writes-conflict, type: writes, from: workflow-assessment-assignment, to: table-conflict-declaration, label: Create pending declaration}
+- {id: assessor-invokes-blind-control, type: invokes, from: actor-independent-assessor, to: control-blind-scoring, label: Declare and score}
+- {id: blind-control-invokes-assessment-api, type: invokes, from: control-blind-scoring, to: api-record-assessment, label: Record guarded assessment}
+- {id: assessment-api-implemented-by-plugin, type: implementedBy, from: api-record-assessment, to: plugin-record-assessment, label: Implemented by}
+- {id: assessment-plugin-reads-conflict, type: reads, from: plugin-record-assessment, to: table-conflict-declaration, label: Validate clearance}
+- {id: assessment-plugin-writes-score, type: writes, from: plugin-record-assessment, to: table-assessment, label: Record score}
+- {id: operations-invokes-moderation-api, type: invokes, from: app-grants-operations, to: api-record-moderation, label: Record guarded moderation}
+- {id: moderation-api-implemented-by-plugin, type: implementedBy, from: api-record-moderation, to: plugin-record-moderation, label: Implemented by}
+- {id: moderation-plugin-writes-assessment, type: writes, from: plugin-record-moderation, to: table-assessment, label: Append moderation decision}
+- {id: app-invokes-award-api, type: invokes, from: app-grants-operations, to: api-reserve-award, label: Decide and reserve award}
+- {id: award-api-implemented-by-plugin, type: implementedBy, from: api-reserve-award, to: plugin-reserve-award, label: Implemented by}
+- {id: award-plugin-locks-program, type: writes, from: plugin-reserve-award, to: table-grant-program, label: Update as lock}
+- {id: award-plugin-writes-award, type: writes, from: plugin-reserve-award, to: table-award, label: Record decision and reservation}
+- {id: award-triggers-finance-workflow, type: triggers, from: table-award, to: workflow-finance-commitment, label: Budget-reserved award}
+- {id: finance-workflow-uses-connector, type: usesConnector, from: workflow-finance-commitment, to: connector-finance, label: Create or reconcile commitment}
+- {id: finance-connector-calls-system, type: callsApi, from: connector-finance, to: system-finance, label: Commitment operation}
+- {id: finance-workflow-updates-award, type: writes, from: workflow-finance-commitment, to: table-award, label: Record authoritative finance state}
+- {id: appeal-triggers-review-workflow, type: triggers, from: table-appeal, to: workflow-appeal-review, label: Appeal received}
+- {id: appeal-workflow-writes-appeal, type: writes, from: workflow-appeal-review, to: table-appeal, label: Record review and outcome}
+- {id: app-invokes-reconciliation-api, type: invokes, from: app-grants-operations, to: api-reconcile-finance, label: Reconcile appeal recovery}
+- {id: reconciliation-api-implemented-by-plugin, type: implementedBy, from: api-reconcile-finance, to: plugin-reconcile-finance, label: Implemented by}
+- {id: reconciliation-plugin-updates-program, type: writes, from: plugin-reconcile-finance, to: table-grant-program, label: Guarded budget adjustment}
+- {id: reconciliation-plugin-updates-award, type: writes, from: plugin-reconcile-finance, to: table-award, label: Record recovery state}
+- {id: workflows-write-attempts, type: writes, from: workflow-finance-commitment, to: table-integration-attempt, label: Append finance attempt}
+- {id: registry-writes-attempts, type: writes, from: workflow-registry-verification, to: table-integration-attempt, label: Append registry attempt}
+- {id: portal-authenticated-by-external-id, type: authenticatedBy, from: portal-community-grants, to: identity-applicant-external, label: OpenID Connect}
+- {id: app-authenticated-by-workforce, type: authenticatedBy, from: app-grants-operations, to: identity-grants-workforce, label: Microsoft Entra ID}
+- {id: policy-agent-runs-as-app, type: runsAs, from: agent-policy-assistant, to: identity-policy-agent, label: Workload identity}
+- {id: registry-connector-runs-as-app, type: runsAs, from: connector-community-registry, to: identity-registry-integration, label: Client credentials}
+- {id: finance-connector-runs-as-app, type: runsAs, from: connector-finance, to: identity-finance-integration, label: Client credentials}
+- {id: solution-constrained-by-dlp, type: constrainedBy, from: solution-community-grants, to: policy-dlp-grants, label: Data policy}
+- {id: solution-monitored, type: monitoredBy, from: solution-community-grants, to: telemetry-grants, label: Correlated telemetry}
+- {id: dev-exports-grants-artifact, type: produces, from: deployment-grants-unmanaged-dev, to: artifact-community-grants-managed, label: Export managed solution}
+- {id: pipeline-promotes-grants-artifact, type: promotes, from: pipeline-community-grants, to: artifact-community-grants-managed, label: Validate and promote}
+- {id: pipeline-deploys-grants-test, type: deploys, from: pipeline-community-grants, to: deployment-grants-managed-test, label: Deploy managed artifact}
+- {id: pipeline-deploys-grants-prod, type: deploys, from: pipeline-community-grants, to: deployment-grants-managed-prod, label: Deploy approved artifact}
+- {id: grants-test-realizes-solution, type: deploys, from: deployment-grants-managed-test, to: solution-community-grants, label: Test deployment}
+- {id: grants-prod-realizes-solution, type: deploys, from: deployment-grants-managed-prod, to: solution-community-grants, label: Production deployment}
+- {id: portal-uses-grants-data, type: usesDataPlatform, from: portal-community-grants, to: dataverse-community-grants, label: Store applicant records}
+- {id: operations-uses-grants-data, type: usesDataPlatform, from: app-grants-operations, to: dataverse-community-grants, label: Review operational records}
+# Whole-solution overview: summary edges so every automation element connects.
+- {id: policy-assistant-supports-operations, type: supports, from: agent-policy-assistant, to: app-grants-operations, label: Prepare grounded policy guidance}
+- {id: registry-workflow-integrates, type: integratesWith, from: workflow-registry-verification, to: system-community-registry, label: Verify organisation registration}
+- {id: finance-workflow-integrates, type: integratesWith, from: workflow-finance-commitment, to: system-finance, label: Commit and reconcile award finance}
+- {id: appeal-workflow-stores-grants, type: usesDataPlatform, from: workflow-appeal-review, to: dataverse-community-grants, label: Record independent appeal outcomes}

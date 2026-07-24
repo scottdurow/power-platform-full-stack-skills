@@ -1,0 +1,10 @@
+views:
+- id: view-scenario-storyboards
+  type: scenarioStoryboard
+  name: Community Grants scenario storyboards
+  purpose: Show every stage through prototype screens, exceptional states, actions, data, and expected outcomes.
+  audiences: [stakeholder-applicant, stakeholder-grants-operations, stakeholder-assessor, stakeholder-service-owner, stakeholder-appeals]
+  concerns: [concern-applicant-usability, concern-operational-usability, concern-impartial-accountability, concern-service-transparency]
+  dynamic: true
+  storyboards: [storyboard-submit-application, storyboard-submit-application-officer, storyboard-assess-and-award, storyboard-assess-and-award-moderator, storyboard-assess-and-award-owner, storyboard-appeal-and-recover, storyboard-appeal-and-recover-reviewer]
+  triggerLineage: {required: true, source: storyboard.scenario.rootTrigger}

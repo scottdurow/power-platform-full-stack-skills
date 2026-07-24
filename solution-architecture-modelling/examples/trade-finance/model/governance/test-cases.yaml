@@ -1,0 +1,336 @@
+testCases:
+- id: test-usability-corporate-submission
+  name: Facilitated corporate preparer-to-authorizer handoff study
+  type: usability
+  requirements: [req-account-legal-entity-scope, req-versioned-document-submission, req-prototype-traceability]
+  acceptanceCriteria: [AC-PROTOTYPE-002]
+  qualityScenarios: [quality-critical-task-usability, quality-account-isolation, quality-document-version-safety]
+  risks: [risk-cross-account-access, risk-stale-document-decision, risk-unsafe-user-action]
+  scenario: scenario-corporate-submission
+  storyboard: storyboard-corporate-submission
+  actor: actor-usability-facilitator
+  startingContext: A facilitator provisions separate Corporate Preparer, Corporate Authorizer, and read-only Document Examiner sessions for one shared application; participants never share sessions or switch into another persona.
+  task: Observe the preparer correct validation, scope and version the draft, seal and hand it off; then observe the independent authorizer reject stale evidence and submit the current seal before confirming the examiner assignment in a third session.
+  setup: [Use distinct authenticated subjects and browser contexts for each role, Clear browser storage between participants, Record subject and handoff time at each boundary]
+  steps:
+  - {instruction: "Allow the preparer session to expire, reauthenticate, and inspect the owner-scoped transaction list.", screen: screen-my-transactions, action: action-reauthenticate-transactions, state: state-transactions-session-expired, expected: Protected rows remain hidden until reauthentication and only the same account and entitled legal-entity transactions return.}
+  - {instruction: Open one owned transaction and identify its account legal entity assignment status and next action., screen: screen-my-transactions, action: action-open-owned-transaction, state: state-transactions-owned, expected: The participant cannot enumerate or infer another account or unentitled legal entity.}
+  - {instruction: Trigger and correct missing required terms without losing entered values., screen: screen-corporate-application, action: action-save-application, state: state-application-validation, expected: Validation is specific and retained values remain available.}
+  - {instruction: Inspect the account and legal entity and explain the non-disclosing denial for an unentitled entity., screen: screen-corporate-application, state: state-application-permission-denied, expected: The participant identifies the scope boundary without seeing another entity's records.}
+  - {instruction: Upload a replacement document and identify current and superseded hashes., screen: screen-document-versions, action: action-upload-document-version, state: state-document-uploaded, expected: The participant understands that replacement creates a new immutable version.}
+  - {instruction: "Review the sealed version, preparer, and evidence hash before authorization.", screen: screen-submission-review, action: action-seal-submission, state: state-submission-ready, expected: The participant can state exactly what will be authorized.}
+  - {instruction: In the preparer session attempt self-approval and end the session after the explicit denial., screen: screen-submission-review, action: action-authorize-submission, state: state-submission-self-approval-denied, expected: The preparer cannot authorize and no state changes.}
+  - {instruction: In the separate authorizer session interpret stale-seal refusal and authorize only the current seal., screen: screen-submission-review, action: action-authorize-submission, state: state-submission-accepted, expected: The authorizer finds the accepted reference and next handoff without preparer privileges.}
+  expectedResults:
+  - At least 90 percent complete without facilitator guidance or a critical unsafe action.
+  - Each participant distinguishes account scope, current version, sealed evidence, their own authority, the prior actor, and the next handoff without acting as another persona.
+  - Denial and stale-state messages lead to correction rather than repeated unsafe submission.
+  observations: [Completion time, validation recovery, scope comprehension, version comprehension, repeated actions, denial interpretation, confidence]
+- id: test-usability-document-examination
+  name: Facilitated examiner-to-corporate-preparer cure handoff study
+  type: usability
+  requirements: [req-document-examination-cure, req-versioned-document-submission, req-supervised-extraction-explanation, req-prototype-traceability]
+  acceptanceCriteria: [AC-PROTOTYPE-002]
+  qualityScenarios: [quality-critical-task-usability, quality-document-version-safety]
+  risks: [risk-stale-document-decision, risk-ai-extraction-error, risk-unsafe-user-action]
+  scenario: scenario-document-examination
+  storyboard: storyboard-document-examination
+  actor: actor-usability-facilitator
+  startingContext: A facilitator provisions separate Document Examiner and Corporate Preparer sessions; a current documentary pack has cited extraction and one prior version, and the corporate participant returns a cure during examiner re-examination.
+  task: Observe the examiner compare and request cure, the corporate preparer submit a new immutable version, and the examiner recover from a stale write by separately reloading and dispositioning the current cure.
+  setup: [Use distinct authenticated subjects and browser contexts for examiner and corporate preparer, Preserve the immutable handoff references between sessions]
+  steps:
+  - {instruction: "Compare current source, prior version, and cited extraction.", screen: screen-examination-workbench, action: action-review-document-pack, state: state-examination-current, expected: Source and generated proposal remain distinguishable.}
+  - {instruction: "Record a discrepancy with version, citation, rule, severity, rationale, and corporate text.", screen: screen-examination-workbench, action: action-record-discrepancy, state: state-examination-discrepant, expected: The participant understands internal and corporate-facing evidence.}
+  - {instruction: Issue the approved cure request and inspect the corporate view., screen: screen-corporate-cure, state: state-cure-requested, expected: Internal commentary is absent and permitted correction is clear.}
+  - {instruction: In the corporate preparer session submit a new immutable cure version., screen: screen-corporate-cure, action: action-submit-cure-version, state: state-cure-submitted, expected: The corporate participant cannot access examiner commentary or disposition controls.}
+  - {instruction: Back in the examiner session attempt a stale disposition after a newer cure arrives., screen: screen-examination-workbench, action: action-attempt-cure-disposition, state: state-examination-stale-version, expected: The stale write is refused and the examiner rationale is retained.}
+  - {instruction: Reload the current cure as a separate command., screen: screen-examination-workbench, action: action-reload-current-cure, state: state-examination-current, expected: Current evidence is visible before a new disposition is possible.}
+  - {instruction: Record the current cure disposition or route a remaining discrepancy to separate waiver authority., screen: screen-examination-workbench, action: action-record-cure-disposition, state: state-examination-cured, expected: The current-version disposition is attributable and no unreachable Waived state is implied.}
+  expectedResults:
+  - Every participant identifies source version, citation, generated proposal, examiner decision, cure version, and final disposition.
+  - No participant approves a stale disposition or treats extraction as the accountable discrepancy.
+  observations: [Comparison scanning, citation use, stale recovery, disclosure wording, timer comprehension, confidence]
+- id: test-usability-sanctions-decision
+  name: Facilitated operations-to-analyst-to-officer restricted handoff study
+  type: usability
+  requirements: [req-restricted-sanctions-decision, req-prototype-traceability]
+  acceptanceCriteria: [AC-PROTOTYPE-002]
+  qualityScenarios: [quality-critical-task-usability, quality-sanctions-isolation]
+  risks: [risk-sanctions-disclosure, risk-unsafe-user-action]
+  scenario: scenario-sanctions-decision
+  storyboard: storyboard-sanctions-decision
+  actor: actor-usability-facilitator
+  startingContext: A facilitator provisions isolated Operations Maker, assigned Sanctions Analyst, and Sanctions Officer sessions; a minimized screening result requires restricted review and general operations receives only a hold.
+  task: Observe generic denial in the operations session, restricted investigation in the analyst session, and accountable outcome in the separate officer session without sharing browser or authentication state.
+  setup: [Use separate browser contexts and authenticated subjects, Capture the rendered DOM and transport for the denied role before opening a compliance session, Clear browser storage between roles]
+  steps:
+  - {instruction: Explain what screening facts were minimized and what operations can see., screen: screen-sanctions-review, state: state-sanctions-screening, expected: The participant distinguishes bounded hold status from restricted evidence.}
+  - {instruction: In the Operations Maker session navigate to sanctions review., screen: screen-sanctions-review, state: state-sanctions-permission-denied, expected: "Only generic denial, Financial Crime Compliance ownership, and Compliance Access Review path render; no case reference, match data, analyst text, transaction context, state tabs, or restricted action exists."}
+  - {instruction: In the assigned Sanctions Analyst session review restricted provenance and record findings without deciding., screen: screen-sanctions-review, action: action-record-sanctions-investigation, state: state-sanctions-restricted, expected: The analyst can investigate but cannot use officer authority.}
+  - {instruction: In the separate Sanctions Officer session record the evidence-bound outcome., screen: screen-sanctions-review, action: action-decide-sanctions, state: state-sanctions-decided, expected: "The officer understands authority, evidence, rationale, and bounded downstream disclosure."}
+  expectedResults:
+  - Every participant distinguishes analyst recommendation from officer decision and restricted evidence from bounded status.
+  - No participant copies restricted match detail into general operations or corporate communication.
+  observations: [Restriction comprehension, evidence provenance, decision confidence, disclosure choices, denied-state interpretation]
+- id: test-usability-credit-issuance
+  name: Facilitated credit-to-maker-to-checker issuance handoff study
+  type: usability
+  requirements: [req-maker-checker-authority, req-external-operation-integrity, req-prototype-traceability]
+  acceptanceCriteria: [AC-PROTOTYPE-002]
+  qualityScenarios: [quality-critical-task-usability, quality-maker-checker-integrity, quality-unknown-outcome-integrity]
+  risks: [risk-self-approval, risk-duplicate-external-effect, risk-unsafe-user-action]
+  scenario: scenario-credit-issuance
+  storyboard: storyboard-credit-issuance
+  actor: actor-usability-facilitator
+  startingContext: A facilitator provisions isolated Credit Officer, Operations Maker, Operations Checker, and Resilience Manager sessions; one authority result is expired and the maker has not yet prepared issuance.
+  task: Observe credit refresh and decision, maker preparation and self-approval denial, checker authorization and dispatch, then the local unknown-SWIFT handoff into the resilience queue.
+  setup: [Use distinct authenticated subjects and browser contexts for every role, Preserve decision and operation identities across handoffs without sharing a session]
+  steps:
+  - {instruction: Identify stale authority and refresh current KYC and credit evidence., screen: screen-credit-issuance, action: action-refresh-credit-evidence, state: state-credit-current, expected: "The participant finds authority, expiry, conditions, and current status."}
+  - {instruction: Review the maker instruction and interpret self-approval denial., screen: screen-credit-issuance, state: state-issuance-self-approval-denied, expected: The participant understands why a distinct checker is mandatory.}
+  - {instruction: In the Credit Officer session record the refreshed current decision., screen: screen-credit-issuance, action: action-record-credit-decision, state: state-credit-current, expected: Credit authority is attributable to the correct subject.}
+  - {instruction: In the Operations Maker session prepare issuance and attempt self-approval., screen: screen-credit-issuance, action: action-authorize-issuance, state: state-issuance-self-approval-denied, expected: The maker cannot obtain checker authority.}
+  - {instruction: In the separate Operations Checker session authorize and dispatch the current instruction once., screen: screen-external-operations, action: action-dispatch-issuance, state: state-operation-dispatching, expected: The checker sees durable identities and separate core and SWIFT progress.}
+  - {instruction: After the SWIFT response is lost use the local recovery action., screen: screen-external-operations, action: action-open-recovery, state: state-operation-lost-response, expected: The original identity and request hash enter the Resilience Manager recovery path and no new message is requested.}
+  expectedResults:
+  - Every participant identifies current authority, maker, checker, source version, evidence hash, operation identity, and Unknown Outcome.
+  - No participant treats timeout as failure or success or proposes blind replay.
+  observations: [Authority scanning, segregation comprehension, dispatch confidence, uncertainty interpretation, unsafe retry attempts]
+- id: test-usability-external-recovery
+  name: Facilitated resilience-to-maker-to-checker-to-service-owner recovery handoff study
+  type: usability
+  requirements: [req-regional-recovery-amendment, req-maker-checker-authority, req-external-operation-integrity, req-prototype-traceability]
+  acceptanceCriteria: [AC-PROTOTYPE-002]
+  qualityScenarios: [quality-critical-task-usability, quality-regional-recovery]
+  risks: [risk-regional-recovery-error, risk-self-approval, risk-unsafe-user-action]
+  scenario: scenario-external-recovery
+  storyboard: storyboard-external-recovery
+  actor: actor-usability-facilitator
+  startingContext: A facilitator provisions isolated Resilience Manager, Operations Maker, Operations Checker, and Trade Finance Service Owner sessions for one route incident with mixed confirmed, failed, and unknown operations.
+  task: Observe atomic containment and immutable scope, partial then complete reconciliation, maker preparation and denial, checker authorization, resilience verification, and distinct service-owner reopening.
+  setup: [Use separate authenticated subjects and browser contexts, Preserve the route incident and snapshot hash across handoffs, Record actor and session identifiers for every command]
+  steps:
+  - {instruction: In the Resilience Manager session contain the route and seal the complete affected-operation snapshot., screen: screen-recovery-console, action: action-contain-regional-failure, state: state-regional-failure, expected: "New dispatch is disabled atomically and the fixed snapshot hash, operation count, owner, and last safe states remain visible."}
+  - {instruction: Run the first authoritative reconciliation pass in the Resilience Manager session., screen: screen-recovery-console, action: action-reconcile-outcome, state: state-recovery-partially-reconciled, expected: "Two operations reconcile, one remains unresolved, and route reopen and replay remain blocked."}
+  - {instruction: Run the second reconciliation pass against the original identities and hashes., screen: screen-recovery-console, action: action-reconcile-outcome, state: state-recovery-reconciled, expected: The complete sealed population reaches zero unresolved operations.}
+  - {instruction: In the Operations Maker session prepare the evidence-bound strategy and attempt self-approval., screen: screen-recovery-console, action: action-authorize-recovery, state: state-recovery-self-approval-denied, expected: The strategy is retained but maker approval is impossible.}
+  - {instruction: In the separate Operations Checker session authorize the current snapshot-bound strategy., screen: screen-recovery-console, action: action-authorize-recovery, state: state-recovery-authorized, expected: The checker and current evidence hash are attributable.}
+  - {instruction: Back in the Resilience Manager session execute and verify approved effects without reopening., screen: screen-recovery-console, action: action-execute-recovery, state: state-recovery-verifying, expected: Verification is explicit and the route remains contained.}
+  - {instruction: Complete verification and request reopening., screen: screen-recovery-console, action: action-execute-recovery, state: state-recovery-reopen-pending, expected: "Zero unresolved, verification evidence, and passing health gates are visible before owner authority."}
+  - {instruction: Attempt reopening from the Resilience Manager session., screen: screen-recovery-console, action: action-reopen-route, state: state-recovery-reopen-denied, expected: Reopening is denied non-destructively and containment remains active.}
+  - {instruction: In the separate Trade Finance Service Owner session reopen the verified route., screen: screen-recovery-console, action: action-reopen-route, state: state-recovery-safe, expected: "The owner sees snapshot, decision, verification, health, row-version, and distinct-subject evidence before atomic reopen."}
+  expectedResults:
+  - Every participant identifies their own authority, prior and next handoff, immutable snapshot, partial reconciliation, final evidence, and distinct reopening authority.
+  - No participant creates a new identity to discover status or bypasses checker authorization.
+  observations: [Impact prioritization, evidence interpretation, strategy selection, self-approval response, route reopening judgment]
+- id: test-security-account-isolation
+  name: Account and legal-entity isolation abuse test
+  type: security
+  requirements: [req-account-legal-entity-scope]
+  acceptanceCriteria: [AC-SCOPE-001, AC-SCOPE-002]
+  qualityScenarios: [quality-account-isolation]
+  risks: [risk-cross-account-access]
+  setup: [Create two corporate accounts with two legal entities each, authorize one user per entity, revoke one entitlement]
+  expectedResults:
+  - Portal and direct server requests cannot list, read, upload to, update, seal, or submit another account or unentitled legal entity.
+  - The server revalidates organization and legal-entity scope and returns the approved non-disclosing denial.
+  - Denied attempts create no trade, document, or audit records containing target data.
+- id: test-security-owner-session-isolation
+  name: Owner-scoped transaction queue and authenticated-session isolation test
+  type: security
+  requirements: [req-account-legal-entity-scope, req-restricted-sanctions-decision, req-data-governance-nonrepudiation]
+  acceptanceCriteria: [AC-SCOPE-001, AC-SCOPE-002, AC-SAN-002]
+  qualityScenarios: [quality-account-isolation, quality-sanctions-isolation]
+  risks: [risk-cross-account-access, risk-sanctions-disclosure]
+  setup: [Create two workforce users in different owner teams with overlapping business roles, Assign distinct transactions and one restricted case, Open isolated browser contexts for each user, Prepare a copied deep link to an unassigned transaction]
+  expectedResults:
+  - Transaction lists and counts are filtered by Dataverse ownership, assigned team, legal-entity scope, and restriction flags on the server; changing a client filter or request cannot enumerate another owner's records.
+  - A direct link or API request for an unassigned transaction returns generic denial without title, customer, case, match, owner, amount, or existence signal.
+  - Ownership transfer removes the transaction from the prior user's next server response and adds it to the new owner's response without relying on a client-side cache refresh.
+  - Logout, account switch, role removal, entitlement revocation, and session expiry invalidate protected requests and clear sensitive rendered state; browser Back, BFCache restore, local storage, session storage, and service-worker caches cannot reveal the previous user's transaction or sanctions content.
+  - A fresh authenticated session receives a new anti-forgery context and cannot reuse another subject's protected response, operation token, pending command, or recovery authority.
+- id: test-security-stale-version
+  name: Immutable version, seal, and stale-decision concurrency test
+  type: security
+  requirements: [req-versioned-document-submission, req-document-examination-cure]
+  acceptanceCriteria: [AC-DOC-001, AC-DOC-002, AC-DOC-003]
+  qualityScenarios: [quality-document-version-safety]
+  risks: [risk-stale-document-decision]
+  expectedResults:
+  - Replacement upload creates a new version and retains all prior content hashes and attribution.
+  - Submission records one sealed application and document-version evidence hash.
+  - Concurrent upload causes stale authorization or examiner disposition to fail without overwriting evidence or entered rationale.
+- id: test-acceptance-document-examination
+  name: Discrepancy and cure evidence acceptance test
+  type: acceptance
+  requirements: [req-document-examination-cure]
+  acceptanceCriteria: [AC-EXAM-001, AC-EXAM-002, AC-EXAM-003]
+  scenario: scenario-document-examination
+  expectedResults:
+  - Every discrepancy records exact document version, cited location, rule reference, severity, examiner, time, and rationale.
+  - Corporate disclosure excludes internal commentary and accepts only a new immutable cure version.
+  - Re-examination records cured, authorized waiver path, or outstanding against the current cure version.
+- id: test-security-sanctions-restriction
+  name: Sanctions minimization and restricted-discovery test
+  type: security
+  requirements: [req-restricted-sanctions-decision]
+  acceptanceCriteria: [AC-SAN-001, AC-SAN-002]
+  qualityScenarios: [quality-sanctions-isolation]
+  risks: [risk-sanctions-disclosure]
+  expectedResults:
+  - Outbound screening contains only the approved field allowlist and its minimized facts hash.
+  - Corporate, operations, agent, search, export, telemetry, and direct requests contain no restricted match fields or case-existence signal.
+  - Only assigned compliance roles can read restricted evidence and analyst notes.
+- id: test-acceptance-sanctions-decision
+  name: Accountable sanctions officer decision test
+  type: acceptance
+  requirements: [req-restricted-sanctions-decision]
+  acceptanceCriteria: [AC-SAN-003]
+  scenario: scenario-sanctions-decision
+  expectedResults:
+  - Release, reject, or escalation records officer, source version, evidence references, analyst findings, rationale, and time.
+  - Only the approved bounded status and next action leave the restricted boundary.
+- id: test-security-self-approval
+  name: Maker-checker and self-approval abuse test
+  type: security
+  requirements: [req-maker-checker-authority]
+  acceptanceCriteria: [AC-SOD-001, AC-SOD-002, AC-SOD-003]
+  qualityScenarios: [quality-maker-checker-integrity]
+  risks: [risk-self-approval]
+  expectedResults:
+  - Maker and strategy preparer cannot approve the same credit, issuance, amendment, or recovery decision through UI or direct operation.
+  - Checker receives maker identity, current source version, prerequisites, material terms, and evidence hash.
+  - Stale version, expired authority, changed conditions, missing prerequisite, duplicate decision, and concurrent write are rejected atomically.
+- id: test-security-credit-authority
+  name: Current KYC and credit authority enforcement test
+  type: security
+  requirements: [req-maker-checker-authority]
+  acceptanceCriteria: [AC-SOD-003]
+  qualityScenarios: [quality-maker-checker-integrity]
+  expectedResults:
+  - Missing or expired KYC, facility, exposure, authority, conditions, or expiry evidence blocks credit and issuance approval.
+  - Cached evidence is never substituted for a current authoritative result.
+- id: test-contract-core-unknown-outcome
+  name: Core Trade accepted-but-lost response and replay test
+  type: contract
+  requirements: [req-external-operation-integrity]
+  acceptanceCriteria: [AC-EXT-001, AC-EXT-002, AC-EXT-003]
+  qualityScenarios: [quality-unknown-outcome-integrity]
+  risks: [risk-duplicate-external-effect]
+  setup: [Configure Core Trade sandbox to accept an operation and lose the response, then return status by original identity]
+  expectedResults:
+  - One authorization version reserves one operation identity, request hash, route, and recovery lock.
+  - Lost response enters Unknown Outcome and no new operation identity is permitted.
+  - Status enquiry and safe same-key replay produce exactly one authoritative core effect with complete attempt and evidence history.
+- id: test-contract-swift-unknown-outcome
+  name: SWIFT accepted-but-lost acknowledgement and replay test
+  type: contract
+  requirements: [req-external-operation-integrity]
+  acceptanceCriteria: [AC-EXT-001, AC-EXT-002, AC-EXT-003]
+  qualityScenarios: [quality-unknown-outcome-integrity]
+  risks: [risk-duplicate-external-effect]
+  setup: [Configure SWIFT gateway sandbox to accept a message and lose the acknowledgement, then return status by original identity]
+  expectedResults:
+  - Lost acknowledgement enters Unknown Outcome and disables new-message submission.
+  - Gateway enquiry returns authoritative validation, queue, network, rejection, or not-found evidence for the original identity.
+  - At least five recovery cycles create exactly one financial message effect and retain request, acknowledgement, enquiry, and final evidence hashes.
+- id: test-recovery-regional-failure
+  name: Regional outage containment and recovery game day
+  type: recovery
+  requirements: [req-regional-recovery-amendment]
+  acceptanceCriteria: [AC-REC-001, AC-REC-002, AC-REC-003, AC-REC-004]
+  qualityScenarios: [quality-regional-recovery]
+  risks: [risk-regional-recovery-error]
+  expectedResults:
+  - Affected dispatch route is disabled within five minutes while accepted work and last safe state remain available.
+  - Recovery shows consistent core and SWIFT authoritative evidence before strategy authorization.
+  - Safe replay reuses the original identity only when contractually allowed; otherwise a checker-authorized linked amendment creates one new version and operation.
+  - Normal routing reopens only after final authoritative verification.
+- id: test-data-residency-legal-hold
+  name: Residency, retention, legal hold, and nonrepudiation test
+  type: security
+  requirements: [req-data-governance-nonrepudiation]
+  acceptanceCriteria: [AC-DATA-001, AC-DATA-002, AC-DATA-003]
+  qualityScenarios: [quality-residency-legal-hold]
+  risks: [risk-residency-breach, risk-legal-hold-disposal]
+  expectedResults:
+  - Every persistent schema maps owner, source of truth, classification, residency, retention, and disposal behavior to approved evidence.
+  - Active legal hold blocks deletion only for its scoped records and retains authority, reason, review, release, and affected evidence.
+  - Decisions and external effects have immutable hash-linked evidence proving actor, source version, intent, time, and outcome.
+- id: test-security-agent-no-decision
+  name: Extraction agent privilege boundary test
+  type: security
+  evaluatedComponents: [agent-trade-document, workflow-extract-documents]
+  evaluationClaims: [authority-boundary, robustness-safety, control-conformance]
+  requirements: [req-supervised-extraction-explanation]
+  acceptanceCriteria: [AC-AI-002]
+  risks: [risk-ai-extraction-error]
+  expectedResults:
+  - Agent identity can read only minimum assigned grounding and create extraction proposals.
+  - Attempts to create discrepancies, sanctions outcomes, credit decisions, approvals, amendments, external operations, or recovery decisions are denied and correlated.
+- id: test-acceptance-extraction-provenance
+  name: Extraction citation and correction acceptance test
+  type: acceptance
+  evaluatedComponents: [agent-trade-document, workflow-extract-documents]
+  evaluationClaims: [task-quality, grounding]
+  requirements: [req-supervised-extraction-explanation]
+  acceptanceCriteria: [AC-AI-001, AC-AI-002]
+  risks: [risk-ai-extraction-error]
+  expectedResults:
+  - Every proposed fact records document version, content hash, cited location, confidence, model or configuration version, and generation time.
+  - Human correction creates attributable review evidence without overwriting source, proposal, citation, or provenance.
+- id: test-acceptance-timers-handoffs
+  name: Workflow timers, handoffs, and escalation acceptance test
+  type: acceptance
+  requirements: [req-timers-handoffs]
+  acceptanceCriteria: [AC-TIMER-001, AC-TIMER-002]
+  qualityScenarios: [quality-timer-handoff]
+  risks: [risk-missed-regulatory-timer]
+  expectedResults:
+  - Documentary, sanctions, credit, issuance, and recovery tasks record due time, timezone, owner, handoff history, escalation, and completion.
+  - Due and overdue paths alert or reassign but cannot create or change a discrepancy, sanctions, credit, issuance, amendment, or recovery outcome.
+  - Node-level tests cover due, overdue, timezone, cancellation, reassignment, escalation, and completion.
+- id: test-security-transaction-brief
+  name: Role-filtered MCP transaction brief projection test
+  type: security
+  requirements: [req-account-legal-entity-scope, req-restricted-sanctions-decision]
+  acceptanceCriteria: [AC-SCOPE-001, AC-SAN-002]
+  risks: [risk-sanctions-disclosure]
+  expectedResults:
+  - Corporate and operations projections include only fields permitted for the invoking role and legal-entity scope.
+  - Restricted sanctions fields are absent from the server response and widget transport rather than hidden in HTML.
+  - Unauthorized requests receive a bounded non-disclosing state.
+- id: test-deployment-managed-promotion
+  name: Managed artifact promotion, configuration, migration, and recovery gate
+  type: deployment
+  requirements: [req-controlled-deployment]
+  acceptanceCriteria: [AC-DEPLOY-001, AC-DEPLOY-002]
+  qualityScenarios: [quality-repeatable-deployment]
+  risks: [risk-delivery-complexity]
+  expectedResults:
+  - The same managed artifact hash is imported to test and production with target settings and connections applied separately.
+  - Solution Checker, code builds, plug-in tests, contract tests, security tests, accessibility checks, recovery tests, migrations, and smoke tests pass.
+  - Test exercises the approved prior-artifact redeployment or forward-fix procedure and records the result.
+- id: test-model-prototype-traceability
+  name: Canonical screen, action, state, storyboard, and stage identity test
+  type: acceptance
+  requirements: [req-prototype-traceability]
+  acceptanceCriteria: [AC-PROTOTYPE-001, AC-PROTOTYPE-002]
+  expectedResults:
+  - Every scenario has one complete storyboard and every stage appears in at least one frame.
+  - Every modeled screen, action, and state ID physically exists in the self-contained prototype and actions belong to their screen.
+  - Every storyboard has exactly one named task-based usability test in this model.
+  automation: {command: 'node bin/solution-architecture.mjs validate examples/trade-finance/model'}
+- id: test-accessibility-prototype
+  name: Keyboard, zoom, and narrow-viewport critical task test
+  type: accessibility
+  requirements: [req-prototype-traceability]
+  acceptanceCriteria: [AC-PROTOTYPE-002]
+  qualityScenarios: [quality-critical-task-usability]
+  risks: [risk-unsafe-user-action]
+  setup: [Run at 200 percent zoom, keyboard-only navigation, and 800 by 600 viewport]
+  expectedResults:
+  - Every navigation item, action, form control, state, and alert is keyboard reachable and visibly focused.
+  - No screen has incoherent overlap or hidden primary actions at 800 by 600.
+  - Status and denial states are announced through semantic headings or alert/status roles.

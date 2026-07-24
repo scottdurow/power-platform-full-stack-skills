@@ -1,0 +1,111 @@
+decisions:
+- id: ADR-001
+  decision: Use an account-scoped code-first Power Pages corporate portal with governed server operations.
+  context: Corporate groups contain multiple legal entities, and browser claims cannot own authorization or version sealing.
+  rationale: Power Pages supplies external identity and hosting while code-first interaction and server operations enforce account scope, legal-entity entitlement, anti-forgery, independent authorization, and stale-version checks.
+  alternatives:
+  - {option: Standard portal forms only, tradeOff: "Faster assembly but insufficient control over versioned upload, sealed evidence, denial, and recovery states."}
+  - {option: Separately hosted corporate application, tradeOff: "More hosting freedom but adds another identity, hosting, security, and deployment boundary."}
+  consequences: [The team owns a React portal client and server contract tests, Corporate identity and legal-entity claim mapping is a hard release gate]
+  requirements: [req-account-legal-entity-scope, req-versioned-document-submission, req-prototype-traceability]
+  targets: [portal-corporate-trade, portal-corporate-client, server-api-corporate-trade, identity-corporate-external]
+  status: conditional
+  owner: actor-trade-service-owner
+  reviewTriggers: [Identity claim mapping changes, Portal usability or accessibility misses threshold, Server logic cannot enforce the declared transaction]
+  evidence: [REF-PORTAL]
+- id: ADR-002
+  decision: Use Dataverse and private Custom API plug-ins for guarded transitions, maker-checker integrity, operation locking, and immutable evidence.
+  context: Consequential decisions and external operations require atomic read-decide-write behavior that direct client updates cannot safely implement.
+  rationale: Dataverse provides governed records and audit while plug-ins atomically enforce current version, role, prerequisite, distinct subjects, evidence hash, and update-as-lock semantics.
+  alternatives:
+  - {option: Direct client writes, tradeOff: "Simpler clients but race-prone authority, lifecycle, and segregation checks."}
+  - {option: Client-orchestrated multi-step checks, tradeOff: Visible logic but no atomic guarantee under concurrency.}
+  consequences: [Plug-in projects and integration tests are mandatory, Direct updates to decision and lifecycle fields are denied]
+  requirements: [req-maker-checker-authority, req-external-operation-integrity, req-regional-recovery-amendment, req-data-governance-nonrepudiation]
+  targets: [dataverse-trade, api-submit-trade-application, plugin-submit-trade-application, api-record-trade-decision, plugin-record-trade-decision, api-dispatch-trade-operation, plugin-dispatch-trade-operation, api-reconcile-trade-operation, plugin-reconcile-trade-operation, api-contain-route-incident, plugin-contain-route-incident, api-reopen-route-incident, plugin-reopen-route-incident, table-route-control, table-route-incident]
+  status: proposed
+  owner: actor-trade-service-owner
+  reviewTriggers: [Concurrency tests permit duplicate decisions or operations, Required transaction semantics cannot be implemented, Dataverse capacity or residency changes]
+- id: ADR-003
+  decision: Use a Power Apps Code App control tower with a PCF documentary comparison control for operational work.
+  context: Examiners and operations teams need dense keyboard-first comparison, queues, timers, authority evidence, and recovery controls.
+  rationale: The Code App supports a source-controlled Fluent UI operational experience while PCF provides reusable document-version and discrepancy comparison in governed record contexts.
+  alternatives:
+  - {option: Model-driven forms and grids only, tradeOff: Strong native data behavior but weaker dense comparison and recovery ergonomics.}
+  - {option: Separate web operations application, tradeOff: Greater freedom but leaves the Power Platform hosting and ALM boundary.}
+  consequences: [Code App and PCF builds are independent artifacts in one solution release, Browser and accessibility testing covers dense and narrow layouts]
+  requirements: [req-document-examination-cure, req-maker-checker-authority, req-regional-recovery-amendment, req-prototype-traceability]
+  targets: [app-trade-control-tower, control-document-compare]
+  status: proposed
+  owner: actor-trade-service-owner
+  reviewTriggers: [Keyboard or comparison usability fails, PCF host constraints cannot support required document rendering, Code App connector behavior changes]
+  evidence: [REF-CODEAPP, REF-PCF]
+- id: ADR-004
+  decision: Isolate sanctions review in a model-driven Generative Page and expose only role-filtered MCP transaction briefs.
+  context: Match evidence must remain restricted while compliance reviewers still need focused evidence and other roles need bounded transaction context.
+  rationale: A dedicated model-driven security boundary and Generative Page keep restricted evidence under Dataverse roles; the MCP App receives only a server-filtered projection for the invoking role.
+  alternatives:
+  - {option: Put compliance review in the general control tower, tradeOff: Easier navigation but unacceptable discovery and field-exposure risk.}
+  - {option: Include all data in the widget and hide fields in HTML, tradeOff: Cosmetic hiding would still disclose restricted content to the client.}
+  consequences: [Restricted roles and team ownership are separately administered, Widget projection tests verify absent fields rather than hidden fields]
+  requirements: [req-restricted-sanctions-decision, req-account-legal-entity-scope, req-prototype-traceability]
+  targets: [app-trade-compliance, page-sanctions-review, widget-transaction-brief, table-sanctions-case]
+  status: proposed
+  owner: actor-sanctions-officer
+  reviewTriggers: [Restricted fields appear in search or widget transport, Compliance role model changes, Generative Page support changes]
+  evidence: [REF-GENPAGE, REF-MCPAPP]
+- id: ADR-005
+  decision: Use a supervised Copilot Studio extraction and explanation agent plus new Copilot Studio Workflows for timers and handoffs.
+  context: Document preparation and cross-team timers benefit from AI and deterministic automation, but regulated decisions must stay human-owned.
+  rationale: The agent creates cited proposals only; new Workflows coordinate extraction, timers, assignments, restricted handoffs, issuance, dispatch, and recovery with node-level tests.
+  alternatives:
+  - {option: Fully manual extraction and handoff, tradeOff: Lower AI risk but slower processing and inconsistent evidence packs.}
+  - {option: Autonomous decision agent, tradeOff: "Lower handling effort but unacceptable sanctions, credit, issuance, and recovery accountability."}
+  consequences: [Agent identity has no decision privileges, Timer expiry can reassign or escalate but never decide, Every proposal retains source and model provenance]
+  requirements: [req-supervised-extraction-explanation, req-timers-handoffs, req-restricted-sanctions-decision, req-maker-checker-authority]
+  targets: [agent-trade-document, workflow-extract-documents, workflow-document-timer-handoff, workflow-sanctions-handoff, workflow-credit-issuance, workflow-external-dispatch, workflow-recovery-amendment, identity-agent-app]
+  status: proposed
+  owner: actor-trade-service-owner
+  reviewTriggers: [Agent writes a consequential field, Citation quality misses threshold, Workflow timer or handoff semantics change]
+  evidence: [REF-WORKFLOWS, REF-AGENT]
+- id: ADR-006
+  decision: Isolate each external provider behind a versioned connector contract and reconcile unknown outcomes before replay.
+  context: KYC, sanctions, credit, document, core, and SWIFT providers have independent identities, failure modes, residency, and evidence semantics.
+  rationale: Versioned contracts and dedicated connectors make minimization, authentication, timeout, idempotency, and authoritative enquiry explicit; durable operation identities prevent duplicate financial effects.
+  alternatives:
+  - {option: Call providers directly from user interfaces, tradeOff: Fewer components but couples users to provider latency and unsafe failure semantics.}
+  - {option: Treat timeout as failure and retry with a new identity, tradeOff: Faster apparent recovery but risks duplicate booking or messaging.}
+  consequences: [Provider sandbox and contract tests are hard gates, Unknown Outcome is a first-class lifecycle state, Safe replay requires provider evidence]
+  requirements: [req-external-operation-integrity, req-regional-recovery-amendment, req-restricted-sanctions-decision, req-supervised-extraction-explanation]
+  targets: [connector-kyc, connector-sanctions, connector-credit, connector-core-trade, connector-swift, connector-document-intelligence, system-kyc-registry, system-sanctions-screening, system-credit-engine, system-core-trade, system-swift-gateway, system-document-intelligence]
+  status: conditional
+  owner: actor-trade-service-owner
+  reviewTriggers: [Provider contract or authentication changes, Status enquiry cannot prove authoritative outcome, Replay test produces duplicate effect, Residency evidence changes]
+  evidence: [REF-CORE, REF-SWIFT, REF-SANCTIONS, REF-DOCUMENT]
+- id: ADR-007
+  decision: Separate interactive and workload identities and enforce minimization, residency, restricted records, legal hold, and redacted telemetry.
+  context: Cross-border trade evidence spans external corporate users, named staff, regulated data, workload calls, and long retention periods.
+  rationale: Distinct identities bound blast radius and preserve attribution; field allowlists, restricted ownership, residency routing, legal hold, and hash-linked evidence make data use defensible.
+  alternatives:
+  - {option: Shared integration account, tradeOff: Easier setup but excessive privilege and weak attribution.}
+  - {option: Copy full provider records into Dataverse, tradeOff: Easier review but violates minimization and multiplies residency and retention obligations.}
+  consequences: [Each workload has independent credential lifecycle and access review, Logs contain identifiers and hashes but no restricted payloads, Legal hold overrides disposal without erasing schedule metadata]
+  requirements: [req-account-legal-entity-scope, req-restricted-sanctions-decision, req-data-governance-nonrepudiation]
+  targets: [identity-workforce, identity-kyc-integration, identity-sanctions-integration, identity-credit-integration, identity-core-integration, identity-swift-integration, identity-document-integration, policy-trade-data, telemetry-trade-service, table-legal-hold, table-audit-evidence]
+  status: conditional
+  owner: actor-trade-service-owner
+  reviewTriggers: [Residency assessment changes, Access review finds privilege overlap, Telemetry contains restricted content, Legal-hold drill cannot suspend disposal]
+- id: ADR-008
+  decision: Deliver one source-controlled custom solution through a managed promotion pipeline with environment variables and connection references.
+  context: Code-first portal, Code App, Generative Page, PCF, MCP widget, workflows, plug-ins, connectors, and Dataverse metadata must move together without target drift.
+  rationale: PAC-based source control and automated managed import let test evidence apply to the exact artifact promoted to production while target endpoints and identities remain deployment settings.
+  alternatives:
+  - {option: Manual unmanaged production changes, tradeOff: Fast emergency edits but ungoverned layering and irreproducible behavior.}
+  - {option: Separate release pipelines per component, tradeOff: Independent cadence but greater compatibility and rollback complexity for one tightly coupled domain.}
+  consequences: [Development is unmanaged only in development, Test and production are managed environments, Build and deployment tests gate release]
+  requirements: [req-controlled-deployment, req-data-governance-nonrepudiation]
+  targets: [solution-trade-finance, pipeline-trade-finance, artifact-trade-finance-managed, deployment-trade-unmanaged-dev, deployment-trade-managed-test, deployment-trade-managed-prod, identity-deployment]
+  status: proposed
+  owner: actor-trade-service-owner
+  reviewTriggers: [A component cannot be packed or promoted reproducibly, Deployment creates active layers, Rollback drill fails, Environment topology changes]
+  evidence: [REF-ALM]

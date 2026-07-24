@@ -1,0 +1,24 @@
+views:
+- id: view-submit-repair-data-flow
+  type: dataFlow
+  name: Submit repair and triage data flow
+  purpose: Show where tenant data moves, which schemas are exchanged, and where AI and human decisions are persisted.
+  audiences: [stakeholder-delivery-team, stakeholder-security-privacy, stakeholder-service-owner]
+  concerns: [concern-data-governance, concern-security-privacy, concern-safety-accountability]
+  dynamic: true
+  scenario: scenario-submit-repair
+  dataFlows:
+  - dataflow-repair-submission
+  - dataflow-repair-persistence
+  - dataflow-agent-triage-input
+  - dataflow-agent-triage-output
+  - dataflow-human-triage-decision
+  triggerLineage:
+    required: true
+    rootTrigger: trigger-tenant-submits-repair
+    path:
+    - actor-tenant
+    - portal-spa-client
+    - dataverse-repairs
+    - agent-repair-triage
+    - app-repair-operations

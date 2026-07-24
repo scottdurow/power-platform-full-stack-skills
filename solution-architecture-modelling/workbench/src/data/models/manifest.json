@@ -1,0 +1,34 @@
+[
+  {
+    "key": "tenant-repairs",
+    "label": "Tenant Repairs",
+    "default": true,
+    "name": "Tenant Repairs Service Solution Architecture",
+    "views": 14,
+    "records": 628
+  },
+  {
+    "key": "community-grants",
+    "label": "Community Grants",
+    "default": false,
+    "name": "Community Grant Awards and Appeals Solution Architecture",
+    "views": 12,
+    "records": 527
+  },
+  {
+    "key": "pharmacovigilance",
+    "label": "Pharmacovigilance",
+    "default": false,
+    "name": "Pharmacovigilance Safety Case Management Architecture",
+    "views": 17,
+    "records": 622
+  },
+  {
+    "key": "trade-finance",
+    "label": "Trade Finance",
+    "default": false,
+    "name": "Cross-Border Trade Finance Exception Orchestration",
+    "views": 14,
+    "records": 722
+  }
+]

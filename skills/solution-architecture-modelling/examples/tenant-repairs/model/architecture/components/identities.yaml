@@ -1,0 +1,44 @@
+components:
+- id: identity-tenant-external
+  type: identity
+  name: Tenant External Identity
+  technology:
+    platform: Microsoft Entra
+    product: External ID
+  properties:
+    provider: Microsoft Entra External ID
+  purpose: Authenticate tenants and provide a stable external subject used to resolve their tenant and property records.
+- id: identity-workforce
+  type: identity
+  name: Workforce Identity
+  technology:
+    platform: Microsoft Entra
+    product: Microsoft Entra ID
+  properties:
+    provider: Microsoft Entra ID
+  purpose: Authenticate named repairs staff so decisions and record changes are attributable to an individual.
+- id: identity-agent-app
+  type: identity
+  name: Repair Agent Application Identity
+  technology:
+    platform: Microsoft Entra
+    product: Workload identity
+  properties:
+    credentialMode: federated credential or certificate
+  purpose: Run the triage agent with a non-human, least-privilege identity that cannot impersonate a coordinator.
+- id: identity-contractor-app
+  type: identity
+  name: Contractor Integration Identity
+  technology:
+    platform: Microsoft Entra
+    product: Application registration
+  properties:
+    credentialMode: OAuth client credentials
+  purpose: Authenticate outbound contractor scheduling calls independently of any interactive user.
+- id: identity-communication-service
+  type: identity
+  name: Repairs Communication Identity
+  technology:
+    platform: Microsoft Entra
+    product: Managed identity or service account
+  purpose: Send governed tenant communications through a dedicated service identity rather than a staff member account.

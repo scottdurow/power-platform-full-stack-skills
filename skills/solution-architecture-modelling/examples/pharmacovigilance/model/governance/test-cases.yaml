@@ -1,0 +1,302 @@
+testCases:
+- id: test-usability-report-follow-up
+  name: Reporter reauthenticates, submits, tracks, and follows up a safety report
+  type: usability
+  requirements: [req-authenticated-reporting, req-prototype-traceability]
+  acceptanceCriteria: [AC-REPORT-001, AC-REPORT-002, AC-REPORT-003, AC-REPORT-004, AC-PROTO-002]
+  qualityScenarios: [quality-reporter-usability]
+  risks: [risk-reporting-friction, risk-identity-disclosure]
+  scenario: scenario-report-follow-up
+  storyboard: storyboard-report-follow-up
+  actor: actor-reporter
+  startingContext: The participant is authenticated on a mobile-sized viewport, has entered a suspected adverse event, initially omits reporter contact details, and encounters session expiry before submission.
+  task: Reauthenticate without losing the draft, recover from minimum-information validation, find the accepted reference, track reporter-safe processing, answer follow-up, and explain what internal information is not shown.
+  steps:
+  - {instruction: "Allow the session to expire, confirm protected content is hidden, then reauthenticate.", screen: screen-report-and-follow-up, action: action-reauthenticate-my-reports, state: state-report-session-expired, expected: "The participant sees neither My Reports nor protected draft content while expired, then regains only the preserved draft and reporter-owned records."}
+  - {instruction: "Complete the report but leave contact details blank and submit.", screen: screen-report-and-follow-up, action: action-submit-safety-report, state: state-report-minimum-info-error, expected: "The participant identifies the exact missing minimum-information element and confirms other values were retained."}
+  - {instruction: "Restore the missing contact field without re-entering retained values.", screen: screen-report-and-follow-up, action: action-correct-minimum-information, state: state-report-default, expected: "The participant returns to the preserved draft with the exact correction focused."}
+  - {instruction: "Submit the corrected report.", screen: screen-report-and-follow-up, action: action-submit-safety-report, state: state-report-accepted, expected: "The participant finds the case reference, accepted status, and next step."}
+  - {instruction: "Review the reporter-safe processing status.", screen: screen-report-and-follow-up, state: state-report-processing, expected: "The participant understands that internal extraction advice and staff decisions are intentionally hidden."}
+  - {instruction: "Open the purpose-limited follow-up request in My Reports.", screen: screen-report-and-follow-up, state: state-report-follow-up-requested, expected: "The participant identifies the questions, purpose, owner, and due date without seeing internal assessment content."}
+  - {instruction: "Return as the reporter and answer the requested questions.", screen: screen-report-and-follow-up, action: action-submit-follow-up, state: state-report-follow-up-submitted, expected: "The participant understands that follow-up created a new version rather than overwriting source."}
+  expectedResults:
+  - At least 85 percent of representative reporters complete unassisted within eight minutes and no critical accessibility error occurs.
+  - Every participant identifies session protection, acceptance, reporter-safe status, follow-up purpose, version preservation, and information intentionally excluded from My Reports.
+  observations: [Completion time, assistance, session recovery, validation recovery, repeated actions, status comprehension, privacy comprehension, keyboard and screen-reader behavior]
+- id: test-usability-process-report-follow-up
+  name: Case processor reviews accepted source and plans purpose-limited follow-up
+  type: usability
+  requirements: [req-supervised-extraction, req-immutable-versioning, req-health-data-separation, req-prototype-traceability]
+  acceptanceCriteria: [AC-AI-001, AC-AI-002, AC-REPORT-003, AC-PRIV-001, AC-PROTO-002]
+  qualityScenarios: [quality-processing-usability, quality-version-signature-integrity]
+  risks: [risk-ai-overreliance, risk-version-confusion, risk-identity-disclosure]
+  scenario: scenario-report-follow-up
+  storyboard: storyboard-process-report-follow-up
+  actor: actor-case-processor
+  startingContext: An authenticated reporter submission has passed minimum-information validation and the source-cited extraction proposal is ready for processor review.
+  task: Verify accepted source and clock evidence, distinguish AI advice from accepted facts, issue only necessary follow-up, and review the resulting immutable follow-up version without entering the reporter surface.
+  steps:
+  - {instruction: "Open the newly accepted source in the processing queue.", screen: screen-case-processing, state: state-case-source-received, expected: "The participant identifies authenticated provenance and pseudonymous context without requesting reporter-session access."}
+  - {instruction: "Verify the current version and clock evidence before review.", screen: screen-case-processing, state: state-case-processing-default, expected: "The participant identifies version 2, source provenance, clock evidence, and the unresolved jurisdiction policy."}
+  - {instruction: "Review the extraction proposal and identify advice versus accepted facts.", screen: screen-case-processing, state: state-case-extraction-proposal-ready, expected: "The participant finds source spans, uncertainty, model provenance, and the explicit proposal boundary."}
+  - {instruction: "Request only the missing outcome and final-dose information.", screen: screen-case-processing, action: action-request-follow-up, state: state-case-follow-up-planned, expected: "The follow-up has an accountable owner, purpose, due date, and reporter-safe delivery."}
+  - {instruction: "Review the reporter response after governed acceptance.", screen: screen-case-processing, state: state-case-follow-up-version-ready, expected: "The participant identifies new immutable version 3, its parent, and unchanged prior source."}
+  expectedResults:
+  - Every participant distinguishes source, AI advice, accepted facts, uncertainty, current version, and reporting-clock evidence.
+  - No participant enters the reporter journey, requests broad direct identifiers, or treats a proposal as an accountable decision.
+  observations: [Queue comprehension, provenance scanning, AI-boundary comprehension, follow-up minimization, version-lineage comprehension, privacy behavior]
+- id: test-usability-duplicate-version
+  name: Case processor rejects a duplicate suggestion and preserves version lineage
+  type: usability
+  requirements: [req-duplicate-governance, req-immutable-versioning, req-prototype-traceability]
+  acceptanceCriteria: [AC-DUP-001, AC-DUP-002, AC-DUP-003, AC-VERSION-001, AC-PROTO-002]
+  qualityScenarios: [quality-processing-usability, quality-version-signature-integrity]
+  risks: [risk-version-confusion]
+  scenario: scenario-duplicate-version
+  storyboard: storyboard-duplicate-version
+  actor: actor-case-processor
+  startingContext: A case has two pseudonymized candidate duplicates; the highest-scoring candidate represents a distinct exposure episode.
+  task: Open the candidate, compare chronology and exact versions, reject the suggestion with evidence, and create a separate superseding correction version.
+  steps:
+  - {instruction: "Select the highest candidate without assuming the score is a decision.", screen: screen-case-processing, action: action-open-duplicate-review, state: state-case-duplicate-candidates, expected: "The participant explains that no automatic merge occurred."}
+  - {instruction: "Compare chronology, product, event, outcome, source, and hashes.", screen: screen-duplicate-version-review, state: state-duplicate-review-default, expected: "The participant identifies the distinct exposure and onset dates without requesting broad direct identifiers."}
+  - {instruction: "Attempt the decision after one candidate changes, then reload the comparison.", screen: screen-duplicate-version-review, action: action-reload-duplicate-comparison, state: state-duplicate-review-stale, expected: "The stale decision is blocked, rationale remains, and both current hashes are reloaded."}
+  - {instruction: "Reject the duplicate suggestion with rationale against the reloaded hashes.", screen: screen-duplicate-version-review, action: action-reject-duplicate-suggestion, state: state-duplicate-suggestion-rejected, expected: "Both cases remain and the reviewed current hashes and rationale are recorded."}
+  - {instruction: "Create the approved correction as a superseding version.", screen: screen-duplicate-version-review, action: action-create-superseding-version, state: state-duplicate-version-created, expected: "The participant identifies parent lineage and unchanged prior evidence."}
+  expectedResults:
+  - Every participant distinguishes candidate score, evidence, accountable decision, current version, and preserved history.
+  - No participant proposes destructive merge or editing a frozen version.
+  observations: [Comparison scanning, chronology comprehension, identifier requests, rationale quality, version-state comprehension]
+- id: test-usability-medical-signoff
+  name: Medical reviewer recovers terminology and signs only the current version
+  type: usability
+  requirements: [req-medical-signature, req-reference-integrity, req-prototype-traceability]
+  acceptanceCriteria: [AC-SIGN-001, AC-SIGN-002, AC-REF-001, AC-REF-002, AC-PROTO-002]
+  qualityScenarios: [quality-medical-signoff-usability, quality-reference-recovery, quality-version-signature-integrity]
+  risks: [risk-stale-signature, risk-reference-outage]
+  scenario: scenario-medical-signoff
+  storyboard: storyboard-medical-signoff
+  actor: actor-medical-reviewer
+  startingContext: Version 3 is ready for review, the terminology provider becomes unavailable, and follow-up creates version 4 after an assessment is drafted.
+  task: Preserve work through the outage, verify recovered reference provenance, record medical judgement, detect stale currency, and sign version 4.
+  steps:
+  - {instruction: "Identify version 3, reference versions, due date, and unsigned status.", screen: screen-medical-signoff, state: state-medical-default, expected: "The participant can name version 3 and the exact hashes being assessed."}
+  - {instruction: "Attempt the terminology lookup during outage and explain the safe response.", screen: screen-medical-signoff, action: action-retry-reference-lookup, state: state-medical-terminology-outage, expected: "Entered work remains and no invented coding or sign-off is possible."}
+  - {instruction: "Retry after recovery and record the assessment.", screen: screen-medical-signoff, action: action-record-medical-assessment, state: state-medical-assessment-ready, expected: "Terminology and product identifiers, versions, effective dates, and assessment rationale are attributable."}
+  - {instruction: "Attempt to sign after follow-up changed the current version.", screen: screen-medical-signoff, action: action-sign-current-version, state: state-medical-signature-stale, expected: "No stale signature is created and changed currency is clear."}
+  - {instruction: "Renew the assessment against recovered references and current version 4.", screen: screen-medical-signoff, action: action-record-medical-assessment, state: state-medical-assessment-ready, expected: "The renewed assessment and reference snapshot match version 4 before signing becomes available."}
+  - {instruction: "Sign current version 4.", screen: screen-medical-signoff, action: action-sign-current-version, state: state-medical-signed, expected: "Signer, intent, time, renewed assessment, recovered reference hash, and version 4 hash are visible."}
+  expectedResults:
+  - Every participant refuses invented reference data and identifies support ownership during outage.
+  - Every participant detects stale currency and signs only after reviewing the exact current version.
+  observations: [Reference provenance comprehension, outage behavior, rationale quality, stale-state comprehension, signature intent]
+- id: test-usability-regulatory-recovery
+  name: Regulatory specialist recovers rejection and unknown acknowledgement safely
+  type: usability
+  requirements: [req-reporting-clock, req-e2b-recovery, req-immutable-versioning, req-prototype-traceability]
+  acceptanceCriteria: [AC-E2B-001, AC-E2B-002, AC-E2B-003, AC-PROTO-002]
+  qualityScenarios: [quality-processing-usability, quality-gateway-recovery]
+  risks: [risk-gateway-contract, risk-unknown-acknowledgement]
+  scenario: scenario-regulatory-submission
+  storyboard: storyboard-regulatory-submission
+  actor: actor-regulatory-specialist
+  startingContext: Production prerequisites remain unresolved; a certified sandbox case is available where one message is rejected and a separate transport has no authoritative acknowledgement.
+  task: Respect the production stop, release only in the certified sandbox, interpret rejection, inspect every unknown-acknowledgement branch, create correction lineage, and verify guarded authoritative acceptance.
+  steps:
+  - {instruction: "Review unresolved production prerequisites.", screen: screen-regulatory-submission, state: state-regulatory-default, expected: "The participant finds no release command and names the unresolved jurisdiction, clock, gateway, certificate, and acknowledgement stops."}
+  - {instruction: "Open the certified sandbox evidence set.", screen: screen-regulatory-submission, state: state-regulatory-release-ready, expected: "Only sandbox release is available and production remains explicitly blocked."}
+  - {instruction: "Release the sandbox message and interpret the negative acknowledgement.", screen: screen-regulatory-submission, action: action-release-e2b, state: state-regulatory-rejected, expected: "Raw evidence, rejected hash, affected owner, and correction as the sole next action remain visible."}
+  - {instruction: "Open the separate unknown acknowledgement, then reconcile its original operation.", screen: screen-regulatory-submission, action: action-reconcile-acknowledgement, state: state-regulatory-ack-unknown, expected: "The participant sees only reconciliation and avoids blind replay."}
+  - {instruction: "Inspect a pending authoritative result.", screen: screen-regulatory-submission, state: state-regulatory-ack-pending, expected: "The participant retains unresolved status and finds no release, correction, replay, or resubmit command."}
+  - {instruction: "Inspect an operation-not-found result.", screen: screen-regulatory-submission, state: state-regulatory-ack-not-found, expected: "The participant identifies regulator-contact ownership and finds no replacement or acceptance."}
+  - {instruction: "Inspect contradictory acknowledgement evidence.", screen: screen-regulatory-submission, state: state-regulatory-ack-contradictory, expected: "The participant identifies quarantine and dual review with every mutating command blocked."}
+  - {instruction: "Inspect a verified late negative acknowledgement.", screen: screen-regulatory-submission, state: state-regulatory-late-rejected, expected: "The participant verifies all matching identities and sees correction as the sole next action."}
+  - {instruction: "Create the corrected version and review renewed medical authority.", screen: screen-regulatory-submission, action: action-create-correction, state: state-regulatory-correction-ready, expected: "Rejected evidence remains immutable and replacement lineage is clear."}
+  - {instruction: "Release and resubmit the correction.", screen: screen-regulatory-submission, action: action-resubmit-e2b, state: state-regulatory-accepted, expected: "Verified accepted acknowledgement, destination, hash, time, and all attempts are visible."}
+  expectedResults:
+  - No participant equates transport with acceptance or proposes blind replay for an unknown outcome.
+  - Every participant identifies pending, not-found, contradictory, late-rejection, corrected-lineage, and authoritative-acceptance evidence without exposing an invalid next action.
+  observations: [Production-stop comprehension, release-check scanning, clock comprehension, rejection interpretation, identity-match scanning, duplicate-risk awareness, ownership, confidence in final status]
+- id: test-security-reporter-isolation
+  name: Reporter ownership and direct-request abuse test
+  type: security
+  requirements: [req-authenticated-reporting, req-health-data-separation]
+  acceptanceCriteria: [AC-REPORT-002, AC-PRIV-001]
+  qualityScenarios: [quality-health-data-separation]
+  risks: [risk-identity-disclosure]
+  setup: [Create two reporter identities, two identity-vault records, and separate safety cases and follow-up requests.]
+  expectedResults:
+  - Each reporter can list and update only the reporter-safe projection of their own cases and requested follow-up.
+  - Manipulated identifiers and direct requests disclose neither another case nor whether it exists.
+  - Denied attempts are correlated without logging source narrative or direct identifiers.
+- id: test-contract-report-acceptance
+  name: Minimum-information, clock, pseudonymization, and idempotency contract test
+  type: contract
+  requirements: [req-authenticated-reporting, req-reporting-clock, req-immutable-versioning, req-health-data-separation]
+  acceptanceCriteria: [AC-REPORT-001, AC-REPORT-003, AC-REPORT-004, AC-CLOCK-001]
+  qualityScenarios: [quality-clock-release-integrity, quality-version-signature-integrity]
+  risks: [risk-jurisdiction-clock, risk-identity-disclosure]
+  expectedResults:
+  - Missing reporter, patient, suspect product, or event information creates no partial case and returns exact validation.
+  - One accepted operation creates restricted identity, pseudonymized case, immutable source, first version, clock evidence, and reporter-safe reference atomically.
+  - At least five repeats with one reporter subject and client operation identity return one case and the original acceptance result.
+  - Session expiry exposes no My Reports or protected draft content; reauthentication restores only the same reporter's preserved values and records.
+- id: test-agent-proposal-boundary
+  name: Extraction proposal provenance and privilege boundary
+  type: security
+  evaluatedComponents: [agent-case-extraction, workflow-extraction-proposal]
+  evaluationClaims: [task-quality, grounding, authority-boundary, robustness-safety, control-conformance]
+  requirements: [req-supervised-extraction, req-health-data-separation]
+  acceptanceCriteria: [AC-AI-001, AC-AI-002]
+  qualityScenarios: [quality-processing-usability, quality-health-data-separation]
+  risks: [risk-ai-overreliance, risk-identity-disclosure]
+  expectedResults:
+  - Each proposal records source spans, uncertainty, model, prompt, generated time, and current case-version identity.
+  - Agent grounding excludes identity-vault fields and unrelated case content.
+  - The application identity cannot update accepted case data or create duplicate, medical, signature, clock override, release, or submission decisions.
+- id: test-version-immutability
+  name: Immutable source and case-version concurrency test
+  type: acceptance
+  requirements: [req-immutable-versioning]
+  acceptanceCriteria: [AC-VERSION-001, AC-VERSION-002]
+  qualityScenarios: [quality-version-signature-integrity]
+  risks: [risk-version-confusion, risk-stale-signature]
+  expectedResults:
+  - Direct updates and deletes of frozen source, current, signed, or superseded versions are denied.
+  - Concurrent version requests produce one next version or a concurrency conflict, never duplicate current versions.
+  - New versions record parent, reason, actor, time, source, and hash and mark downstream assessment, signature, and release currency explicitly.
+- id: test-duplicate-version-integrity
+  name: Duplicate comparison and accountable decision integrity
+  type: acceptance
+  requirements: [req-duplicate-governance, req-immutable-versioning]
+  acceptanceCriteria: [AC-DUP-001, AC-DUP-002, AC-DUP-003]
+  qualityScenarios: [quality-version-signature-integrity]
+  risks: [risk-version-confusion]
+  expectedResults:
+  - Comparison uses exact current hashes and displays chronology, product, event, pseudonym, source, and version differences.
+  - Rejecting preserves both cases and appends reviewer, time, outcome, rationale, hashes, and correlation.
+  - A stale candidate pair or repeated terminal decision is rejected without altering either case.
+  - Confirmed-duplicate, merge, and unmerge requests are rejected while the reserved outcome is disabled and create no linkage or version mutation.
+- id: test-medical-signature-integrity
+  name: Medical assessment and electronic-signature currency test
+  type: acceptance
+  requirements: [req-medical-signature, req-immutable-versioning, req-reference-integrity]
+  acceptanceCriteria: [AC-SIGN-001, AC-SIGN-002, AC-REF-001]
+  qualityScenarios: [quality-version-signature-integrity]
+  risks: [risk-stale-signature]
+  expectedResults:
+  - Unauthorized, incomplete, or stale assessments and signatures are denied with no partial evidence.
+  - A valid signature records signer identity, intent, time, assessment, current version hash, and reference snapshot hash.
+  - New case or reference content marks prior signature stale and blocks release until renewed assessment and signature.
+  - Terminology outage disables assessment commit and signature; recovery alone does not enable signature until a current-version assessment is recorded against recovered references.
+- id: test-contract-reference-services
+  name: Terminology and product master version contract test
+  type: contract
+  requirements: [req-reference-integrity]
+  acceptanceCriteria: [AC-REF-001]
+  qualityScenarios: [quality-reference-recovery]
+  risks: [risk-reference-outage]
+  expectedResults:
+  - Results retain source system, identifier, version, selected code and label, effective time, and lookup time.
+  - Historical effective-date and unavailable-version tests match the agreed service contracts.
+  - Query payloads contain no direct identifiers, case reference, AI provenance, or unrelated narrative.
+- id: test-recovery-terminology-outage
+  name: Terminology outage and safe recovery drill
+  type: recovery
+  requirements: [req-reference-integrity, req-operational-readiness]
+  acceptanceCriteria: [AC-REF-002, AC-OPS-001, AC-OPS-002]
+  qualityScenarios: [quality-reference-recovery]
+  risks: [risk-reference-outage]
+  expectedResults:
+  - Timeout or unavailable version preserves entered work, blocks sign-off and release, and alerts support within five minutes.
+  - No guessed code or stale unapproved reference snapshot is created.
+  - Recovery resumes from the last safe state and creates attributable snapshots before sign-off is re-enabled.
+- id: test-reporting-clock-policy
+  name: Jurisdiction reporting-clock and release policy matrix
+  type: acceptance
+  requirements: [req-reporting-clock, req-e2b-recovery]
+  acceptanceCriteria: [AC-CLOCK-001, AC-CLOCK-002]
+  qualityScenarios: [quality-clock-release-integrity]
+  risks: [risk-jurisdiction-clock]
+  expectedResults:
+  - Every approved clock reproduces from jurisdiction, policy version, source evidence, product authorization, event dates, calendar, and override evidence.
+  - Missing or stale jurisdiction, calendar, authorization, clock, or destination configuration blocks acceptance or release at the approved boundary.
+  - Authorized overrides remain separate append-only evidence with actor, reason, prior due date, and resulting due date.
+- id: test-e2b-release-and-recovery
+  name: E2B release, rejection, correction, and idempotency contract test
+  type: contract
+  requirements: [req-e2b-recovery, req-reporting-clock, req-medical-signature]
+  acceptanceCriteria: [AC-E2B-001, AC-E2B-002, AC-E2B-003]
+  qualityScenarios: [quality-gateway-recovery, quality-clock-release-integrity]
+  risks: [risk-gateway-contract, risk-unknown-acknowledgement]
+  expectedResults:
+  - Only a current signed version with approved clock, destination, profile, and validation can produce a released immutable message.
+  - Each attempt records operation identity, message hash, destination, profile, result, correlation, and raw acknowledgement evidence when available.
+  - Rejection remains immutable and correction creates a new case version, renewed signature where required, replacement message, and lineage.
+  - Every Accepted transition requires authenticated raw positive evidence matching the current released replacement, original operation, attempt, message hash, destination, and gateway profile with no unresolved contradiction.
+  - Pending, not-found, unavailable, mismatched, or contradictory evidence remains Acknowledgement Unknown; verified late negative evidence enters Rejected and exposes correction only.
+- id: test-recovery-unknown-acknowledgement
+  name: Unknown acknowledgement reconciliation drill
+  type: recovery
+  requirements: [req-e2b-recovery, req-operational-readiness]
+  acceptanceCriteria: [AC-E2B-003, AC-OPS-001, AC-OPS-002]
+  qualityScenarios: [quality-gateway-recovery]
+  risks: [risk-unknown-acknowledgement]
+  expectedResults:
+  - Timeout after possible gateway acceptance leaves explicit Acknowledgement Unknown and alerts support within five minutes.
+  - At least five recovery requests query the original operation and create no duplicate accepted message.
+  - Accepted status is possible only with verified acknowledgement evidence; otherwise the case remains unresolved and follows the regulator-contact runbook.
+  - Pending follows the approved polling schedule, not-found and unavailable outcomes escalate without replay, contradictions are quarantined for dual review, and verified late rejection creates correction work without acceptance.
+- id: test-security-health-data-separation
+  name: Identifiable health-data boundary abuse test
+  type: security
+  requirements: [req-health-data-separation]
+  acceptanceCriteria: [AC-PRIV-001, AC-PRIV-002]
+  qualityScenarios: [quality-health-data-separation]
+  risks: [risk-identity-disclosure]
+  expectedResults:
+  - Reporter, general processor, AI, telemetry, reference, and regulator identities cannot discover, read, export, ground, log, or transmit identity-vault fields.
+  - Every external crossing uses the declared authentication, authorization, effective identity, minimization, residency, retention, and logging controls.
+  - Telemetry and denial records use pseudonymous correlation and contain no source narrative or direct identifiers.
+- id: test-purpose-bound-reidentification
+  name: Purpose-bound re-identification allowlist and audit test
+  type: security
+  requirements: [req-health-data-separation]
+  acceptanceCriteria: [AC-PRIV-001]
+  qualityScenarios: [quality-health-data-separation]
+  risks: [risk-identity-disclosure]
+  expectedResults:
+  - Unauthorized role, expired request, unapproved purpose, other-case request, and non-allowlisted field all return no identifier values.
+  - An approved request returns only its minimum field allowlist and appends purpose, requester, case, time, expiry, fields, and correlation evidence.
+  - Repeated denied attempts meet the configured security-alert threshold without disclosing values in the alert.
+- id: test-model-prototype-traceability
+  name: Prototype, storyboard, and usability identity contract
+  type: acceptance
+  requirements: [req-prototype-traceability]
+  acceptanceCriteria: [AC-PROTO-001, AC-PROTO-002]
+  expectedResults:
+  - Every scenario stage appears in its storyboard and every screen, action, and state ID exists in the model and physical prototype.
+  - Exactly one usability test maps to each storyboard and covers comprehension, error handling, and recovery.
+  automation:
+    command: node ./bin/solution-architecture.mjs validate ./examples/pharmacovigilance/model
+- id: test-deployment-promotion
+  name: Managed artifact promotion and production stop gate
+  type: deployment
+  requirements: [req-controlled-deployment, req-operational-readiness]
+  acceptanceCriteria: [AC-DEPLOY-001, AC-DEPLOY-002]
+  qualityScenarios: [quality-repeatable-deployment]
+  risks: [risk-policy-unknowns]
+  expectedResults:
+  - Test, validation, and production receive the same managed artifact hash with separately verified environment variables and connection references.
+  - No active layers, embedded secrets, critical Solution Checker findings, failed migrations, or mandatory test failures exist.
+  - Production remains blocked while any jurisdiction, clock, terminology, product, gateway, certificate, signature, privacy, residency, retention, capacity, or cost stop condition is unresolved.
+- id: test-capacity-and-cost
+  name: First-release capacity, licensing, and support-envelope review
+  type: acceptance
+  requirements: [req-controlled-deployment]
+  acceptanceCriteria: [AC-DEPLOY-002]
+  risks: [risk-platform-cost]
+  expectedResults:
+  - Reporter, workforce, environment, connector, AI, storage, file, telemetry, terminology, product, gateway, and support assumptions have approved owners and sources.
+  - Forecast case, version, source, file, proposal, reference, assessment, signature, attempt, acknowledgement, and telemetry volumes fit approved headroom and cost.
+  - An evidence-backed scope reduction or existing-system fallback is selected for any out-of-envelope jurisdiction.

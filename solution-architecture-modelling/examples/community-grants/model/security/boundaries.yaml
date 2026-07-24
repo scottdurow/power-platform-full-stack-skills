@@ -1,0 +1,21 @@
+boundaries:
+- id: boundary-public-applicant
+  type: trustBoundary
+  name: Public Applicant Experience
+  contains: [portal-community-grants, portal-grants-client, identity-applicant-external]
+- id: boundary-grants-production
+  type: trustBoundary
+  name: Community Grants Production Environment
+  contains: [server-api-grants, app-grants-operations, page-grants-command-centre, control-blind-scoring, agent-policy-assistant, workflow-policy-guidance, workflow-registry-verification, workflow-assessment-assignment, workflow-finance-commitment, workflow-appeal-review, connector-community-registry, connector-finance, dataverse-community-grants]
+- id: boundary-grants-protected-data
+  type: dataBoundary
+  name: Applicant and Grant Protected Data
+  contains: [table-organization, table-grant-program, table-grant-application, table-conflict-declaration, table-assessment, table-award, table-appeal, table-integration-attempt]
+- id: boundary-community-registry
+  type: trustBoundary
+  name: Community Organisation Registry
+  contains: [system-community-registry]
+- id: boundary-council-finance
+  type: trustBoundary
+  name: Council Finance Platform
+  contains: [system-finance]

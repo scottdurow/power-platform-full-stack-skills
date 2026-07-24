@@ -1,0 +1,9 @@
+views:
+- id: view-logic-determinism
+  type: logicDeterminism
+  name: Trade Finance deterministic and probabilistic logic
+  purpose: Distinguish prompt-based document extraction from deterministic review and MCP rendering, and trace every AI-bearing stage to human RACI and evaluation evidence.
+  audiences: [stakeholder-document-examination, stakeholder-service-owner, stakeholder-security-legal, stakeholder-delivery]
+  concerns: [concern-document-integrity, concern-segregation-of-duties, concern-interaction-safety]
+  required: true
+  includeElements: [agent-trade-document, workflow-extract-documents, api-record-extraction-result, app-trade-control-tower, widget-transaction-brief]

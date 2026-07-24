@@ -1,0 +1,55 @@
+boundaries:
+- id: boundary-public-tenant
+  type: trustBoundary
+  name: Public Tenant Experience
+  contains:
+  - portal-tenant-repairs
+  - portal-spa-client
+  - identity-tenant-external
+- id: boundary-repairs-production
+  type: trustBoundary
+  name: Repairs Production Environment
+  contains:
+  - server-api-repair
+  - app-repair-operations
+  - page-repair-command-centre
+  - agent-repair-triage
+  - workflow-dispatch-contractor
+  - workflow-notify-tenant
+  - workflow-safeguarding-escalation
+  - workflow-data-rights
+  - workflow-service-recovery
+  - connector-contractor
+  - connector-m365
+  - dataverse-repairs
+- id: boundary-repair-personal-data
+  type: dataBoundary
+  name: Tenant and Repair Personal Data
+  contains:
+  - table-tenant
+  - table-property
+  - table-repair-request
+  - table-repair-evidence
+  - table-triage-proposal
+  - table-triage-decision
+  - table-agent-review-task
+  - table-work-order
+  - table-dispatch-attempt
+  - table-safeguarding-case
+  - table-data-rights-request
+  - table-communication-log
+- id: boundary-m365
+  type: trustBoundary
+  name: Microsoft 365
+  contains:
+  - system-m365
+- id: boundary-contractor
+  type: trustBoundary
+  name: Contractor Scheduling Service
+  contains:
+  - system-contractor-scheduling
+- id: boundary-property-master
+  type: trustBoundary
+  name: Property Master Platform
+  contains:
+  - system-property-master

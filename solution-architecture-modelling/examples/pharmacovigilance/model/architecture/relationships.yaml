@@ -1,0 +1,100 @@
+relationships:
+- {id: reporter-uses-solution, type: uses, from: actor-reporter, to: solution-pharmacovigilance, label: Report and follow up safety information}
+- {id: intake-uses-solution, type: uses, from: actor-intake-specialist, to: solution-pharmacovigilance, label: Verify intake and clocks}
+- {id: processor-uses-solution, type: uses, from: actor-case-processor, to: solution-pharmacovigilance, label: Process cases and versions}
+- {id: medical-uses-solution, type: uses, from: actor-medical-reviewer, to: solution-pharmacovigilance, label: Assess and sign}
+- {id: regulatory-uses-solution, type: uses, from: actor-regulatory-specialist, to: solution-pharmacovigilance, label: Release and recover submissions}
+- {id: service-owner-uses-solution, type: uses, from: actor-safety-service-owner, to: solution-pharmacovigilance, label: "Configure policy, jurisdictions, and release readiness"}
+- {id: privacy-officer-uses-solution, type: uses, from: actor-privacy-officer, to: solution-pharmacovigilance, label: "Govern identity separation, disclosure, and retention"}
+- {id: support-operator-uses-solution, type: uses, from: actor-support-operator, to: solution-pharmacovigilance, label: Detect and recover service failures}
+- {id: solution-integrates-terminology, type: integratesWith, from: solution-pharmacovigilance, to: system-terminology, label: Resolve versioned medical terminology}
+- {id: product-master-supplies-solution, type: suppliesData, from: system-product-master, to: solution-pharmacovigilance, label: "Product, authorization and jurisdiction reference"}
+- {id: solution-integrates-gateway, type: integratesWith, from: solution-pharmacovigilance, to: system-regulator-gateway, label: Submit E2B reports and receive acknowledgements}
+- {id: reporter-invokes-portal, type: invokes, from: actor-reporter, to: portal-reporting-client, label: Submit report and follow-up}
+- {id: portal-calls-reporting-server, type: callsApi, from: portal-reporting-client, to: server-api-reporting, label: Invoke authenticated reporting operations}
+- {id: reporting-server-invokes-accept-api, type: invokes, from: server-api-reporting, to: api-accept-safety-report, label: Accept validated report}
+- {id: accept-api-implemented-by-plugin, type: implementedBy, from: api-accept-safety-report, to: plugin-accept-safety-report, label: Enforce atomic acceptance}
+- {id: accept-plugin-writes-identity, type: writes, from: plugin-accept-safety-report, to: table-identity-vault, label: Store restricted identifiers}
+- {id: accept-plugin-writes-case, type: writes, from: plugin-accept-safety-report, to: table-safety-case, label: Create pseudonymized case}
+- {id: accept-plugin-writes-source, type: writes, from: plugin-accept-safety-report, to: table-source-report, label: Preserve immutable source}
+- {id: accept-plugin-writes-version, type: writes, from: plugin-accept-safety-report, to: table-case-version, label: Create first immutable version}
+- {id: accept-plugin-writes-clock, type: writes, from: plugin-accept-safety-report, to: table-reporting-clock, label: Record clock evidence}
+- {id: processor-invokes-workbench, type: invokes, from: actor-case-processor, to: app-case-workbench, label: Process cases}
+- {id: intake-invokes-workbench, type: invokes, from: actor-intake-specialist, to: app-case-workbench, label: Review intake}
+- {id: regulatory-invokes-workbench, type: invokes, from: actor-regulatory-specialist, to: app-case-workbench, label: Manage submissions}
+- {id: support-invokes-workbench, type: invokes, from: actor-support-operator, to: app-case-workbench, label: Reconcile failures}
+- {id: privacy-invokes-workbench, type: invokes, from: actor-privacy-officer, to: app-case-workbench, label: Review purpose-bound identity disclosure}
+- {id: workbench-uses-chronology, type: contains, from: app-case-workbench, to: pcf-case-chronology, label: Render attributable chronology}
+- {id: workbench-uses-comparison, type: contains, from: app-case-workbench, to: pcf-duplicate-version-compare, label: Compare candidates and versions}
+- {id: workbench-accesses-case, type: accesses, from: app-case-workbench, to: table-safety-case, label: Read case state}
+- {id: workbench-accesses-versions, type: accesses, from: app-case-workbench, to: table-case-version, label: Read immutable versions}
+- {id: workbench-accesses-proposals, type: accesses, from: app-case-workbench, to: table-extraction-proposal, label: Review extraction proposals}
+- {id: workbench-accesses-followup, type: accesses, from: app-case-workbench, to: table-follow-up-request, label: Manage follow-up}
+- {id: duplicate-api-implemented-by-plugin, type: implementedBy, from: api-record-duplicate-decision, to: plugin-record-duplicate-decision, label: Enforce duplicate decision}
+- {id: duplicate-plugin-writes-decision, type: writes, from: plugin-record-duplicate-decision, to: table-duplicate-decision, label: Append duplicate decision}
+- {id: version-api-implemented-by-plugin, type: implementedBy, from: api-create-case-version, to: plugin-create-case-version, label: Enforce version creation}
+- {id: version-plugin-writes-version, type: writes, from: plugin-create-case-version, to: table-case-version, label: Append immutable version}
+- {id: accepted-case-triggers-agent, type: triggers, from: table-safety-case, to: agent-case-extraction, label: Request proposal preparation}
+- {id: agent-uses-extraction-workflow, type: usesTool, from: agent-case-extraction, to: workflow-extraction-proposal, label: Build grounded proposal}
+- {id: agent-reads-source, type: reads, from: agent-case-extraction, to: table-source-report, label: Read approved pseudonymized source}
+- {id: agent-writes-proposal, type: writes, from: agent-case-extraction, to: table-extraction-proposal, label: Create source-cited proposal}
+- id: extraction-api-guards-agent
+  type: guards
+  from: api-record-extraction-proposal
+  to: agent-case-extraction
+  label: Validate agent proposal before persistence
+  guard: {outputContract: schema-extraction-proposal, enforcementPoint: dataflow-extraction-proposal, controlObjective: Enforce source spans uncertainty producer identity current version and proposal-only fields., failureAction: Reject the proposal preserve accepted case data and create an observable processing failure.}
+- id: extraction-api-guards-workflow
+  type: guards
+  from: api-record-extraction-proposal
+  to: workflow-extraction-proposal
+  label: Validate hybrid extraction workflow output before persistence
+  guard: {outputContract: schema-extraction-proposal, enforcementPoint: dataflow-extraction-proposal, controlObjective: Enforce source spans uncertainty producer identity current version and proposal-only fields after hybrid orchestration., failureAction: Reject the proposal preserve accepted case data and create an observable processing failure.}
+- {id: followup-workflow-writes-request, type: writes, from: workflow-follow-up-handoff, to: table-follow-up-request, label: Assign and track follow-up}
+- {id: medical-reviewer-invokes-app, type: invokes, from: actor-medical-reviewer, to: app-medical-operations, label: Review medical work}
+- {id: medical-app-contains-signoff, type: contains, from: app-medical-operations, to: page-medical-signoff, label: Contains focused sign-off experience}
+- {id: signoff-uses-chronology, type: uses, from: page-medical-signoff, to: pcf-case-chronology, label: Inspect current lineage}
+- {id: assessment-api-implemented-by-plugin, type: implementedBy, from: api-record-medical-assessment, to: plugin-record-medical-assessment, label: Enforce medical assessment}
+- {id: assessment-plugin-writes-assessment, type: writes, from: plugin-record-medical-assessment, to: table-medical-assessment, label: Append medical judgement}
+- {id: signature-api-implemented-by-plugin, type: implementedBy, from: api-sign-case-version, to: plugin-sign-case-version, label: Enforce electronic signature}
+- {id: signature-plugin-writes-signature, type: writes, from: plugin-sign-case-version, to: table-electronic-signature, label: Append signature evidence}
+- {id: terminology-connector-calls-system, type: callsApi, from: connector-terminology, to: system-terminology, label: Resolve versioned medical terms}
+- {id: product-connector-calls-system, type: callsApi, from: connector-product-master, to: system-product-master, label: Resolve product and authorization context}
+- {id: reference-connectors-write-snapshot, type: writes, from: connector-terminology, to: table-reference-snapshot, label: Preserve selected terminology snapshot}
+- {id: product-connector-writes-snapshot, type: writes, from: connector-product-master, to: table-reference-snapshot, label: Preserve selected product snapshot}
+- {id: release-api-implemented-by-plugin, type: implementedBy, from: api-release-submission, to: plugin-release-submission, label: Enforce regulatory release}
+- {id: workbench-invokes-reidentify-api, type: invokes, from: app-case-workbench, to: api-reidentify-case, label: Request purpose-bound identifiers}
+- {id: reidentify-api-implemented-by-plugin, type: implementedBy, from: api-reidentify-case, to: plugin-reidentify-case, label: Enforce re-identification policy}
+- {id: reidentify-plugin-reads-vault, type: reads, from: plugin-reidentify-case, to: table-identity-vault, label: Read approved minimum identifiers}
+- {id: release-plugin-writes-submission, type: writes, from: plugin-release-submission, to: table-regulatory-submission, label: Freeze released message}
+- {id: submission-triggers-workflow, type: triggers, from: table-regulatory-submission, to: workflow-regulatory-submission, label: Released message requires transmission}
+- {id: submission-workflow-uses-gateway, type: usesConnector, from: workflow-regulatory-submission, to: connector-regulator-gateway, label: Transmit and query status}
+- {id: gateway-connector-calls-system, type: callsApi, from: connector-regulator-gateway, to: system-regulator-gateway, label: Send message or query status}
+- {id: gateway-system-returns-ack, type: returns, from: system-regulator-gateway, to: connector-regulator-gateway, label: Return transport and acknowledgement evidence}
+- {id: submission-workflow-writes-attempt, type: writes, from: workflow-regulatory-submission, to: table-submission-attempt, label: Append transmission attempt}
+- {id: submission-workflow-writes-ack, type: writes, from: workflow-regulatory-submission, to: table-acknowledgement, label: Preserve acknowledgement evidence}
+- {id: rejected-submission-triggers-handoff, type: triggers, from: table-regulatory-submission, to: workflow-regulatory-handoff, label: Assign correction work}
+- {id: unknown-ack-triggers-recovery, type: triggers, from: table-regulatory-submission, to: workflow-acknowledgement-recovery, label: Reconcile unknown outcome}
+- {id: recovery-workflow-uses-gateway, type: usesConnector, from: workflow-acknowledgement-recovery, to: connector-regulator-gateway, label: Query original operation}
+- {id: portal-authenticated-by-external-id, type: authenticatedBy, from: portal-safety-reporting, to: identity-reporter-external, label: OpenID Connect}
+- {id: workbench-authenticated-by-workforce, type: authenticatedBy, from: app-case-workbench, to: identity-workforce, label: Microsoft Entra ID}
+- {id: medical-app-authenticated-by-workforce, type: authenticatedBy, from: app-medical-operations, to: identity-workforce, label: Microsoft Entra ID}
+- {id: agent-runs-as-app, type: runsAs, from: agent-case-extraction, to: identity-agent-app, label: Proposal-only application identity}
+- {id: terminology-runs-as-reference-app, type: runsAs, from: connector-terminology, to: identity-reference-integration, label: Reference lookup workload}
+- {id: product-runs-as-reference-app, type: runsAs, from: connector-product-master, to: identity-reference-integration, label: Reference lookup workload}
+- {id: gateway-runs-as-integration-app, type: runsAs, from: connector-regulator-gateway, to: identity-regulator-integration, label: Destination-scoped workload}
+- {id: solution-constrained-by-dlp, type: constrainedBy, from: solution-pharmacovigilance, to: policy-dlp-safety, label: Govern data egress}
+- {id: solution-monitored-by-telemetry, type: monitoredBy, from: solution-pharmacovigilance, to: telemetry-safety-service, label: Redacted correlated telemetry}
+# Whole-solution overview: summary edges so every experience and automation connects.
+- {id: reporting-experience-stores-safety, type: usesDataPlatform, from: portal-safety-reporting, to: dataverse-safety, label: Capture pseudonymized reports and follow-ups}
+- {id: signoff-experience-stores-safety, type: usesDataPlatform, from: page-medical-signoff, to: dataverse-safety, label: Record assessment and electronic signature}
+- {id: submission-integrates-gateway, type: integratesWith, from: workflow-regulatory-submission, to: system-regulator-gateway, label: Submit E2B and interpret acknowledgements}
+- {id: recovery-integrates-gateway, type: integratesWith, from: workflow-acknowledgement-recovery, to: system-regulator-gateway, label: Reconcile unknown acknowledgement outcomes}
+- {id: dev-produces-managed-artifact, type: produces, from: deployment-safety-unmanaged-dev, to: artifact-safety-managed, label: Export managed candidate}
+- {id: pipeline-promotes-artifact, type: promotes, from: pipeline-safety, to: artifact-safety-managed, label: Promote one artifact hash}
+- {id: pipeline-deploys-test, type: deploys, from: pipeline-safety, to: deployment-safety-managed-test, label: Deploy to test}
+- {id: pipeline-deploys-validation, type: deploys, from: pipeline-safety, to: deployment-safety-managed-validation, label: Deploy to validation}
+- {id: pipeline-deploys-production, type: deploys, from: pipeline-safety, to: deployment-safety-managed-prod, label: Deploy to production}
+- {id: test-deployment-realizes-solution, type: deploys, from: deployment-safety-managed-test, to: solution-pharmacovigilance, label: Test deployment}
+- {id: validation-deployment-realizes-solution, type: deploys, from: deployment-safety-managed-validation, to: solution-pharmacovigilance, label: Validation deployment}
+- {id: production-deployment-realizes-solution, type: deploys, from: deployment-safety-managed-prod, to: solution-pharmacovigilance, label: Production deployment}

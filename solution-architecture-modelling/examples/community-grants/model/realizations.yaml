@@ -1,0 +1,134 @@
+realizations:
+- id: realize-prepare-application
+  scenario: scenario-submit-application
+  stage: stage-prepare-application
+  purpose: Provide accessible application capture and cited policy help without making an eligibility decision.
+  implementations:
+  - {component: portal-grants-client, role: Applicant experience, why: "A code-first Power Pages client supports authenticated, accessible, source-controlled interaction.", decisions: [ADR-001]}
+  - {component: identity-applicant-external, role: Organisation authentication boundary, why: External ID establishes the subject that the server resolves to one organisation before any grant summary is returned., decisions: [ADR-001, ADR-003]}
+  - {component: server-api-grants, role: Owner-scoped record query, why: The browser cannot select or widen organisation scope and an expired session returns no protected data., decisions: [ADR-001, ADR-003]}
+  - {component: agent-policy-assistant, role: Advisory policy assistant, why: Grounded citations reduce ambiguity while explicit limits preserve human accountability., decisions: [ADR-002]}
+  - {component: workflow-policy-guidance, role: Hybrid grounding and explanation workflow, why: Deterministic retrieval and schema checks bound a probabilistic cited explanation., decisions: [ADR-002]}
+  dataFlows: [dataflow-owned-grant-records, dataflow-policy-guidance-query, dataflow-policy-guidance-response]
+  uiScreens: [screen-my-applications, screen-application-form]
+- id: realize-accept-application
+  scenario: scenario-submit-application
+  stage: stage-accept-application
+  purpose: Validate applicant scope and create one durable application.
+  implementations:
+  - {component: server-api-grants, role: Authenticated server boundary, why: Keeps trusted identity and anti-forgery checks outside the browser., decisions: [ADR-001, ADR-003]}
+  - {component: plugin-submit-application, role: Transactional domain implementation, why: Enforces applicant ownership and idempotent creation in one operation., decisions: [ADR-003]}
+  - {component: dataverse-community-grants, role: System of record, why: Stores linked operational records with security and audit history., decisions: [ADR-004]}
+  dataFlows: [dataflow-application-submission, dataflow-application-persistence]
+  uiScreens: [screen-application-form, screen-application-status]
+- id: realize-verify-organisation
+  scenario: scenario-submit-application
+  stage: stage-verify-organisation
+  purpose: Record authoritative registration evidence without making portal availability depend on a synchronous registry response.
+  implementations:
+  - {component: workflow-registry-verification, role: Verification and recovery orchestration, why: A new Copilot Studio Workflow provides deterministic connector handling and node-level recovery tests., decisions: [ADR-005]}
+  - {component: connector-community-registry, role: Contract boundary, why: Isolates authentication and external operation changes., decisions: [ADR-005]}
+  - {component: system-community-registry, role: Registration authority, why: Owns authoritative organisation status., decisions: [ADR-005]}
+  dataFlows: [dataflow-registry-verification-request, dataflow-registry-verification-result, dataflow-integration-attempt]
+  uiScreens: [screen-application-status]
+- id: realize-confirm-assessment-readiness
+  scenario: scenario-submit-application
+  stage: stage-confirm-assessment-readiness
+  purpose: Make the verification evidence and accountable readiness decision visible.
+  implementations:
+  - {component: app-grants-operations, role: Governed operational shell, why: Named workforce identity and Dataverse security make the readiness decision attributable., decisions: [ADR-004]}
+  - {component: page-grants-command-centre, role: Focused readiness review, why: "A Generative Page presents validation, registry evidence, and next action together.", decisions: [ADR-006]}
+  - {component: api-confirm-assessment-readiness, role: Guarded readiness boundary, why: Exposes only the authorized version-checked transition rather than a direct application-table update., decisions: [ADR-003, ADR-004]}
+  - {component: plugin-confirm-assessment-readiness, role: Transactional readiness enforcement, why: "Checks identity, programme, state, registry evidence, row version, rationale, attribution, and audit append in one transaction.", decisions: [ADR-003, ADR-004]}
+  dataFlows: [dataflow-readiness-decision]
+  uiScreens: [screen-application-status]
+- id: realize-assign-blind-assessment
+  scenario: scenario-assess-and-award
+  stage: stage-assign-blind-assessment
+  purpose: Assign only an eligible assessor and prepare an identity-minimized evidence set.
+  implementations:
+  - {component: workflow-assessment-assignment, role: Assignment orchestration, why: Deterministic eligibility and conflict-declaration steps are testable before evidence access., decisions: [ADR-007]}
+  - {component: table-conflict-declaration, role: Clearance record, why: Separates conflict evidence from scores and applicant-visible records., decisions: [ADR-007]}
+  dataFlows: [dataflow-assessment-assignment]
+  uiScreens: [screen-assessment-workbench]
+- id: realize-clear-assessor-conflict
+  scenario: scenario-assess-and-award
+  stage: stage-clear-assessor-conflict
+  purpose: Block protected evidence and scoring until conflict clearance matches the assignment version.
+  implementations:
+  - {component: control-blind-scoring, role: Conflict-aware user control, why: The PCF control gives immediate blind and blocked states in the model-driven workspace., decisions: [ADR-007]}
+  - {component: plugin-record-assessment, role: Security and integrity enforcement, why: Server validation prevents a modified client from bypassing conflict or assignment rules., decisions: [ADR-007]}
+  dataFlows: [dataflow-conflict-declaration]
+  uiScreens: [screen-assessment-workbench]
+- id: realize-record-blind-score
+  scenario: scenario-assess-and-award
+  stage: stage-record-blind-score
+  purpose: Persist scores only for the approved evidence, criteria, assignment, and clearance versions.
+  implementations:
+  - {component: control-blind-scoring, role: Blind criteria entry, why: Presents only approved evidence and stable scoring criteria., decisions: [ADR-007]}
+  - {component: plugin-record-assessment, role: Guarded score operation, why: Records attribution and rejects stale clearance or evidence versions., decisions: [ADR-007]}
+  dataFlows: [dataflow-assessment-score]
+  uiScreens: [screen-assessment-workbench]
+- id: realize-moderate-recommendation
+  scenario: scenario-assess-and-award
+  stage: stage-moderate-recommendation
+  purpose: Preserve individual scores while recording a separate human moderation rationale.
+  implementations:
+  - {component: page-grants-command-centre, role: Moderation workspace, why: "A focused Generative Page compares scores, variance, policy, and rationale without hiding source records.", decisions: [ADR-006, ADR-007]}
+  - {component: api-record-moderation, role: Guarded moderation boundary, why: Prevents the page from updating assessment moderation fields directly., decisions: [ADR-003, ADR-007]}
+  - {component: plugin-record-moderation, role: Transactional moderation enforcement, why: "Checks authority, source completion, conflict clearance, versions, rationale, attribution, and audit append while preserving source scores.", decisions: [ADR-003, ADR-007]}
+  dataFlows: [dataflow-moderation-decision]
+  uiScreens: [screen-award-control]
+- id: realize-decide-and-commit-award
+  scenario: scenario-assess-and-award
+  stage: stage-decide-and-commit-award
+  purpose: Record the human decision, reserve budget atomically, and reconcile one finance commitment.
+  implementations:
+  - {component: plugin-reserve-award, role: Atomic budget guard, why: An update-as-lock transaction prevents concurrent decisions from overcommitting the programme., decisions: [ADR-008]}
+  - {component: workflow-finance-commitment, role: Durable finance orchestration, why: Preserves operation identity and explicit unknown outcomes across retries and reconciliation., decisions: [ADR-009]}
+  - {component: system-finance, role: Commitment authority, why: Owns the authoritative council commitment identifier and status., decisions: [ADR-009]}
+  dataFlows: [dataflow-award-reservation, dataflow-finance-commitment-request, dataflow-finance-commitment-result, dataflow-integration-attempt]
+  uiScreens: [screen-award-control]
+- id: realize-submit-appeal
+  scenario: scenario-appeal-and-recover
+  stage: stage-submit-appeal
+  purpose: Capture a trackable appeal without mutating the original decision.
+  implementations:
+  - {component: portal-grants-client, role: Authenticated appeal experience, why: Reuses applicant identity and organization scope while keeping a separate appeal record., decisions: [ADR-001, ADR-010]}
+  - {component: server-api-grants, role: Scoped submission boundary, why: "Enforces award ownership, appeal window, and idempotency.", decisions: [ADR-003, ADR-010]}
+  dataFlows: [dataflow-appeal-submission]
+  uiScreens: [screen-appeal-portal]
+- id: realize-check-appeal-admissibility
+  scenario: scenario-appeal-and-recover
+  stage: stage-check-appeal-admissibility
+  purpose: Confirm timeliness, permitted grounds, and reviewer independence before substantive review.
+  implementations:
+  - {component: workflow-appeal-review, role: Admissibility workflow, why: A new Copilot Studio Workflow makes deterministic checks and human handoff testable., decisions: [ADR-010]}
+  dataFlows: [dataflow-appeal-review]
+  uiScreens: [screen-appeal-review]
+- id: realize-review-appeal
+  scenario: scenario-appeal-and-recover
+  stage: stage-review-appeal
+  purpose: Compare original evidence, process, and grounds without rewriting prior records.
+  implementations:
+  - {component: page-grants-command-centre, role: Independent review workspace, why: "Presents immutable original decision, grounds, and permitted evidence with reviewer identity.", decisions: [ADR-006, ADR-010]}
+  dataFlows: [dataflow-appeal-review]
+  uiScreens: [screen-appeal-review]
+- id: realize-record-appeal-outcome
+  scenario: scenario-appeal-and-recover
+  stage: stage-record-appeal-outcome
+  purpose: Record a separate independent outcome and effective award amount.
+  implementations:
+  - {component: workflow-appeal-review, role: Governed outcome persistence, why: "Binds reviewer, rationale, prior decision, and recovery requirement into one auditable handoff.", decisions: [ADR-010]}
+  dataFlows: [dataflow-appeal-outcome]
+  uiScreens: [screen-appeal-review, screen-appeal-portal]
+- id: realize-reconcile-award-recovery
+  scenario: scenario-appeal-and-recover
+  stage: stage-reconcile-award-recovery
+  purpose: Apply an appeal-driven budget and finance change once while preserving uncertain outcomes.
+  implementations:
+  - {component: plugin-reconcile-finance, role: Guarded budget adjustment, why: Matches the original reservation and prevents duplicate release or reserve mutations., decisions: [ADR-008, ADR-009, ADR-010]}
+  - {component: workflow-finance-commitment, role: Finance reconciliation, why: Reuses the original operation identity and authoritative status lookup path., decisions: [ADR-009]}
+  - {component: connector-finance, role: Finance contract boundary, why: Encapsulates status lookup and amendment operations., decisions: [ADR-009]}
+  dataFlows: [dataflow-award-recovery, dataflow-finance-reconciliation, dataflow-integration-attempt]
+  uiScreens: [screen-award-control, screen-appeal-portal]

@@ -1,0 +1,38 @@
+teams:
+- id: team-repair-coordinators
+  name: Repair Coordinators
+  purpose: Workforce team that triages, approves, dispatches, and communicates repairs.
+  teamType: owner
+  membership:
+    source: entraGroup
+    entraGroup: sg-repairs-coordinators
+    businessDomain: Repairs
+  roleAssignments:
+  - role: role-repair-operations
+    businessUnit: bu-repairs-operations
+- id: team-safeguarding-officers
+  name: Safeguarding Officers
+  purpose: Restricted team that manages safeguarding cases and reviews repair context.
+  teamType: owner
+  membership:
+    source: entraGroup
+    entraGroup: sg-safeguarding
+    businessDomain: Safeguarding
+  roleAssignments:
+  - role: role-safeguarding-case-management
+    businessUnit: bu-safeguarding
+  - role: role-repair-context-reader
+    businessUnit: bu-repairs-operations
+- id: team-data-governance-officers
+  name: Data Governance Officers
+  purpose: Team that fulfils data subject rights requests and reviews repair context.
+  teamType: owner
+  membership:
+    source: entraGroup
+    entraGroup: sg-data-governance
+    businessDomain: Governance
+  roleAssignments:
+  - role: role-data-rights-management
+    businessUnit: bu-data-governance
+  - role: role-repair-context-reader
+    businessUnit: bu-repairs-operations

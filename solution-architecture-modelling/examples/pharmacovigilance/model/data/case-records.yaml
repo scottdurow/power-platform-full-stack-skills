@@ -1,0 +1,161 @@
+dataSchemas:
+- id: schema-identity-vault
+  name: Safety Identity Vault
+  kind: entity
+  classification: identifiable-health-restricted
+  owner: actor-privacy-officer
+  sourceOfTruth: Safety Case Dataverse after authenticated acceptance; direct identifiers remain restricted from general case processing.
+  residency: Jurisdiction-specific Power Platform geography and backup geography; approval is a production stop condition.
+  retention: Retain only for approved follow-up, duplicate investigation, legal, and regulatory purposes; jurisdiction schedules and deletion exceptions remain unresolved.
+  component: table-identity-vault
+  fields:
+  - {id: identityVaultId, type: guid, required: true, key: primary, logicalName: pv_identityvaultid, schemaName: pv_IdentityVaultId, displayName: Safety Identity Vault}
+  - {id: vaultReference, type: string, required: true, key: alternate, logicalName: pv_vaultreference, schemaName: pv_VaultReference, displayName: Vault Reference, maxLength: 50, format: 'autonumber:PV-ID-{SEQNUM:8}'}
+  - {id: reporterSubject, type: string, required: true, key: alternate, classification: personal, logicalName: pv_reportersubject, schemaName: pv_ReporterSubject, displayName: Reporter Subject, maxLength: 200}
+  - {id: reporterName, type: string, required: true, classification: identifiable-health-restricted, logicalName: pv_reportername, schemaName: pv_ReporterName, displayName: Reporter Name, maxLength: 250}
+  - {id: reporterContact, type: multiline, required: true, classification: identifiable-health-restricted, logicalName: pv_reportercontact, schemaName: pv_ReporterContact, displayName: Reporter Contact, maxLength: 2000}
+  - {id: patientIdentifier, type: string, required: true, classification: identifiable-health-restricted, logicalName: pv_patientidentifier, schemaName: pv_PatientIdentifier, displayName: Patient Identifier, maxLength: 250}
+  - {id: pseudonymKey, type: string, required: true, key: alternate, logicalName: pv_pseudonymkey, schemaName: pv_PseudonymKey, displayName: Pseudonym Key, maxLength: 100}
+  dataverse: {logicalName: pv_identityvault, schemaName: pv_IdentityVault, displayName: Safety Identity Vault, displayCollectionName: Safety Identity Vault Records, ownership: user-or-team, primaryNameField: vaultReference, auditing: true, changeTracking: true, isActivity: false}
+- id: schema-safety-case
+  name: Safety Case
+  kind: entity
+  classification: pseudonymized-health-sensitive
+  lifecycleRequired: true
+  owner: actor-safety-service-owner
+  sourceOfTruth: Safety Case Dataverse after the governed acceptance operation.
+  residency: Approved Power Platform geography aligned with identity-vault and regulatory obligations; unresolved per jurisdiction.
+  retention: Retain case identity and regulatory history under the approved pharmacovigilance schedule; exact duration and legal holds remain unresolved.
+  component: table-safety-case
+  fields:
+  - {id: safetyCaseId, type: guid, required: true, key: primary, logicalName: pv_safetycaseid, schemaName: pv_SafetyCaseId, displayName: Safety Case}
+  - {id: caseNumber, type: string, required: true, key: alternate, logicalName: pv_casenumber, schemaName: pv_CaseNumber, displayName: Case Number, maxLength: 50, format: 'autonumber:PV-{SEQNUM:8}'}
+  - {id: identityVaultId, type: lookup, required: true, key: foreign, lookupTarget: schema-identity-vault, logicalName: pv_identityvaultid, schemaName: pv_IdentityVaultId, displayName: Identity Vault}
+  - {id: pseudonymKey, type: string, required: true, logicalName: pv_pseudonymkey, schemaName: pv_PseudonymKey, displayName: Pseudonym Key, maxLength: 100}
+  - {id: jurisdictionCode, type: string, required: true, logicalName: pv_jurisdictioncode, schemaName: pv_JurisdictionCode, displayName: Jurisdiction Code, maxLength: 20}
+  - {id: status, type: choice, required: true, choiceSet: choice-safety-case-status, logicalName: pv_status, schemaName: pv_Status, displayName: Status, defaultValue: 760000000}
+  - {id: currentVersionNumber, type: integer, required: true, logicalName: pv_currentversionnumber, schemaName: pv_CurrentVersionNumber, displayName: Current Version Number, defaultValue: 1}
+  - {id: createdAt, type: datetime, required: true, logicalName: pv_createdat, schemaName: pv_CreatedAt, displayName: Created At, dateBehavior: user-independent}
+  relationships:
+  - {id: rel-safety-case-identity-vault, to: schema-identity-vault, cardinality: many-to-one, sourceField: identityVaultId, targetField: identityVaultId, label: protects identity in, schemaName: pv_IdentityVault_SafetyCase, cascade: {delete: restrict}}
+  dataverse: {logicalName: pv_safetycase, schemaName: pv_SafetyCase, displayName: Safety Case, displayCollectionName: Safety Cases, ownership: organization, primaryNameField: caseNumber, auditing: true, changeTracking: true, isActivity: false}
+- id: schema-source-report
+  name: Source Report
+  kind: entity
+  classification: identifiable-health-restricted
+  owner: actor-intake-specialist
+  sourceOfTruth: Immutable copy of each accepted reporter submission or follow-up source.
+  residency: Same approved geography as the identity vault; attachments and backups require explicit approval.
+  retention: Preserve source evidence under the approved safety-record schedule; exact jurisdiction periods and deletion exceptions remain unresolved.
+  component: table-source-report
+  fields:
+  - {id: sourceReportId, type: guid, required: true, key: primary, logicalName: pv_sourcereportid, schemaName: pv_SourceReportId, displayName: Source Report}
+  - {id: sourceReference, type: string, required: true, key: alternate, logicalName: pv_sourcereference, schemaName: pv_SourceReference, displayName: Source Reference, maxLength: 50, format: 'autonumber:PV-SRC-{SEQNUM:8}'}
+  - {id: safetyCaseId, type: lookup, required: true, key: foreign, lookupTarget: schema-safety-case, logicalName: pv_safetycaseid, schemaName: pv_SafetyCaseId, displayName: Safety Case}
+  - {id: sourceType, type: string, required: true, logicalName: pv_sourcetype, schemaName: pv_SourceType, displayName: Source Type, maxLength: 50}
+  - {id: receivedAt, type: datetime, required: true, logicalName: pv_receivedat, schemaName: pv_ReceivedAt, displayName: Received At, dateBehavior: user-independent}
+  - {id: sourceContent, type: json, required: true, classification: identifiable-health-restricted, logicalName: pv_sourcecontent, schemaName: pv_SourceContent, displayName: Source Content}
+  - {id: sourceHash, type: string, required: true, key: alternate, logicalName: pv_sourcehash, schemaName: pv_SourceHash, displayName: Source Hash, maxLength: 128}
+  - {id: submittedBySubject, type: string, required: true, classification: personal, logicalName: pv_submittedbysubject, schemaName: pv_SubmittedBySubject, displayName: Submitted By Subject, maxLength: 200}
+  relationships:
+  - {id: rel-source-report-safety-case, to: schema-safety-case, cardinality: many-to-one, sourceField: safetyCaseId, targetField: safetyCaseId, label: supplies source to, schemaName: pv_SafetyCase_SourceReport, cascade: {delete: restrict}}
+  dataverse: {logicalName: pv_sourcereport, schemaName: pv_SourceReport, displayName: Source Report, displayCollectionName: Source Reports, ownership: organization, primaryNameField: sourceReference, auditing: true, changeTracking: true, isActivity: false}
+- id: schema-case-version
+  name: Case Version
+  kind: entity
+  classification: pseudonymized-health-sensitive
+  lifecycleRequired: true
+  owner: actor-case-processor
+  sourceOfTruth: Immutable version content created only by the governed version operation.
+  residency: Approved Power Platform geography; message export is separately governed.
+  retention: Preserve every version and lineage under the approved safety-record retention schedule.
+  component: table-case-version
+  fields:
+  - {id: caseVersionId, type: guid, required: true, key: primary, logicalName: pv_caseversionid, schemaName: pv_CaseVersionId, displayName: Case Version}
+  - {id: versionReference, type: string, required: true, key: alternate, logicalName: pv_versionreference, schemaName: pv_VersionReference, displayName: Version Reference, maxLength: 60, format: 'autonumber:PV-VER-{SEQNUM:9}'}
+  - {id: safetyCaseId, type: lookup, required: true, key: foreign, lookupTarget: schema-safety-case, logicalName: pv_safetycaseid, schemaName: pv_SafetyCaseId, displayName: Safety Case}
+  - {id: parentVersionId, type: lookup, required: false, key: foreign, lookupTarget: schema-case-version, logicalName: pv_parentversionid, schemaName: pv_ParentVersionId, displayName: Parent Version}
+  - {id: sourceReportId, type: lookup, required: true, key: foreign, lookupTarget: schema-source-report, logicalName: pv_sourcereportid, schemaName: pv_SourceReportId, displayName: Source Report}
+  - {id: versionNumber, type: integer, required: true, logicalName: pv_versionnumber, schemaName: pv_VersionNumber, displayName: Version Number}
+  - {id: status, type: choice, required: true, choiceSet: choice-case-version-status, logicalName: pv_status, schemaName: pv_Status, displayName: Status, defaultValue: 760001000}
+  - {id: caseContent, type: json, required: true, classification: pseudonymized-health-sensitive, logicalName: pv_casecontent, schemaName: pv_CaseContent, displayName: Case Content}
+  - {id: contentHash, type: string, required: true, key: alternate, logicalName: pv_contenthash, schemaName: pv_ContentHash, displayName: Content Hash, maxLength: 128}
+  - {id: changeReason, type: multiline, required: true, logicalName: pv_changereason, schemaName: pv_ChangeReason, displayName: Change Reason, maxLength: 2000}
+  - {id: createdAt, type: datetime, required: true, logicalName: pv_createdat, schemaName: pv_CreatedAt, displayName: Created At, dateBehavior: user-independent}
+  - {id: createdBy, type: owner, required: true, lookupTarget: systemuser-or-team, logicalName: ownerid, schemaName: OwnerId, displayName: Created By}
+  relationships:
+  - {id: rel-case-version-safety-case, to: schema-safety-case, cardinality: many-to-one, sourceField: safetyCaseId, targetField: safetyCaseId, label: versions, schemaName: pv_SafetyCase_CaseVersion, cascade: {delete: restrict}}
+  - {id: rel-case-version-parent, to: schema-case-version, cardinality: many-to-one, sourceField: parentVersionId, targetField: caseVersionId, label: supersedes, schemaName: pv_CaseVersion_ParentVersion, cascade: {delete: restrict}}
+  - {id: rel-case-version-source-report, to: schema-source-report, cardinality: many-to-one, sourceField: sourceReportId, targetField: sourceReportId, label: derives from, schemaName: pv_SourceReport_CaseVersion, cascade: {delete: restrict}}
+  dataverse: {logicalName: pv_caseversion, schemaName: pv_CaseVersion, displayName: Case Version, displayCollectionName: Case Versions, ownership: organization, primaryNameField: versionReference, auditing: true, changeTracking: true, isActivity: false}
+- id: schema-extraction-proposal
+  name: Extraction Proposal
+  kind: entity
+  classification: pseudonymized-health-sensitive
+  owner: actor-intake-specialist
+  sourceOfTruth: Safety Case Dataverse for AI advice provenance; never authoritative case data.
+  residency: Approved Power Platform and Copilot Studio geography; grounding and model residency require confirmation.
+  retention: Retain with the reviewed source and case-version history according to the approved AI evidence schedule.
+  component: table-extraction-proposal
+  fields:
+  - {id: extractionProposalId, type: guid, required: true, key: primary, logicalName: pv_extractionproposalid, schemaName: pv_ExtractionProposalId, displayName: Extraction Proposal}
+  - {id: proposalReference, type: string, required: true, key: alternate, logicalName: pv_proposalreference, schemaName: pv_ProposalReference, displayName: Proposal Reference, maxLength: 60, format: 'autonumber:PV-AI-{SEQNUM:9}'}
+  - {id: caseVersionId, type: lookup, required: true, key: foreign, lookupTarget: schema-case-version, logicalName: pv_caseversionid, schemaName: pv_CaseVersionId, displayName: Case Version}
+  - {id: proposedFacts, type: json, required: true, logicalName: pv_proposedfacts, schemaName: pv_ProposedFacts, displayName: Proposed Facts}
+  - {id: sourceSpans, type: json, required: true, logicalName: pv_sourcespans, schemaName: pv_SourceSpans, displayName: Source Spans}
+  - {id: uncertainty, type: multiline, required: true, logicalName: pv_uncertainty, schemaName: pv_Uncertainty, displayName: Uncertainty, maxLength: 4000}
+  - {id: modelVersion, type: string, required: true, logicalName: pv_modelversion, schemaName: pv_ModelVersion, displayName: Model Version, maxLength: 200}
+  - {id: promptVersion, type: string, required: true, logicalName: pv_promptversion, schemaName: pv_PromptVersion, displayName: Prompt Version, maxLength: 100}
+  - {id: generatedAt, type: datetime, required: true, logicalName: pv_generatedat, schemaName: pv_GeneratedAt, displayName: Generated At, dateBehavior: user-independent}
+  - {id: reviewStatus, type: choice, required: true, choiceSet: choice-review-status, logicalName: pv_reviewstatus, schemaName: pv_ReviewStatus, displayName: Review Status, defaultValue: 760002000}
+  relationships:
+  - {id: rel-extraction-proposal-case-version, to: schema-case-version, cardinality: many-to-one, sourceField: caseVersionId, targetField: caseVersionId, label: proposes facts for, schemaName: pv_CaseVersion_ExtractionProposal, cascade: {delete: restrict}}
+  dataverse: {logicalName: pv_extractionproposal, schemaName: pv_ExtractionProposal, displayName: Extraction Proposal, displayCollectionName: Extraction Proposals, ownership: organization, primaryNameField: proposalReference, auditing: true, changeTracking: true, isActivity: false}
+- id: schema-follow-up-request
+  name: Follow-up Request
+  kind: entity
+  classification: identifiable-health-restricted
+  owner: actor-intake-specialist
+  sourceOfTruth: Safety Case Dataverse for approved questions, assignment, response source, and handoff state.
+  residency: Approved Power Platform geography aligned with reporter portal and identity vault.
+  retention: Retain questions, response lineage, and delivery evidence with the related case record.
+  component: table-follow-up-request
+  fields:
+  - {id: followUpRequestId, type: guid, required: true, key: primary, logicalName: pv_followuprequestid, schemaName: pv_FollowUpRequestId, displayName: Follow-up Request}
+  - {id: followUpReference, type: string, required: true, key: alternate, logicalName: pv_followupreference, schemaName: pv_FollowUpReference, displayName: Follow-up Reference, maxLength: 60, format: 'autonumber:PV-FU-{SEQNUM:9}'}
+  - {id: safetyCaseId, type: lookup, required: true, key: foreign, lookupTarget: schema-safety-case, logicalName: pv_safetycaseid, schemaName: pv_SafetyCaseId, displayName: Safety Case}
+  - {id: responseSourceReportId, type: lookup, required: false, key: foreign, lookupTarget: schema-source-report, logicalName: pv_responsesourcereportid, schemaName: pv_ResponseSourceReportId, displayName: Response Source Report}
+  - {id: questionSet, type: json, required: true, classification: identifiable-health-restricted, logicalName: pv_questionset, schemaName: pv_QuestionSet, displayName: Question Set}
+  - {id: purposeStatement, type: multiline, required: true, logicalName: pv_purposestatement, schemaName: pv_PurposeStatement, displayName: Purpose Statement, maxLength: 2000}
+  - {id: dueAt, type: datetime, required: true, logicalName: pv_dueat, schemaName: pv_DueAt, displayName: Due At, dateBehavior: user-independent}
+  - {id: status, type: choice, required: true, choiceSet: choice-follow-up-status, logicalName: pv_status, schemaName: pv_Status, displayName: Status, defaultValue: 760003000}
+  relationships:
+  - {id: rel-follow-up-safety-case, to: schema-safety-case, cardinality: many-to-one, sourceField: safetyCaseId, targetField: safetyCaseId, label: requests follow-up for, schemaName: pv_SafetyCase_FollowUpRequest, cascade: {delete: restrict}}
+  - {id: rel-follow-up-response-source, to: schema-source-report, cardinality: many-to-one, sourceField: responseSourceReportId, targetField: sourceReportId, label: answered by, schemaName: pv_SourceReport_FollowUpResponse, cascade: {delete: restrict}}
+  dataverse: {logicalName: pv_followuprequest, schemaName: pv_FollowUpRequest, displayName: Follow-up Request, displayCollectionName: Follow-up Requests, ownership: user-or-team, primaryNameField: followUpReference, auditing: true, changeTracking: true, isActivity: false}
+- id: schema-duplicate-decision
+  name: Duplicate Decision
+  kind: entity
+  classification: pseudonymized-health-sensitive
+  owner: actor-case-processor
+  sourceOfTruth: Immutable accountable decision created by the governed duplicate operation.
+  residency: Approved Power Platform geography.
+  retention: Retain with both related case histories and regulatory audit evidence.
+  component: table-duplicate-decision
+  fields:
+  - {id: duplicateDecisionId, type: guid, required: true, key: primary, logicalName: pv_duplicatedecisionid, schemaName: pv_DuplicateDecisionId, displayName: Duplicate Decision}
+  - {id: decisionReference, type: string, required: true, key: alternate, logicalName: pv_decisionreference, schemaName: pv_DecisionReference, displayName: Decision Reference, maxLength: 60, format: 'autonumber:PV-DUP-{SEQNUM:9}'}
+  - {id: safetyCaseId, type: lookup, required: true, key: foreign, lookupTarget: schema-safety-case, logicalName: pv_safetycaseid, schemaName: pv_SafetyCaseId, displayName: Safety Case}
+  - {id: candidateCaseId, type: lookup, required: true, key: foreign, lookupTarget: schema-safety-case, logicalName: pv_candidatecaseid, schemaName: pv_CandidateCaseId, displayName: Candidate Case}
+  - {id: reviewedVersionId, type: lookup, required: true, key: foreign, lookupTarget: schema-case-version, logicalName: pv_reviewedversionid, schemaName: pv_ReviewedVersionId, displayName: Reviewed Version}
+  - {id: candidateVersionId, type: lookup, required: true, key: foreign, lookupTarget: schema-case-version, logicalName: pv_candidateversionid, schemaName: pv_CandidateVersionId, displayName: Candidate Version}
+  - {id: outcome, type: choice, required: true, choiceSet: choice-duplicate-outcome, logicalName: pv_outcome, schemaName: pv_Outcome, displayName: Outcome}
+  - {id: rationale, type: multiline, required: true, logicalName: pv_rationale, schemaName: pv_Rationale, displayName: Rationale, maxLength: 4000}
+  - {id: decidedBy, type: owner, required: true, lookupTarget: systemuser-or-team, logicalName: ownerid, schemaName: OwnerId, displayName: Decided By}
+  - {id: decidedAt, type: datetime, required: true, logicalName: pv_decidedat, schemaName: pv_DecidedAt, displayName: Decided At, dateBehavior: user-independent}
+  relationships:
+  - {id: rel-duplicate-decision-case, to: schema-safety-case, cardinality: many-to-one, sourceField: safetyCaseId, targetField: safetyCaseId, label: decides for, schemaName: pv_SafetyCase_DuplicateDecision, cascade: {delete: restrict}}
+  - {id: rel-duplicate-decision-candidate, to: schema-safety-case, cardinality: many-to-one, sourceField: candidateCaseId, targetField: safetyCaseId, label: compares candidate, schemaName: pv_CandidateCase_DuplicateDecision, cascade: {delete: restrict}}
+  - {id: rel-duplicate-decision-reviewed-version, to: schema-case-version, cardinality: many-to-one, sourceField: reviewedVersionId, targetField: caseVersionId, label: reviews version, schemaName: pv_ReviewedVersion_DuplicateDecision, cascade: {delete: restrict}}
+  - {id: rel-duplicate-decision-candidate-version, to: schema-case-version, cardinality: many-to-one, sourceField: candidateVersionId, targetField: caseVersionId, label: compares version, schemaName: pv_CandidateVersion_DuplicateDecision, cascade: {delete: restrict}}
+  dataverse: {logicalName: pv_duplicatedecision, schemaName: pv_DuplicateDecision, displayName: Duplicate Decision, displayCollectionName: Duplicate Decisions, ownership: organization, primaryNameField: decisionReference, auditing: true, changeTracking: true, isActivity: false}

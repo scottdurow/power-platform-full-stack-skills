@@ -1,0 +1,81 @@
+scenarios:
+- id: scenario-submit-repair
+  name: Submit and triage a tenant repair request
+  capability: cap-tenant-intake
+  journey: journey-report-repair
+  rootTrigger: trigger-tenant-submits-repair
+  lineageSummary: "Tenant submission \u2192 Request acceptance \u2192 Triage preparation \u2192 Human review"
+  requirements:
+  - req-accessible-intake
+  - req-supervised-triage
+  - req-human-accountability
+  - req-security-privacy
+  - req-prototype-traceability
+  story:
+    asA: tenant
+    iWant: to report a repair with evidence, access information, and appointment preferences
+    soThat: the housing provider can assess and arrange the right response
+  outcome: A validated repair request and an accountable human triage decision are available to the repairs team.
+  stages:
+  - id: stage-capture-repair
+    name: Capture repair details
+    responsible:
+    - actor-tenant
+    accountable: actor-tenant
+    consulted: []
+    informed: []
+    performedBy:
+    - actor-tenant
+    - portal-spa-client
+    outcome: The tenant has supplied the issue, evidence, access needs, consent, and preferred appointment windows.
+    requirements:
+    - req-accessible-intake
+    - req-security-privacy
+    - req-prototype-traceability
+  - id: stage-accept-repair
+    name: Accept repair request
+    responsible:
+    - actor-repairs-service-owner
+    accountable: actor-repairs-service-owner
+    consulted: []
+    informed:
+    - actor-tenant
+    performedBy:
+    - server-api-repair
+    - api-submit-repair
+    - plugin-submit-repair
+    outcome: The repairs service has accepted a valid request and issued a reference number.
+    requirements:
+    - req-accessible-intake
+    - req-security-privacy
+  - id: stage-prepare-triage
+    name: Prepare triage assessment
+    responsible:
+    - actor-repairs-service-owner
+    accountable: actor-repairs-service-owner
+    consulted:
+    - actor-repair-coordinator
+    informed: []
+    performedBy:
+    - agent-repair-triage
+    - workflow-build-triage-pack
+    outcome: A proposed category, priority, safety indicators, and supporting rationale are ready for review.
+    requirements:
+    - req-supervised-triage
+    - req-human-accountability
+  - id: stage-review-triage
+    name: Review triage assessment
+    responsible:
+    - actor-repair-coordinator
+    accountable: actor-repair-coordinator
+    consulted: []
+    informed:
+    - actor-repairs-service-owner
+    performedBy:
+    - actor-repair-coordinator
+    - app-repair-operations
+    outcome: A named coordinator records the accountable category, priority, and next action.
+    requirements:
+    - req-supervised-triage
+    - req-human-accountability
+    - req-prototype-traceability

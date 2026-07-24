@@ -1,0 +1,47 @@
+scenarios:
+- id: scenario-sanctions-decision
+  name: Make a restricted sanctions exception decision
+  capability: cap-sanctions-control
+  journey: journey-decide-sanctions
+  rootTrigger: trigger-sanctions-review-required
+  lineageSummary: Minimized screening -> Restricted case -> Analyst investigation -> Officer decision
+  requirements: [req-restricted-sanctions-decision, req-data-governance-nonrepudiation, req-supervised-extraction-explanation, req-timers-handoffs, req-prototype-traceability]
+  story: {asA: sanctions officer, iWant: "a restricted and attributable review based on minimized current facts", soThat: I can decide without over-disclosing match evidence}
+  outcome: An accountable sanctions decision controls continuation while restricted evidence remains inside the compliance boundary.
+  stages:
+  - id: stage-minimize-and-screen-trade
+    name: Minimize and screen trade facts
+    responsible: [actor-trade-service-owner]
+    accountable: actor-trade-service-owner
+    consulted: [actor-sanctions-analyst]
+    informed: []
+    performedBy: [workflow-sanctions-handoff, connector-sanctions, system-sanctions-screening]
+    outcome: Only policy-approved current facts are screened and the attributable result is classified for automated disposal or restricted review.
+    requirements: [req-restricted-sanctions-decision, req-supervised-extraction-explanation, req-data-governance-nonrepudiation]
+  - id: stage-restrict-and-assign-sanctions-case
+    name: Restrict and assign sanctions case
+    responsible: [actor-sanctions-analyst]
+    accountable: actor-sanctions-analyst
+    consulted: []
+    informed: [actor-sanctions-officer, actor-trade-operations-maker]
+    performedBy: [workflow-sanctions-handoff, table-sanctions-case, app-trade-compliance]
+    outcome: Restricted evidence is visible only to assigned compliance roles while operations sees a bounded hold status.
+    requirements: [req-restricted-sanctions-decision, req-timers-handoffs, req-prototype-traceability]
+  - id: stage-investigate-sanctions-evidence
+    name: Investigate sanctions evidence
+    responsible: [actor-sanctions-analyst]
+    accountable: actor-sanctions-analyst
+    consulted: [actor-sanctions-officer]
+    informed: []
+    performedBy: [actor-sanctions-analyst, page-sanctions-review, widget-transaction-brief]
+    outcome: The analyst records attributable findings, conflicts, and an evidence-based recommendation without clearing the case.
+    requirements: [req-restricted-sanctions-decision, req-data-governance-nonrepudiation, req-prototype-traceability]
+  - id: stage-decide-sanctions-outcome
+    name: Decide sanctions outcome
+    responsible: [actor-sanctions-officer]
+    accountable: actor-sanctions-officer
+    consulted: [actor-sanctions-analyst]
+    informed: [actor-trade-operations-checker, actor-trade-service-owner]
+    performedBy: [actor-sanctions-officer, page-sanctions-review, api-record-trade-decision, plugin-record-trade-decision]
+    outcome: Release, reject, or escalation is recorded against current evidence, and only the approved status leaves the restricted boundary.
+    requirements: [req-restricted-sanctions-decision, req-data-governance-nonrepudiation, req-prototype-traceability]

@@ -1,0 +1,450 @@
+realizations:
+- id: realize-capture-repair
+  scenario: scenario-submit-repair
+  stage: stage-capture-repair
+  purpose: Provide the tenant-facing interaction for a complete repair report
+  implementations:
+  - component: portal-spa-client
+    role: User interface
+    why: A code-first SPA supports accessible, source-controlled interaction while Power Pages provides identity and hosting.
+    decisions:
+    - ADR-001
+  dataFlows: []
+  uiScreens:
+  - screen-report-repair
+- id: realize-accept-repair
+  scenario: scenario-submit-repair
+  stage: stage-accept-repair
+  purpose: Accept the submission through a governed server-side transaction
+  implementations:
+  - component: server-api-repair
+    role: Authenticated server boundary
+    why: Keeps privileged domain operations out of the browser.
+    decisions:
+    - ADR-002
+  - component: api-submit-repair
+    role: Domain contract
+    why: Creates one stable operation for validation and test automation.
+    decisions:
+    - ADR-002
+  - component: plugin-submit-repair
+    role: Domain implementation
+    why: Applies transactionally consistent rules and returns the reference number.
+    decisions:
+    - ADR-002
+  - component: dataverse-repairs
+    role: System of record
+    why: Stores the accepted repair and audit history.
+    decisions:
+    - ADR-006
+  dataFlows:
+  - dataflow-repair-submission
+  - dataflow-repair-persistence
+  uiScreens:
+  - screen-repair-submitted
+- id: realize-prepare-triage
+  scenario: scenario-submit-repair
+  stage: stage-prepare-triage
+  purpose: Prepare a structured triage proposal and mandatory review task without creating the accountable decision.
+  implementations:
+  - component: agent-repair-triage
+    role: AI reasoning assistant
+    why: Produces a grounded proposal while remaining separate from the final human decision.
+    decisions:
+    - ADR-003
+  - component: workflow-build-triage-pack
+    role: Grounding and structured output
+    why: Limits inputs and creates a consistent proposal format.
+    decisions:
+    - ADR-003
+  - component: workflow-request-review
+    role: Human-review orchestration
+    why: Ensures every proposal creates a review task.
+    decisions:
+    - ADR-003
+  dataFlows:
+  - dataflow-agent-triage-input
+  - dataflow-agent-triage-output
+  uiScreens: []
+- id: realize-review-triage
+  scenario: scenario-submit-repair
+  stage: stage-review-triage
+  purpose: Compare source facts and the AI proposal, then record a separate accountable human decision.
+  implementations:
+  - component: app-repair-operations
+    role: Operational workspace
+    why: Uses Dataverse security and forms for accountable work.
+    decisions:
+    - ADR-003
+  - component: page-repair-command-centre
+    role: Focused decision page
+    why: Shows source facts, AI proposal, and human decision fields together.
+    decisions:
+    - ADR-003
+  - component: api-record-triage-decision
+    role: Guarded decision command
+    why: Enforces current repair and proposal versions, coordinator authority, rationale, and one attributable decision transaction.
+    decisions:
+    - ADR-002
+    - ADR-003
+  dataFlows:
+  - dataflow-human-triage-decision
+  uiScreens:
+  - screen-triage-queue
+  - screen-repair-review
+- id: realize-assess-emergency
+  scenario: scenario-approve-emergency
+  stage: stage-assess-emergency
+  purpose: Present evidence and policy-relevant indicators for coordinator assessment
+  implementations:
+  - component: page-repair-command-centre
+    role: Emergency evidence view
+    why: Keeps source facts and recommendation visible without hiding uncertainty.
+    decisions:
+    - ADR-003
+  dataFlows:
+  - dataflow-emergency-work-order-draft
+  uiScreens:
+  - screen-repair-review
+- id: realize-approve-emergency
+  scenario: scenario-approve-emergency
+  stage: stage-approve-emergency
+  purpose: Record the named duty-manager approval and rationale
+  implementations:
+  - component: app-repair-operations
+    role: Approval workspace
+    why: Dataverse security roles and audit history identify the approver.
+    decisions:
+    - ADR-003
+  - component: api-approve-emergency-work-order
+    role: Guarded emergency approval command
+    why: Enforces duty-manager authority, current evidence, valid state, and attributable rationale before the work order becomes dispatchable.
+    decisions:
+    - ADR-002
+    - ADR-003
+  dataFlows:
+  - dataflow-work-order-approval
+  uiScreens:
+  - screen-emergency-approval
+- id: realize-dispatch-emergency
+  scenario: scenario-approve-emergency
+  stage: stage-dispatch-emergency
+  purpose: Dispatch the approved emergency work order idempotently
+  implementations:
+  - component: workflow-dispatch-contractor
+    role: Dispatch orchestration
+    why: Provides retries, correlation, and booking reconciliation.
+    decisions:
+    - ADR-004
+  - component: connector-contractor
+    role: External contract boundary
+    why: Contains API-specific authentication and version changes.
+    decisions:
+    - ADR-004
+  - component: system-contractor-scheduling
+    role: Appointment service
+    why: Owns contractor capacity and appointment allocation.
+    decisions:
+    - ADR-004
+  dataFlows:
+  - dataflow-contractor-booking
+  - dataflow-contractor-booking-result
+  - dataflow-dispatch-attempt-audit
+  uiScreens:
+  - screen-work-order-review
+- id: realize-confirm-emergency
+  scenario: scenario-approve-emergency
+  stage: stage-confirm-emergency
+  purpose: Send the approved appointment and safety instructions
+  implementations:
+  - component: workflow-notify-tenant
+    role: Communication orchestration
+    why: Selects approved content and records delivery status.
+    decisions:
+    - ADR-005
+  - component: connector-m365
+    role: Communication channel
+    why: Uses approved Microsoft 365 channels.
+    decisions:
+    - ADR-005
+  - component: system-m365
+    role: Message delivery service
+    why: Delivers the approved message through the selected governed Microsoft 365 channel.
+    decisions:
+    - ADR-005
+  dataFlows:
+  - dataflow-tenant-notification
+  - dataflow-communication-audit
+  uiScreens:
+  - screen-repair-status
+- id: realize-approve-standard-dispatch
+  scenario: scenario-dispatch-standard
+  stage: stage-approve-standard-dispatch
+  purpose: Record the coordinator approval before any contractor call
+  implementations:
+  - component: app-repair-operations
+    role: Approval workspace
+    why: Makes dispatch authority explicit and auditable.
+    decisions:
+    - ADR-003
+  - component: api-approve-standard-work-order
+    role: Guarded standard approval command
+    why: Enforces coordinator authority, current work-order version, complete scope, and rationale before creating the durable dispatch trigger.
+    decisions:
+    - ADR-002
+    - ADR-003
+    - ADR-006
+  dataFlows:
+  - dataflow-work-order-approval
+  uiScreens:
+  - screen-work-order-review
+- id: realize-prepare-work-order
+  scenario: scenario-dispatch-standard
+  stage: stage-prepare-work-order
+  purpose: Prepare a contractor-ready instruction from the approved decision
+  implementations:
+  - component: agent-repair-triage
+    role: Drafting assistant
+    why: Can prepare scope text while the coordinator remains accountable.
+    decisions:
+    - ADR-003
+  - component: app-repair-operations
+    role: Human editing surface
+    why: Allows correction before dispatch.
+    decisions:
+    - ADR-003
+  dataFlows:
+  - dataflow-work-order-draft
+  uiScreens:
+  - screen-work-order-review
+- id: realize-book-contractor
+  scenario: scenario-dispatch-standard
+  stage: stage-book-contractor
+  purpose: Create and reconcile the contractor appointment
+  implementations:
+  - component: workflow-dispatch-contractor
+    role: Dispatch orchestration
+    why: Implements idempotency, retries, and result handling.
+    decisions:
+    - ADR-004
+  - component: connector-contractor
+    role: External contract boundary
+    why: Isolates the solution from contractor API changes.
+    decisions:
+    - ADR-004
+  - component: system-contractor-scheduling
+    role: Appointment service
+    why: Owns contractor capacity and returns the authoritative booking identifier and appointment window.
+    decisions:
+    - ADR-004
+  dataFlows:
+  - dataflow-contractor-booking
+  - dataflow-contractor-booking-result
+  - dataflow-dispatch-attempt-audit
+  uiScreens:
+  - screen-work-order-review
+- id: realize-confirm-appointment
+  scenario: scenario-dispatch-standard
+  stage: stage-confirm-appointment
+  purpose: Notify the tenant and retain delivery evidence
+  implementations:
+  - component: workflow-notify-tenant
+    role: Communication orchestration
+    why: Keeps message selection and audit handling consistent.
+    decisions:
+    - ADR-005
+  - component: connector-m365
+    role: Approved communication channel
+    why: Uses existing Microsoft 365 controls.
+    decisions:
+    - ADR-005
+  - component: system-m365
+    role: Message delivery service
+    why: Delivers the approved message through the selected governed Microsoft 365 channel.
+    decisions:
+    - ADR-005
+  dataFlows:
+  - dataflow-tenant-notification
+  - dataflow-communication-audit
+  uiScreens:
+  - screen-repair-status
+- id: realize-assess-safeguarding
+  scenario: scenario-safeguarding-escalation
+  stage: stage-assess-safeguarding
+  purpose: Present source evidence and potential safeguarding indicators without exposing restricted case content.
+  implementations:
+  - component: page-repair-command-centre
+    role: Restricted assessment entry point
+    why: Keeps source facts and AI provenance visible while deferring restricted detail to authorized roles.
+    decisions: [ADR-003, ADR-007]
+  dataFlows: []
+  uiScreens: [screen-repair-review]
+- id: realize-restrict-safeguarding-case
+  scenario: scenario-safeguarding-escalation
+  stage: stage-restrict-safeguarding-case
+  purpose: Create restricted safeguarding work and mandatory lead review separately from general repair records.
+  implementations:
+  - component: workflow-safeguarding-escalation
+    role: Restricted workflow orchestration
+    why: The new Copilot Studio Workflow provides deterministic human review and node-level testing without classic flows or Power Automate.
+    decisions: [ADR-003, ADR-007, ADR-008]
+  - component: table-safeguarding-case
+    role: Restricted system of record
+    why: A separate user-or-team owned table permits narrow roles, auditing, and disclosure controls.
+    decisions: [ADR-006, ADR-007]
+  dataFlows: [dataflow-safeguarding-case-create]
+  uiScreens: [screen-safeguarding-review]
+- id: realize-decide-safeguarding-response
+  scenario: scenario-safeguarding-escalation
+  stage: stage-decide-safeguarding-response
+  purpose: Record the authorized safeguarding decision, actions, and disclosure restrictions.
+  implementations:
+  - component: app-repair-operations
+    role: Governed operational shell
+    why: Dataverse security roles and named workforce identity constrain access to the restricted work item.
+    decisions: [ADR-006, ADR-007]
+  - component: page-repair-command-centre
+    role: Focused safeguarding review experience
+    why: A Generative Page can present restricted evidence, decisions, and consequences without Power Fx.
+    decisions: [ADR-003, ADR-007]
+  dataFlows: [dataflow-safeguarding-decision]
+  uiScreens: [screen-safeguarding-review]
+- id: realize-communicate-safeguarding-next-step
+  scenario: scenario-safeguarding-escalation
+  stage: stage-communicate-safeguarding-next-step
+  purpose: Handoff only approved safeguarding-safe content and retain disclosure evidence.
+  implementations:
+  - component: workflow-safeguarding-escalation
+    role: Disclosure policy enforcement
+    why: Keeps the approved recipient, channel, and redacted message bound to the safeguarding decision.
+    decisions: [ADR-005, ADR-007]
+  - component: workflow-notify-tenant
+    role: Governed notification workflow
+    why: Reuses the new Copilot Studio Workflow and communication audit path for approved content only.
+    decisions: [ADR-005, ADR-008]
+  dataFlows: [dataflow-safeguarding-approved-communication, dataflow-tenant-notification, dataflow-communication-audit]
+  uiScreens: [screen-safeguarding-review]
+- id: realize-detect-contractor-outage
+  scenario: scenario-contractor-outage
+  stage: stage-detect-contractor-outage
+  purpose: Correlate systemic failures, contain unsafe retries, and assign support ownership.
+  implementations:
+  - component: telemetry-repair-service
+    role: Outage detection and correlation
+    why: Detects multi-operation failure patterns without exposing payload content.
+    decisions: [ADR-008]
+  - component: workflow-service-recovery
+    role: Recovery orchestration
+    why: The new Copilot Studio Workflow provides deterministic containment, handoff, and node-level recovery tests.
+    decisions: [ADR-004, ADR-008]
+  dataFlows: []
+  uiScreens: [screen-outage-recovery]
+- id: realize-assess-outage-impact
+  scenario: scenario-contractor-outage
+  stage: stage-assess-outage-impact
+  purpose: Present affected repairs, attempt history, last safe state, and tenant impact for prioritization.
+  implementations:
+  - component: workflow-service-recovery
+    role: Impact assembly
+    why: Correlates failure evidence into a bounded recovery case without changing booking state.
+    decisions: [ADR-004, ADR-008]
+  - component: page-repair-command-centre
+    role: Outage impact workbench
+    why: A Generative Page supports dense operational review and explicit fallback decisions without Power Fx.
+    decisions: [ADR-003, ADR-008]
+  dataFlows: [dataflow-outage-impact]
+  uiScreens: [screen-outage-recovery]
+- id: realize-authorize-outage-fallback
+  scenario: scenario-contractor-outage
+  stage: stage-authorize-outage-fallback
+  purpose: Record the service-owner fallback or reconciliation authorization before replay.
+  implementations:
+  - component: app-repair-operations
+    role: Accountable authorization surface
+    why: Named workforce identity and guarded operations keep fallback authority auditable.
+    decisions: [ADR-006, ADR-007]
+  - component: workflow-service-recovery
+    role: Recovery decision persistence
+    why: Binds authorized strategy to affected original operation identities before execution.
+    decisions: [ADR-004, ADR-008]
+  dataFlows: [dataflow-outage-fallback-decision]
+  uiScreens: [screen-outage-recovery]
+- id: realize-reconcile-outage-recovery
+  scenario: scenario-contractor-outage
+  stage: stage-reconcile-outage-recovery
+  purpose: Reconcile each original dispatch operation, update authoritative state once, and communicate unresolved impact.
+  implementations:
+  - component: workflow-service-recovery
+    role: Batch recovery coordinator
+    why: Drives approved recovery while preserving original correlation and operation identities.
+    decisions: [ADR-004, ADR-008]
+  - component: workflow-dispatch-contractor
+    role: Idempotent reconciliation executor
+    why: Reuses the verified contractor contract and attempt audit instead of creating a parallel recovery path.
+    decisions: [ADR-004]
+  - component: workflow-notify-tenant
+    role: Tenant status communication
+    why: Communicates approved delay or appointment state through the governed workflow.
+    decisions: [ADR-005]
+  dataFlows: [dataflow-outage-reconciliation, dataflow-tenant-notification, dataflow-communication-audit]
+  uiScreens: [screen-outage-recovery]
+- id: realize-capture-data-request
+  scenario: scenario-tenant-data-request
+  stage: stage-capture-data-request
+  purpose: Accept a trackable data-rights request without disclosing repair data before verification.
+  implementations:
+  - component: portal-spa-client
+    role: Tenant request experience
+    why: The Power Pages code-first SPA provides authenticated, accessible capture without Power Fx.
+    decisions: [ADR-001, ADR-002]
+  - component: workflow-data-rights
+    role: Request orchestration
+    why: The new Copilot Studio Workflow records the request and starts accountable verification.
+    decisions: [ADR-007, ADR-008]
+  dataFlows: [dataflow-data-rights-request]
+  uiScreens: [screen-data-rights-request]
+- id: realize-verify-data-request
+  scenario: scenario-tenant-data-request
+  stage: stage-verify-data-request
+  purpose: Verify identity, authority, scope, and due date before accessing or changing repair data.
+  implementations:
+  - component: workflow-data-rights
+    role: Verification workflow
+    why: Enforces deterministic verification and human review in the new Copilot Studio Workflow designer.
+    decisions: [ADR-007, ADR-008]
+  - component: identity-tenant-external
+    role: Tenant identity evidence
+    why: Provides the stable external subject used to match the request to the tenant record.
+    decisions: [ADR-007]
+  dataFlows: [dataflow-data-rights-verification]
+  uiScreens: [screen-data-rights-review]
+- id: realize-assemble-redact-data
+  scenario: scenario-tenant-data-request
+  stage: stage-assemble-redact-data
+  purpose: Assemble verified-tenant repair records and apply third-party, safeguarding, and retention exceptions.
+  implementations:
+  - component: workflow-data-rights
+    role: Data assembly and redaction orchestration
+    why: The workflow executes approved deterministic retrieval and redaction steps with node-level tests.
+    decisions: [ADR-006, ADR-007, ADR-008]
+  - component: page-repair-command-centre
+    role: Privacy review experience
+    why: A Generative Page lets the Data Protection Officer review included, redacted, and excluded records without Power Fx.
+    decisions: [ADR-003, ADR-007]
+  dataFlows: [dataflow-data-rights-assembly]
+  uiScreens: [screen-data-rights-review]
+- id: realize-deliver-data-request-outcome
+  scenario: scenario-tenant-data-request
+  stage: stage-deliver-data-request-outcome
+  purpose: Deliver the approved response through the verified tenant channel and retain complete outcome evidence.
+  implementations:
+  - component: workflow-data-rights
+    role: Approved outcome delivery
+    why: Binds the approved package, deletion decision, retention exceptions, and delivery evidence to one request.
+    decisions: [ADR-007, ADR-008]
+  - component: portal-spa-client
+    role: Verified response channel
+    why: Presents the outcome only inside the authenticated Power Pages experience.
+    decisions: [ADR-001, ADR-002]
+  dataFlows: [dataflow-data-rights-delivery]
+  uiScreens: [screen-data-rights-status]

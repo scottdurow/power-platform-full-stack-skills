@@ -1,0 +1,187 @@
+stakeholders:
+- id: stakeholder-reporter
+  name: Reporter representative
+  role: Represents patients, consumers, caregivers, and healthcare professionals using authenticated reporting and My Reports.
+  representedBy: actor-reporter
+  concerns: [concern-reporter-usability, concern-health-data-privacy, concern-service-transparency]
+  reviewResponsibilities:
+  - Complete new-report validation and follow-up tasks without implementation guidance.
+  - Confirm reporter-safe status and privacy explanations are understandable.
+- id: stakeholder-intake-processing
+  name: Safety intake and processing representatives
+  role: Represent staff verifying minimum information, reviewing proposals, requesting follow-up, resolving duplicates, and controlling versions.
+  representedBy: actor-case-processor
+  concerns: [concern-processing-usability, concern-version-integrity, concern-reporting-clock, concern-ai-accountability]
+  reviewResponsibilities:
+  - Walk report, follow-up, duplicate rejection, and superseding-version storyboards.
+  - Confirm source, proposal, accepted facts, clocks, decisions, and versions remain distinct.
+- id: stakeholder-medical
+  name: Medical safety representative
+  role: Represents authorized medical reviewers accountable for assessment and electronic signature.
+  representedBy: actor-medical-reviewer
+  concerns: [concern-medical-accountability, concern-reference-integrity, concern-version-integrity]
+  reviewResponsibilities:
+  - Validate medical assessment, terminology outage, stale currency, and signature states.
+  - Confirm no automation or stale version can create medical approval.
+- id: stakeholder-regulatory
+  name: Regulatory operations representative
+  role: Represents staff accountable for reporting clocks, destination release, acknowledgement interpretation, correction, and resubmission.
+  representedBy: actor-regulatory-specialist
+  concerns: [concern-reporting-clock, concern-gateway-reliability, concern-version-integrity, concern-service-transparency]
+  reviewResponsibilities:
+  - Resolve destination, clock, gateway, certificate, and acknowledgement rules.
+  - Walk rejection, unknown acknowledgement, reconciliation, correction, and accepted-resubmission states.
+- id: stakeholder-service-owner
+  name: Pharmacovigilance service owner
+  role: Owns service outcomes, jurisdiction policy, residual risk, delivery scope, operating model, and release approval.
+  representedBy: actor-safety-service-owner
+  concerns: [concern-reporting-clock, concern-medical-accountability, concern-gateway-reliability, concern-delivery-readiness, concern-service-transparency]
+  reviewResponsibilities:
+  - Resolve all production stop conditions and approve evidence-backed policy choices.
+  - Confirm operating ownership, support, licensing, capacity, and release evidence.
+- id: stakeholder-security-privacy
+  name: Privacy and security review
+  role: Reviews identifiable health-data separation, pseudonymization, re-identification, authorization, retention, residency, and external disclosure.
+  representedBy: actor-privacy-officer
+  concerns: [concern-health-data-privacy, concern-version-integrity, concern-delivery-readiness]
+  reviewResponsibilities:
+  - Review each trust crossing, access rule, direct-request abuse test, and re-identification purpose.
+  - Approve residency, retention, field security, telemetry redaction, and incident response.
+- id: stakeholder-support
+  name: Safety platform support
+  role: Detects, diagnoses, escalates, and recovers reference, workflow, identity, and regulator-gateway failures.
+  representedBy: actor-support-operator
+  concerns: [concern-reference-integrity, concern-gateway-reliability, concern-service-transparency]
+  reviewResponsibilities:
+  - Validate alerts, pseudonymous correlation, runbooks, status reconciliation, and regulator contact paths.
+  - Run terminology outage and unknown-acknowledgement recovery drills.
+- id: stakeholder-delivery-team
+  name: Power Platform delivery and validation team
+  role: Builds, tests, deploys, validates, and maintains code-first, solution, plug-in, PCF, agent, workflow, and integration artifacts.
+  concerns: [concern-delivery-readiness, concern-version-integrity, concern-health-data-privacy, concern-gateway-reliability]
+  reviewResponsibilities:
+  - Challenge irreversible metadata and contract choices before provisioning.
+  - Prove artifact ordering, managed promotion, recovery, security, and test automation.
+
+concerns:
+- id: concern-reporter-usability
+  name: Inclusive authenticated reporting
+  category: usability-accessibility
+  priority: must
+  statement: Reporters must understand minimum information, correct errors without lost input, see only My Reports, and answer follow-up on supported mobile and assistive-technology configurations.
+  addressedBy:
+    requirements: [req-authenticated-reporting, req-prototype-traceability]
+    qualityScenarios: [quality-reporter-usability]
+    risks: [risk-reporting-friction]
+    views: [view-scenario-storyboards]
+    decisions: [ADR-PV-001]
+- id: concern-processing-usability
+  name: Safe specialist processing
+  category: usability-human-factors
+  priority: must
+  statement: Staff must distinguish source evidence, AI advice, accepted facts, reporting clocks, duplicate decisions, immutable versions, medical decisions, and gateway status.
+  addressedBy:
+    requirements: [req-supervised-extraction, req-duplicate-governance, req-prototype-traceability]
+    qualityScenarios: [quality-processing-usability]
+    risks: [risk-ai-overreliance, risk-version-confusion]
+    views: [view-capability-responsibility, view-scenario-storyboards]
+    decisions: [ADR-PV-001, ADR-PV-004]
+- id: concern-ai-accountability
+  name: Grounded proposal-only AI
+  category: ai-governance
+  priority: must
+  statement: AI assistance must use approved pseudonymized grounding, expose provenance and uncertainty, and remain unable to create accepted case, medical, signature, or regulatory decisions.
+  addressedBy:
+    requirements: [req-supervised-extraction, req-health-data-separation]
+    qualityScenarios: [quality-processing-usability]
+    risks: [risk-ai-overreliance, risk-identity-disclosure]
+    views: [view-solution-overview, view-report-runtime]
+    decisions: [ADR-PV-004]
+- id: concern-reporting-clock
+  name: Defensible reporting clock
+  category: regulatory-governance
+  priority: must
+  statement: Clock start, calendars, due dates, pauses, overrides, and destination applicability must be explicit, versioned, attributable, and jurisdiction-approved.
+  addressedBy:
+    requirements: [req-reporting-clock, req-e2b-recovery]
+    qualityScenarios: [quality-clock-release-integrity]
+    risks: [risk-jurisdiction-clock]
+    views: [view-regulatory-runtime, view-regulatory-data-flow]
+    decisions: [ADR-PV-003, ADR-PV-007]
+- id: concern-version-integrity
+  name: Immutable evidence and currency
+  category: records-integrity
+  priority: must
+  statement: Source, versions, decisions, assessments, signatures, messages, attempts, acknowledgements, and correction lineage must be reconstructable and protected from stale or destructive change.
+  addressedBy:
+    requirements: [req-immutable-versioning, req-duplicate-governance, req-medical-signature, req-e2b-recovery]
+    qualityScenarios: [quality-version-signature-integrity]
+    risks: [risk-version-confusion, risk-stale-signature]
+    views: [view-dataverse-erd, view-duplicate-version-data-flow]
+    decisions: [ADR-PV-003, ADR-PV-007]
+- id: concern-medical-accountability
+  name: Accountable medical assessment and signature
+  category: medical-safety-governance
+  priority: must
+  statement: An authorized medical reviewer must own seriousness, causality, expectedness, listedness, reportability, rationale, and signature for the exact current version.
+  addressedBy:
+    requirements: [req-medical-signature, req-reference-integrity]
+    qualityScenarios: [quality-medical-signoff-usability, quality-version-signature-integrity]
+    risks: [risk-stale-signature, risk-reference-outage]
+    views: [view-capability-responsibility, view-medical-runtime]
+    decisions: [ADR-PV-003, ADR-PV-006]
+- id: concern-reference-integrity
+  name: Authoritative terminology and product context
+  category: data-quality-integration
+  priority: must
+  statement: Coded terms, products, authorizations, expectedness, versions, effective dates, and outage behavior must be authoritative and reproducible.
+  addressedBy:
+    requirements: [req-reference-integrity, req-operational-readiness]
+    qualityScenarios: [quality-reference-recovery]
+    risks: [risk-reference-outage]
+    views: [view-medical-runtime, view-reference-data-flow]
+    decisions: [ADR-PV-006]
+- id: concern-health-data-privacy
+  name: Identifiable health-data separation
+  category: privacy-security
+  priority: must
+  statement: Direct identifiers need narrower access, retention, residency, logging, AI, telemetry, and disclosure controls than pseudonymized case processing.
+  addressedBy:
+    requirements: [req-health-data-separation, req-authenticated-reporting]
+    qualityScenarios: [quality-health-data-separation]
+    risks: [risk-identity-disclosure]
+    views: [view-security-overview, view-report-data-flow]
+    decisions: [ADR-PV-002, ADR-PV-008]
+- id: concern-gateway-reliability
+  name: Authoritative and recoverable gateway outcomes
+  category: regulatory-integration
+  priority: must
+  statement: Transport, rejection, pending, unknown, accepted, correction, and resubmission states must be correlated and recoverable without false success or duplicate effect.
+  addressedBy:
+    requirements: [req-e2b-recovery, req-operational-readiness]
+    qualityScenarios: [quality-gateway-recovery]
+    risks: [risk-gateway-contract, risk-unknown-acknowledgement]
+    views: [view-regulatory-runtime, view-regulatory-data-flow]
+    decisions: [ADR-PV-005, ADR-PV-007]
+- id: concern-delivery-readiness
+  name: Evidence-backed and reversible delivery
+  category: delivery-alm-cost
+  priority: must
+  statement: The team needs provisionable metadata, ordered code artifacts, verified contracts, controlled configuration, repeatable managed deployment, and explicit production stop conditions.
+  addressedBy:
+    requirements: [req-controlled-deployment, req-operational-readiness]
+    qualityScenarios: [quality-repeatable-deployment]
+    risks: [risk-policy-unknowns, risk-platform-cost]
+    views: [view-plan-traceability, view-deployment]
+    decisions: [ADR-PV-008]
+- id: concern-service-transparency
+  name: Honest status and recovery ownership
+  category: service-operations
+  priority: must
+  statement: Reporters and staff must know what is accepted, unresolved, blocked, rejected, stale, recovering, or owned by another role without exposing restricted information.
+  addressedBy:
+    requirements: [req-authenticated-reporting, req-operational-readiness, req-e2b-recovery]
+    qualityScenarios: [quality-processing-usability, quality-gateway-recovery]
+    risks: [risk-reporting-friction, risk-unknown-acknowledgement]
+    views: [view-scenario-storyboards, view-regulatory-runtime]
+    decisions: [ADR-PV-005, ADR-PV-007]

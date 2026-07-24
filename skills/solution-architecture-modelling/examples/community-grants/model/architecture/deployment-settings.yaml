@@ -1,0 +1,46 @@
+deploymentSettings:
+- id: deployment-settings-community-grants
+  name: Community Grants solution deployment contract
+  solutionUniqueName: CommunityGrants
+  publisherUniqueName: CouncilCommunityServices
+  publisherPrefix: cgr
+  optionValuePrefix: 10000
+  versionStrategy: Use Major.Minor.Build.Revision; CI assigns Build and Revision while approved breaking or feature releases change Major or Minor.
+  sourceRoot: src/solutions/CommunityGrants
+  pipeline: pipeline-community-grants
+  environments: [env-grants-dev, env-grants-test, env-grants-prod]
+  environmentVariables:
+  - schemaName: cgr_RegistryApiBaseUrl
+    type: string
+    purpose: Select the approved registry endpoint for the target environment.
+    valueSource: Target-specific deployment settings from the registry environment inventory.
+    secret: false
+  - schemaName: cgr_FinanceApiBaseUrl
+    type: string
+    purpose: Select the approved finance endpoint for the target environment.
+    valueSource: Target-specific deployment settings from the finance environment inventory.
+    secret: false
+  - schemaName: cgr_PolicyKnowledgeSourceId
+    type: string
+    purpose: Bind the policy assistant to the approved programme policy source for the target environment.
+    valueSource: Target-specific deployment settings approved by the grants service owner.
+    secret: false
+  - schemaName: cgr_ApplicationInsightsConnectionString
+    type: secret
+    purpose: Route redacted correlated telemetry to the target environment monitoring resource.
+    valueSource: Azure Key Vault environment-variable reference supplied by the deployment platform.
+    secret: true
+  connectionReferences:
+  - {logicalName: cgr_CommunityRegistryConnection, connector: connector-community-registry, ownerIdentity: identity-registry-integration}
+  - {logicalName: cgr_FinanceCommitmentConnection, connector: connector-finance, ownerIdentity: identity-finance-integration}
+  qualityGates:
+  - Canonical model validation and normal lint have zero errors.
+  - Strict lint is required for production; unresolved warnings require a recorded owner exception rather than suppression.
+  - Solution Checker has no critical findings and every approved warning has an owner.
+  - Plug-in unit tests, contract tests, concurrency tests, security abuse tests, accessibility checks, and usability tasks meet thresholds.
+  - The managed solution imports into test with target settings and passes post-import smoke and recovery tests.
+  - Production approval records the same artifact SHA-256 tested in the test environment.
+  importMode: upgrade
+  rollback: Retain each signed managed artifact and settings file. Re-deploy the prior compatible version where supported; use an approved forward fix for destructive schema changes and point-in-time restore only as a last resort.
+  migrationStrategy: Run ordered idempotent versioned data migrations after solution import and before smoke tests; stop promotion on migration failure.
+  settingsFiles: [deploy/settings-test.json, deploy/settings-production.json]

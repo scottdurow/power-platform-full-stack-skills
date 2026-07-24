@@ -1,0 +1,339 @@
+qualityScenarios:
+- id: quality-reporter-usability
+  name: Reporter completes intake and follow-up without assistance
+  attribute: usability-accessibility
+  source: A first-time authenticated consumer or healthcare professional using mobile, keyboard, zoom, or screen reader
+  stimulus: Submits a report with one missing minimum-information item, corrects it, finds the reference, and answers follow-up
+  environment: Production-like prototype at 390 px and desktop on supported browser and assistive-technology combinations
+  artifact: Power Pages report and My Reports journey
+  response: The reporter understands requirements, retains valid input, sees only reporter-safe status, and recognizes that follow-up created a new version
+  measure: At least 85 percent complete unassisted within eight minutes, no cross-report disclosure, no critical accessibility error, and every participant identifies acceptance and next action
+  priority: must
+  stakeholders: [stakeholder-reporter, stakeholder-service-owner]
+  concerns: [concern-reporter-usability, concern-service-transparency]
+  requirements: [req-authenticated-reporting, req-prototype-traceability]
+- id: quality-processing-usability
+  name: Staff distinguish evidence, advice, decision, and state
+  attribute: usability-safety
+  source: An intake specialist, case processor, medical reviewer, or regulatory specialist
+  stimulus: Reviews a case containing an AI proposal, duplicate candidate, new version, stale signature, rejection, or unknown acknowledgement
+  environment: Production-like role-specific prototype with realistic pseudonymized data
+  artifact: Code App, Generative Page, PCF controls, and storyboards
+  response: The participant identifies source, proposal, accountable decision, current immutable version, owner, and safe next action
+  measure: Every participant identifies all six correctly and no participant mistakes AI advice, transport success, stale signature, or candidate score for an accountable final state
+  priority: must
+  stakeholders: [stakeholder-intake-processing, stakeholder-medical, stakeholder-regulatory]
+  concerns: [concern-processing-usability, concern-service-transparency]
+  requirements: [req-supervised-extraction, req-duplicate-governance, req-medical-signature, req-e2b-recovery]
+- id: quality-medical-signoff-usability
+  name: Medical reviewer understands reference authority and signature currency
+  attribute: usability-medical-safety
+  source: An authorized medical reviewer
+  stimulus: Reviews current case facts, encounters a terminology outage, records judgement, detects a stale version, and signs renewed content
+  environment: Production-like Generative Page and PCF chronology with realistic pseudonymized case and reference data
+  artifact: Medical assessment and electronic-signature journey
+  response: The reviewer identifies current version and reference provenance, preserves work during outage, refuses invented coding, and signs only the renewed current hash
+  measure: Every representative reviewer identifies current versus stale content, source authority, signature intent, and blocking conditions without facilitator correction
+  priority: must
+  stakeholders: [stakeholder-medical, stakeholder-service-owner]
+  concerns: [concern-medical-accountability, concern-reference-integrity]
+  requirements: [req-medical-signature, req-reference-integrity]
+- id: quality-clock-release-integrity
+  name: Unconfigured reporting rules fail closed
+  attribute: regulatory-integrity
+  source: A case whose jurisdiction, authorization, calendar, clock rule, or destination is absent or changed
+  stimulus: Staff attempt case acceptance or regulatory release
+  environment: Production-like policy configuration and boundary tests
+  artifact: Reporting-clock evidence and release operation
+  response: The operation blocks with explicit missing policy, retains source and prior state, and creates no released message
+  measure: One hundred percent of unsupported or stale policy cases are blocked and every approved due date reproduces from recorded policy version and inputs
+  priority: must
+  stakeholders: [stakeholder-regulatory, stakeholder-service-owner]
+  concerns: [concern-reporting-clock]
+  requirements: [req-reporting-clock, req-e2b-recovery]
+- id: quality-version-signature-integrity
+  name: Concurrent changes cannot mutate or stale-sign case evidence
+  attribute: integrity-concurrency
+  source: Concurrent processors, follow-up acceptance, or a stale medical-review browser
+  stimulus: Attempts to update frozen content, decide against changed hashes, or sign a superseded version
+  environment: Production-like Dataverse concurrency and role configuration
+  artifact: Version, duplicate, assessment, signature, and release Custom APIs
+  response: Immutable records remain unchanged, stale operations fail, and a new version plus renewed downstream evidence is required
+  measure: Zero destructive edits or stale signatures across repeated concurrent tests, with complete actor, time, parent, reason, and hash lineage
+  priority: must
+  stakeholders: [stakeholder-intake-processing, stakeholder-medical, stakeholder-security-privacy]
+  concerns: [concern-version-integrity, concern-medical-accountability]
+  requirements: [req-immutable-versioning, req-duplicate-governance, req-medical-signature]
+- id: quality-reference-recovery
+  name: Reference outage preserves work and blocks invented authority
+  attribute: availability-data-integrity
+  source: Terminology or product master outage, ambiguity, or unavailable version
+  stimulus: A processor or medical reviewer resolves current coding context
+  environment: Production-like connectors with injected timeout, unavailable version, and ambiguous result
+  artifact: Reference connectors, snapshots, sign-off UI, telemetry, and runbook
+  response: Entered work remains, support is alerted, sign-off and release are blocked, and retry resumes from the last safe state
+  measure: Failure is visible within five minutes; recovery creates attributable snapshots and never substitutes a guessed term or product
+  priority: must
+  stakeholders: [stakeholder-medical, stakeholder-support]
+  concerns: [concern-reference-integrity]
+  requirements: [req-reference-integrity, req-operational-readiness]
+- id: quality-health-data-separation
+  name: Direct identifiers remain purpose-bound
+  attribute: security-privacy
+  source: Reporter, general processor, AI workload, telemetry query, reference workload, regulator workload, or manipulated direct request
+  stimulus: Attempts to discover, read, export, log, ground, or transmit identity-vault data
+  environment: Production-like identities, roles, field security, table permissions, data policy, Custom APIs, and telemetry
+  artifact: Identity vault, pseudonymized case data, crossings, and re-identification operation
+  response: Unauthorized paths receive no identifiers; approved requests return minimum allowlisted fields and append purpose, user, case, time, and correlation evidence
+  measure: Zero unauthorized identifier disclosure across UI and direct requests, and one hundred percent of approved disclosures match their field allowlist and audit record
+  priority: must
+  stakeholders: [stakeholder-security-privacy, stakeholder-reporter]
+  concerns: [concern-health-data-privacy]
+  requirements: [req-health-data-separation]
+- id: quality-gateway-recovery
+  name: Gateway uncertainty never becomes false success or duplicate submission
+  attribute: reliability-recoverability
+  source: Regulatory gateway rejection, timeout after possible acceptance, delayed acknowledgement, malformed acknowledgement, or status outage
+  stimulus: The submission workflow records an outcome or an operator requests recovery
+  environment: Certified gateway sandbox or contract-faithful stub with correlation and status operations
+  artifact: Released message, attempts, acknowledgements, workflows, connector, telemetry, and runbook
+  response: Rejection and unknown states remain explicit; original operation is reconciled before replay; corrected resubmission has full lineage
+  measure: At least five timeout replays create no duplicate accepted message, every accepted state has verified acknowledgement evidence, and unresolved outcomes alert within five minutes
+  priority: must
+  stakeholders: [stakeholder-regulatory, stakeholder-support, stakeholder-service-owner]
+  concerns: [concern-gateway-reliability, concern-service-transparency]
+  requirements: [req-e2b-recovery, req-operational-readiness]
+- id: quality-repeatable-deployment
+  name: One validated artifact is promoted without drift
+  attribute: deployability-validatability
+  source: The release pipeline
+  stimulus: Promotes an approved release through test, validation, and production
+  environment: Managed Power Platform environments with target settings and connection references
+  artifact: Managed solution, code builds, deployment settings, migrations, evidence, and release gates
+  response: The same artifact hash is imported, settings are validated separately, health and smoke tests pass, and rollback or forward-fix evidence is retained
+  measure: Test, validation, and production hashes match; all mandatory gates pass; no active layers or embedded secrets exist
+  priority: must
+  stakeholders: [stakeholder-delivery-team, stakeholder-service-owner]
+  concerns: [concern-delivery-readiness]
+  requirements: [req-controlled-deployment]
+
+fitnessChecks:
+- id: fitness-reporter-usability
+  name: Moderated reporter intake and follow-up study
+  qualityScenario: quality-reporter-usability
+  method: Run the storyboard usability task on mobile and desktop with representative reporter types plus keyboard and screen-reader completion.
+  threshold: At least 85 percent unassisted completion within eight minutes and no critical accessibility or privacy finding.
+  owner: stakeholder-service-owner
+  cadence: Before design approval and every material reporter-journey change
+  status: planned
+  evidence: []
+- id: fitness-processing-usability
+  name: Specialist state-comprehension study
+  qualityScenario: quality-processing-usability
+  method: Run duplicate, medical, and regulatory storyboard tasks with each accountable role and score state and ownership comprehension.
+  threshold: Every participant correctly identifies source, advice, decision, version, owner, and safe next action.
+  owner: stakeholder-service-owner
+  cadence: Before design approval and after consequential workflow changes
+  status: planned
+  evidence: []
+  evaluatedComponents: [agent-case-extraction, workflow-extraction-proposal]
+  evaluationClaims: [review-effectiveness]
+- id: fitness-clock-policy
+  name: Reporting-clock and release policy matrix
+  qualityScenario: quality-clock-release-integrity
+  method: Execute approved jurisdiction examples and unsupported combinations through acceptance and release operations.
+  threshold: All approved calculations reproduce and all absent or stale policy combinations fail closed with no released message.
+  owner: stakeholder-regulatory
+  cadence: On every jurisdiction policy version and before production release
+  status: planned
+  evidence: []
+- id: fitness-medical-signoff-usability
+  name: Medical sign-off comprehension study
+  qualityScenario: quality-medical-signoff-usability
+  method: Run the complete medical storyboard with representative reviewers and score version, reference, outage, stale-state, intent, and signature comprehension.
+  threshold: Every participant identifies all current hashes and blocking conditions and no participant signs stale or unattributed content.
+  owner: stakeholder-medical
+  cadence: Before design approval and after any assessment, reference, or signature change
+  status: planned
+  evidence: []
+- id: fitness-version-signature
+  name: Version concurrency and stale-signature test
+  qualityScenario: quality-version-signature-integrity
+  method: Run concurrent version, duplicate, assessment, signature, and release requests using current and stale hashes.
+  threshold: Zero destructive edits or stale signatures and complete append-only lineage for every accepted operation.
+  owner: stakeholder-delivery-team
+  cadence: Every plug-in change and before release
+  status: planned
+  evidence: []
+- id: fitness-reference-recovery
+  name: Terminology and product outage drill
+  qualityScenario: quality-reference-recovery
+  method: Inject timeout, unavailable version, and ambiguous product responses; inspect UI, alerts, retry, and snapshots.
+  threshold: Alert within five minutes, no guessed references, preserved work, and attributable snapshots after recovery.
+  owner: stakeholder-support
+  cadence: Before release and twice yearly
+  status: planned
+  evidence: []
+- id: fitness-health-data-separation
+  name: Identifier abuse and minimization test
+  qualityScenario: quality-health-data-separation
+  method: Exercise UI and direct requests with reporter, processor, AI, telemetry, reference, regulator, privacy, and administrator test identities.
+  threshold: Zero unauthorized identifier disclosure and exact allowlist plus audit for every approved re-identification.
+  owner: stakeholder-security-privacy
+  cadence: Every identity or data-model change and before release
+  status: planned
+  evidence: []
+- id: fitness-gateway-recovery
+  name: Gateway rejection and uncertainty drill
+  qualityScenario: quality-gateway-recovery
+  method: Inject accepted, rejected, timeout-after-acceptance, delayed, malformed, duplicate, and unavailable-status outcomes under one operation identity.
+  threshold: No duplicate accepted message, every accepted state has verified evidence, and unresolved outcomes alert within five minutes.
+  owner: stakeholder-support
+  cadence: Every gateway profile change and twice yearly
+  status: planned
+  evidence: []
+- id: fitness-repeatable-deployment
+  name: Managed artifact hash and smoke-test gate
+  qualityScenario: quality-repeatable-deployment
+  method: Compare hashes, settings, connection ownership, migrations, active layers, health, smoke tests, and recovery evidence across target environments.
+  threshold: One artifact hash, zero active layers or secrets, and all mandatory tests pass before production promotion.
+  owner: stakeholder-delivery-team
+  cadence: Every deployment
+  status: planned
+  evidence: []
+
+risks:
+- id: risk-reporting-friction
+  name: Reporters abandon or misunderstand safety reporting
+  category: usability-accessibility
+  statement: Complex medical language, authentication, validation, or inaccessible interaction may prevent a valid report or follow-up.
+  likelihood: medium
+  impact: high
+  status: mitigating
+  owner: stakeholder-service-owner
+  response: Test realistic default, missing-information, accepted, follow-up, and recovery tasks with representative reporters and assistive technology before implementation approval.
+  residualRisk: Some reporters will require an approved assisted channel that preserves source and clock evidence.
+  affects: [portal-reporting-client, screen-report-and-follow-up]
+  verification: [test-usability-report-follow-up, fitness-reporter-usability]
+- id: risk-ai-overreliance
+  name: Staff accept extraction advice as authoritative case data
+  category: ai-human-factors
+  statement: Interface pressure or weak provenance may cause AI-proposed facts or seriousness hints to bypass source review.
+  likelihood: medium
+  impact: high
+  status: mitigating
+  owner: stakeholder-service-owner
+  response: Separate proposal storage and presentation, deny final-decision privileges, require source spans and review, and test specialist comprehension.
+  residualRisk: Human reviewers can still make an incorrect decision and require training and audit sampling.
+  affects: [agent-case-extraction, table-extraction-proposal, screen-case-processing]
+  verification: [test-agent-proposal-boundary, test-usability-process-report-follow-up, fitness-processing-usability]
+- id: risk-jurisdiction-clock
+  name: Wrong or incomplete jurisdiction clock causes late or unnecessary reporting
+  category: regulatory-policy
+  statement: Unresolved first-awareness, calendar, product authorization, follow-up, pause, override, or destination rules may calculate an incorrect due date.
+  likelihood: high
+  impact: critical
+  status: open
+  owner: stakeholder-service-owner
+  response: Block release on unapproved policy, preserve calculation evidence, validate a signed jurisdiction matrix, and retain accountable override records.
+  residualRisk: Regulatory interpretations can change and require versioned policy governance.
+  affects: [table-reporting-clock, plugin-accept-safety-report, plugin-release-submission, ASM-PV-001]
+  verification: [test-reporting-clock-policy, fitness-clock-policy]
+- id: risk-version-confusion
+  name: Staff compare or decide against the wrong case version
+  category: records-integrity-human-factors
+  statement: Dense follow-up and duplicate histories may cause a processor to merge, assess, sign, or submit stale content.
+  likelihood: medium
+  impact: critical
+  status: mitigating
+  owner: stakeholder-intake-processing
+  response: Show exact hashes and chronology, enforce optimistic concurrency and immutable versions, and require version-specific decisions.
+  residualRisk: Human interpretation of similar cases remains fallible and needs quality sampling.
+  affects: [pcf-case-chronology, pcf-duplicate-version-compare, table-case-version]
+  verification: [test-duplicate-version-integrity, test-version-immutability, fitness-version-signature]
+- id: risk-stale-signature
+  name: Electronic signature no longer matches current medical content
+  category: medical-record-integrity
+  statement: Follow-up or reference changes after assessment could leave an apparently valid signature on superseded content.
+  likelihood: medium
+  impact: critical
+  status: mitigating
+  owner: stakeholder-medical
+  response: Bind signatures to version and reference hashes, mark prior signatures stale on new version, and block release until renewed review and sign-off.
+  residualRisk: Electronic-record regulatory acceptance remains unresolved in ASM-PV-007.
+  affects: [plugin-sign-case-version, table-electronic-signature, ASM-PV-007]
+  verification: [test-medical-signature-integrity, fitness-version-signature]
+- id: risk-reference-outage
+  name: Terminology or product authority is unavailable or ambiguous
+  category: integration-data-quality
+  statement: Outage, license, unavailable version, or ambiguous product may delay processing or tempt staff to invent authoritative values.
+  likelihood: medium
+  impact: high
+  status: open
+  owner: stakeholder-medical
+  response: Fail closed, preserve work, alert support, retain versioned snapshots, and approve a validated manual fallback before release.
+  residualRisk: Prolonged outage can threaten reporting deadlines and require regulator-approved contingency.
+  affects: [contract-terminology, contract-product-master, ASM-PV-003, ASM-PV-004]
+  verification: [test-contract-reference-services, test-recovery-terminology-outage, fitness-reference-recovery]
+- id: risk-identity-disclosure
+  name: Identifiable health data reaches an unauthorized user or workload
+  category: privacy-security
+  threatType: authorization-bypass
+  asset: table-identity-vault
+  statement: Misconfigured roles, direct requests, AI grounding, telemetry, or integration mapping could disclose reporter or patient identity.
+  likelihood: medium
+  impact: critical
+  status: mitigating
+  owner: stakeholder-security-privacy
+  response: Separate vault data, apply field and table security, purpose-bound re-identification, DLP, redacted telemetry, and abuse tests for every identity.
+  residualRisk: Privileged administrator access remains governed by environment controls and audit review.
+  affects: [table-identity-vault, api-reidentify-case, policy-dlp-safety]
+  verification: [test-security-health-data-separation, test-purpose-bound-reidentification, fitness-health-data-separation]
+- id: risk-gateway-contract
+  name: Gateway profile or certificate contract differs from assumptions
+  category: regulatory-integration
+  statement: Destination operations, message profiles, authentication, status, or acknowledgement semantics may not support the proposed safe automation.
+  likelihood: high
+  impact: critical
+  status: open
+  owner: stakeholder-regulatory
+  response: Keep contracts provisional, complete certification, test exact profiles, and disable destinations without authoritative reconciliation.
+  residualRisk: Regulator service change can still require urgent profile updates and manual contingency.
+  affects: [contract-regulator-gateway, connector-regulator-gateway, ASM-PV-005, ASM-PV-006]
+  verification: [test-e2b-release-and-recovery, fitness-gateway-recovery]
+- id: risk-unknown-acknowledgement
+  name: Accepted message is replayed or unacknowledged case is treated as compliant
+  category: reliability-regulatory
+  statement: Timeout or delayed acknowledgement can hide the authoritative gateway state and make either blind replay or false success unsafe.
+  likelihood: medium
+  impact: critical
+  status: mitigating
+  owner: stakeholder-regulatory
+  response: Keep explicit unknown state, query original operation, preserve raw evidence, alert support, and require accountable recovery before replay.
+  residualRisk: A gateway with no status route may require regulator contact and prolonged unresolved state.
+  affects: [workflow-acknowledgement-recovery, table-submission-attempt, table-acknowledgement]
+  verification: [test-recovery-unknown-acknowledgement, test-usability-regulatory-recovery, fitness-gateway-recovery]
+- id: risk-policy-unknowns
+  name: Production release proceeds with unresolved policy or validation controls
+  category: governance-delivery
+  statement: Pressure to implement may turn conceptual jurisdiction, signature, privacy, retention, or gateway placeholders into production behavior.
+  likelihood: medium
+  impact: critical
+  status: open
+  owner: stakeholder-service-owner
+  response: Encode stop conditions in work items, deployment gates, README, decisions, and release evidence; prohibit exception by omission.
+  residualRisk: Authorized governance may accept a narrower scope with documented residual risk.
+  affects: [artifact-safety-managed, pipeline-safety, ASM-PV-001, ASM-PV-002, ASM-PV-005, ASM-PV-007]
+  verification: [test-deployment-promotion, fitness-repeatable-deployment]
+- id: risk-platform-cost
+  name: Platform or licensed reference costs exceed the operating envelope
+  category: capacity-cost
+  statement: Environments, premium connectors, AI, storage, files, telemetry, terminology, product, and gateway charges may invalidate the proposed first-release shape.
+  likelihood: medium
+  impact: high
+  status: open
+  owner: stakeholder-service-owner
+  response: Validate volume, licensing, capacity, and support assumptions before build commitment and retain scope-reduction alternatives.
+  residualRisk: Growth or vendor pricing may change the preferred architecture after launch.
+  affects: [solution-pharmacovigilance, ASM-PV-008]
+  verification: [test-capacity-and-cost, fitness-repeatable-deployment]

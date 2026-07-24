@@ -1,0 +1,1235 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://example.invalid/solution-architecture/semantic-model.schema.json",
+  "title": "Solution Architecture Semantic Model",
+  "type": "object",
+  "required": ["semanticModel"],
+  "additionalProperties": false,
+  "properties": {
+    "semanticModel": {
+      "type": "object",
+      "required": [
+        "schemaVersion",
+        "id",
+        "name",
+        "planningIntent",
+        "requirements",
+        "scenarios",
+        "components",
+        "relationships",
+        "realizations",
+        "dataSchemas",
+        "dataFlows",
+        "views"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "schemaVersion": {"type": "string", "minLength": 1},
+        "profile": {"$ref": "#/$defs/profileReference"},
+        "id": {"$ref": "#/$defs/id"},
+        "name": {"$ref": "#/$defs/nonEmptyString"},
+        "description": {"type": "string"},
+        "provenance": {"$ref": "#/$defs/provenance"},
+        "planningIntent": {"$ref": "#/$defs/planningIntent"},
+        "designRules": {"$ref": "#/$defs/stringList"},
+        "maintenanceModel": {"type": "object"},
+        "stakeholders": {"type": "array", "items": {"$ref": "#/$defs/stakeholder"}},
+        "concerns": {"type": "array", "items": {"$ref": "#/$defs/concern"}},
+        "requirements": {"type": "array", "items": {"$ref": "#/$defs/requirement"}},
+        "capabilities": {"type": "array", "items": {"$ref": "#/$defs/capability"}},
+        "journeys": {"type": "array", "items": {"$ref": "#/$defs/journey"}},
+        "triggers": {"type": "array", "items": {"$ref": "#/$defs/trigger"}},
+        "scenarios": {"type": "array", "items": {"$ref": "#/$defs/scenario"}},
+        "stateModels": {"type": "array", "items": {"$ref": "#/$defs/stateModel"}},
+        "components": {"type": "array", "items": {"$ref": "#/$defs/component"}},
+        "relationships": {"type": "array", "items": {"$ref": "#/$defs/relationship"}},
+        "realizations": {"type": "array", "items": {"$ref": "#/$defs/realization"}},
+        "choiceSets": {"type": "array", "items": {"$ref": "#/$defs/choiceSet"}},
+        "dataSchemas": {"type": "array", "items": {"$ref": "#/$defs/dataSchema"}},
+        "dataFlows": {"type": "array", "items": {"$ref": "#/$defs/dataFlow"}},
+        "prototypes": {"type": "array", "items": {"$ref": "#/$defs/prototype"}},
+        "uiScreens": {"type": "array", "items": {"$ref": "#/$defs/uiScreen"}},
+        "storyboards": {"type": "array", "items": {"$ref": "#/$defs/storyboard"}},
+        "boundaries": {"type": "array", "items": {"$ref": "#/$defs/boundary"}},
+        "crossings": {"type": "array", "items": {"$ref": "#/$defs/crossing"}},
+        "businessUnits": {"type": "array", "items": {"$ref": "#/$defs/businessUnit"}},
+        "securityRoles": {"type": "array", "items": {"$ref": "#/$defs/securityRole"}},
+        "teams": {"type": "array", "items": {"$ref": "#/$defs/team"}},
+        "views": {"type": "array", "minItems": 1, "items": {"$ref": "#/$defs/view"}},
+        "decisions": {"type": "array", "items": {"$ref": "#/$defs/decision"}},
+        "references": {"type": "array", "items": {"$ref": "#/$defs/reference"}},
+        "assumptions": {"type": "array", "items": {"$ref": "#/$defs/assumption"}},
+        "risks": {"type": "array", "items": {"$ref": "#/$defs/risk"}},
+        "qualityScenarios": {"type": "array", "items": {"$ref": "#/$defs/qualityScenario"}},
+        "fitnessChecks": {"type": "array", "items": {"$ref": "#/$defs/fitnessCheck"}},
+        "deploymentSettings": {"type": "array", "items": {"$ref": "#/$defs/deploymentSettings"}},
+        "contracts": {"type": "array", "items": {"$ref": "#/$defs/contract"}},
+        "accessRules": {"type": "array", "items": {"$ref": "#/$defs/accessRule"}},
+        "testCases": {"type": "array", "items": {"$ref": "#/$defs/testCase"}},
+        "implementationArtifacts": {"type": "array", "items": {"$ref": "#/$defs/implementationArtifact"}},
+        "workItems": {"type": "array", "items": {"$ref": "#/$defs/workItem"}},
+        "legacyExceptions": {"type": "array", "items": {"$ref": "#/$defs/legacyException"}},
+        "validationRules": {"type": "array", "items": {"$ref": "#/$defs/validationRule"}}
+      }
+    }
+  },
+  "$defs": {
+    "id": {"type": "string", "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]*$"},
+    "nonEmptyString": {"type": "string", "minLength": 1},
+    "idList": {
+      "type": "array",
+      "items": {"$ref": "#/$defs/id"},
+      "uniqueItems": true
+    },
+    "nonEmptyIdList": {
+      "type": "array",
+      "minItems": 1,
+      "items": {"$ref": "#/$defs/id"},
+      "uniqueItems": true
+    },
+    "stringList": {
+      "type": "array",
+      "items": {"$ref": "#/$defs/nonEmptyString"}
+    },
+    "profileReference": {
+      "type": "object",
+      "required": ["id", "version", "path"],
+      "additionalProperties": false,
+      "properties": {
+        "id": {"$ref": "#/$defs/id"},
+        "version": {"$ref": "#/$defs/nonEmptyString"},
+        "path": {"$ref": "#/$defs/nonEmptyString"}
+      }
+    },
+    "provenance": {
+      "type": "object",
+      "required": ["authorship", "humanOwner", "reviewStatus"],
+      "additionalProperties": false,
+      "properties": {
+        "authorship": {"enum": ["human", "ai-assisted", "ai-generated"]},
+        "humanOwner": {"$ref": "#/$defs/id"},
+        "reviewStatus": {"enum": ["draft", "in-review", "approved", "superseded"]},
+        "createdAt": {"type": "string", "format": "date"},
+        "reviewedAt": {"type": "string", "format": "date"},
+        "modelName": {"type": "string"},
+        "modelVersion": {"type": "string"},
+        "promptReference": {"type": "string"}
+      }
+    },
+    "planningIntent": {
+      "type": "object",
+      "required": ["problemStatement", "designObjectives", "inScope", "outOfScope", "openQuestions"],
+      "additionalProperties": false,
+      "properties": {
+        "problemStatement": {"$ref": "#/$defs/nonEmptyString"},
+        "designObjectives": {"type": "array", "minItems": 1, "items": {"$ref": "#/$defs/nonEmptyString"}},
+        "inScope": {"$ref": "#/$defs/stringList"},
+        "outOfScope": {"$ref": "#/$defs/stringList"},
+        "openQuestions": {"$ref": "#/$defs/stringList"},
+        "constraints": {"$ref": "#/$defs/stringList"},
+        "successMeasures": {"$ref": "#/$defs/stringList"}
+      }
+    },
+    "stakeholder": {
+      "type": "object",
+      "required": ["id", "name", "role", "concerns"],
+      "additionalProperties": false,
+      "properties": {
+        "id": {"$ref": "#/$defs/id"},
+        "name": {"$ref": "#/$defs/nonEmptyString"},
+        "role": {"$ref": "#/$defs/nonEmptyString"},
+        "description": {"type": "string"},
+        "representedBy": {"$ref": "#/$defs/id"},
+        "concerns": {"$ref": "#/$defs/idList"},
+        "reviewResponsibilities": {"$ref": "#/$defs/stringList"}
+      }
+    },
+    "concern": {
+      "type": "object",
+      "required": ["id", "name", "category", "priority", "statement", "addressedBy"],
+      "additionalProperties": false,
+      "properties": {
+        "id": {"$ref": "#/$defs/id"},
+        "name": {"$ref": "#/$defs/nonEmptyString"},
+        "category": {"$ref": "#/$defs/nonEmptyString"},
+        "priority": {"enum": ["must", "should", "could"]},
+        "statement": {"$ref": "#/$defs/nonEmptyString"},
+        "addressedBy": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "requirements": {"$ref": "#/$defs/idList"},
+            "qualityScenarios": {"$ref": "#/$defs/idList"},
+            "risks": {"$ref": "#/$defs/idList"},
+            "views": {"$ref": "#/$defs/idList"},
+            "decisions": {"$ref": "#/$defs/idList"}
+          }
+        }
+      }
+    },
+    "acceptanceCriterion": {
+      "oneOf": [
+        {"$ref": "#/$defs/nonEmptyString"},
+        {
+          "type": "object",
+          "required": ["id", "statement"],
+          "additionalProperties": false,
+          "properties": {
+            "id": {"$ref": "#/$defs/id"},
+            "statement": {"$ref": "#/$defs/nonEmptyString"}
+          }
+        }
+      ]
+    },
+    "requirement": {
+      "type": "object",
+      "required": ["id", "type", "priority", "statement", "rationale", "capabilities", "scenarios", "acceptanceCriteria"],
+      "additionalProperties": false,
+      "properties": {
+        "id": {"$ref": "#/$defs/id"},
+        "type": {"$ref": "#/$defs/nonEmptyString"},
+        "priority": {"enum": ["must", "should", "could", "wont"]},
+        "statement": {"$ref": "#/$defs/nonEmptyString"},
+        "rationale": {"$ref": "#/$defs/nonEmptyString"},
+        "capabilities": {"$ref": "#/$defs/idList"},
+        "scenarios": {"$ref": "#/$defs/idList"},
+        "acceptanceCriteria": {"type": "array", "minItems": 1, "items": {"$ref": "#/$defs/acceptanceCriterion"}}
+      }
+    },
+    "capability": {
+      "type": "object",
+      "required": ["id", "name", "description"],
+      "additionalProperties": false,
+      "properties": {
+        "id": {"$ref": "#/$defs/id"},
+        "name": {"$ref": "#/$defs/nonEmptyString"},
+        "description": {"$ref": "#/$defs/nonEmptyString"}
+      }
+    },
+    "journey": {
+      "type": "object",
+      "required": ["id", "name", "capabilities", "scenarios"],
+      "additionalProperties": false,
+      "properties": {
+        "id": {"$ref": "#/$defs/id"},
+        "name": {"$ref": "#/$defs/nonEmptyString"},
+        "capabilities": {"$ref": "#/$defs/idList"},
+        "scenarios": {"$ref": "#/$defs/idList"}
+      }
+    },
+    "trigger": {
+      "type": "object",
+      "required": ["id", "type", "name"],
+      "additionalProperties": false,
+      "properties": {
+        "id": {"$ref": "#/$defs/id"},
+        "type": {"$ref": "#/$defs/nonEmptyString"},
+        "name": {"$ref": "#/$defs/nonEmptyString"},
+        "description": {"type": "string"},
+        "actor": {"$ref": "#/$defs/id"},
+        "source": {"$ref": "#/$defs/id"},
+        "schedule": {"type": "string"}
+      }
+    },
+    "scenarioStage": {
+      "type": "object",
+      "required": ["id", "name", "responsible", "accountable", "consulted", "informed", "performedBy", "outcome", "requirements"],
+      "additionalProperties": false,
+      "properties": {
+        "id": {"$ref": "#/$defs/id"},
+        "name": {"$ref": "#/$defs/nonEmptyString"},
+        "responsible": {"$ref": "#/$defs/idList"},
+        "accountable": {"$ref": "#/$defs/id"},
+        "consulted": {"$ref": "#/$defs/idList"},
+        "informed": {"$ref": "#/$defs/idList"},
+        "performedBy": {"type": "array", "minItems": 1, "items": {"$ref": "#/$defs/id"}},
+        "outcome": {"$ref": "#/$defs/nonEmptyString"},
+        "requirements": {"type": "array", "minItems": 1, "items": {"$ref": "#/$defs/id"}}
+      }
+    },
+    "scenario": {
+      "type": "object",
+      "required": ["id", "name", "capability", "journey", "rootTrigger", "requirements", "outcome", "stages"],
+      "additionalProperties": false,
+      "properties": {
+        "id": {"$ref": "#/$defs/id"},
+        "name": {"$ref": "#/$defs/nonEmptyString"},
+        "capability": {"$ref": "#/$defs/id"},
+        "journey": {"$ref": "#/$defs/id"},
+        "rootTrigger": {"$ref": "#/$defs/id"},
+        "lineageSummary": {"type": "string"},
+        "requirements": {"type": "array", "minItems": 1, "items": {"$ref": "#/$defs/id"}},
+        "story": {
+          "type": "object",
+          "required": ["asA", "iWant", "soThat"],
+          "additionalProperties": false,
+          "properties": {
+            "asA": {"$ref": "#/$defs/nonEmptyString"},
+            "iWant": {"$ref": "#/$defs/nonEmptyString"},
+            "soThat": {"$ref": "#/$defs/nonEmptyString"}
+          }
+        },
+        "outcome": {"$ref": "#/$defs/nonEmptyString"},
+        "stages": {"type": "array", "minItems": 1, "items": {"$ref": "#/$defs/scenarioStage"}}
+      }
+    },
+    "stateDefinition": {
+      "type": "object",
+      "required": ["id", "name", "terminal"],
+      "additionalProperties": false,
+      "properties": {
+        "id": {"$ref": "#/$defs/id"},
+        "name": {"$ref": "#/$defs/nonEmptyString"},
+        "terminal": {"type": "boolean"}
+      }
+    },
+    "stateTransition": {
+      "type": "object",
+      "required": ["id", "from", "to", "trigger", "authorizedBy", "preconditions", "effects"],
+      "additionalProperties": false,
+      "properties": {
+        "id": {"$ref": "#/$defs/id"},
+        "from": {"$ref": "#/$defs/id"},
+        "to": {"$ref": "#/$defs/id"},
+        "trigger": {"$ref": "#/$defs/id"},
+        "authorizedBy": {"type": "array", "minItems": 1, "items": {"$ref": "#/$defs/id"}},
+        "preconditions": {"$ref": "#/$defs/stringList"},
+        "effects": {"$ref": "#/$defs/stringList"},
+        "failureState": {"$ref": "#/$defs/id"}
+      }
+    },
+    "stateModel": {
+      "type": "object",
+      "required": ["id", "name", "schema", "stateField", "initialState", "states", "transitions"],
+      "additionalProperties": false,
+      "properties": {
+        "id": {"$ref": "#/$defs/id"},
+        "name": {"$ref": "#/$defs/nonEmptyString"},
+        "schema": {"$ref": "#/$defs/id"},
+        "stateField": {"$ref": "#/$defs/id"},
+        "initialState": {"$ref": "#/$defs/id"},
+        "states": {"type": "array", "minItems": 1, "items": {"$ref": "#/$defs/stateDefinition"}},
+        "transitions": {"type": "array", "minItems": 1, "items": {"$ref": "#/$defs/stateTransition"}}
+      }
+    },
+    "technology": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "platform": {"type": "string"},
+        "product": {"type": "string"},
+        "pattern": {"type": "string"},
+        "version": {"type": "string"}
+      }
+    },
+    "logicProfile": {
+      "type": "object",
+      "required": ["determinism", "mechanism", "description", "humanReview"],
+      "additionalProperties": false,
+      "properties": {
+        "determinism": {"enum": ["deterministic", "probabilistic", "hybrid"]},
+        "mechanism": {"enum": ["rule", "custom-code", "orchestration", "prompt", "agent", "classification", "extraction", "generation", "ai-builder-prompt", "foundry-agent", "foundry-model", "foundry-prompt-flow"]},
+        "description": {"$ref": "#/$defs/nonEmptyString"},
+        "promptReference": {"type": "string"},
+        "modelReference": {"type": "string"},
+        "evaluationRefs": {"$ref": "#/$defs/idList"},
+        "guardComponents": {"$ref": "#/$defs/idList"},
+        "humanReview": {"enum": ["required", "conditional", "not-required"]},
+        "prohibitedUses": {"$ref": "#/$defs/stringList"},
+        "outputContract": {"$ref": "#/$defs/id"}
+      },
+      "allOf": [
+        {
+          "if": {"properties": {"determinism": {"enum": ["probabilistic", "hybrid"]}}},
+          "then": {"required": ["promptReference", "modelReference", "evaluationRefs", "guardComponents", "humanReview", "prohibitedUses", "outputContract"]}
+        }
+      ]
+    },
+    "component": {
+      "type": "object",
+      "required": ["id", "type", "name"],
+      "additionalProperties": false,
+      "properties": {
+        "id": {"$ref": "#/$defs/id"},
+        "type": {"$ref": "#/$defs/nonEmptyString"},
+        "name": {"$ref": "#/$defs/nonEmptyString"},
+        "description": {"type": "string"},
+        "purpose": {"type": "string"},
+        "parent": {"$ref": "#/$defs/id"},
+        "technology": {"$ref": "#/$defs/technology"},
+        "logic": {"$ref": "#/$defs/logicProfile"},
+        "pluginSteps": {
+          "type": "array",
+          "items": {"$ref": "#/$defs/pluginStep"}
+        },
+        "properties": {"type": "object"}
+      }
+    },
+    "pluginStep": {
+      "type": "object",
+      "description": "A Dataverse plug-in step registration: the message, table, pipeline stage, and execution mode that determine when a plug-in runs.",
+      "required": ["message"],
+      "additionalProperties": false,
+      "properties": {
+        "message": {"$ref": "#/$defs/nonEmptyString"},
+        "stage": {"enum": ["PreValidation", "PreOperation", "MainOperation", "PostOperation"]},
+        "mode": {"enum": ["Synchronous", "Asynchronous"]},
+        "primaryTable": {"$ref": "#/$defs/id"},
+        "rank": {"type": "integer", "minimum": 1},
+        "filteringAttributes": {"$ref": "#/$defs/stringList"},
+        "description": {"type": "string"},
+        "images": {
+          "type": "array",
+          "description": "Pre/post entity images captured for the step, each aliasing a snapshot of named columns from the primary table.",
+          "items": {
+            "type": "object",
+            "required": ["name"],
+            "additionalProperties": false,
+            "properties": {
+              "name": {"$ref": "#/$defs/nonEmptyString"},
+              "type": {"enum": ["PreImage", "PostImage"]},
+              "alias": {"type": "string"},
+              "attributes": {"$ref": "#/$defs/stringList"}
+            }
+          }
+        }
+      }
+    },
+    "relationship": {
+      "type": "object",
+      "required": ["id", "type", "from", "to", "label"],
+      "additionalProperties": false,
+      "properties": {
+        "id": {"$ref": "#/$defs/id"},
+        "type": {"$ref": "#/$defs/nonEmptyString"},
+        "from": {"$ref": "#/$defs/id"},
+        "to": {"$ref": "#/$defs/id"},
+        "label": {"$ref": "#/$defs/nonEmptyString"},
+        "guard": {"$ref": "#/$defs/guardClaim"}
+      },
+      "allOf": [
+        {
+          "if": {"properties": {"type": {"const": "guards"}}, "required": ["type"]},
+          "then": {"required": ["guard"]},
+          "else": {"not": {"required": ["guard"]}}
+        }
+      ]
+    },
+    "guardClaim": {
+      "type": "object",
+      "required": ["outputContract", "enforcementPoint", "controlObjective", "failureAction"],
+      "additionalProperties": false,
+      "properties": {
+        "outputContract": {"$ref": "#/$defs/id"},
+        "enforcementPoint": {"$ref": "#/$defs/id"},
+        "controlObjective": {"$ref": "#/$defs/nonEmptyString"},
+        "failureAction": {"$ref": "#/$defs/nonEmptyString"}
+      }
+    },
+    "implementation": {
+      "type": "object",
+      "required": ["component", "role", "why", "decisions"],
+      "additionalProperties": false,
+      "properties": {
+        "component": {"$ref": "#/$defs/id"},
+        "role": {"$ref": "#/$defs/nonEmptyString"},
+        "why": {"$ref": "#/$defs/nonEmptyString"},
+        "decisions": {"type": "array", "minItems": 1, "items": {"$ref": "#/$defs/id"}}
+      }
+    },
+    "realization": {
+      "type": "object",
+      "required": ["id", "scenario", "stage", "purpose", "implementations", "dataFlows", "uiScreens"],
+      "additionalProperties": false,
+      "properties": {
+        "id": {"$ref": "#/$defs/id"},
+        "scenario": {"$ref": "#/$defs/id"},
+        "stage": {"$ref": "#/$defs/id"},
+        "purpose": {"$ref": "#/$defs/nonEmptyString"},
+        "implementations": {"type": "array", "minItems": 1, "items": {"$ref": "#/$defs/implementation"}},
+        "dataFlows": {"$ref": "#/$defs/idList"},
+        "uiScreens": {"$ref": "#/$defs/idList"}
+      }
+    },
+    "choiceValue": {
+      "oneOf": [
+        {"$ref": "#/$defs/nonEmptyString"},
+        {
+          "type": "object",
+          "required": ["label", "value"],
+          "additionalProperties": false,
+          "properties": {
+            "label": {"$ref": "#/$defs/nonEmptyString"},
+            "value": {"type": "integer"}
+          }
+        }
+      ]
+    },
+    "choiceSet": {
+      "type": "object",
+      "required": ["id", "name", "values"],
+      "additionalProperties": false,
+      "properties": {
+        "id": {"$ref": "#/$defs/id"},
+        "name": {"$ref": "#/$defs/nonEmptyString"},
+        "schemaName": {"type": "string"},
+        "values": {"type": "array", "minItems": 1, "items": {"$ref": "#/$defs/choiceValue"}}
+      }
+    },
+    "dataField": {
+      "type": "object",
+      "required": ["id", "type", "required"],
+      "additionalProperties": false,
+      "properties": {
+        "id": {"$ref": "#/$defs/id"},
+        "type": {"$ref": "#/$defs/nonEmptyString"},
+        "required": {"type": "boolean"},
+        "key": {"enum": ["primary", "alternate", "foreign"]},
+        "choiceSet": {"$ref": "#/$defs/id"},
+        "values": {"type": "array", "items": {"$ref": "#/$defs/choiceValue"}},
+        "classification": {"type": "string"},
+        "logicalName": {"type": "string"},
+        "schemaName": {"type": "string"},
+        "displayName": {"type": "string"},
+        "maxLength": {"type": "integer", "minimum": 1},
+        "precision": {"type": "integer", "minimum": 0},
+        "scale": {"type": "integer", "minimum": 0},
+        "dateBehavior": {"type": "string"},
+        "defaultValue": {},
+        "format": {"type": "string"},
+        "fileMaxSizeMb": {"type": "integer", "minimum": 1},
+        "lookupTarget": {"$ref": "#/$defs/id"}
+      }
+    },
+    "schemaRelationship": {
+      "type": "object",
+      "required": ["id", "to", "cardinality", "sourceField", "targetField", "label"],
+      "additionalProperties": false,
+      "properties": {
+        "id": {"$ref": "#/$defs/id"},
+        "to": {"$ref": "#/$defs/id"},
+        "cardinality": {"enum": ["many-to-one", "one-to-many", "one-to-one", "many-to-many"]},
+        "sourceField": {"$ref": "#/$defs/id"},
+        "targetField": {"$ref": "#/$defs/id"},
+        "label": {"$ref": "#/$defs/nonEmptyString"},
+        "schemaName": {"type": "string"},
+        "cascade": {"type": "object"}
+      }
+    },
+    "dataverseTable": {
+      "type": "object",
+      "required": ["logicalName", "ownership", "primaryNameField", "auditing"],
+      "additionalProperties": false,
+      "properties": {
+        "logicalName": {"$ref": "#/$defs/nonEmptyString"},
+        "schemaName": {"type": "string"},
+        "displayName": {"type": "string"},
+        "displayCollectionName": {"type": "string"},
+        "ownership": {"enum": ["organization", "user-or-team"]},
+        "primaryNameField": {"$ref": "#/$defs/id"},
+        "auditing": {"type": "boolean"},
+        "changeTracking": {"type": "boolean"},
+        "isActivity": {"type": "boolean"}
+      }
+    },
+    "dataSchema": {
+      "type": "object",
+      "required": ["id", "name", "kind", "classification", "fields"],
+      "additionalProperties": false,
+      "properties": {
+        "id": {"$ref": "#/$defs/id"},
+        "name": {"$ref": "#/$defs/nonEmptyString"},
+        "kind": {"enum": ["entity", "message"]},
+        "classification": {"$ref": "#/$defs/nonEmptyString"},
+        "component": {"$ref": "#/$defs/id"},
+        "fields": {"type": "array", "minItems": 1, "items": {"$ref": "#/$defs/dataField"}},
+        "relationships": {"type": "array", "items": {"$ref": "#/$defs/schemaRelationship"}},
+        "dataverse": {"$ref": "#/$defs/dataverseTable"},
+        "owner": {"$ref": "#/$defs/id"},
+        "ownershipType": {"enum": ["user", "team", "organization"]},
+        "owningBusinessUnit": {"$ref": "#/$defs/id"},
+        "owningTeam": {"$ref": "#/$defs/id"},
+        "sourceOfTruth": {"type": "string"},
+        "retention": {"type": "string"},
+        "residency": {"type": "string"},
+        "lifecycleRequired": {"type": "boolean"}
+      },
+      "allOf": [
+        {
+          "if": {"properties": {"kind": {"const": "entity"}}},
+          "then": {"required": ["component", "dataverse"]}
+        }
+      ]
+    },
+    "dataFlow": {
+      "type": "object",
+      "required": ["id", "name", "purpose", "from", "to", "via", "schemas", "operation", "transport", "classification"],
+      "additionalProperties": false,
+      "properties": {
+        "id": {"$ref": "#/$defs/id"},
+        "name": {"$ref": "#/$defs/nonEmptyString"},
+        "purpose": {"$ref": "#/$defs/nonEmptyString"},
+        "from": {"$ref": "#/$defs/id"},
+        "to": {"$ref": "#/$defs/id"},
+        "via": {"$ref": "#/$defs/idList"},
+        "schemas": {"type": "array", "minItems": 1, "items": {"$ref": "#/$defs/id"}},
+        "operation": {"$ref": "#/$defs/nonEmptyString"},
+        "transport": {"$ref": "#/$defs/nonEmptyString"},
+        "trigger": {"$ref": "#/$defs/id"},
+        "classification": {"$ref": "#/$defs/nonEmptyString"},
+        "scenario": {"$ref": "#/$defs/id"},
+        "stage": {"$ref": "#/$defs/id"},
+        "usedByScenarios": {"$ref": "#/$defs/idList"},
+        "usedByStages": {"$ref": "#/$defs/idList"},
+        "minimisation": {"type": "string"},
+        "preconditions": {"$ref": "#/$defs/stringList"},
+        "postconditions": {"$ref": "#/$defs/stringList"},
+        "failureBehavior": {"type": "string"}
+      }
+    },
+    "prototype": {
+      "type": "object",
+      "required": ["id", "name", "technology", "uri", "status", "description"],
+      "additionalProperties": false,
+      "properties": {
+        "id": {"$ref": "#/$defs/id"},
+        "name": {"$ref": "#/$defs/nonEmptyString"},
+        "technology": {"$ref": "#/$defs/nonEmptyString"},
+        "uri": {"$ref": "#/$defs/nonEmptyString"},
+        "status": {"$ref": "#/$defs/nonEmptyString"},
+        "description": {"$ref": "#/$defs/nonEmptyString"}
+      }
+    },
+    "dataBinding": {
+      "type": "object",
+      "required": ["control", "schema", "field", "direction"],
+      "additionalProperties": false,
+      "properties": {
+        "control": {"$ref": "#/$defs/nonEmptyString"},
+        "schema": {"$ref": "#/$defs/id"},
+        "field": {"$ref": "#/$defs/id"},
+        "direction": {"enum": ["input", "output", "input-output"]}
+      }
+    },
+    "uiAction": {
+      "type": "object",
+      "required": ["id", "label", "stage", "invokes"],
+      "additionalProperties": false,
+      "properties": {
+        "id": {"$ref": "#/$defs/id"},
+        "label": {"$ref": "#/$defs/nonEmptyString"},
+        "trigger": {"$ref": "#/$defs/id"},
+        "stage": {"$ref": "#/$defs/id"},
+        "invokes": {"$ref": "#/$defs/id"}
+      }
+    },
+    "uiState": {
+      "type": "object",
+      "required": ["id", "name", "kind", "description", "selector"],
+      "additionalProperties": false,
+      "properties": {
+        "id": {"$ref": "#/$defs/id"},
+        "name": {"$ref": "#/$defs/nonEmptyString"},
+        "kind": {"enum": ["default", "loading", "empty", "validation-error", "permission-denied", "external-error", "success", "recovery"]},
+        "description": {"$ref": "#/$defs/nonEmptyString"},
+        "selector": {"$ref": "#/$defs/nonEmptyString"}
+      }
+    },
+    "uiScreen": {
+      "type": "object",
+      "required": ["id", "name", "prototype", "route", "selector", "component", "actors", "purpose", "dataBindings", "actions"],
+      "additionalProperties": false,
+      "properties": {
+        "id": {"$ref": "#/$defs/id"},
+        "name": {"$ref": "#/$defs/nonEmptyString"},
+        "prototype": {"$ref": "#/$defs/id"},
+        "route": {"$ref": "#/$defs/nonEmptyString"},
+        "selector": {"$ref": "#/$defs/nonEmptyString"},
+        "component": {"$ref": "#/$defs/id"},
+        "actors": {"type": "array", "minItems": 1, "items": {"$ref": "#/$defs/id"}},
+        "purpose": {"$ref": "#/$defs/nonEmptyString"},
+        "dataBindings": {"type": "array", "items": {"$ref": "#/$defs/dataBinding"}},
+        "actions": {"type": "array", "items": {"$ref": "#/$defs/uiAction"}},
+        "states": {"type": "array", "items": {"$ref": "#/$defs/uiState"}}
+      }
+    },
+    "storyboardFrame": {
+      "type": "object",
+      "required": ["sequence", "stage", "screen", "narrative", "dataSchemas", "expectedOutcome"],
+      "additionalProperties": false,
+      "properties": {
+        "sequence": {"type": "integer", "minimum": 1},
+        "stage": {"$ref": "#/$defs/id"},
+        "screen": {"$ref": "#/$defs/id"},
+        "action": {"$ref": "#/$defs/id"},
+        "state": {"$ref": "#/$defs/id"},
+        "stageAlignment": {"enum": ["attempt", "handoff"]},
+        "stageAlignmentReason": {"$ref": "#/$defs/nonEmptyString"},
+        "narrative": {"$ref": "#/$defs/nonEmptyString"},
+        "dataSchemas": {"$ref": "#/$defs/idList"},
+        "expectedOutcome": {"$ref": "#/$defs/nonEmptyString"}
+      }
+    },
+    "storyboard": {
+      "type": "object",
+      "required": ["id", "name", "scenario", "actor", "prototype", "frames"],
+      "additionalProperties": false,
+      "properties": {
+        "id": {"$ref": "#/$defs/id"},
+        "name": {"$ref": "#/$defs/nonEmptyString"},
+        "scenario": {"$ref": "#/$defs/id"},
+        "actor": {"$ref": "#/$defs/id"},
+        "prototype": {"$ref": "#/$defs/id"},
+        "frames": {"type": "array", "minItems": 1, "items": {"$ref": "#/$defs/storyboardFrame"}}
+      }
+    },
+    "boundary": {
+      "type": "object",
+      "required": ["id", "type", "name", "contains"],
+      "additionalProperties": false,
+      "properties": {
+        "id": {"$ref": "#/$defs/id"},
+        "type": {"$ref": "#/$defs/nonEmptyString"},
+        "name": {"$ref": "#/$defs/nonEmptyString"},
+        "contains": {"$ref": "#/$defs/idList"}
+      }
+    },
+    "crossing": {
+      "type": "object",
+      "required": ["id", "edge", "boundary", "direction", "authentication", "authorization", "identity"],
+      "additionalProperties": false,
+      "properties": {
+        "id": {"$ref": "#/$defs/id"},
+        "edge": {"$ref": "#/$defs/id"},
+        "boundary": {"$ref": "#/$defs/id"},
+        "direction": {"enum": ["inbound", "outbound", "bidirectional"]},
+        "authentication": {
+          "type": "object",
+          "required": ["method"],
+          "additionalProperties": false,
+          "properties": {
+            "method": {"$ref": "#/$defs/nonEmptyString"},
+            "provider": {"type": "string"}
+          }
+        },
+        "authorization": {
+          "type": "object",
+          "required": ["model"],
+          "additionalProperties": false,
+          "properties": {
+            "model": {"$ref": "#/$defs/nonEmptyString"},
+            "role": {"type": "string"}
+          }
+        },
+        "identity": {
+          "type": "object",
+          "required": ["effectiveIdentity"],
+          "additionalProperties": false,
+          "properties": {
+            "effectiveIdentity": {"$ref": "#/$defs/nonEmptyString"}
+          }
+        },
+        "controls": {"$ref": "#/$defs/stringList"},
+        "dataFlows": {"$ref": "#/$defs/idList"}
+      }
+    },
+    "businessUnit": {
+      "type": "object",
+      "required": ["id", "name", "purpose"],
+      "additionalProperties": false,
+      "properties": {
+        "id": {"$ref": "#/$defs/id"},
+        "name": {"$ref": "#/$defs/nonEmptyString"},
+        "purpose": {"$ref": "#/$defs/nonEmptyString"},
+        "parent": {"$ref": "#/$defs/id"},
+        "isRoot": {"type": "boolean"},
+        "entraGroup": {"type": "string"},
+        "businessDomain": {"type": "string"}
+      }
+    },
+    "securityRole": {
+      "type": "object",
+      "required": ["id", "name", "purpose", "tablePrivileges"],
+      "additionalProperties": false,
+      "properties": {
+        "id": {"$ref": "#/$defs/id"},
+        "name": {"$ref": "#/$defs/nonEmptyString"},
+        "purpose": {"$ref": "#/$defs/nonEmptyString"},
+        "tablePrivileges": {"type": "array", "minItems": 1, "items": {"$ref": "#/$defs/tablePrivilege"}}
+      }
+    },
+    "tablePrivilege": {
+      "type": "object",
+      "required": ["schema"],
+      "additionalProperties": false,
+      "properties": {
+        "schema": {"$ref": "#/$defs/id"},
+        "create": {"$ref": "#/$defs/privilegeDepth"},
+        "read": {"$ref": "#/$defs/privilegeDepth"},
+        "write": {"$ref": "#/$defs/privilegeDepth"},
+        "delete": {"$ref": "#/$defs/privilegeDepth"},
+        "append": {"$ref": "#/$defs/privilegeDepth"},
+        "appendTo": {"$ref": "#/$defs/privilegeDepth"},
+        "assign": {"$ref": "#/$defs/privilegeDepth"},
+        "share": {"$ref": "#/$defs/privilegeDepth"}
+      }
+    },
+    "privilegeDepth": {"enum": ["none", "user", "businessUnit", "parentChildBusinessUnit", "organization"]},
+    "team": {
+      "type": "object",
+      "required": ["id", "name", "purpose", "teamType", "membership", "roleAssignments"],
+      "additionalProperties": false,
+      "properties": {
+        "id": {"$ref": "#/$defs/id"},
+        "name": {"$ref": "#/$defs/nonEmptyString"},
+        "purpose": {"$ref": "#/$defs/nonEmptyString"},
+        "teamType": {"enum": ["owner", "access"]},
+        "membership": {"$ref": "#/$defs/teamMembership"},
+        "roleAssignments": {"type": "array", "items": {"$ref": "#/$defs/teamRoleAssignment"}}
+      }
+    },
+    "teamMembership": {
+      "type": "object",
+      "required": ["source"],
+      "additionalProperties": false,
+      "properties": {
+        "source": {"enum": ["entraGroup", "manual"]},
+        "entraGroup": {"type": "string"},
+        "businessDomain": {"type": "string"}
+      }
+    },
+    "teamRoleAssignment": {
+      "type": "object",
+      "required": ["role", "businessUnit"],
+      "additionalProperties": false,
+      "properties": {
+        "role": {"$ref": "#/$defs/id"},
+        "businessUnit": {"$ref": "#/$defs/id"}
+      }
+    },
+    "triggerLineage": {
+      "type": "object",
+      "required": ["required"],
+      "additionalProperties": false,
+      "properties": {
+        "required": {"type": "boolean"},
+        "source": {"type": "string"},
+        "display": {"type": "string"},
+        "rootTrigger": {"$ref": "#/$defs/id"},
+        "path": {"$ref": "#/$defs/idList"},
+        "summary": {"type": "string"}
+      }
+    },
+    "viewGroup": {
+      "type": "object",
+      "required": ["name", "elements"],
+      "additionalProperties": false,
+      "properties": {
+        "name": {"$ref": "#/$defs/nonEmptyString"},
+        "elements": {"$ref": "#/$defs/idList"}
+      }
+    },
+    "sequenceMessage": {
+      "type": "object",
+      "required": ["from", "to", "label"],
+      "additionalProperties": false,
+      "properties": {
+        "from": {"$ref": "#/$defs/id"},
+        "to": {"$ref": "#/$defs/id"},
+        "label": {"$ref": "#/$defs/nonEmptyString"},
+        "async": {"type": "boolean"}
+      }
+    },
+    "view": {
+      "type": "object",
+      "required": ["id", "type", "name", "purpose"],
+      "additionalProperties": false,
+      "properties": {
+        "id": {"$ref": "#/$defs/id"},
+        "type": {"enum": ["planTraceability", "solutionContext", "solutionOverview", "capabilityResponsibility", "runtimeSequence", "technologyTraceability", "logicDeterminism", "dataModel", "dataverseErd", "dataFlow", "scenarioStoryboard", "focusedComponentDetail", "deployment", "securityBoundary"]},
+        "name": {"$ref": "#/$defs/nonEmptyString"},
+        "purpose": {"$ref": "#/$defs/nonEmptyString"},
+        "audiences": {"$ref": "#/$defs/idList"},
+        "concerns": {"$ref": "#/$defs/idList"},
+        "required": {"type": "boolean"},
+        "dynamic": {"type": "boolean"},
+        "notation": {"type": "string"},
+        "renderer": {"type": "string"},
+        "requirements": {"$ref": "#/$defs/nonEmptyIdList"},
+        "scenarios": {"$ref": "#/$defs/nonEmptyIdList"},
+        "scenario": {"$ref": "#/$defs/id"},
+        "actors": {"$ref": "#/$defs/nonEmptyIdList"},
+        "system": {"$ref": "#/$defs/id"},
+        "externalSystems": {"$ref": "#/$defs/nonEmptyIdList"},
+        "nodes": {"$ref": "#/$defs/nonEmptyIdList"},
+        "groups": {"type": "array", "minItems": 1, "items": {"$ref": "#/$defs/viewGroup"}},
+        "includeElements": {"$ref": "#/$defs/nonEmptyIdList"},
+        "includeRelationships": {"$ref": "#/$defs/nonEmptyIdList"},
+        "schemas": {"$ref": "#/$defs/nonEmptyIdList"},
+        "dataFlows": {"$ref": "#/$defs/nonEmptyIdList"},
+        "storyboards": {"$ref": "#/$defs/nonEmptyIdList"},
+        "boundaries": {"$ref": "#/$defs/nonEmptyIdList"},
+        "crossings": {"$ref": "#/$defs/nonEmptyIdList"},
+        "focus": {"$ref": "#/$defs/id"},
+        "triggerLineage": {"$ref": "#/$defs/triggerLineage"},
+        "presentation": {"type": "object"},
+        "sequence": {
+          "type": "object",
+          "required": ["participants", "messages"],
+          "additionalProperties": false,
+          "properties": {
+            "participants": {"type": "array", "minItems": 1, "items": {"$ref": "#/$defs/id"}},
+            "messages": {"type": "array", "minItems": 1, "items": {"$ref": "#/$defs/sequenceMessage"}}
+          }
+        }
+      },
+      "allOf": [
+        {"if": {"properties": {"type": {"const": "planTraceability"}}}, "then": {"required": ["requirements"]}},
+        {"if": {"properties": {"type": {"const": "solutionContext"}}}, "then": {"required": ["actors", "system", "externalSystems"]}},
+        {"if": {"properties": {"type": {"const": "solutionOverview"}}}, "then": {"required": ["groups"]}},
+        {"if": {"properties": {"type": {"const": "capabilityResponsibility"}}}, "then": {"required": ["scenarios", "triggerLineage"]}},
+        {"if": {"properties": {"type": {"const": "runtimeSequence"}}}, "then": {"required": ["scenario", "triggerLineage", "sequence"]}},
+        {"if": {"properties": {"type": {"const": "technologyTraceability"}}}, "then": {"required": ["scenario", "triggerLineage"]}},
+        {"if": {"properties": {"type": {"const": "logicDeterminism"}}}, "then": {"required": ["includeElements"]}},
+        {"if": {"properties": {"type": {"enum": ["dataModel", "dataverseErd"]}}}, "then": {"required": ["schemas"]}},
+        {"if": {"properties": {"type": {"const": "dataFlow"}}}, "then": {"required": ["dataFlows", "triggerLineage"]}},
+        {"if": {"properties": {"type": {"const": "scenarioStoryboard"}}}, "then": {"required": ["storyboards", "triggerLineage"]}},
+        {"if": {"properties": {"type": {"const": "focusedComponentDetail"}}}, "then": {"required": ["focus", "includeElements", "includeRelationships", "triggerLineage"]}},
+        {"if": {"properties": {"type": {"const": "deployment"}}}, "then": {"required": ["nodes"]}},
+        {"if": {"properties": {"type": {"const": "securityBoundary"}}}, "then": {"required": ["boundaries", "crossings"]}}
+      ]
+    },
+    "decisionAlternative": {
+      "type": "object",
+      "required": ["option", "tradeOff"],
+      "additionalProperties": false,
+      "properties": {
+        "option": {"$ref": "#/$defs/nonEmptyString"},
+        "tradeOff": {"$ref": "#/$defs/nonEmptyString"}
+      }
+    },
+    "decision": {
+      "type": "object",
+      "required": ["id", "decision", "rationale", "requirements", "targets", "status"],
+      "additionalProperties": false,
+      "properties": {
+        "id": {"$ref": "#/$defs/id"},
+        "decision": {"$ref": "#/$defs/nonEmptyString"},
+        "context": {"type": "string"},
+        "rationale": {"$ref": "#/$defs/nonEmptyString"},
+        "alternatives": {"type": "array", "items": {"$ref": "#/$defs/decisionAlternative"}},
+        "consequences": {"$ref": "#/$defs/stringList"},
+        "requirements": {"$ref": "#/$defs/idList"},
+        "targets": {"$ref": "#/$defs/idList"},
+        "status": {"enum": ["proposed", "conditional", "accepted", "rejected", "superseded"]},
+        "owner": {"$ref": "#/$defs/id"},
+        "approver": {"$ref": "#/$defs/id"},
+        "decidedAt": {"type": "string", "format": "date"},
+        "reviewBy": {"type": "string", "format": "date"},
+        "reviewTriggers": {"$ref": "#/$defs/stringList"},
+        "evidence": {"$ref": "#/$defs/idList"},
+        "supersedes": {"$ref": "#/$defs/id"}
+      }
+    },
+    "reference": {
+      "type": "object",
+      "required": ["id", "target", "type", "uri"],
+      "additionalProperties": false,
+      "properties": {
+        "id": {"$ref": "#/$defs/id"},
+        "target": {"$ref": "#/$defs/id"},
+        "type": {"$ref": "#/$defs/nonEmptyString"},
+        "uri": {"$ref": "#/$defs/nonEmptyString"},
+        "title": {"type": "string"},
+        "version": {"type": "string"},
+        "status": {"enum": ["planned", "available", "verified", "expired"]},
+        "verifiedBy": {"$ref": "#/$defs/id"},
+        "verifiedAt": {"type": "string", "format": "date"},
+        "contentHash": {"type": "string"},
+        "claims": {"$ref": "#/$defs/stringList"}
+      }
+    },
+    "assumption": {
+      "type": "object",
+      "required": ["id", "statement", "status", "affects"],
+      "additionalProperties": false,
+      "properties": {
+        "id": {"$ref": "#/$defs/id"},
+        "statement": {"$ref": "#/$defs/nonEmptyString"},
+        "status": {"enum": ["unverified", "to-validate", "confirmed", "rejected"]},
+        "affects": {"$ref": "#/$defs/idList"},
+        "owner": {"$ref": "#/$defs/id"},
+        "dueBy": {"type": "string", "format": "date"},
+        "validation": {"type": "string"},
+        "fallback": {"type": "string"},
+        "evidence": {"$ref": "#/$defs/idList"}
+      }
+    },
+    "risk": {
+      "type": "object",
+      "required": ["id", "name", "statement", "likelihood", "impact", "status", "owner", "response", "affects", "verification"],
+      "additionalProperties": false,
+      "properties": {
+        "id": {"$ref": "#/$defs/id"},
+        "name": {"$ref": "#/$defs/nonEmptyString"},
+        "statement": {"$ref": "#/$defs/nonEmptyString"},
+        "likelihood": {"enum": ["low", "medium", "high"]},
+        "impact": {"enum": ["low", "medium", "high", "critical"]},
+        "status": {"enum": ["open", "mitigating", "accepted", "closed"]},
+        "owner": {"$ref": "#/$defs/id"},
+        "response": {"$ref": "#/$defs/nonEmptyString"},
+        "category": {"type": "string"},
+        "threatType": {"type": "string"},
+        "asset": {"$ref": "#/$defs/id"},
+        "controls": {"$ref": "#/$defs/idList"},
+        "residualRisk": {"type": "string"},
+        "affects": {"$ref": "#/$defs/idList"},
+        "verification": {"$ref": "#/$defs/idList"}
+      }
+    },
+    "qualityScenario": {
+      "type": "object",
+      "required": ["id", "name", "attribute", "source", "stimulus", "environment", "artifact", "response", "measure", "priority", "stakeholders", "concerns", "requirements"],
+      "additionalProperties": false,
+      "properties": {
+        "id": {"$ref": "#/$defs/id"},
+        "name": {"$ref": "#/$defs/nonEmptyString"},
+        "attribute": {"$ref": "#/$defs/nonEmptyString"},
+        "source": {"$ref": "#/$defs/nonEmptyString"},
+        "stimulus": {"$ref": "#/$defs/nonEmptyString"},
+        "environment": {"$ref": "#/$defs/nonEmptyString"},
+        "artifact": {"$ref": "#/$defs/nonEmptyString"},
+        "response": {"$ref": "#/$defs/nonEmptyString"},
+        "measure": {"$ref": "#/$defs/nonEmptyString"},
+        "priority": {"enum": ["must", "should", "could"]},
+        "stakeholders": {"$ref": "#/$defs/idList"},
+        "concerns": {"$ref": "#/$defs/idList"},
+        "requirements": {"$ref": "#/$defs/idList"}
+      }
+    },
+    "fitnessCheck": {
+      "type": "object",
+      "required": ["id", "name", "qualityScenario", "method", "threshold", "owner", "cadence", "status", "evidence"],
+      "additionalProperties": false,
+      "properties": {
+        "id": {"$ref": "#/$defs/id"},
+        "name": {"$ref": "#/$defs/nonEmptyString"},
+        "qualityScenario": {"$ref": "#/$defs/id"},
+        "method": {"$ref": "#/$defs/nonEmptyString"},
+        "command": {"type": "string"},
+        "threshold": {"$ref": "#/$defs/nonEmptyString"},
+        "owner": {"$ref": "#/$defs/id"},
+        "cadence": {"$ref": "#/$defs/nonEmptyString"},
+        "status": {"enum": ["planned", "passing", "failing", "expired", "not-applicable"]},
+        "evidence": {"$ref": "#/$defs/idList"},
+        "evaluatedComponents": {"$ref": "#/$defs/nonEmptyIdList"},
+        "evaluationClaims": {"$ref": "#/$defs/evaluationClaimList"}
+      }
+    },
+    "contractOperation": {
+      "type": "object",
+      "required": ["id", "intent", "requestSchemas", "responseSchemas", "errors"],
+      "additionalProperties": false,
+      "properties": {
+        "id": {"$ref": "#/$defs/id"},
+        "intent": {"$ref": "#/$defs/nonEmptyString"},
+        "requestSchemas": {"$ref": "#/$defs/idList"},
+        "responseSchemas": {"$ref": "#/$defs/idList"},
+        "errors": {"$ref": "#/$defs/stringList"},
+        "timeout": {"type": "string"},
+        "retry": {"type": "string"},
+        "idempotency": {"type": "string"}
+      }
+    },
+    "contract": {
+      "type": "object",
+      "required": ["id", "name", "kind", "status", "provider", "consumers", "dataFlows", "operations"],
+      "additionalProperties": false,
+      "properties": {
+        "id": {"$ref": "#/$defs/id"},
+        "name": {"$ref": "#/$defs/nonEmptyString"},
+        "kind": {"enum": ["api", "event", "connector", "data-sync", "domain-operation"]},
+        "status": {"enum": ["provisional", "agreed", "implemented", "verified"]},
+        "version": {"type": "string"},
+        "provider": {"$ref": "#/$defs/id"},
+        "consumers": {"type": "array", "minItems": 1, "items": {"$ref": "#/$defs/id"}},
+        "dataFlows": {"$ref": "#/$defs/idList"},
+        "operations": {"type": "array", "minItems": 1, "items": {"$ref": "#/$defs/contractOperation"}},
+        "authentication": {"type": "string"},
+        "sourceReference": {"$ref": "#/$defs/id"},
+        "assumptions": {"$ref": "#/$defs/idList"}
+      }
+    },
+    "accessRule": {
+      "type": "object",
+      "required": ["id", "name", "subject", "resource", "operations", "scope", "enforcement", "testCases"],
+      "additionalProperties": false,
+      "properties": {
+        "id": {"$ref": "#/$defs/id"},
+        "name": {"$ref": "#/$defs/nonEmptyString"},
+        "subject": {"$ref": "#/$defs/id"},
+        "resource": {"$ref": "#/$defs/id"},
+        "operations": {"$ref": "#/$defs/stringList"},
+        "scope": {"$ref": "#/$defs/nonEmptyString"},
+        "enforcement": {"$ref": "#/$defs/nonEmptyString"},
+        "deniedBehavior": {"type": "string"},
+        "testCases": {"$ref": "#/$defs/idList"}
+      }
+    },
+    "testStep": {
+      "type": "object",
+      "required": ["instruction"],
+      "additionalProperties": false,
+      "properties": {
+        "instruction": {"$ref": "#/$defs/nonEmptyString"},
+        "screen": {"$ref": "#/$defs/id"},
+        "action": {"$ref": "#/$defs/id"},
+        "state": {"$ref": "#/$defs/id"},
+        "expected": {"type": "string"}
+      }
+    },
+    "testCase": {
+      "type": "object",
+      "required": ["id", "name", "type", "expectedResults"],
+      "additionalProperties": false,
+      "properties": {
+        "id": {"$ref": "#/$defs/id"},
+        "name": {"$ref": "#/$defs/nonEmptyString"},
+        "type": {"enum": ["acceptance", "usability", "accessibility", "contract", "security", "performance", "recovery", "deployment"]},
+        "requirements": {"$ref": "#/$defs/idList"},
+        "acceptanceCriteria": {"$ref": "#/$defs/idList"},
+        "qualityScenarios": {"$ref": "#/$defs/idList"},
+        "risks": {"$ref": "#/$defs/idList"},
+        "scenario": {"$ref": "#/$defs/id"},
+        "storyboard": {"$ref": "#/$defs/id"},
+        "actor": {"$ref": "#/$defs/id"},
+        "startingContext": {"type": "string"},
+        "task": {"type": "string"},
+        "setup": {"$ref": "#/$defs/stringList"},
+        "steps": {"type": "array", "items": {"$ref": "#/$defs/testStep"}},
+        "expectedResults": {"type": "array", "minItems": 1, "items": {"$ref": "#/$defs/nonEmptyString"}},
+        "observations": {"$ref": "#/$defs/stringList"},
+        "automation": {"type": "object"},
+        "evaluatedComponents": {"$ref": "#/$defs/nonEmptyIdList"},
+        "evaluationClaims": {"$ref": "#/$defs/evaluationClaimList"}
+      }
+    },
+    "evaluationClaimList": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": {
+        "enum": ["task-quality", "grounding", "authority-boundary", "robustness-safety", "review-effectiveness", "control-conformance"]
+      }
+    },
+    "implementationArtifact": {
+      "type": "object",
+      "required": ["id", "name", "artifactType", "sourceRoot", "dependsOn", "contracts", "testCases"],
+      "additionalProperties": false,
+      "properties": {
+        "id": {"$ref": "#/$defs/id"},
+        "name": {"$ref": "#/$defs/nonEmptyString"},
+        "artifactType": {"$ref": "#/$defs/nonEmptyString"},
+        "component": {"$ref": "#/$defs/id"},
+        "sourceRoot": {"$ref": "#/$defs/nonEmptyString"},
+        "dependsOn": {"$ref": "#/$defs/idList"},
+        "contracts": {"$ref": "#/$defs/idList"},
+        "testCases": {"$ref": "#/$defs/idList"},
+        "buildCommand": {"type": "string"},
+        "testCommand": {"type": "string"},
+        "deploymentUnit": {"type": "string"},
+        "notes": {"type": "string"}
+      }
+    },
+    "environmentVariable": {
+      "type": "object",
+      "required": ["schemaName", "type", "purpose", "valueSource", "secret"],
+      "additionalProperties": false,
+      "properties": {
+        "schemaName": {"$ref": "#/$defs/nonEmptyString"},
+        "type": {"enum": ["string", "number", "boolean", "json", "data-source", "secret"]},
+        "purpose": {"$ref": "#/$defs/nonEmptyString"},
+        "valueSource": {"$ref": "#/$defs/nonEmptyString"},
+        "defaultValue": {},
+        "secret": {"type": "boolean"}
+      }
+    },
+    "connectionReference": {
+      "type": "object",
+      "required": ["logicalName", "connector", "ownerIdentity"],
+      "additionalProperties": false,
+      "properties": {
+        "logicalName": {"$ref": "#/$defs/nonEmptyString"},
+        "connector": {"$ref": "#/$defs/id"},
+        "ownerIdentity": {"$ref": "#/$defs/id"}
+      }
+    },
+    "deploymentSettings": {
+      "type": "object",
+      "required": ["id", "name", "solutionUniqueName", "publisherUniqueName", "publisherPrefix", "versionStrategy", "sourceRoot", "pipeline", "environments", "environmentVariables", "connectionReferences", "qualityGates", "importMode", "rollback"],
+      "additionalProperties": false,
+      "properties": {
+        "id": {"$ref": "#/$defs/id"},
+        "name": {"$ref": "#/$defs/nonEmptyString"},
+        "solutionUniqueName": {"$ref": "#/$defs/nonEmptyString"},
+        "publisherUniqueName": {"$ref": "#/$defs/nonEmptyString"},
+        "publisherPrefix": {"type": "string", "pattern": "^[a-z]{2,8}$"},
+        "optionValuePrefix": {"type": "integer"},
+        "versionStrategy": {"$ref": "#/$defs/nonEmptyString"},
+        "sourceRoot": {"$ref": "#/$defs/nonEmptyString"},
+        "pipeline": {"$ref": "#/$defs/id"},
+        "environments": {"type": "array", "minItems": 2, "items": {"$ref": "#/$defs/id"}},
+        "environmentVariables": {"type": "array", "items": {"$ref": "#/$defs/environmentVariable"}},
+        "connectionReferences": {"type": "array", "items": {"$ref": "#/$defs/connectionReference"}},
+        "qualityGates": {"type": "array", "minItems": 1, "items": {"$ref": "#/$defs/nonEmptyString"}},
+        "importMode": {"enum": ["upgrade", "stage-for-upgrade", "update"]},
+        "rollback": {"$ref": "#/$defs/nonEmptyString"},
+        "migrationStrategy": {"type": "string"},
+        "settingsFiles": {"$ref": "#/$defs/stringList"}
+      }
+    },
+    "workItem": {
+      "type": "object",
+      "required": ["id", "name", "objective", "owner", "dependsOn", "artifacts", "acceptanceTests"],
+      "additionalProperties": false,
+      "properties": {
+        "id": {"$ref": "#/$defs/id"},
+        "name": {"$ref": "#/$defs/nonEmptyString"},
+        "objective": {"$ref": "#/$defs/nonEmptyString"},
+        "owner": {"$ref": "#/$defs/id"},
+        "dependsOn": {"$ref": "#/$defs/idList"},
+        "artifacts": {"type": "array", "minItems": 1, "items": {"$ref": "#/$defs/id"}},
+        "acceptanceTests": {"$ref": "#/$defs/idList"},
+        "exitCriteria": {"$ref": "#/$defs/stringList"},
+        "parallelizable": {"type": "boolean"}
+      }
+    },
+    "legacyException": {
+      "type": "object",
+      "required": ["id", "technology", "affectedComponents", "reason", "owner", "replacement", "retirementPlan", "targetDate", "status"],
+      "additionalProperties": false,
+      "properties": {
+        "id": {"$ref": "#/$defs/id"},
+        "technology": {"$ref": "#/$defs/nonEmptyString"},
+        "affectedComponents": {"type": "array", "minItems": 1, "items": {"$ref": "#/$defs/id"}},
+        "reason": {"$ref": "#/$defs/nonEmptyString"},
+        "owner": {"$ref": "#/$defs/id"},
+        "replacement": {"$ref": "#/$defs/nonEmptyString"},
+        "retirementPlan": {"$ref": "#/$defs/nonEmptyString"},
+        "targetDate": {"type": "string", "format": "date"},
+        "status": {"enum": ["proposed", "approved", "temporary", "retired"]}
+      }
+    },
+    "validationRule": {
+      "type": "object",
+      "required": ["id", "severity", "rule", "implementation"],
+      "additionalProperties": false,
+      "properties": {
+        "id": {"$ref": "#/$defs/id"},
+        "severity": {"enum": ["error", "warning"]},
+        "rule": {"$ref": "#/$defs/nonEmptyString"},
+        "implementation": {"$ref": "#/$defs/nonEmptyString"}
+      }
+    }
+  }
+}

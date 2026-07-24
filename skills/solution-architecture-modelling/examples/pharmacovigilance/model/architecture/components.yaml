@@ -1,0 +1,223 @@
+components:
+- id: solution-pharmacovigilance
+  type: solution
+  name: Pharmacovigilance Safety Case Service
+  purpose: Provide governed intake, case processing, medical sign-off, regulatory submission, recovery, and audit.
+  technology:
+    platform: Microsoft Power Platform
+    product: Power Platform solution
+  components:
+  - id: portal-safety-reporting
+    type: powerPagesSpaSite
+    name: Safety Reporting Portal
+    purpose: Host the authenticated code-first report and My Reports experience.
+    technology:
+      platform: Microsoft Power Platform
+      product: Power Pages
+      pattern: Code-first reporting site
+    components:
+    - id: portal-reporting-client
+      type: powerPagesSpaClient
+      name: Safety Reporting Client
+      purpose: Capture new reports, show reporter-owned status, and collect purpose-limited follow-up.
+      technology:
+        platform: Web
+        product: React application hosted by Power Pages
+    - id: server-api-reporting
+      type: powerPagesServerLogicApi
+      name: Safety Reporting Server Boundary
+      purpose: Enforce authenticated reporter scope, anti-forgery, validation, and governed domain calls.
+      technology:
+        platform: Microsoft Power Platform
+        product: Power Pages server logic
+      properties:
+        httpMethods: [GET, POST]
+        webRoles: [Authenticated Safety Reporter]
+  - id: app-case-workbench
+    type: codeApp
+    name: Safety Case Processing Workbench
+    purpose: Give intake, case-processing, and regulatory staff a dense source-controlled workspace for queues, chronology, decisions, and recovery.
+    technology:
+      platform: Microsoft Power Platform
+      product: Power Apps Code App
+      pattern: React and TypeScript with connector-first service interfaces
+    logic:
+      determinism: deterministic
+      mechanism: custom-code
+      description: Presents source, proposal, and human decision fields through fixed code and server permissions; it performs no prompt reasoning.
+      humanReview: required
+  - id: app-medical-operations
+    type: modelDrivenApp
+    name: Medical Safety Operations
+    purpose: Provide the governed model-driven shell for medical records, roles, audit, and sign-off.
+    technology:
+      platform: Microsoft Power Platform
+      product: Model-driven app
+    components:
+    - id: page-medical-signoff
+      type: generativePage
+      name: Medical Assessment and Sign-off
+      purpose: Present current case facts, chronology, references, judgement, currency, and signature intent in one focused review surface.
+      technology:
+        platform: Microsoft Power Platform
+        product: Generative Page
+        pattern: React and TypeScript generated page
+  - id: pcf-case-chronology
+    type: pcfControl
+    name: Case Chronology
+    purpose: Render source events, versions, assessments, signatures, messages, attempts, and acknowledgements on one attributable timeline.
+    technology:
+      platform: Microsoft Power Platform
+      product: Power Apps Component Framework
+      pattern: React virtual control
+  - id: pcf-duplicate-version-compare
+    type: pcfControl
+    name: Duplicate and Version Comparison
+    purpose: Compare candidate cases and immutable versions field by field without exposing direct identifiers by default.
+    technology:
+      platform: Microsoft Power Platform
+      product: Power Apps Component Framework
+      pattern: Dataset comparison control
+  - id: agent-case-extraction
+    type: copilotStudioAgent
+    name: Safety Case Extraction Proposal Agent
+    description: Produces source-cited extraction proposals from approved pseudonymized case content only. It cannot code final terms, decide duplicates, make medical judgements, sign, release, or submit.
+    purpose: Reduce transcription effort while preserving accountable human review.
+    technology:
+      platform: Microsoft Power Platform
+      product: Copilot Studio
+    logic:
+      determinism: probabilistic
+      mechanism: extraction
+      description: Produces source-cited structured extraction proposals; proposed facts, confidence, and wording may vary for identical source content.
+      promptReference: prompts/safety-case-extraction/v1
+      modelReference: Copilot Studio configured generative model deployment
+      evaluationRefs: [test-agent-proposal-boundary, fitness-processing-usability]
+      guardComponents: [api-record-extraction-proposal]
+      humanReview: required
+      prohibitedUses: [Accepted case fact, Duplicate decision, Medical judgement, Electronic signature, Regulatory release]
+      outputContract: schema-extraction-proposal
+    components:
+    - id: workflow-extraction-proposal
+      type: copilotStudioWorkflow
+      name: Build Extraction Proposal
+      purpose: Assemble approved grounding, invoke structured extraction, persist provenance, and create review work.
+      technology:
+        platform: Microsoft Power Platform
+        product: Copilot Studio Workflow
+        pattern: New workflows experience with bounded grounding and node-level tests
+      logic:
+        determinism: hybrid
+        mechanism: orchestration
+        description: Deterministic grounding allowlists, provenance capture, output-schema checks, and review-task creation wrap probabilistic extraction.
+        promptReference: prompts/safety-case-structured-extraction/v1
+        modelReference: Copilot Studio native AI action model deployment
+        evaluationRefs: [test-agent-proposal-boundary, fitness-processing-usability]
+        guardComponents: [api-record-extraction-proposal]
+        humanReview: required
+        prohibitedUses: [Accepted case fact, Duplicate decision, Medical judgement, Electronic signature, Regulatory release]
+        outputContract: schema-extraction-proposal
+  - id: workflow-follow-up-handoff
+    type: copilotStudioWorkflow
+    name: Follow-up and Intake Handoff
+    purpose: Assign, deliver, track, and return purpose-limited follow-up without copying direct identifiers into broad work queues.
+    technology:
+      platform: Microsoft Power Platform
+      product: Copilot Studio Workflow
+      pattern: New workflows experience with human handoff and node-level tests
+  - id: workflow-regulatory-handoff
+    type: copilotStudioWorkflow
+    name: Regulatory Correction Handoff
+    purpose: Assign rejected-message correction, gather accountable decisions, and preserve rejected evidence.
+    technology:
+      platform: Microsoft Power Platform
+      product: Copilot Studio Workflow
+      pattern: New workflows experience with human handoff and node-level tests
+  - id: workflow-regulatory-submission
+    type: copilotStudioWorkflow
+    name: Regulatory Submission Orchestration
+    purpose: Transmit only released immutable messages, append attempt evidence, and route authoritative outcomes.
+    technology:
+      platform: Microsoft Power Platform
+      product: Copilot Studio Workflow
+      pattern: New workflows experience with connector actions and node-level tests
+  - id: workflow-acknowledgement-recovery
+    type: copilotStudioWorkflow
+    name: Acknowledgement Recovery
+    purpose: Reconcile missing or ambiguous gateway acknowledgements against the original operation identity before replay.
+    technology:
+      platform: Microsoft Power Platform
+      product: Copilot Studio Workflow
+      pattern: New workflows experience with recovery handoff and node-level tests
+  - id: connector-terminology
+    type: customConnector
+    name: Safety Terminology Connector
+    purpose: Expose approved versioned terminology lookup and health operations.
+    technology:
+      platform: Microsoft Power Platform
+      product: Custom connector
+  - id: connector-product-master
+    type: customConnector
+    name: Product Master Connector
+    purpose: Expose authorized product, authorization, expectedness, and destination-reference lookups.
+    technology:
+      platform: Microsoft Power Platform
+      product: Custom connector
+  - id: connector-regulator-gateway
+    type: customConnector
+    name: Regulator Gateway Connector
+    purpose: Isolate gateway profiles, certificates, transport, status queries, and acknowledgement retrieval.
+    technology:
+      platform: Microsoft Power Platform
+      product: Custom connector
+  - id: dataverse-safety
+    type: dataverse
+    name: Safety Case Dataverse
+    purpose: Store restricted identity data, pseudonymized operational records, immutable evidence, and controlled state.
+    technology:
+      platform: Microsoft Power Platform
+      product: Microsoft Dataverse
+    components:
+    - {id: api-record-extraction-proposal, type: customApi, name: Record Extraction Proposal, purpose: "Validate proposal schema, source spans, producer identity, case version, and prohibited accepted fields before proposal persistence.", technology: {platform: Microsoft Dataverse, product: Custom API}, logic: {determinism: deterministic, mechanism: rule, description: "Validates source-cited proposal shape and authority boundaries without prompt reasoning.", humanReview: required}}
+    - {id: api-accept-safety-report, type: customApi, name: Accept Safety Report, purpose: "Validate minimum information and create restricted identity, case, source, clock, and first version atomically.", technology: {platform: Microsoft Dataverse, product: Custom API}}
+    - {id: plugin-accept-safety-report, type: plugin, name: Accept Safety Report Plug-in, purpose: "Enforce reporter scope, minimum information, pseudonymization, clock evidence, idempotency, and audit.", technology: {platform: Microsoft Dataverse, product: .NET plug-in}}
+    - {id: api-create-case-version, type: customApi, name: Create Case Version, purpose: "Create an immutable superseding version with concurrency and lineage checks.", technology: {platform: Microsoft Dataverse, product: Custom API}}
+    - {id: plugin-create-case-version, type: plugin, name: Create Case Version Plug-in, purpose: "Freeze content, calculate its hash, preserve parent lineage, and invalidate stale downstream evidence.", technology: {platform: Microsoft Dataverse, product: .NET plug-in}}
+    - {id: api-record-duplicate-decision, type: customApi, name: Record Duplicate Decision, purpose: "Persist an accountable rejection or request for more evidence; confirmed linking is reserved and disabled.", technology: {platform: Microsoft Dataverse, product: Custom API}}
+    - {id: plugin-record-duplicate-decision, type: plugin, name: Record Duplicate Decision Plug-in, purpose: "Verify compared versions, role, rationale, concurrency, enabled outcomes, and append-only decision evidence; reject confirmed-link outcomes until the reversible contract is approved.", technology: {platform: Microsoft Dataverse, product: .NET plug-in}}
+    - {id: api-record-medical-assessment, type: customApi, name: Record Medical Assessment, purpose: "Persist medical judgement against an exact current case version and reference snapshot.", technology: {platform: Microsoft Dataverse, product: Custom API}}
+    - {id: plugin-record-medical-assessment, type: plugin, name: Record Medical Assessment Plug-in, purpose: "Enforce medical role, version currency, required rationale, and reference integrity.", technology: {platform: Microsoft Dataverse, product: .NET plug-in}}
+    - {id: api-sign-case-version, type: customApi, name: Sign Case Version, purpose: "Create electronic-signature evidence bound to the exact assessment and version hash.", technology: {platform: Microsoft Dataverse, product: Custom API}}
+    - {id: plugin-sign-case-version, type: plugin, name: Sign Case Version Plug-in, purpose: "Verify signer authority, intent, current content hash, reference snapshots, and stale-signature rules atomically.", technology: {platform: Microsoft Dataverse, product: .NET plug-in}}
+    - {id: api-release-submission, type: customApi, name: Release Regulatory Submission, purpose: "Freeze and release one destination-specific message from the current signed version.", technology: {platform: Microsoft Dataverse, product: Custom API}}
+    - {id: plugin-release-submission, type: plugin, name: Release Submission Plug-in, purpose: "Enforce clock, jurisdiction, signature, destination, profile, and message-hash preconditions atomically.", technology: {platform: Microsoft Dataverse, product: .NET plug-in}}
+    - {id: api-reidentify-case, type: customApi, name: Re-identify Safety Case, purpose: "Return approved minimum identifiers for a recorded purpose and authorized privacy or follow-up role.", technology: {platform: Microsoft Dataverse, product: Custom API}}
+    - {id: plugin-reidentify-case, type: plugin, name: Re-identify Safety Case Plug-in, purpose: "Enforce purpose, role, case scope, field minimization, expiry, and immutable disclosure audit.", technology: {platform: Microsoft Dataverse, product: .NET plug-in}}
+    - {id: table-identity-vault, type: table, name: Safety Identity Vault, purpose: Hold direct reporter and patient identifiers under restricted access.}
+    - {id: table-safety-case, type: table, name: Safety Case, purpose: "Hold the pseudonymized case identity, current state, jurisdiction, and current version pointer."}
+    - {id: table-source-report, type: table, name: Source Report, purpose: "Preserve immutable reporter submissions, follow-up source, provenance, and content hashes."}
+    - {id: table-case-version, type: table, name: Case Version, purpose: Preserve immutable numbered case-content snapshots and parent lineage.}
+    - {id: table-extraction-proposal, type: table, name: Extraction Proposal, purpose: "Store AI-proposed facts, source spans, uncertainty, and generation provenance separately from accepted case data."}
+    - {id: table-follow-up-request, type: table, name: Follow-up Request, purpose: "Track purpose-limited questions, assignment, reporter response, due date, and status."}
+    - {id: table-duplicate-decision, type: table, name: Duplicate Decision, purpose: "Store candidate comparisons and accountable rejection, deferral, and future reserved-outcome evidence against immutable versions."}
+    - {id: table-reference-snapshot, type: table, name: Reference Snapshot, purpose: "Preserve terminology and product identifiers, versions, effective dates, and selected values used by a case version."}
+    - {id: table-medical-assessment, type: table, name: Medical Assessment, purpose: "Store accountable seriousness, causality, expectedness, listedness, reportability, and rationale."}
+    - {id: table-electronic-signature, type: table, name: Electronic Signature, purpose: "Store immutable signer identity, intent, time, assessment, case version, and signed hash."}
+    - {id: table-reporting-clock, type: table, name: Reporting Clock, purpose: "Preserve jurisdiction rule version, start evidence, calculation, due date, and authorized override."}
+    - {id: table-regulatory-submission, type: table, name: Regulatory Submission, purpose: "Store immutable released message metadata, destination profile, status, due date, and replacement lineage."}
+    - {id: table-submission-attempt, type: table, name: Submission Attempt, purpose: "Append every transmission and status-query attempt with operation identity, hash, time, and result."}
+    - {id: table-acknowledgement, type: table, name: Gateway Acknowledgement, purpose: Preserve raw and interpreted acknowledgement evidence linked to the exact submission attempt.}
+  - id: policy-dlp-safety
+    type: policy
+    name: Safety Data Policy
+    purpose: Restrict connector groups, direct-identifier egress, and unapproved reference or gateway destinations.
+    technology:
+      platform: Microsoft Power Platform
+      product: Data loss prevention policy
+  - id: telemetry-safety-service
+    type: telemetry
+    name: Safety Service Application Insights
+    purpose: Collect redacted correlated operational events, health, latency, and failure metrics without identifiable health content.
+    technology:
+      platform: Microsoft Azure
+      product: Application Insights

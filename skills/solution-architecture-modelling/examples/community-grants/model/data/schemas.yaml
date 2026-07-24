@@ -1,0 +1,425 @@
+dataSchemas:
+- id: schema-organization
+  name: Community Organisation
+  kind: entity
+  classification: personal
+  owner: actor-grants-service-owner
+  sourceOfTruth: The Community Organisation Registry is authoritative for registration; Dataverse owns the applicant identity link and verification evidence used by this service.
+  residency: United Kingdom Power Platform geography; confirm backup geography before provisioning.
+  retention: Retain while the organisation has an active application or award and for seven years after the last award closes.
+  component: table-organization
+  fields:
+  - {id: organizationId, type: guid, required: true, key: primary, logicalName: cgr_communityorganisationid, schemaName: cgr_CommunityOrganisationId, displayName: Community Organisation}
+  - {id: organizationName, type: string, required: true, logicalName: cgr_organisationname, schemaName: cgr_OrganisationName, displayName: Organisation Name, maxLength: 250}
+  - {id: externalIdentitySubject, type: string, required: true, key: alternate, logicalName: cgr_externalidentitysubject, schemaName: cgr_ExternalIdentitySubject, displayName: External Identity Subject, maxLength: 200}
+  - {id: applicantEmail, type: email, required: true, classification: personal, logicalName: cgr_applicantemail, schemaName: cgr_ApplicantEmail, displayName: Applicant Email, maxLength: 320}
+  - {id: registryNumber, type: string, required: true, logicalName: cgr_registrynumber, schemaName: cgr_RegistryNumber, displayName: Registry Number, maxLength: 80}
+  - {id: registryStatus, type: choice, required: true, choiceSet: choice-registry-status, logicalName: cgr_registrystatus, schemaName: cgr_RegistryStatus, displayName: Registry Status, defaultValue: 100000000}
+  - {id: registryCheckedAt, type: datetime, required: false, logicalName: cgr_registrycheckedat, schemaName: cgr_RegistryCheckedAt, displayName: Registry Checked At, dateBehavior: user-independent}
+  dataverse:
+    logicalName: cgr_communityorganisation
+    schemaName: cgr_CommunityOrganisation
+    displayName: Community Organisation
+    displayCollectionName: Community Organisations
+    ownership: organization
+    primaryNameField: organizationName
+    auditing: true
+    changeTracking: true
+    isActivity: false
+- id: schema-grant-program
+  name: Grant Programme
+  kind: entity
+  classification: internal
+  owner: actor-grants-service-owner
+  sourceOfTruth: Community Grants Dataverse after programme approval.
+  residency: United Kingdom Power Platform geography.
+  retention: Retain programme, policy, budget, and decision audit records for seven years after programme closure.
+  component: table-grant-program
+  fields:
+  - {id: grantProgramId, type: guid, required: true, key: primary, logicalName: cgr_grantprogrammeid, schemaName: cgr_GrantProgrammeId, displayName: Grant Programme}
+  - {id: programCode, type: string, required: true, key: alternate, logicalName: cgr_programmecode, schemaName: cgr_ProgrammeCode, displayName: Programme Code, maxLength: 40}
+  - {id: programName, type: string, required: true, logicalName: cgr_programmename, schemaName: cgr_ProgrammeName, displayName: Programme Name, maxLength: 200}
+  - {id: policyVersion, type: string, required: true, logicalName: cgr_policyversion, schemaName: cgr_PolicyVersion, displayName: Policy Version, maxLength: 50}
+  - {id: status, type: choice, required: true, choiceSet: choice-program-status, logicalName: cgr_status, schemaName: cgr_Status, displayName: Status, defaultValue: 100000000}
+  - {id: totalBudget, type: money, required: true, logicalName: cgr_totalbudget, schemaName: cgr_TotalBudget, displayName: Total Budget, precision: 2}
+  - {id: reservedBudget, type: money, required: true, logicalName: cgr_reservedbudget, schemaName: cgr_ReservedBudget, displayName: Reserved Budget, precision: 2, defaultValue: 0}
+  - {id: budgetLockVersion, type: integer, required: true, logicalName: cgr_budgetlockversion, schemaName: cgr_BudgetLockVersion, displayName: Budget Lock Version, defaultValue: 0}
+  dataverse:
+    logicalName: cgr_grantprogramme
+    schemaName: cgr_GrantProgramme
+    displayName: Grant Programme
+    displayCollectionName: Grant Programmes
+    ownership: organization
+    primaryNameField: programName
+    auditing: true
+    changeTracking: true
+    isActivity: false
+- id: schema-grant-application
+  name: Grant Application
+  kind: entity
+  classification: personal-sensitive
+  lifecycleRequired: true
+  owner: actor-grants-service-owner
+  sourceOfTruth: Community Grants Dataverse after the governed submission operation accepts the application.
+  residency: United Kingdom Power Platform geography; confirm evidence and backup residency before provisioning.
+  retention: Retain application, evidence metadata, assessment, award, and appeal linkage for seven years after final closure.
+  component: table-grant-application
+  fields:
+  - {id: grantApplicationId, type: guid, required: true, key: primary, logicalName: cgr_grantapplicationid, schemaName: cgr_GrantApplicationId, displayName: Grant Application}
+  - {id: applicationReference, type: string, required: true, key: alternate, logicalName: cgr_applicationreference, schemaName: cgr_ApplicationReference, displayName: Application Reference, maxLength: 50, format: "autonumber:GA-{SEQNUM:7}"}
+  - {id: submissionOperationId, type: string, required: true, key: alternate, logicalName: cgr_submissionoperationid, schemaName: cgr_SubmissionOperationId, displayName: Submission Operation ID, maxLength: 100}
+  - {id: organizationId, type: lookup, required: true, key: foreign, lookupTarget: schema-organization, logicalName: cgr_communityorganisationid, schemaName: cgr_CommunityOrganisationId, displayName: Community Organisation}
+  - {id: grantProgramId, type: lookup, required: true, key: foreign, lookupTarget: schema-grant-program, logicalName: cgr_grantprogrammeid, schemaName: cgr_GrantProgrammeId, displayName: Grant Programme}
+  - {id: projectTitle, type: string, required: true, logicalName: cgr_projecttitle, schemaName: cgr_ProjectTitle, displayName: Project Title, maxLength: 250}
+  - {id: projectSummary, type: multiline, required: true, classification: personal-sensitive, logicalName: cgr_projectsummary, schemaName: cgr_ProjectSummary, displayName: Project Summary, maxLength: 10000}
+  - {id: requestedAmount, type: money, required: true, logicalName: cgr_requestedamount, schemaName: cgr_RequestedAmount, displayName: Requested Amount, precision: 2}
+  - {id: evidenceManifest, type: json, required: true, classification: personal-sensitive, logicalName: cgr_evidencemanifest, schemaName: cgr_EvidenceManifest, displayName: Evidence Manifest}
+  - {id: declarationsConfirmed, type: boolean, required: true, logicalName: cgr_declarationsconfirmed, schemaName: cgr_DeclarationsConfirmed, displayName: Declarations Confirmed, defaultValue: false}
+  - {id: submittedAt, type: datetime, required: false, logicalName: cgr_submittedat, schemaName: cgr_SubmittedAt, displayName: Submitted At, dateBehavior: user-independent}
+  - {id: status, type: choice, required: true, choiceSet: choice-application-status, logicalName: cgr_status, schemaName: cgr_Status, displayName: Status, defaultValue: 100000000}
+  - {id: readinessRationale, type: multiline, required: false, logicalName: cgr_readinessrationale, schemaName: cgr_ReadinessRationale, displayName: Readiness Rationale, maxLength: 2000}
+  - {id: readinessConfirmedBy, type: lookup, required: false, lookupTarget: systemuser, logicalName: cgr_readinessconfirmedby, schemaName: cgr_ReadinessConfirmedBy, displayName: Readiness Confirmed By}
+  relationships:
+  - id: rel-application-organization
+    to: schema-organization
+    cardinality: many-to-one
+    sourceField: organizationId
+    targetField: organizationId
+    label: submitted by
+    schemaName: cgr_CommunityOrganisation_GrantApplication
+    cascade: {assign: no-cascade, delete: restrict, merge: no-cascade, reparent: no-cascade, share: no-cascade, unshare: no-cascade}
+  - id: rel-application-program
+    to: schema-grant-program
+    cardinality: many-to-one
+    sourceField: grantProgramId
+    targetField: grantProgramId
+    label: applies to
+    schemaName: cgr_GrantProgramme_GrantApplication
+    cascade: {assign: no-cascade, delete: restrict, merge: no-cascade, reparent: no-cascade, share: no-cascade, unshare: no-cascade}
+  dataverse:
+    logicalName: cgr_grantapplication
+    schemaName: cgr_GrantApplication
+    displayName: Grant Application
+    displayCollectionName: Grant Applications
+    ownership: organization
+    primaryNameField: applicationReference
+    auditing: true
+    changeTracking: true
+    isActivity: false
+- id: schema-conflict-declaration
+  name: Conflict Declaration
+  kind: entity
+  classification: restricted-sensitive
+  owner: actor-grants-service-owner
+  sourceOfTruth: Community Grants Dataverse for assessor assignment and conflict clearance.
+  residency: United Kingdom Power Platform geography with access restricted to assessment administration and the assigned assessor.
+  retention: Retain with the related application and award audit for seven years after final closure.
+  component: table-conflict-declaration
+  fields:
+  - {id: conflictDeclarationId, type: guid, required: true, key: primary, logicalName: cgr_conflictdeclarationid, schemaName: cgr_ConflictDeclarationId, displayName: Conflict Declaration}
+  - {id: conflictReference, type: string, required: true, key: alternate, logicalName: cgr_conflictreference, schemaName: cgr_ConflictReference, displayName: Conflict Reference, maxLength: 50, format: "autonumber:CD-{SEQNUM:7}"}
+  - {id: grantApplicationId, type: lookup, required: true, key: foreign, lookupTarget: schema-grant-application, logicalName: cgr_grantapplicationid, schemaName: cgr_GrantApplicationId, displayName: Grant Application}
+  - {id: assessorId, type: lookup, required: true, lookupTarget: systemuser, logicalName: cgr_assessorid, schemaName: cgr_AssessorId, displayName: Assessor}
+  - {id: assignmentVersion, type: integer, required: true, logicalName: cgr_assignmentversion, schemaName: cgr_AssignmentVersion, displayName: Assignment Version}
+  - {id: status, type: choice, required: true, choiceSet: choice-conflict-status, logicalName: cgr_status, schemaName: cgr_Status, displayName: Status, defaultValue: 100000000}
+  - {id: declarationRationale, type: multiline, required: false, classification: restricted-sensitive, logicalName: cgr_declarationrationale, schemaName: cgr_DeclarationRationale, displayName: Declaration Rationale, maxLength: 4000}
+  - {id: declaredAt, type: datetime, required: false, logicalName: cgr_declaredat, schemaName: cgr_DeclaredAt, displayName: Declared At, dateBehavior: user-independent}
+  - {id: clearedAt, type: datetime, required: false, logicalName: cgr_clearedat, schemaName: cgr_ClearedAt, displayName: Cleared At, dateBehavior: user-independent}
+  relationships:
+  - id: rel-conflict-application
+    to: schema-grant-application
+    cardinality: many-to-one
+    sourceField: grantApplicationId
+    targetField: grantApplicationId
+    label: governs assessment of
+    schemaName: cgr_GrantApplication_ConflictDeclaration
+    cascade: {assign: no-cascade, delete: restrict, merge: no-cascade, reparent: no-cascade, share: no-cascade, unshare: no-cascade}
+  dataverse:
+    logicalName: cgr_conflictdeclaration
+    schemaName: cgr_ConflictDeclaration
+    displayName: Conflict Declaration
+    displayCollectionName: Conflict Declarations
+    ownership: user-or-team
+    primaryNameField: conflictReference
+    auditing: true
+    changeTracking: true
+    isActivity: false
+- id: schema-assessment
+  name: Grant Assessment
+  kind: entity
+  classification: restricted-sensitive
+  owner: actor-grants-service-owner
+  sourceOfTruth: Community Grants Dataverse for blind criteria scores and separate moderation evidence.
+  residency: United Kingdom Power Platform geography with assessor and grants-panel role restrictions.
+  retention: Retain with the related application and award decision for seven years after final closure.
+  component: table-assessment
+  fields:
+  - {id: assessmentId, type: guid, required: true, key: primary, logicalName: cgr_grantassessmentid, schemaName: cgr_GrantAssessmentId, displayName: Grant Assessment}
+  - {id: assessmentReference, type: string, required: true, key: alternate, logicalName: cgr_assessmentreference, schemaName: cgr_AssessmentReference, displayName: Assessment Reference, maxLength: 50, format: "autonumber:AS-{SEQNUM:7}"}
+  - {id: grantApplicationId, type: lookup, required: true, key: foreign, lookupTarget: schema-grant-application, logicalName: cgr_grantapplicationid, schemaName: cgr_GrantApplicationId, displayName: Grant Application}
+  - {id: conflictDeclarationId, type: lookup, required: true, key: foreign, lookupTarget: schema-conflict-declaration, logicalName: cgr_conflictdeclarationid, schemaName: cgr_ConflictDeclarationId, displayName: Conflict Declaration}
+  - {id: assessorId, type: lookup, required: true, lookupTarget: systemuser, logicalName: cgr_assessorid, schemaName: cgr_AssessorId, displayName: Assessor}
+  - {id: criteriaVersion, type: string, required: true, logicalName: cgr_criteriaversion, schemaName: cgr_CriteriaVersion, displayName: Criteria Version, maxLength: 50}
+  - {id: evidenceVersion, type: integer, required: true, logicalName: cgr_evidenceversion, schemaName: cgr_EvidenceVersion, displayName: Evidence Version}
+  - {id: totalScore, type: decimal, required: true, logicalName: cgr_totalscore, schemaName: cgr_TotalScore, displayName: Total Score, precision: 2}
+  - {id: criteriaScores, type: json, required: true, logicalName: cgr_criteriascores, schemaName: cgr_CriteriaScores, displayName: Criteria Scores}
+  - {id: rationale, type: multiline, required: true, logicalName: cgr_rationale, schemaName: cgr_Rationale, displayName: Assessment Rationale, maxLength: 6000}
+  - {id: submittedAt, type: datetime, required: true, logicalName: cgr_submittedat, schemaName: cgr_SubmittedAt, displayName: Submitted At, dateBehavior: user-independent}
+  - {id: moderationStatus, type: choice, required: true, choiceSet: choice-moderation-status, logicalName: cgr_moderationstatus, schemaName: cgr_ModerationStatus, displayName: Moderation Status, defaultValue: 100000000}
+  - {id: moderatedScore, type: decimal, required: false, logicalName: cgr_moderatedscore, schemaName: cgr_ModeratedScore, displayName: Moderated Score, precision: 2}
+  - {id: moderationRationale, type: multiline, required: false, logicalName: cgr_moderationrationale, schemaName: cgr_ModerationRationale, displayName: Moderation Rationale, maxLength: 4000}
+  relationships:
+  - id: rel-assessment-application
+    to: schema-grant-application
+    cardinality: many-to-one
+    sourceField: grantApplicationId
+    targetField: grantApplicationId
+    label: assesses
+    schemaName: cgr_GrantApplication_GrantAssessment
+    cascade: {assign: no-cascade, delete: restrict, merge: no-cascade, reparent: no-cascade, share: no-cascade, unshare: no-cascade}
+  - id: rel-assessment-conflict
+    to: schema-conflict-declaration
+    cardinality: many-to-one
+    sourceField: conflictDeclarationId
+    targetField: conflictDeclarationId
+    label: relies on clearance
+    schemaName: cgr_ConflictDeclaration_GrantAssessment
+    cascade: {assign: no-cascade, delete: restrict, merge: no-cascade, reparent: no-cascade, share: no-cascade, unshare: no-cascade}
+  dataverse:
+    logicalName: cgr_grantassessment
+    schemaName: cgr_GrantAssessment
+    displayName: Grant Assessment
+    displayCollectionName: Grant Assessments
+    ownership: user-or-team
+    primaryNameField: assessmentReference
+    auditing: true
+    changeTracking: true
+    isActivity: false
+- id: schema-award
+  name: Grant Award
+  kind: entity
+  classification: financial-sensitive
+  lifecycleRequired: true
+  owner: actor-grants-service-owner
+  sourceOfTruth: Community Grants Dataverse for the human award decision and budget reservation; the Council Finance Platform is authoritative for the external commitment identifier and status.
+  residency: United Kingdom Power Platform geography; finance data crosses only to the approved council finance boundary.
+  retention: Retain award, reservation, finance, and reconciliation evidence for seven years after final closure.
+  component: table-award
+  fields:
+  - {id: awardId, type: guid, required: true, key: primary, logicalName: cgr_grantawardid, schemaName: cgr_GrantAwardId, displayName: Grant Award}
+  - {id: awardReference, type: string, required: true, key: alternate, logicalName: cgr_awardreference, schemaName: cgr_AwardReference, displayName: Award Reference, maxLength: 50, format: "autonumber:AW-{SEQNUM:7}"}
+  - {id: grantApplicationId, type: lookup, required: true, key: foreign, lookupTarget: schema-grant-application, logicalName: cgr_grantapplicationid, schemaName: cgr_GrantApplicationId, displayName: Grant Application}
+  - {id: grantProgramId, type: lookup, required: true, key: foreign, lookupTarget: schema-grant-program, logicalName: cgr_grantprogrammeid, schemaName: cgr_GrantProgrammeId, displayName: Grant Programme}
+  - {id: decision, type: choice, required: true, choiceSet: choice-award-decision, logicalName: cgr_decision, schemaName: cgr_Decision, displayName: Decision}
+  - {id: approvedAmount, type: money, required: true, logicalName: cgr_approvedamount, schemaName: cgr_ApprovedAmount, displayName: Approved Amount, precision: 2}
+  - {id: decisionRationale, type: multiline, required: true, logicalName: cgr_decisionrationale, schemaName: cgr_DecisionRationale, displayName: Decision Rationale, maxLength: 6000}
+  - {id: decidedBy, type: lookup, required: true, lookupTarget: systemuser, logicalName: cgr_decidedby, schemaName: cgr_DecidedBy, displayName: Decided By}
+  - {id: decidedAt, type: datetime, required: true, logicalName: cgr_decidedat, schemaName: cgr_DecidedAt, displayName: Decided At, dateBehavior: user-independent}
+  - {id: reservationOperationId, type: string, required: true, key: alternate, logicalName: cgr_reservationoperationid, schemaName: cgr_ReservationOperationId, displayName: Reservation Operation ID, maxLength: 100}
+  - {id: financeOperationId, type: string, required: false, logicalName: cgr_financeoperationid, schemaName: cgr_FinanceOperationId, displayName: Finance Operation ID, maxLength: 100}
+  - {id: financeCommitmentId, type: string, required: false, logicalName: cgr_financecommitmentid, schemaName: cgr_FinanceCommitmentId, displayName: Finance Commitment ID, maxLength: 100}
+  - {id: financeStatus, type: choice, required: true, choiceSet: choice-finance-status, logicalName: cgr_financestatus, schemaName: cgr_FinanceStatus, displayName: Finance Status, defaultValue: 100000000}
+  - {id: status, type: choice, required: true, choiceSet: choice-award-status, logicalName: cgr_status, schemaName: cgr_Status, displayName: Status, defaultValue: 100000000}
+  relationships:
+  - id: rel-award-application
+    to: schema-grant-application
+    cardinality: many-to-one
+    sourceField: grantApplicationId
+    targetField: grantApplicationId
+    label: decides
+    schemaName: cgr_GrantApplication_GrantAward
+    cascade: {assign: no-cascade, delete: restrict, merge: no-cascade, reparent: no-cascade, share: no-cascade, unshare: no-cascade}
+  - id: rel-award-program
+    to: schema-grant-program
+    cardinality: many-to-one
+    sourceField: grantProgramId
+    targetField: grantProgramId
+    label: reserves budget from
+    schemaName: cgr_GrantProgramme_GrantAward
+    cascade: {assign: no-cascade, delete: restrict, merge: no-cascade, reparent: no-cascade, share: no-cascade, unshare: no-cascade}
+  dataverse:
+    logicalName: cgr_grantaward
+    schemaName: cgr_GrantAward
+    displayName: Grant Award
+    displayCollectionName: Grant Awards
+    ownership: organization
+    primaryNameField: awardReference
+    auditing: true
+    changeTracking: true
+    isActivity: false
+- id: schema-appeal
+  name: Grant Appeal
+  kind: entity
+  classification: personal-sensitive
+  lifecycleRequired: true
+  owner: actor-appeals-officer
+  sourceOfTruth: Community Grants Dataverse for appeal submission, independent review, outcome, and recovery handoff.
+  residency: United Kingdom Power Platform geography with access restricted to applicant ownership and independent appeal roles.
+  retention: Retain with the original application and award for seven years after the appeal and recovery close.
+  component: table-appeal
+  fields:
+  - {id: appealId, type: guid, required: true, key: primary, logicalName: cgr_grantappealid, schemaName: cgr_GrantAppealId, displayName: Grant Appeal}
+  - {id: appealReference, type: string, required: true, key: alternate, logicalName: cgr_appealreference, schemaName: cgr_AppealReference, displayName: Appeal Reference, maxLength: 50, format: "autonumber:AP-{SEQNUM:7}"}
+  - {id: awardId, type: lookup, required: true, key: foreign, lookupTarget: schema-award, logicalName: cgr_grantawardid, schemaName: cgr_GrantAwardId, displayName: Grant Award}
+  - {id: submissionOperationId, type: string, required: true, key: alternate, logicalName: cgr_submissionoperationid, schemaName: cgr_SubmissionOperationId, displayName: Submission Operation ID, maxLength: 100}
+  - {id: grounds, type: multiline, required: true, classification: personal-sensitive, logicalName: cgr_grounds, schemaName: cgr_Grounds, displayName: Appeal Grounds, maxLength: 8000}
+  - {id: submittedAt, type: datetime, required: true, logicalName: cgr_submittedat, schemaName: cgr_SubmittedAt, displayName: Submitted At, dateBehavior: user-independent}
+  - {id: status, type: choice, required: true, choiceSet: choice-appeal-status, logicalName: cgr_status, schemaName: cgr_Status, displayName: Status, defaultValue: 100000000}
+  - {id: admissibilityRationale, type: multiline, required: false, logicalName: cgr_admissibilityrationale, schemaName: cgr_AdmissibilityRationale, displayName: Admissibility Rationale, maxLength: 3000}
+  - {id: reviewerId, type: lookup, required: false, lookupTarget: systemuser, logicalName: cgr_reviewerid, schemaName: cgr_ReviewerId, displayName: Reviewer}
+  - {id: outcome, type: choice, required: false, choiceSet: choice-appeal-outcome, logicalName: cgr_outcome, schemaName: cgr_Outcome, displayName: Outcome}
+  - {id: outcomeRationale, type: multiline, required: false, logicalName: cgr_outcomerationale, schemaName: cgr_OutcomeRationale, displayName: Outcome Rationale, maxLength: 6000}
+  - {id: effectiveAwardAmount, type: money, required: false, logicalName: cgr_effectiveawardamount, schemaName: cgr_EffectiveAwardAmount, displayName: Effective Award Amount, precision: 2}
+  - {id: decidedAt, type: datetime, required: false, logicalName: cgr_decidedat, schemaName: cgr_DecidedAt, displayName: Decided At, dateBehavior: user-independent}
+  relationships:
+  - id: rel-appeal-award
+    to: schema-award
+    cardinality: many-to-one
+    sourceField: awardId
+    targetField: awardId
+    label: reviews
+    schemaName: cgr_GrantAward_GrantAppeal
+    cascade: {assign: no-cascade, delete: restrict, merge: no-cascade, reparent: no-cascade, share: no-cascade, unshare: no-cascade}
+  dataverse:
+    logicalName: cgr_grantappeal
+    schemaName: cgr_GrantAppeal
+    displayName: Grant Appeal
+    displayCollectionName: Grant Appeals
+    ownership: user-or-team
+    primaryNameField: appealReference
+    auditing: true
+    changeTracking: true
+    isActivity: false
+- id: schema-integration-attempt
+  name: Integration Attempt
+  kind: entity
+  classification: internal
+  owner: actor-grants-service-owner
+  sourceOfTruth: Community Grants Dataverse append-only audit for registry and finance operations.
+  residency: United Kingdom Power Platform geography; payload content is excluded.
+  retention: Retain with the related application or award for seven years after final closure.
+  component: table-integration-attempt
+  fields:
+  - {id: integrationAttemptId, type: guid, required: true, key: primary, logicalName: cgr_integrationattemptid, schemaName: cgr_IntegrationAttemptId, displayName: Integration Attempt}
+  - {id: attemptReference, type: string, required: true, key: alternate, logicalName: cgr_attemptreference, schemaName: cgr_AttemptReference, displayName: Attempt Reference, maxLength: 50, format: "autonumber:IA-{SEQNUM:8}"}
+  - {id: grantApplicationId, type: lookup, required: false, key: foreign, lookupTarget: schema-grant-application, logicalName: cgr_grantapplicationid, schemaName: cgr_GrantApplicationId, displayName: Grant Application}
+  - {id: awardId, type: lookup, required: false, key: foreign, lookupTarget: schema-award, logicalName: cgr_grantawardid, schemaName: cgr_GrantAwardId, displayName: Grant Award}
+  - {id: operationType, type: choice, required: true, choiceSet: choice-integration-operation, logicalName: cgr_operationtype, schemaName: cgr_OperationType, displayName: Operation Type}
+  - {id: correlationId, type: string, required: true, logicalName: cgr_correlationid, schemaName: cgr_CorrelationId, displayName: Correlation ID, maxLength: 100}
+  - {id: operationId, type: string, required: true, logicalName: cgr_operationid, schemaName: cgr_OperationId, displayName: Operation ID, maxLength: 100}
+  - {id: attemptNumber, type: integer, required: true, logicalName: cgr_attemptnumber, schemaName: cgr_AttemptNumber, displayName: Attempt Number}
+  - {id: attemptedAt, type: datetime, required: true, logicalName: cgr_attemptedat, schemaName: cgr_AttemptedAt, displayName: Attempted At, dateBehavior: user-independent}
+  - {id: result, type: choice, required: true, choiceSet: choice-integration-result, logicalName: cgr_result, schemaName: cgr_Result, displayName: Result, defaultValue: 100000000}
+  - {id: externalIdentifier, type: string, required: false, logicalName: cgr_externalidentifier, schemaName: cgr_ExternalIdentifier, displayName: External Identifier, maxLength: 100}
+  - {id: responseCode, type: string, required: false, logicalName: cgr_responsecode, schemaName: cgr_ResponseCode, displayName: Response Code, maxLength: 50}
+  - {id: errorSummary, type: multiline, required: false, logicalName: cgr_errorsummary, schemaName: cgr_ErrorSummary, displayName: Error Summary, maxLength: 2000}
+  relationships:
+  - id: rel-attempt-application
+    to: schema-grant-application
+    cardinality: many-to-one
+    sourceField: grantApplicationId
+    targetField: grantApplicationId
+    label: records registry operation for
+    schemaName: cgr_GrantApplication_IntegrationAttempt
+    cascade: {assign: no-cascade, delete: restrict, merge: no-cascade, reparent: no-cascade, share: no-cascade, unshare: no-cascade}
+  - id: rel-attempt-award
+    to: schema-award
+    cardinality: many-to-one
+    sourceField: awardId
+    targetField: awardId
+    label: records finance operation for
+    schemaName: cgr_GrantAward_IntegrationAttempt
+    cascade: {assign: no-cascade, delete: restrict, merge: no-cascade, reparent: no-cascade, share: no-cascade, unshare: no-cascade}
+  dataverse:
+    logicalName: cgr_integrationattempt
+    schemaName: cgr_IntegrationAttempt
+    displayName: Integration Attempt
+    displayCollectionName: Integration Attempts
+    ownership: organization
+    primaryNameField: attemptReference
+    auditing: true
+    changeTracking: true
+    isActivity: false
+- id: schema-application-submission-command
+  name: Grant Application Submission Command
+  kind: message
+  classification: personal-sensitive
+  fields:
+  - {id: operationId, type: string, required: true}
+  - {id: grantProgramId, type: guid, required: true}
+  - {id: projectTitle, type: string, required: true}
+  - {id: projectSummary, type: multiline, required: true}
+  - {id: requestedAmount, type: money, required: true}
+  - {id: evidenceManifest, type: json, required: true}
+  - {id: declarationsConfirmed, type: boolean, required: true}
+- id: schema-assessment-readiness-command
+  name: Assessment Readiness Command
+  kind: message
+  classification: personal-sensitive
+  fields:
+  - {id: operationId, type: string, required: true}
+  - {id: grantApplicationId, type: guid, required: true}
+  - {id: applicationRowVersion, type: string, required: true}
+  - {id: registryEvidenceVersion, type: string, required: true}
+  - {id: targetStatus, type: string, required: true}
+  - {id: rationale, type: multiline, required: true}
+- id: schema-assessment-moderation-command
+  name: Assessment Moderation Command
+  kind: message
+  classification: restricted-sensitive
+  fields:
+  - {id: operationId, type: string, required: true}
+  - {id: grantApplicationId, type: guid, required: true}
+  - {id: sourceAssessmentVersions, type: json, required: true}
+  - {id: criteriaVersion, type: string, required: true}
+  - {id: moderatedScore, type: decimal, required: true}
+  - {id: rationale, type: multiline, required: true}
+- id: schema-policy-guidance-query
+  name: Policy Guidance Query
+  kind: message
+  classification: internal
+  fields:
+  - {id: grantProgramId, type: guid, required: true}
+  - {id: question, type: multiline, required: true}
+- id: schema-policy-guidance-response
+  name: Policy Guidance Response
+  kind: message
+  classification: internal
+  fields:
+  - {id: answer, type: multiline, required: true}
+  - {id: citations, type: json, required: true}
+  - {id: advisoryNotice, type: string, required: true}
+- id: schema-registry-verification-command
+  name: Registry Verification Command
+  kind: message
+  classification: personal
+  fields:
+  - {id: registryNumber, type: string, required: true}
+  - {id: operationId, type: string, required: true}
+- id: schema-registry-verification-result
+  name: Registry Verification Result
+  kind: message
+  classification: personal
+  fields:
+  - {id: registryNumber, type: string, required: true}
+  - {id: authoritativeOrganizationId, type: string, required: false}
+  - {id: status, type: string, required: true}
+  - {id: checkedAt, type: datetime, required: true}
+- id: schema-finance-commitment-command
+  name: Finance Commitment Command
+  kind: message
+  classification: financial-sensitive
+  fields:
+  - {id: awardReference, type: string, required: true}
+  - {id: programmeCode, type: string, required: true}
+  - {id: amount, type: money, required: true}
+  - {id: operationId, type: string, required: true}
+- id: schema-finance-commitment-result
+  name: Finance Commitment Result
+  kind: message
+  classification: financial-sensitive
+  fields:
+  - {id: operationId, type: string, required: true}
+  - {id: status, type: string, required: true}
+  - {id: commitmentId, type: string, required: false}
+  - {id: recordedAt, type: datetime, required: true}

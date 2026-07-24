@@ -1,0 +1,341 @@
+dataFlows:
+- id: dataflow-corporate-submission
+  name: Submit sealed corporate trade command
+  purpose: Move the independently authorized legal-entity-scoped version into the governed submission boundary.
+  from: portal-corporate-client
+  to: api-submit-trade-application
+  via: [server-api-corporate-trade]
+  schemas: [schema-trade-submission-command]
+  operation: command
+  transport: Authenticated HTTPS JSON with anti-forgery validation
+  scenario: scenario-corporate-submission
+  stage: stage-authorize-corporate-submission
+  classification: restricted-financial
+  preconditions: [Corporate subject is entitled to the account and legal entity, Corporate preparer and authorizer are distinct, Submitted version matches the sealed version]
+  postconditions: [One accepted application reference and evidence hash are returned]
+  failureBehavior: Validation, scope, self-authorization, or stale-version failure leaves the draft and immutable document versions unchanged.
+- id: dataflow-application-persistence
+  name: Persist accepted trade application
+  purpose: Validate and create the accepted application, document-version bindings, and first audit evidence in one transaction.
+  from: api-submit-trade-application
+  to: dataverse-trade
+  via: [plugin-submit-trade-application]
+  schemas: [schema-trade-application, schema-document-version, schema-audit-evidence]
+  operation: create-and-seal
+  transport: Dataverse transaction
+  scenario: scenario-corporate-submission
+  stage: stage-validate-and-seal-submission
+  classification: restricted-financial-document
+  failureBehavior: Roll back the complete transaction; never retain a partially sealed application.
+- id: dataflow-document-extraction-request
+  name: Submit immutable document version for extraction
+  purpose: Provide one hash-verified document version to the approved regional extraction service.
+  from: workflow-extract-documents
+  to: system-document-intelligence
+  via: [connector-document-intelligence]
+  schemas: [schema-document-extraction-command]
+  operation: extract
+  transport: Entra-authenticated HTTPS multipart request
+  scenario: scenario-corporate-submission
+  stage: stage-extract-and-assign-examination
+  classification: restricted-financial-document
+  minimisation: Send only the selected immutable file, version reference, content hash, extraction schema, and approved processing region; exclude account contacts, internal notes, and prior decisions.
+  failureBehavior: Keep the document version unchanged, record correlated failure, and assign manual preparation if the review clock would be breached.
+- id: dataflow-document-extraction-result
+  name: Record cited extraction result
+  purpose: Persist proposed facts, citations, confidence, and model provenance separately from examiner judgment.
+  from: system-document-intelligence
+  to: table-extraction-result
+  via: [connector-document-intelligence, workflow-extract-documents, agent-trade-document, api-record-extraction-result]
+  schemas: [schema-document-extraction-result, schema-extraction-result]
+  operation: create-proposal
+  transport: HTTPS response and Dataverse create
+  scenario: scenario-corporate-submission
+  stage: stage-extract-and-assign-examination
+  classification: restricted-derived
+  minimisation: Retain cited fields required for examination and model assurance; do not retain service-side training copies or unrestricted logs.
+  failureBehavior: Reject a result whose document reference or content hash does not match the submitted version.
+- id: dataflow-discrepancy-record
+  name: Record version-bound discrepancies
+  purpose: Store examiner findings against exact documents without changing extraction or source evidence.
+  from: app-trade-control-tower
+  to: table-discrepancy
+  via: [control-document-compare]
+  schemas: [schema-discrepancy]
+  operation: create
+  transport: Governed Dataverse operation
+  scenario: scenario-document-examination
+  stage: stage-record-document-discrepancies
+  classification: confidential-trade
+- id: dataflow-cure-submission
+  name: Submit discrepancy cure version
+  purpose: Create a new immutable cure version and move affected discrepancies to cure submitted.
+  from: portal-corporate-client
+  to: dataverse-trade
+  via: [server-api-corporate-trade, api-submit-trade-application, plugin-submit-trade-application]
+  schemas: [schema-document-version, schema-discrepancy, schema-audit-evidence]
+  operation: create-version-and-transition
+  transport: Authenticated HTTPS and Dataverse transaction
+  scenario: scenario-document-examination
+  stage: stage-submit-discrepancy-cure
+  classification: restricted-financial-document
+  preconditions: [Corporate subject remains entitled, Cure references open discrepancy and current application version]
+  failureBehavior: Reject stale or unauthorized cure submission without altering the examined version or discrepancy.
+- id: dataflow-sanctions-screening-request
+  name: Send minimized sanctions screening facts
+  purpose: Screen only policy-approved current facts under one attributable operation identity.
+  from: workflow-sanctions-handoff
+  to: system-sanctions-screening
+  via: [connector-sanctions]
+  schemas: [schema-sanctions-screening-request]
+  operation: screen
+  transport: Mutual TLS and OAuth 2.0 HTTPS JSON
+  scenario: scenario-sanctions-decision
+  stage: stage-minimize-and-screen-trade
+  classification: restricted-sanctions
+  minimisation: Include normalized parties, countries, approved identifiers, goods or vessel facts, and bounded narrative only when policy requires them; exclude full documents, account contacts, credit terms, and internal commentary.
+  failureBehavior: Keep the application on compliance hold; never infer clearance from timeout or service failure.
+- id: dataflow-sanctions-screening-result
+  name: Receive attributable sanctions result
+  purpose: Create restricted screening evidence and bounded status without exposing match detail outside compliance.
+  from: system-sanctions-screening
+  to: table-sanctions-case
+  via: [connector-sanctions, workflow-sanctions-handoff]
+  schemas: [schema-sanctions-screening-result, schema-sanctions-case]
+  operation: create-restricted-case
+  transport: HTTPS response and restricted Dataverse operation
+  scenario: scenario-sanctions-decision
+  stage: stage-restrict-and-assign-sanctions-case
+  classification: restricted-sanctions
+  minimisation: Persist match evidence in the restricted case; publish only hold, released, rejected, or escalated status to general operations.
+  failureBehavior: Reject results that do not match the screening operation identity or minimized facts hash.
+- id: dataflow-kyc-query
+  name: Query current KYC evidence
+  purpose: Verify current due-diligence status and evidence expiry for the instructed legal entity.
+  from: app-trade-control-tower
+  to: system-kyc-registry
+  via: [connector-kyc]
+  schemas: [schema-kyc-query]
+  operation: query
+  transport: OAuth 2.0 HTTPS JSON
+  scenario: scenario-credit-issuance
+  stage: stage-verify-due-diligence-and-credit
+  classification: confidential-customer
+  minimisation: Send only the legal-entity code and approved purpose; do not send documents, amount, beneficiary details, or sanctions evidence.
+  failureBehavior: Block credit and issuance approval when authoritative KYC evidence is unavailable or expired.
+- id: dataflow-kyc-result
+  name: Receive current KYC status
+  purpose: Present authoritative status, evidence reference, and expiry without copying the full customer file.
+  from: system-kyc-registry
+  to: app-trade-control-tower
+  via: [connector-kyc]
+  schemas: [schema-kyc-result]
+  operation: read
+  transport: OAuth 2.0 HTTPS JSON
+  scenario: scenario-credit-issuance
+  stage: stage-verify-due-diligence-and-credit
+  classification: confidential-customer
+  minimisation: Retain the status, evidence reference, legal-entity identifier, and expiry only.
+- id: dataflow-credit-query
+  name: Query current credit authority
+  purpose: Obtain facility, exposure, conditions, authority, and expiry for the current instruction terms.
+  from: app-trade-control-tower
+  to: system-credit-engine
+  via: [connector-credit]
+  schemas: [schema-credit-query]
+  operation: query
+  transport: OAuth 2.0 HTTPS JSON
+  scenario: scenario-credit-issuance
+  stage: stage-verify-due-diligence-and-credit
+  classification: restricted-financial
+  minimisation: Send legal-entity code, amount, currency, instrument type, and approved risk attributes; exclude documents and sanctions evidence.
+  failureBehavior: Block approval when current authority cannot be proven; do not reuse expired or cached availability.
+- id: dataflow-credit-result
+  name: Receive credit authority evidence
+  purpose: Persist the bounded evidence required for the named credit officer's decision.
+  from: system-credit-engine
+  to: table-credit-decision
+  via: [connector-credit]
+  schemas: [schema-credit-result, schema-credit-decision]
+  operation: create-evidence
+  transport: HTTPS response and Dataverse create
+  scenario: scenario-credit-issuance
+  stage: stage-verify-due-diligence-and-credit
+  classification: restricted-financial
+  minimisation: Persist facility and authority references, current exposure, availability, conditions, and expiry; exclude unrelated portfolio data.
+- id: dataflow-decision-record
+  name: Record consequential trade decision
+  purpose: Atomically enforce current version, authority, prerequisite status, and maker-checker separation.
+  from: app-trade-control-tower
+  to: table-approval-decision
+  via: [api-record-trade-decision, plugin-record-trade-decision]
+  schemas: [schema-approval-decision, schema-audit-evidence]
+  operation: create-immutable-decision
+  transport: Dataverse Custom API transaction
+  classification: restricted-financial
+  usedByScenarios: [scenario-credit-issuance, scenario-external-recovery]
+  usedByStages: [stage-approve-credit-decision, stage-check-and-authorize-issuance, stage-authorize-recovery-strategy]
+  failureBehavior: Refuse self-approval, stale versions, expired authority, missing prerequisites, or duplicate decisions without changing lifecycle state.
+- id: dataflow-sanctions-decision-record
+  name: Record restricted sanctions decision
+  purpose: Atomically record the officer outcome against current restricted evidence and publish only the bounded downstream status.
+  from: page-sanctions-review
+  to: table-approval-decision
+  via: [api-record-trade-decision, plugin-record-trade-decision]
+  schemas: [schema-sanctions-case, schema-approval-decision, schema-audit-evidence]
+  operation: create-restricted-decision
+  transport: Dataverse Custom API transaction
+  scenario: scenario-sanctions-decision
+  stage: stage-decide-sanctions-outcome
+  classification: restricted-sanctions
+  failureBehavior: Refuse stale evidence, missing officer authority, or duplicate outcome and preserve the compliance hold.
+- id: dataflow-core-trade-submit
+  name: Submit core trade instruction
+  purpose: Send the authorized version once under a reserved operation identity and immutable request hash.
+  from: workflow-external-dispatch
+  to: system-core-trade
+  via: [api-dispatch-trade-operation, plugin-dispatch-trade-operation, connector-core-trade]
+  schemas: [schema-core-trade-command]
+  operation: submit
+  transport: Mutual TLS and OAuth 2.0 HTTPS JSON
+  usedByScenarios: [scenario-credit-issuance, scenario-external-recovery]
+  usedByStages: [stage-dispatch-authorized-issuance, stage-execute-and-verify-recovery]
+  classification: restricted-financial
+  minimisation: Send only authorized instrument terms, application reference and version, operation identity, and request hash.
+  preconditions: [Current credit and sanctions decisions permit continuation, Independent issuance approval exists, Recovery lock is reserved]
+  failureBehavior: On timeout or lost response, persist Unknown Outcome and prohibit a new operation identity until authoritative enquiry.
+- id: dataflow-core-trade-result
+  name: Receive core trade acknowledgement
+  purpose: Record the attributable acknowledgement or unknown outcome without inferring unreported booking state.
+  from: system-core-trade
+  to: table-external-operation
+  via: [connector-core-trade, workflow-external-dispatch, api-reconcile-trade-operation, plugin-reconcile-trade-operation]
+  schemas: [schema-operation-acknowledgement, schema-external-operation, schema-audit-evidence]
+  operation: reconcile-acknowledgement
+  transport: HTTPS response and Dataverse transaction
+  usedByScenarios: [scenario-credit-issuance, scenario-external-recovery]
+  usedByStages: [stage-dispatch-authorized-issuance, stage-execute-and-verify-recovery]
+  classification: restricted-financial
+  minimisation: Retain operation identity, external reference, status, evidence hash, and receive time only.
+  failureBehavior: A missing, contradictory, or uncorrelated acknowledgement leaves the operation in Unknown Outcome.
+- id: dataflow-swift-submit
+  name: Submit validated financial message
+  purpose: Send the checker-authorized message once under the linked operation identity and request hash.
+  from: workflow-external-dispatch
+  to: system-swift-gateway
+  via: [api-dispatch-trade-operation, plugin-dispatch-trade-operation, connector-swift]
+  schemas: [schema-swift-message-command]
+  operation: submit
+  transport: Mutual TLS with hardware-backed certificate
+  usedByScenarios: [scenario-credit-issuance, scenario-external-recovery]
+  usedByStages: [stage-dispatch-authorized-issuance, stage-execute-and-verify-recovery]
+  classification: restricted-financial
+  minimisation: Send only the validated network message and operation evidence; exclude internal rationale, screening evidence, and credit evidence.
+  failureBehavior: On lost response, retain Unknown Outcome and use status enquiry before any retry.
+- id: dataflow-swift-result
+  name: Receive SWIFT gateway acknowledgement
+  purpose: Record attributable validation, acceptance, rejection, or uncertain status.
+  from: system-swift-gateway
+  to: table-external-operation
+  via: [connector-swift, workflow-external-dispatch, api-reconcile-trade-operation, plugin-reconcile-trade-operation]
+  schemas: [schema-operation-acknowledgement, schema-external-operation, schema-audit-evidence]
+  operation: reconcile-acknowledgement
+  transport: Gateway response and Dataverse transaction
+  usedByScenarios: [scenario-credit-issuance, scenario-external-recovery]
+  usedByStages: [stage-dispatch-authorized-issuance, stage-execute-and-verify-recovery]
+  classification: restricted-financial
+  minimisation: Retain network reference, operation identity, status, evidence hash, and receive time; do not duplicate full message content in audit logs.
+  failureBehavior: Missing or uncorrelated acknowledgement leaves the operation in Unknown Outcome.
+- id: dataflow-core-status-enquiry
+  name: Reconcile core trade status
+  purpose: Ask the authoritative core platform about the original operation identity and request hash before recovery.
+  from: workflow-recovery-amendment
+  to: system-core-trade
+  via: [connector-core-trade, api-reconcile-trade-operation, plugin-reconcile-trade-operation]
+  schemas: [schema-operation-status-query, schema-operation-status-result]
+  operation: enquire-and-record
+  transport: Mutual TLS and OAuth 2.0 HTTPS JSON
+  scenario: scenario-external-recovery
+  stage: stage-reconcile-authoritative-outcome
+  classification: restricted-financial
+  minimisation: Send operation identity, request hash, and known external reference only.
+  failureBehavior: Preserve Unknown Outcome and recovery lock when the authoritative source remains unavailable or evidence conflicts.
+- id: dataflow-swift-status-enquiry
+  name: Reconcile SWIFT gateway status
+  purpose: Ask the authoritative gateway about the original operation identity and request hash before recovery.
+  from: workflow-recovery-amendment
+  to: system-swift-gateway
+  via: [connector-swift, api-reconcile-trade-operation, plugin-reconcile-trade-operation]
+  schemas: [schema-operation-status-query, schema-operation-status-result]
+  operation: enquire-and-record
+  transport: Mutual TLS with hardware-backed certificate
+  scenario: scenario-external-recovery
+  stage: stage-reconcile-authoritative-outcome
+  classification: restricted-financial
+  minimisation: Send operation identity, request hash, and known network reference only.
+  failureBehavior: Preserve Unknown Outcome and recovery lock when the gateway remains unavailable or evidence conflicts.
+- id: dataflow-recovery-decision
+  name: Record recovery or amendment authorization
+  purpose: Bind the independent checker decision to authoritative evidence and the original operation identity.
+  from: app-trade-control-tower
+  to: dataverse-trade
+  via: [api-record-trade-decision, plugin-record-trade-decision, workflow-recovery-amendment]
+  schemas: [schema-approval-decision, schema-amendment, schema-audit-evidence]
+  operation: create-decision-and-amendment
+  transport: Dataverse transaction
+  scenario: scenario-external-recovery
+  stage: stage-authorize-recovery-strategy
+  classification: restricted-financial
+  failureBehavior: Refuse self-approval, stale reconciliation evidence, changed source version, or an already released recovery lock.
+- id: dataflow-route-containment
+  name: Seal and contain affected route
+  purpose: Atomically disable new route dispatch and seal the fixed population of operation identities, request hashes, last safe states, and observed statuses affected at detection time.
+  from: app-trade-control-tower
+  to: table-route-incident
+  via: [workflow-recovery-amendment, api-contain-route-incident, plugin-contain-route-incident]
+  schemas: [schema-route-containment-command, schema-route-control, schema-route-incident, schema-audit-evidence]
+  operation: contain-route-and-seal-snapshot
+  transport: Private Dataverse Custom API transaction
+  scenario: scenario-external-recovery
+  stage: stage-detect-and-contain-external-failure
+  classification: restricted-financial
+  minimisation: Persist operation identities, request hashes, last safe states, observed statuses, route facts, and evidence hashes; exclude external payload and sanctions detail.
+  preconditions: [Named resilience authority is current, Route version matches, Snapshot contains every in-flight or accepted operation selected by the detection watermark]
+  failureBehavior: Roll back route disablement and incident creation together on authority, version, snapshot, or concurrency failure; never leave an untracked disabled route or mutable incident population.
+- id: dataflow-route-reopening
+  name: Verify and reopen contained route
+  purpose: Atomically reopen a route only after the sealed population is completely reconciled, recovery is independently authorized, approved effects are verified, and route health gates pass.
+  from: app-trade-control-tower
+  to: table-route-incident
+  via: [workflow-recovery-amendment, api-reopen-route-incident, plugin-reopen-route-incident]
+  schemas: [schema-route-reopen-command, schema-route-control, schema-route-incident, schema-approval-decision, schema-audit-evidence]
+  operation: verify-and-reopen-route
+  transport: Private Dataverse Custom API transaction
+  scenario: scenario-external-recovery
+  stage: stage-execute-and-verify-recovery
+  classification: restricted-financial
+  minimisation: Send the incident identity, sealed snapshot hash, decision identity, verification evidence hash, distinct subjects, and expected row version only.
+  preconditions: [Unresolved operation count is zero, Recovery checker differs from maker, Reopening service owner has authority, Verification and route health evidence are current]
+  failureBehavior: Keep the route contained and return a non-destructive reason when any operation remains unresolved, evidence or row version is stale, authority is absent, or health gates fail.
+- id: dataflow-audit-evidence
+  name: Append nonrepudiation evidence
+  purpose: Append hash-linked evidence for submissions, examinations, decisions, external attempts, enquiries, and outcomes.
+  from: dataverse-trade
+  to: table-audit-evidence
+  via: []
+  schemas: [schema-audit-evidence]
+  operation: append
+  transport: Dataverse transaction
+  classification: restricted-audit
+  usedByScenarios: [scenario-corporate-submission, scenario-document-examination, scenario-sanctions-decision, scenario-credit-issuance, scenario-external-recovery]
+  usedByStages: [stage-validate-and-seal-submission, stage-record-document-discrepancies, stage-decide-sanctions-outcome, stage-check-and-authorize-issuance, stage-execute-and-verify-recovery]
+- id: dataflow-legal-hold
+  name: Apply or release scoped legal hold
+  purpose: Suspend or resume disposal for explicitly scoped records while retaining authority and review evidence.
+  from: app-trade-control-tower
+  to: table-legal-hold
+  via: [api-record-trade-decision, plugin-record-trade-decision]
+  schemas: [schema-legal-hold, schema-audit-evidence]
+  operation: create-or-release-hold
+  transport: Governed Dataverse transaction
+  classification: restricted-legal

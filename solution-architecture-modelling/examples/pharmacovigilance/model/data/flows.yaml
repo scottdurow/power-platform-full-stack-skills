@@ -1,0 +1,310 @@
+dataFlows:
+- id: dataflow-report-submission
+  name: Submit authenticated safety report
+  purpose: Move reporter-entered source data into the governed acceptance operation without exposing other reports.
+  from: portal-reporting-client
+  to: api-accept-safety-report
+  via: [server-api-reporting]
+  schemas: [schema-report-submission-command]
+  operation: command
+  transport: Authenticated HTTPS JSON with anti-forgery validation
+  scenario: scenario-report-follow-up
+  stage: stage-verify-minimum-information
+  classification: identifiable-health-restricted
+  minimisation: Submit only the direct identity, patient, product, event, qualification, consent, and jurisdiction hints required for minimum-information validation.
+  failureBehavior: Preserve valid entered values and return field-level validation without creating a case when minimum information is absent.
+- id: dataflow-report-acceptance
+  name: Persist accepted report and return reference
+  purpose: Create restricted identity, pseudonymized case, immutable source, first version, and reporting-clock evidence in one transaction.
+  from: api-accept-safety-report
+  to: dataverse-safety
+  via: [plugin-accept-safety-report]
+  schemas: [schema-identity-vault, schema-safety-case, schema-source-report, schema-case-version, schema-reporting-clock, schema-report-acceptance-result]
+  operation: create-atomically
+  transport: Dataverse transaction
+  scenario: scenario-report-follow-up
+  stage: stage-verify-minimum-information
+  classification: identifiable-health-restricted
+  postconditions:
+  - Direct identifiers exist only in the restricted vault and immutable source record.
+  - General processing receives the pseudonymous case key and accepted reference.
+- id: dataflow-extraction-grounding
+  name: Ground extraction proposal
+  purpose: Provide only approved pseudonymized current source and case-version content to the proposal agent.
+  from: dataverse-safety
+  to: agent-case-extraction
+  via: [workflow-extraction-proposal]
+  schemas: [schema-source-report, schema-case-version]
+  operation: read-minimized
+  transport: Dataverse connector through Copilot Studio Workflow
+  scenario: scenario-report-follow-up
+  stage: stage-prepare-extraction-proposal
+  classification: pseudonymized-health-sensitive
+  minimisation: Exclude names, contact details, direct patient identifiers, vault keys, unrelated attachments, and any data outside the current case version.
+  failureBehavior: Manual processing remains available and no final case fields are created by the agent.
+- id: dataflow-extraction-proposal
+  name: Store extraction proposal
+  purpose: Persist proposed facts, source spans, uncertainty, and generation provenance separately from accepted case data.
+  from: agent-case-extraction
+  to: table-extraction-proposal
+  via: [workflow-extraction-proposal, api-record-extraction-proposal]
+  schemas: [schema-extraction-proposal]
+  operation: create-proposal
+  transport: Dataverse connector through Copilot Studio Workflow
+  scenario: scenario-report-follow-up
+  stage: stage-prepare-extraction-proposal
+  classification: pseudonymized-health-sensitive
+- id: dataflow-follow-up-handoff
+  name: Deliver and track approved follow-up
+  purpose: Hand approved purpose-limited questions to the authenticated reporter and retain assignment and due-date evidence.
+  from: app-case-workbench
+  to: portal-reporting-client
+  via: [workflow-follow-up-handoff]
+  schemas: [schema-follow-up-request]
+  operation: handoff
+  transport: Copilot Studio Workflow and authenticated Power Pages session
+  scenario: scenario-report-follow-up
+  stage: stage-plan-follow-up
+  classification: identifiable-health-restricted
+  minimisation: Include only approved questions, case reference, response due date, and reporter-safe status text.
+- id: dataflow-follow-up-version
+  name: Accept follow-up and create new case version
+  purpose: Preserve the reporter response as immutable source evidence and create a superseding version without rewriting prior content.
+  from: portal-reporting-client
+  to: table-case-version
+  via: [server-api-reporting, api-create-case-version, plugin-create-case-version, workflow-follow-up-handoff]
+  schemas: [schema-source-report, schema-case-version, schema-follow-up-request]
+  operation: append-source-and-version
+  transport: Authenticated HTTPS and Dataverse transaction
+  scenario: scenario-report-follow-up
+  stage: stage-record-follow-up-version
+  classification: identifiable-health-restricted
+  postconditions:
+  - The prior version remains immutable and becomes superseded only when the new version commits.
+  - Any prior assessment or signature is visibly stale against the new current version.
+- id: dataflow-duplicate-candidates
+  name: Read pseudonymized duplicate candidates
+  purpose: Present candidate similarity and current-version evidence without automatic merge or broad direct-identifier access.
+  from: dataverse-safety
+  to: app-case-workbench
+  via: [pcf-duplicate-version-compare, pcf-case-chronology]
+  schemas: [schema-safety-case, schema-case-version, schema-source-report, schema-duplicate-decision]
+  operation: read-candidates
+  transport: Power Apps connector-first service
+  scenario: scenario-duplicate-version
+  stage: stage-compare-chronology-versions
+  classification: pseudonymized-health-sensitive
+  minimisation: Use pseudonym keys and approved matching features; direct identifiers require the separate purpose-bound operation.
+- id: dataflow-duplicate-decision
+  name: Record accountable duplicate decision
+  purpose: Append an accept, reject, or more-information decision against the exact compared version hashes.
+  from: app-case-workbench
+  to: table-duplicate-decision
+  via: [api-record-duplicate-decision, plugin-record-duplicate-decision]
+  schemas: [schema-duplicate-decision]
+  operation: create-decision
+  transport: Dataverse Custom API transaction
+  scenario: scenario-duplicate-version
+  stage: stage-decide-duplicate-linkage
+  classification: pseudonymized-health-sensitive
+- id: dataflow-superseding-version
+  name: Create superseding case version
+  purpose: Freeze approved consolidation or correction content with explicit parent lineage and stale-evidence invalidation.
+  from: app-case-workbench
+  to: table-case-version
+  via: [api-create-case-version, plugin-create-case-version]
+  schemas: [schema-case-version]
+  operation: create-version
+  transport: Dataverse Custom API transaction
+  usedByScenarios: [scenario-duplicate-version, scenario-regulatory-submission]
+  usedByStages: [stage-create-superseding-version, stage-correct-and-resubmit]
+  classification: pseudonymized-health-sensitive
+- id: dataflow-terminology-query
+  name: Query approved safety terminology
+  purpose: Resolve an attributable code and label from the approved terminology version.
+  from: connector-terminology
+  to: system-terminology
+  via: []
+  schemas: [schema-terminology-query]
+  operation: search
+  transport: Authenticated HTTPS JSON
+  scenario: scenario-medical-signoff
+  stage: stage-validate-reference-context
+  classification: pseudonymized-health-sensitive
+  minimisation: Send only the term text, language, and requested version; exclude case reference, pseudonym, direct identifiers, and narrative context not required for lookup.
+  failureBehavior: Preserve entered work, expose the owned outage state, and block medical sign-off rather than substitute an invented code.
+- id: dataflow-terminology-result
+  name: Return terminology result
+  purpose: Return the selected authoritative identifier, version, code, label, and effective time for snapshotting.
+  from: system-terminology
+  to: connector-terminology
+  via: []
+  schemas: [schema-terminology-result]
+  operation: result
+  transport: Authenticated HTTPS JSON
+  scenario: scenario-medical-signoff
+  stage: stage-validate-reference-context
+  classification: internal
+- id: dataflow-product-query
+  name: Query approved product master
+  purpose: Resolve product, authorization, expectedness, and jurisdiction context from an authoritative version.
+  from: connector-product-master
+  to: system-product-master
+  via: []
+  schemas: [schema-product-query]
+  operation: search
+  transport: Authenticated HTTPS JSON
+  scenario: scenario-medical-signoff
+  stage: stage-validate-reference-context
+  classification: pseudonymized-health-sensitive
+  minimisation: Send product text, jurisdiction, event date, and requested version only.
+  failureBehavior: Preserve entered work and block sign-off and destination preparation until authoritative context is restored or an approved policy route is recorded.
+- id: dataflow-product-result
+  name: Return product master result
+  purpose: Return versioned product, authorization, jurisdiction, and expectedness references for snapshotting.
+  from: system-product-master
+  to: connector-product-master
+  via: []
+  schemas: [schema-product-result]
+  operation: result
+  transport: Authenticated HTTPS JSON
+  scenario: scenario-medical-signoff
+  stage: stage-validate-reference-context
+  classification: internal
+- id: dataflow-reference-snapshot
+  name: Persist reference snapshots
+  purpose: Bind selected terminology and product authority to the exact case version used for assessment.
+  from: app-case-workbench
+  to: table-reference-snapshot
+  via: [connector-terminology, connector-product-master]
+  schemas: [schema-reference-snapshot]
+  operation: create-snapshot
+  transport: Dataverse connector-first service
+  scenario: scenario-medical-signoff
+  stage: stage-validate-reference-context
+  classification: internal
+- id: dataflow-medical-assessment
+  name: Record medical assessment
+  purpose: Append accountable medical judgement against the current case version and exact reference snapshot hash.
+  from: page-medical-signoff
+  to: table-medical-assessment
+  via: [api-record-medical-assessment, plugin-record-medical-assessment]
+  schemas: [schema-medical-assessment]
+  operation: create-assessment
+  transport: Dataverse Custom API transaction
+  scenario: scenario-medical-signoff
+  stage: stage-record-medical-judgement
+  classification: pseudonymized-health-sensitive
+- id: dataflow-electronic-signature
+  name: Sign current case version
+  purpose: Create immutable signature evidence only when assessment, version hash, references, signer identity, and intent are current.
+  from: page-medical-signoff
+  to: table-electronic-signature
+  via: [api-sign-case-version, plugin-sign-case-version]
+  schemas: [schema-electronic-signature]
+  operation: sign
+  transport: Dataverse Custom API transaction
+  scenario: scenario-medical-signoff
+  stage: stage-sign-current-version
+  classification: regulated-audit
+  failureBehavior: Return an unavailable-reference or stale-version response, preserve the unsigned current state, and keep signing disabled until authoritative references recover and a renewed assessment matches every current hash.
+- id: dataflow-submission-release
+  name: Release destination-specific E2B message
+  purpose: Freeze an E2B message and bind it to current signature, clock evidence, destination, profile, and hash.
+  from: app-case-workbench
+  to: table-regulatory-submission
+  via: [api-release-submission, plugin-release-submission]
+  schemas: [schema-regulatory-submission, schema-e2b-message]
+  operation: release
+  transport: Dataverse Custom API transaction
+  scenario: scenario-regulatory-submission
+  stage: stage-release-e2b-message
+  classification: regulated-pseudonymized-health
+- id: dataflow-gateway-submission
+  name: Transmit released E2B message
+  purpose: Send one released immutable message under its original operation identity and destination profile.
+  from: connector-regulator-gateway
+  to: system-regulator-gateway
+  via: []
+  schemas: [schema-e2b-message]
+  operation: submit
+  transport: Destination-specific authenticated E2B transport
+  scenario: scenario-regulatory-submission
+  stage: stage-transmit-e2b-message
+  classification: regulated-pseudonymized-health
+  minimisation: Include only fields approved by the destination profile; do not send portal identity subjects, internal notes, AI provenance, or unrelated case history.
+  failureBehavior: Append the attempt and retain Transmitted or Acknowledgement Unknown; never infer acceptance from transport success alone.
+- id: dataflow-gateway-result
+  name: Receive gateway result and acknowledgement
+  purpose: Preserve transport, status, raw acknowledgement evidence, authenticity checks, and interpreted outcome against the exact current replacement, operation, attempt, hash, destination, and gateway profile.
+  from: system-regulator-gateway
+  to: connector-regulator-gateway
+  via: []
+  schemas: [schema-gateway-result, schema-acknowledgement]
+  operation: receive-result
+  transport: Destination-specific authenticated response or inbound acknowledgement
+  scenario: scenario-regulatory-submission
+  stage: stage-transmit-e2b-message
+  classification: regulated-audit
+- id: dataflow-submission-attempt-audit
+  name: Append submission attempt evidence
+  purpose: Record every send, status query, recovery check, result, and correlation under the original operation identity.
+  from: workflow-regulatory-submission
+  to: table-submission-attempt
+  via: []
+  schemas: [schema-submission-attempt]
+  operation: append-attempt
+  transport: Dataverse connector through Copilot Studio Workflow
+  usedByScenarios: [scenario-regulatory-submission]
+  usedByStages: [stage-transmit-e2b-message, stage-reconcile-unknown-acknowledgement, stage-correct-and-resubmit]
+  classification: regulated-audit
+- id: dataflow-regulatory-correction-handoff
+  name: Assign rejected-message correction
+  purpose: Route rejection evidence and affected fields to named processing, medical, and regulatory owners without changing the rejected message.
+  from: workflow-regulatory-handoff
+  to: app-case-workbench
+  via: []
+  schemas: [schema-regulatory-submission, schema-acknowledgement]
+  operation: handoff
+  transport: Copilot Studio Workflow and Dataverse connector
+  scenario: scenario-regulatory-submission
+  stage: stage-handle-submission-rejection
+  classification: regulated-audit
+- id: dataflow-gateway-status-query
+  name: Query original gateway operation
+  purpose: Reconcile missing acknowledgement against the current released replacement, original message hash, gateway correlation, operation identity, attempt, destination, and profile before replay.
+  from: connector-regulator-gateway
+  to: system-regulator-gateway
+  via: [workflow-acknowledgement-recovery]
+  schemas: [schema-e2b-message]
+  operation: query-status
+  transport: Destination-specific authenticated status operation
+  scenario: scenario-regulatory-submission
+  stage: stage-reconcile-unknown-acknowledgement
+  classification: regulated-audit
+  failureBehavior: Keep pending, not-found, unavailable, mismatched, or contradictory evidence explicitly unresolved; alert the owner, quarantine contradictions, and require regulator contact without replay when no authoritative conclusion is available.
+- id: dataflow-gateway-status-result
+  name: Return reconciled gateway status
+  purpose: Return authenticated accepted, rejected, pending, not-found, unavailable, mismatched, contradictory, or still-unknown evidence for the matched current replacement and original operation.
+  from: system-regulator-gateway
+  to: connector-regulator-gateway
+  via: [workflow-acknowledgement-recovery]
+  schemas: [schema-gateway-result, schema-acknowledgement]
+  operation: status-result
+  transport: Destination-specific authenticated status response
+  scenario: scenario-regulatory-submission
+  stage: stage-reconcile-unknown-acknowledgement
+  classification: regulated-audit
+  failureBehavior: Only verified matching positive evidence may enter Accepted; verified late negative evidence enters Rejected, while every other result retains Acknowledgement Unknown and blocks release, replay, correction release, and resubmission as applicable.
+- id: dataflow-purpose-bound-reidentification
+  name: Re-identify case for approved purpose
+  purpose: Return the minimum direct identifiers required for authorized follow-up, privacy, or regulator-required disclosure and append evidence.
+  from: app-case-workbench
+  to: table-identity-vault
+  via: [api-reidentify-case, plugin-reidentify-case]
+  schemas: [schema-identity-vault, schema-safety-case]
+  operation: read-minimized-and-audit
+  transport: Dataverse Custom API transaction
+  classification: identifiable-health-restricted
+  minimisation: Return only allowlisted fields for the recorded purpose, case, role, and expiry; never return the complete vault record by default.
+  failureBehavior: Deny without disclosing identifier values and record the denied purpose and correlation.

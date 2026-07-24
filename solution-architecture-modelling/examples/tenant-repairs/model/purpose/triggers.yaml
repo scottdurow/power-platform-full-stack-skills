@@ -1,0 +1,50 @@
+triggers:
+- id: trigger-tenant-submits-repair
+  type: externalActorAction
+  actor: actor-tenant
+  name: Tenant submits a repair request
+  description: The tenant submits repair details, evidence, access needs, and appointment preferences.
+- id: trigger-repair-needs-emergency-review
+  type: businessEvent
+  source: agent-repair-triage
+  name: Repair may require emergency review
+  description: Triage preparation identifies possible emergency or safeguarding indicators.
+- id: trigger-repair-ready-for-work-order
+  type: businessEvent
+  source: table-triage-decision
+  name: Repair is ready for work-order preparation
+  description: The accountable triage decision requires contractor work and supplies the approved category, priority, and
+    next action.
+- id: trigger-coordinator-approves-dispatch
+  type: externalActorAction
+  actor: actor-repair-coordinator
+  name: Coordinator approves contractor dispatch
+- id: trigger-property-sync
+  type: schedule
+  name: Nightly property reference synchronization
+  schedule: 0 02 * * *
+- id: trigger-contractor-dispatch-failed
+  type: businessEvent
+  source: workflow-dispatch-contractor
+  name: Contractor dispatch outcome requires recovery
+  description: Dispatch retries are exhausted or reconciliation cannot confirm whether the contractor accepted the booking.
+- id: trigger-coordinator-retries-dispatch
+  type: externalActorAction
+  actor: actor-repair-coordinator
+  name: Coordinator authorizes safe dispatch recovery
+  description: An authorized coordinator follows the runbook and approves reconciliation or replay of the original operation identity.
+- id: trigger-safeguarding-concern
+  type: businessEvent
+  source: table-triage-decision
+  name: Repair review identifies a safeguarding concern
+  description: The accountable triage decision records a potential safeguarding concern requiring restricted review.
+- id: trigger-contractor-outage
+  type: businessEvent
+  source: telemetry-repair-service
+  name: Contractor scheduling service is unavailable
+  description: Correlated failures exceed the outage threshold and multiple approved work orders cannot be safely booked.
+- id: trigger-tenant-data-request
+  type: externalActorAction
+  actor: actor-tenant
+  name: Tenant submits a repair-data request
+  description: An authenticated tenant requests access to, correction of, or deletion of repair-related personal data.

@@ -1,0 +1,60 @@
+crossings:
+- id: crossing-applicant-portal
+  edge: applicant-invokes-portal
+  boundary: boundary-public-applicant
+  direction: inbound
+  authentication: {method: OpenID Connect, provider: Microsoft Entra External ID}
+  authorization: {model: Power Pages web role, role: Applicant}
+  identity: {effectiveIdentity: authenticated organisation contact}
+  controls: [Conditional Access where applicable, rate limiting, anti-automation controls]
+- id: crossing-portal-server
+  edge: portal-calls-grants-server
+  boundary: boundary-grants-production
+  direction: inbound
+  authentication: {method: authenticated Power Pages session and anti-forgery token}
+  authorization: {model: server API web-role assignment, role: Applicant}
+  identity: {effectiveIdentity: authenticated organisation contact}
+  controls: [request size limits, operation-id validation, non-disclosing authorization errors]
+- id: crossing-server-data
+  edge: server-invokes-submit-application
+  boundary: boundary-grants-protected-data
+  direction: inbound
+  authentication: {method: existing Power Pages server context}
+  authorization: {model: "web role, table permission, and Custom API privilege"}
+  identity: {effectiveIdentity: authenticated organisation contact}
+  controls: [organisation-scope validation, optimistic concurrency, audit correlation]
+- id: crossing-server-owned-records
+  edge: owned-records-return-to-grants-server
+  boundary: boundary-grants-protected-data
+  direction: outbound
+  authentication: {method: existing Power Pages server context bound to the External ID session}
+  authorization: {model: "web role, table permission, and server-resolved organisation scope", role: Applicant}
+  identity: {effectiveIdentity: authenticated organisation contact}
+  controls: [exactly-one organisation resolution, allowlisted summary fields, non-disclosing denials, session-expiry fail closed, audit correlation]
+  dataFlows: [dataflow-owned-grant-records]
+- id: crossing-workforce-operations
+  edge: officer-invokes-operations
+  boundary: boundary-grants-production
+  direction: inbound
+  authentication: {method: Microsoft Entra ID with Conditional Access}
+  authorization: {model: Dataverse security role, role: Grants Officer}
+  identity: {effectiveIdentity: delegated workforce user}
+  controls: [named-user audit, role separation, session controls]
+- id: crossing-registry
+  edge: registry-connector-calls-system
+  boundary: boundary-community-registry
+  direction: outbound
+  authentication: {method: OAuth 2.0 client credentials}
+  authorization: {model: registry application scope, role: organisation verification read}
+  identity: {effectiveIdentity: registry integration application}
+  controls: [field allowlist, encrypted transport, timeout and retry policy, correlated redacted telemetry]
+  dataFlows: [dataflow-registry-verification-request, dataflow-registry-verification-result]
+- id: crossing-finance
+  edge: finance-connector-calls-system
+  boundary: boundary-council-finance
+  direction: outbound
+  authentication: {method: OAuth 2.0 client credentials}
+  authorization: {model: finance application scopes, role: commitment create read and amend}
+  identity: {effectiveIdentity: finance integration application}
+  controls: [field allowlist, encrypted transport, idempotency key, unknown-outcome reconciliation, correlated redacted telemetry]
+  dataFlows: [dataflow-finance-commitment-request, dataflow-finance-commitment-result, dataflow-finance-reconciliation]

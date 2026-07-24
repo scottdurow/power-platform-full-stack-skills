@@ -1,0 +1,11 @@
+components:
+- id: system-community-registry
+  type: externalSystem
+  name: Community Organisation Registry
+  purpose: Provide authoritative registration status and organisation identifiers.
+  technology: {platform: Government registry, product: Registry service}
+- id: system-finance
+  type: externalSystem
+  name: Council Finance Platform
+  purpose: Create and reconcile authoritative grant commitment records.
+  technology: {platform: Council finance estate, product: Finance commitment service}

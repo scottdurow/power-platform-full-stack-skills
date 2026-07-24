@@ -1,0 +1,138 @@
+dataSchemas:
+- id: schema-discrepancy
+  name: Documentary Discrepancy
+  kind: entity
+  classification: confidential-trade
+  lifecycleRequired: true
+  owner: actor-document-examiner
+  sourceOfTruth: Trade Finance Dataverse for examiner-recorded discrepancy and cure disposition.
+  residency: United Kingdom Power Platform geography with approved portal disclosure text stored separately from internal rationale.
+  retention: Retain for ten years after instrument closure or longer under legal hold.
+  component: table-discrepancy
+  fields:
+  - {id: discrepancyId, type: guid, required: true, key: primary, logicalName: mtf_discrepancyid, schemaName: mtf_DiscrepancyId, displayName: Discrepancy}
+  - {id: discrepancyReference, type: string, required: true, key: alternate, logicalName: mtf_discrepancyreference, schemaName: mtf_DiscrepancyReference, displayName: Discrepancy Reference, maxLength: 80, format: 'autonumber:DC-{SEQNUM:10}'}
+  - {id: tradeApplicationId, type: lookup, required: true, key: foreign, lookupTarget: schema-trade-application, logicalName: mtf_tradeapplicationid, schemaName: mtf_TradeApplicationId, displayName: Trade Application}
+  - {id: documentVersionId, type: lookup, required: true, key: foreign, lookupTarget: schema-document-version, logicalName: mtf_documentversionid, schemaName: mtf_DocumentVersionId, displayName: Document Version}
+  - {id: ruleReference, type: string, required: true, logicalName: mtf_rulereference, schemaName: mtf_RuleReference, displayName: Rule Reference, maxLength: 200}
+  - {id: citedLocation, type: string, required: true, logicalName: mtf_citedlocation, schemaName: mtf_CitedLocation, displayName: Cited Location, maxLength: 300}
+  - {id: description, type: multiline, required: true, logicalName: mtf_description, schemaName: mtf_Description, displayName: Description, maxLength: 4000}
+  - {id: corporateDisclosureText, type: multiline, required: true, logicalName: mtf_corporatedisclosuretext, schemaName: mtf_CorporateDisclosureText, displayName: Corporate Disclosure Text, maxLength: 2000}
+  - {id: severity, type: choice, required: true, choiceSet: choice-discrepancy-severity, logicalName: mtf_severity, schemaName: mtf_Severity, displayName: Severity}
+  - {id: status, type: choice, required: true, choiceSet: choice-discrepancy-status, logicalName: mtf_status, schemaName: mtf_Status, displayName: Status, defaultValue: 210000000}
+  - {id: examinerSubject, type: string, required: true, logicalName: mtf_examinersubject, schemaName: mtf_ExaminerSubject, displayName: Examiner Subject, maxLength: 200}
+  - {id: reviewedAt, type: datetime, required: true, logicalName: mtf_reviewedat, schemaName: mtf_ReviewedAt, displayName: Reviewed At, dateBehavior: user-independent}
+  relationships:
+  - id: rel-discrepancy-application
+    to: schema-trade-application
+    cardinality: many-to-one
+    sourceField: tradeApplicationId
+    targetField: tradeApplicationId
+    label: concerns
+    schemaName: mtf_TradeApplication_Discrepancy
+    cascade: {assign: no-cascade, delete: restrict, merge: no-cascade, reparent: no-cascade, share: no-cascade, unshare: no-cascade}
+  - id: rel-discrepancy-document
+    to: schema-document-version
+    cardinality: many-to-one
+    sourceField: documentVersionId
+    targetField: documentVersionId
+    label: cites
+    schemaName: mtf_DocumentVersion_Discrepancy
+    cascade: {assign: no-cascade, delete: restrict, merge: no-cascade, reparent: no-cascade, share: no-cascade, unshare: no-cascade}
+  dataverse: {logicalName: mtf_discrepancy, schemaName: mtf_Discrepancy, displayName: Documentary Discrepancy, displayCollectionName: Documentary Discrepancies, ownership: user-or-team, primaryNameField: discrepancyReference, auditing: true, changeTracking: true, isActivity: false}
+- id: schema-sanctions-case
+  name: Sanctions Case
+  kind: entity
+  classification: restricted-sanctions
+  lifecycleRequired: true
+  owner: actor-sanctions-officer
+  sourceOfTruth: Trade Finance Dataverse restricted record for screening evidence and accountable compliance outcome.
+  residency: Approved compliance geography only; screening evidence and analyst notes cannot replicate to unrestricted analytics or corporate channels.
+  retention: Retain under financial-crime policy for ten years after closure or longer under legal hold.
+  component: table-sanctions-case
+  fields:
+  - {id: sanctionsCaseId, type: guid, required: true, key: primary, logicalName: mtf_sanctionscaseid, schemaName: mtf_SanctionsCaseId, displayName: Sanctions Case}
+  - {id: caseReference, type: string, required: true, key: alternate, logicalName: mtf_casereference, schemaName: mtf_CaseReference, displayName: Case Reference, maxLength: 80, format: 'autonumber:SC-{SEQNUM:10}'}
+  - {id: tradeApplicationId, type: lookup, required: true, key: foreign, lookupTarget: schema-trade-application, logicalName: mtf_tradeapplicationid, schemaName: mtf_TradeApplicationId, displayName: Trade Application}
+  - {id: screeningReference, type: string, required: true, logicalName: mtf_screeningreference, schemaName: mtf_ScreeningReference, displayName: Screening Reference, maxLength: 120}
+  - {id: minimizedFactsHash, type: string, required: true, logicalName: mtf_minimizedfactshash, schemaName: mtf_MinimizedFactsHash, displayName: Minimized Facts Hash, maxLength: 128}
+  - {id: restrictedEvidence, type: json, required: true, classification: restricted-sanctions, logicalName: mtf_restrictedevidence, schemaName: mtf_RestrictedEvidence, displayName: Restricted Evidence}
+  - {id: analystFindings, type: multiline, required: false, classification: restricted-sanctions, logicalName: mtf_analystfindings, schemaName: mtf_AnalystFindings, displayName: Analyst Findings, maxLength: 8000}
+  - {id: officerRationale, type: multiline, required: false, classification: restricted-sanctions, logicalName: mtf_officerrationale, schemaName: mtf_OfficerRationale, displayName: Officer Rationale, maxLength: 8000}
+  - {id: outcome, type: choice, required: true, choiceSet: choice-decision-outcome, logicalName: mtf_outcome, schemaName: mtf_Outcome, displayName: Outcome, defaultValue: 210000000}
+  - {id: status, type: choice, required: true, choiceSet: choice-sanctions-status, logicalName: mtf_status, schemaName: mtf_Status, displayName: Status, defaultValue: 210000000}
+  - {id: decidedAt, type: datetime, required: false, logicalName: mtf_decidedat, schemaName: mtf_DecidedAt, displayName: Decided At, dateBehavior: user-independent}
+  - {id: assignedTo, type: owner, required: true, lookupTarget: systemuser-or-team, logicalName: ownerid, schemaName: OwnerId, displayName: Assigned To}
+  relationships:
+  - id: rel-sanctions-application
+    to: schema-trade-application
+    cardinality: many-to-one
+    sourceField: tradeApplicationId
+    targetField: tradeApplicationId
+    label: restricts
+    schemaName: mtf_TradeApplication_SanctionsCase
+    cascade: {assign: no-cascade, delete: restrict, merge: no-cascade, reparent: no-cascade, share: no-cascade, unshare: no-cascade}
+  dataverse: {logicalName: mtf_sanctionscase, schemaName: mtf_SanctionsCase, displayName: Sanctions Case, displayCollectionName: Sanctions Cases, ownership: user-or-team, primaryNameField: caseReference, auditing: true, changeTracking: true, isActivity: false}
+- id: schema-credit-decision
+  name: Credit Decision
+  kind: entity
+  classification: restricted-financial
+  owner: actor-credit-officer
+  sourceOfTruth: Trade Finance Dataverse for the accountable credit decision; the external engine remains authoritative for facility and exposure evidence.
+  residency: United Kingdom Power Platform geography; external credit evidence remains referenced rather than copied beyond approved fields.
+  retention: Retain for ten years after instrument closure or longer under legal hold.
+  component: table-credit-decision
+  fields:
+  - {id: creditDecisionId, type: guid, required: true, key: primary, logicalName: mtf_creditdecisionid, schemaName: mtf_CreditDecisionId, displayName: Credit Decision}
+  - {id: decisionReference, type: string, required: true, key: alternate, logicalName: mtf_decisionreference, schemaName: mtf_DecisionReference, displayName: Decision Reference, maxLength: 80, format: 'autonumber:CD-{SEQNUM:10}'}
+  - {id: tradeApplicationId, type: lookup, required: true, key: foreign, lookupTarget: schema-trade-application, logicalName: mtf_tradeapplicationid, schemaName: mtf_TradeApplicationId, displayName: Trade Application}
+  - {id: facilityReference, type: string, required: true, logicalName: mtf_facilityreference, schemaName: mtf_FacilityReference, displayName: Facility Reference, maxLength: 120}
+  - {id: authorityReference, type: string, required: true, logicalName: mtf_authorityreference, schemaName: mtf_AuthorityReference, displayName: Authority Reference, maxLength: 120}
+  - {id: exposureAmount, type: money, required: true, precision: 2, logicalName: mtf_exposureamount, schemaName: mtf_ExposureAmount, displayName: Exposure Amount}
+  - {id: conditions, type: multiline, required: false, logicalName: mtf_conditions, schemaName: mtf_Conditions, displayName: Conditions, maxLength: 4000}
+  - {id: outcome, type: choice, required: true, choiceSet: choice-decision-outcome, logicalName: mtf_outcome, schemaName: mtf_Outcome, displayName: Outcome}
+  - {id: rationale, type: multiline, required: true, logicalName: mtf_rationale, schemaName: mtf_Rationale, displayName: Rationale, maxLength: 4000}
+  - {id: decidedBySubject, type: string, required: true, logicalName: mtf_decidedbysubject, schemaName: mtf_DecidedBySubject, displayName: Decided By Subject, maxLength: 200}
+  - {id: decidedAt, type: datetime, required: true, logicalName: mtf_decidedat, schemaName: mtf_DecidedAt, displayName: Decided At, dateBehavior: user-independent}
+  - {id: expiresAt, type: datetime, required: true, logicalName: mtf_expiresat, schemaName: mtf_ExpiresAt, displayName: Expires At, dateBehavior: user-independent}
+  relationships:
+  - id: rel-credit-application
+    to: schema-trade-application
+    cardinality: many-to-one
+    sourceField: tradeApplicationId
+    targetField: tradeApplicationId
+    label: authorizes exposure for
+    schemaName: mtf_TradeApplication_CreditDecision
+    cascade: {assign: no-cascade, delete: restrict, merge: no-cascade, reparent: no-cascade, share: no-cascade, unshare: no-cascade}
+  dataverse: {logicalName: mtf_creditdecision, schemaName: mtf_CreditDecision, displayName: Credit Decision, displayCollectionName: Credit Decisions, ownership: organization, primaryNameField: decisionReference, auditing: true, changeTracking: true, isActivity: false}
+- id: schema-approval-decision
+  name: Approval Decision
+  kind: entity
+  classification: restricted-financial
+  owner: actor-trade-service-owner
+  sourceOfTruth: Trade Finance Dataverse append-only consequential decision evidence.
+  residency: United Kingdom Power Platform geography with subject identifiers stored as immutable audit attributes.
+  retention: Retain for ten years after instrument closure or longer under legal hold.
+  component: table-approval-decision
+  fields:
+  - {id: approvalDecisionId, type: guid, required: true, key: primary, logicalName: mtf_approvaldecisionid, schemaName: mtf_ApprovalDecisionId, displayName: Approval Decision}
+  - {id: approvalReference, type: string, required: true, key: alternate, logicalName: mtf_approvalreference, schemaName: mtf_ApprovalReference, displayName: Approval Reference, maxLength: 80, format: 'autonumber:AD-{SEQNUM:10}'}
+  - {id: tradeApplicationId, type: lookup, required: true, key: foreign, lookupTarget: schema-trade-application, logicalName: mtf_tradeapplicationid, schemaName: mtf_TradeApplicationId, displayName: Trade Application}
+  - {id: decisionType, type: choice, required: true, choiceSet: choice-decision-type, logicalName: mtf_decisiontype, schemaName: mtf_DecisionType, displayName: Decision Type}
+  - {id: outcome, type: choice, required: true, choiceSet: choice-decision-outcome, logicalName: mtf_outcome, schemaName: mtf_Outcome, displayName: Outcome}
+  - {id: sourceVersion, type: integer, required: true, logicalName: mtf_sourceversion, schemaName: mtf_SourceVersion, displayName: Source Version}
+  - {id: evidenceHash, type: string, required: true, logicalName: mtf_evidencehash, schemaName: mtf_EvidenceHash, displayName: Evidence Hash, maxLength: 128}
+  - {id: makerSubject, type: string, required: true, logicalName: mtf_makersubject, schemaName: mtf_MakerSubject, displayName: Maker Subject, maxLength: 200}
+  - {id: checkerSubject, type: string, required: true, logicalName: mtf_checkersubject, schemaName: mtf_CheckerSubject, displayName: Checker Subject, maxLength: 200}
+  - {id: rationale, type: multiline, required: true, logicalName: mtf_rationale, schemaName: mtf_Rationale, displayName: Rationale, maxLength: 4000}
+  - {id: decidedAt, type: datetime, required: true, logicalName: mtf_decidedat, schemaName: mtf_DecidedAt, displayName: Decided At, dateBehavior: user-independent}
+  relationships:
+  - id: rel-approval-application
+    to: schema-trade-application
+    cardinality: many-to-one
+    sourceField: tradeApplicationId
+    targetField: tradeApplicationId
+    label: records decision for
+    schemaName: mtf_TradeApplication_ApprovalDecision
+    cascade: {assign: no-cascade, delete: restrict, merge: no-cascade, reparent: no-cascade, share: no-cascade, unshare: no-cascade}
+  dataverse: {logicalName: mtf_approvaldecision, schemaName: mtf_ApprovalDecision, displayName: Approval Decision, displayCollectionName: Approval Decisions, ownership: organization, primaryNameField: approvalReference, auditing: true, changeTracking: true, isActivity: false}

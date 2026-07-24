@@ -1,0 +1,7 @@
+{
+  "name": "solution-architecture-modelling",
+  "version": "1.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Distributable of the solution-architecture-modelling skill: the self-contained CLI (bin/solution-architecture.mjs), the JSON schema, docs, examples, and the prebuilt viewer (viewer-dist.zip — unzip before serving). This manifest is the CLI's root marker — the buildable/testable source lives in the repo-root solution-architecture-modelling/ project."
+}

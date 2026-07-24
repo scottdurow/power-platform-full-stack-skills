@@ -1,0 +1,121 @@
+decisions:
+- id: ADR-PV-001
+  decision: Use code-first Power Pages for reporters, a Power Apps Code App for processing, a model-driven Generative Page for medical sign-off, and PCF controls for chronology and comparison.
+  context: The service needs distinct external, operational, and medical experiences with source-controlled interaction logic and dense specialist review.
+  rationale: Each modern surface matches its audience and keeps complex interaction code reviewable without introducing prohibited legacy surfaces.
+  alternatives:
+  - {option: One model-driven experience for all users, tradeOff: External reporting and My Reports would not provide the required code-first authenticated service experience.}
+  - {option: One custom standalone web application, tradeOff: "It would duplicate Power Platform identity, data, audit, and application-shell capabilities."}
+  consequences:
+  - Shared domain operations and stable model IDs must keep behavior consistent across three experience surfaces.
+  - Accessibility, responsive behavior, and specialist usability require separate verification.
+  requirements: [req-authenticated-reporting, req-duplicate-governance, req-medical-signature, req-prototype-traceability]
+  targets: [solution-pharmacovigilance, portal-safety-reporting, portal-reporting-client, server-api-reporting, app-case-workbench, app-medical-operations, page-medical-signoff, pcf-case-chronology, pcf-duplicate-version-compare]
+  status: conditional
+  owner: actor-safety-service-owner
+  reviewTriggers: [Representative usability test failure, platform roadmap change, accessibility non-conformance]
+- id: ADR-PV-002
+  decision: Store direct reporter and patient identifiers in a restricted vault and process safety cases by pseudonymous subject key.
+  context: Identifiable health data has a narrower purpose and audience than operational case, medical, and regulatory work.
+  rationale: Physical and authorization separation reduces unnecessary disclosure while preserving a governed purpose-bound re-identification path.
+  alternatives:
+  - {option: Store identifiers on the general case record, tradeOff: "Simpler joins would expose identifiable health data to broader roles, AI grounding, telemetry, and integrations."}
+  - {option: Fully anonymize at intake, tradeOff: "Follow-up, duplicate investigation, correction, and data-rights obligations could become impossible."}
+  consequences:
+  - Re-identification needs a separate audited operation and privacy approval.
+  - Data retention, residency, backup, and subject-rights behavior must be approved per jurisdiction.
+  requirements: [req-health-data-separation, req-authenticated-reporting, req-duplicate-governance]
+  targets: [dataverse-safety, api-reidentify-case, plugin-reidentify-case, table-identity-vault, table-safety-case, table-source-report, identity-reporter-external, identity-workforce, policy-dlp-safety]
+  status: conditional
+  owner: actor-privacy-officer
+  reviewTriggers: [Jurisdiction change, privacy impact assessment update, re-identification use-case change]
+- id: ADR-PV-003
+  decision: Enforce immutable versions, duplicate decisions, medical assessment, signature, clock, and release transitions through guarded Dataverse Custom APIs and plug-ins.
+  context: These operations read current state, make integrity decisions, and write related evidence atomically.
+  rationale: Server-side transactions prevent stale clients, direct writes, or concurrent reviewers from bypassing version, role, signature, and release rules.
+  alternatives:
+  - {option: Direct client table updates, tradeOff: Multi-record checks and append-only evidence would be vulnerable to races and privilege bypass.}
+  - {option: Client-side orchestration, tradeOff: A browser or workflow could fail between validation and mutation and leave contradictory state.}
+  consequences:
+  - Plug-ins and Custom APIs require signed code, unit tests, registration scripts, and solution-aware deployment.
+  - Normal single-record draft edits remain connector-first, while integrity transitions use domain operations.
+  requirements: [req-reporting-clock, req-immutable-versioning, req-duplicate-governance, req-medical-signature, req-e2b-recovery]
+  targets: [api-accept-safety-report, plugin-accept-safety-report, api-create-case-version, plugin-create-case-version, api-record-duplicate-decision, plugin-record-duplicate-decision, api-record-medical-assessment, plugin-record-medical-assessment, api-sign-case-version, plugin-sign-case-version, api-release-submission, plugin-release-submission, table-case-version, table-duplicate-decision, table-medical-assessment, table-electronic-signature, table-reporting-clock]
+  status: conditional
+  owner: actor-safety-service-owner
+  reviewTriggers: [State-model change, audit finding, concurrency defect, signature-policy change]
+- id: ADR-PV-004
+  decision: Limit Copilot Studio to source-cited extraction proposals over approved pseudonymized grounding.
+  context: Narrative extraction can reduce transcription effort but cannot replace accountable safety judgement.
+  rationale: Separate proposal data, source spans, uncertainty, identity permissions, and mandatory review make AI assistance inspectable and reversible.
+  alternatives:
+  - {option: Allow the agent to update final case fields, tradeOff: AI output would become indistinguishable from accountable human decisions.}
+  - {option: Do not use AI, tradeOff: Manual extraction remains possible but loses the intended efficiency experiment.}
+  consequences:
+  - The agent is optional to case acceptance and must fail without blocking manual processing.
+  - Model, prompt, grounding, evaluation, and human override evidence must be versioned.
+  requirements: [req-supervised-extraction, req-health-data-separation]
+  targets: [agent-case-extraction, workflow-extraction-proposal, table-extraction-proposal, identity-agent-app]
+  status: conditional
+  owner: actor-safety-service-owner
+  reviewTriggers: [Model change, grounding change, evaluation regression, privacy control change]
+- id: ADR-PV-005
+  decision: Use the new Copilot Studio Workflows experience for follow-up, correction handoffs, submission orchestration, and acknowledgement recovery.
+  context: Human handoffs and integration recovery need deterministic ownership, node-level tests, and observable durable work.
+  rationale: New Workflows provide the requested modern orchestration path while keeping human decisions and server-side integrity operations separate.
+  alternatives:
+  - {option: Embed all orchestration in clients, tradeOff: Handoffs and long-running recovery would be fragile and poorly observable.}
+  - {option: Add a separate custom orchestration service, tradeOff: It would add hosting and operations complexity before Power Platform workflow fitness is tested.}
+  consequences:
+  - Workflows cannot manufacture medical, duplicate, signature, clock, or regulatory-release decisions.
+  - Every node, failure branch, assignment, and replay path needs automated tests and correlated telemetry.
+  requirements: [req-authenticated-reporting, req-e2b-recovery, req-operational-readiness]
+  targets: [workflow-follow-up-handoff, workflow-regulatory-handoff, workflow-regulatory-submission, workflow-acknowledgement-recovery]
+  status: conditional
+  owner: actor-safety-service-owner
+  reviewTriggers: [Workflow product capability change, recovery drill failure, handoff SLA breach]
+- id: ADR-PV-006
+  decision: Treat terminology and product master as versioned authoritative contracts that fail closed for sign-off and release.
+  context: Medical coding and regulatory destination logic must be reproducible from approved reference versions.
+  rationale: Recording reference snapshots and exposing an unresolved outage state is safer than silently using guessed or untraceable values.
+  alternatives:
+  - {option: Copy unmanaged reference lists into the app, tradeOff: Version provenance and licensed update discipline would drift.}
+  - {option: Permit free-text substitution during outage, tradeOff: Signed and submitted data could no longer be demonstrated as authoritative.}
+  consequences:
+  - Approved cache duration and emergency downtime rules remain blocking policy decisions.
+  - Contract, licensing, latency, availability, and version-change tests are required.
+  requirements: [req-reference-integrity, req-medical-signature, req-operational-readiness]
+  targets: [connector-terminology, system-terminology, connector-product-master, system-product-master, table-reference-snapshot, identity-reference-integration]
+  status: conditional
+  owner: actor-medical-reviewer
+  reviewTriggers: [Terminology release, product-master contract change, outage policy change, license change]
+- id: ADR-PV-007
+  decision: Model gateway acceptance as authoritative acknowledgement evidence and reconcile unknown outcomes before replay.
+  context: A transport success does not prove regulatory acceptance, and a timeout can hide an accepted message.
+  rationale: Immutable message hashes, operation identities, attempts, raw acknowledgements, status queries, and explicit unknown state prevent false compliance and duplicate submissions.
+  alternatives:
+  - {option: Mark submitted after transport success, tradeOff: Rejected or unacknowledged cases would appear compliant.}
+  - {option: Retry every timeout as a new send, tradeOff: An accepted-but-unacknowledged message could be duplicated.}
+  consequences:
+  - Every gateway profile needs agreed status, acknowledgement, retry, certificate, and correlation semantics.
+  - Unknown outcomes remain operationally visible and may require regulator contact.
+  requirements: [req-reporting-clock, req-e2b-recovery, req-operational-readiness]
+  targets: [connector-regulator-gateway, system-regulator-gateway, identity-regulator-integration, workflow-regulatory-submission, workflow-acknowledgement-recovery, table-regulatory-submission, table-submission-attempt, table-acknowledgement]
+  status: conditional
+  owner: actor-regulatory-specialist
+  reviewTriggers: [Gateway profile change, acknowledgement mismatch, certificate change, regulator onboarding]
+- id: ADR-PV-008
+  decision: Promote one source-controlled managed solution artifact through development, test, validation, and production with redacted correlated telemetry.
+  context: Safety controls, code-first assets, integration profiles, and configuration must not drift between environments.
+  rationale: A single artifact hash, managed upgrades, separate settings, security gates, and rehearsed recovery provide an auditable release path.
+  alternatives:
+  - {option: Manual environment customization, tradeOff: Active layers and configuration drift would invalidate test evidence.}
+  - {option: Independent artifacts per environment, tradeOff: Production would not be the tested build.}
+  consequences:
+  - Production release remains blocked by unresolved jurisdiction and contract stop conditions.
+  - Telemetry must use pseudonymous correlation and exclude source narratives and direct identifiers.
+  requirements: [req-controlled-deployment, req-operational-readiness, req-health-data-separation]
+  targets: [tenant-safety, environment-group-safety, environment-safety-dev, environment-safety-test, environment-safety-validation, environment-safety-prod, artifact-safety-managed, deployment-safety-unmanaged-dev, deployment-safety-managed-test, deployment-safety-managed-validation, deployment-safety-managed-prod, pipeline-safety, telemetry-safety-service]
+  status: conditional
+  owner: actor-safety-service-owner
+  reviewTriggers: [Platform release, environment policy change, failed deployment rehearsal, telemetry privacy finding]

@@ -1,0 +1,227 @@
+contracts:
+- id: contract-submit-trade
+  name: Submit trade application domain contract
+  kind: domain-operation
+  status: provisional
+  version: 1.0-draft
+  provider: api-submit-trade-application
+  consumers: [server-api-corporate-trade]
+  dataFlows: [dataflow-corporate-submission, dataflow-application-persistence, dataflow-cure-submission]
+  operations:
+  - id: operation-submit-trade
+    intent: Validate account and legal-entity scope, seal current versions, create the accepted application, and return immutable evidence.
+    requestSchemas: [schema-trade-submission-command]
+    responseSchemas: [schema-trade-application, schema-audit-evidence]
+    errors: [validation-error, scope-denied, self-authorization-denied, stale-version, document-hash-mismatch, concurrency-conflict]
+    idempotency: The client operation identity returns the original accepted version and cannot create a second application.
+  authentication: Authenticated Power Pages server context with anti-forgery and organization claims
+- id: contract-record-trade-decision
+  name: Record consequential trade decision domain contract
+  kind: domain-operation
+  status: provisional
+  version: 1.0-draft
+  provider: api-record-trade-decision
+  consumers: [app-trade-control-tower, page-sanctions-review]
+  dataFlows: [dataflow-decision-record, dataflow-sanctions-decision-record, dataflow-recovery-decision, dataflow-legal-hold]
+  operations:
+  - id: operation-record-trade-decision
+    intent: Enforce authority, current source version, prerequisites, and maker-checker separation before recording immutable decision evidence.
+    requestSchemas: [schema-approval-decision]
+    responseSchemas: [schema-approval-decision, schema-audit-evidence]
+    errors: [permission-denied, self-approval-denied, stale-version, expired-authority, missing-prerequisite, duplicate-decision, concurrency-conflict]
+    idempotency: The decision identity and evidence hash return the original result and cannot create a conflicting second decision.
+  authentication: Named workforce identity with Dataverse role and server-side authority evaluation
+- id: contract-dispatch-trade-operation
+  name: Reserve and dispatch external operation domain contract
+  kind: domain-operation
+  status: provisional
+  version: 1.0-draft
+  provider: api-dispatch-trade-operation
+  consumers: [workflow-external-dispatch, workflow-recovery-amendment]
+  dataFlows: [dataflow-core-trade-submit, dataflow-swift-submit]
+  operations:
+  - id: operation-reserve-external-dispatch
+    intent: Reserve one recovery lock and operation identity for the current authorized request hash before external dispatch.
+    requestSchemas: [schema-core-trade-command, schema-swift-message-command]
+    responseSchemas: [schema-external-operation]
+    errors: [approval-missing, stale-version, operation-already-reserved, recovery-lock-held, concurrency-conflict]
+    idempotency: One application version and operation type maps to one durable operation identity.
+  authentication: Dedicated workflow identity invoking a private Dataverse operation
+- id: contract-reconcile-trade-operation
+  name: Reconcile external operation domain contract
+  kind: domain-operation
+  status: provisional
+  version: 1.0-draft
+  provider: api-reconcile-trade-operation
+  consumers: [workflow-external-dispatch, workflow-recovery-amendment]
+  dataFlows: [dataflow-core-trade-result, dataflow-swift-result, dataflow-core-status-enquiry, dataflow-swift-status-enquiry]
+  operations:
+  - id: operation-reconcile-external-status
+    intent: Match authoritative external evidence to the original operation identity and request hash and update recovery state atomically.
+    requestSchemas: [schema-operation-acknowledgement, schema-operation-status-result]
+    responseSchemas: [schema-external-operation, schema-audit-evidence]
+    errors: [operation-not-found, evidence-mismatch, contradictory-status, stale-recovery-lock, concurrency-conflict]
+    idempotency: Repeating the same authoritative evidence hash returns the existing reconciled state.
+  authentication: Dedicated workflow identity invoking a private Dataverse operation
+- id: contract-contain-route-incident
+  name: Guard route containment domain contract
+  kind: domain-operation
+  status: provisional
+  version: 1.0-draft
+  provider: api-contain-route-incident
+  consumers: [workflow-recovery-amendment, app-trade-control-tower]
+  dataFlows: [dataflow-route-containment]
+  operations:
+  - id: operation-contain-route
+    intent: Disable new dispatch for one route and atomically seal the immutable identities, request hashes, last safe states, and observed statuses of every operation affected at detection time.
+    requestSchemas: [schema-route-containment-command]
+    responseSchemas: [schema-route-control, schema-route-incident, schema-audit-evidence]
+    errors: [permission-denied, route-version-conflict, incident-already-open, snapshot-hash-mismatch, containment-failed, concurrency-conflict]
+    idempotency: Route key plus detection evidence hash returns the original incident and cannot replace or extend its sealed affected-operation snapshot.
+  authentication: Named resilience identity with private Dataverse Custom API privilege and server-side route authority evaluation
+- id: contract-reopen-route-incident
+  name: Guard route reopening domain contract
+  kind: domain-operation
+  status: provisional
+  version: 1.0-draft
+  provider: api-reopen-route-incident
+  consumers: [workflow-recovery-amendment, app-trade-control-tower]
+  dataFlows: [dataflow-route-reopening]
+  operations:
+  - id: operation-reopen-route
+    intent: Reopen one contained route only when the sealed population is fully reconciled, every approved recovery effect is verified, an independent checker decision remains current, and monitoring confirms route health.
+    requestSchemas: [schema-route-reopen-command]
+    responseSchemas: [schema-route-control, schema-route-incident, schema-audit-evidence]
+    errors: [permission-denied, self-approval-denied, stale-version, snapshot-hash-mismatch, unresolved-operations, recovery-not-authorized, verification-failed, route-unhealthy, concurrency-conflict]
+    idempotency: Repeating a successful reopen with the same incident, decision, evidence hash, and row version returns the original reopened result.
+  authentication: Named trade service-owner identity with private Dataverse Custom API privilege and server-side distinct-authority evaluation
+- id: contract-document-intelligence
+  name: Regional document extraction contract
+  kind: connector
+  status: provisional
+  version: 1.0-unverified
+  provider: system-document-intelligence
+  consumers: [connector-document-intelligence, workflow-extract-documents]
+  dataFlows: [dataflow-document-extraction-request, dataflow-document-extraction-result]
+  operations:
+  - id: operation-extract-document
+    intent: Extract cited facts from one immutable version in the approved processing region.
+    requestSchemas: [schema-document-extraction-command]
+    responseSchemas: [schema-document-extraction-result]
+    errors: [unsupported-document, hash-mismatch, region-unavailable, timeout, service-unavailable]
+    timeout: 90 seconds per document before manual-preparation fallback is evaluated.
+    retry: Retry transient pre-acceptance failures with the same document version reference and content hash.
+    idempotency: Document version reference plus content hash identifies one extraction request.
+  authentication: Managed identity with regional service scope and private endpoint policy
+  assumptions: [ASM-003]
+- id: contract-sanctions-screening
+  name: Minimized sanctions screening contract
+  kind: connector
+  status: provisional
+  version: 1.0-unverified
+  provider: system-sanctions-screening
+  consumers: [connector-sanctions, workflow-sanctions-handoff]
+  dataFlows: [dataflow-sanctions-screening-request, dataflow-sanctions-screening-result]
+  operations:
+  - id: operation-screen-trade-facts
+    intent: Screen minimized current trade facts and return attributable disposition and match evidence.
+    requestSchemas: [schema-sanctions-screening-request]
+    responseSchemas: [schema-sanctions-screening-result]
+    errors: [validation-error, policy-version-unavailable, rate-limited, timeout, service-unavailable]
+    timeout: Timeout produces compliance hold and never clearance.
+    retry: Retry with the original screening operation identity and minimized facts hash only.
+    idempotency: Screening operation identity and facts hash return the same screening case.
+  authentication: Mutual TLS and OAuth 2.0 client credentials with screening scope
+  assumptions: [ASM-004]
+- id: contract-kyc-registry
+  name: KYC evidence query contract
+  kind: api
+  status: provisional
+  version: 1.0-unverified
+  provider: system-kyc-registry
+  consumers: [connector-kyc, app-trade-control-tower]
+  dataFlows: [dataflow-kyc-query, dataflow-kyc-result]
+  operations:
+  - id: operation-query-kyc-evidence
+    intent: Return current status, evidence reference, and expiry for one legal entity and purpose.
+    requestSchemas: [schema-kyc-query]
+    responseSchemas: [schema-kyc-result]
+    errors: [not-found, ambiguous-entity, expired-evidence, timeout, service-unavailable]
+    timeout: Unavailable or expired evidence blocks credit and issuance approval.
+    retry: Retry read-only queries with bounded exponential backoff.
+    idempotency: Read-only query by legal entity and purpose.
+  authentication: OAuth 2.0 client credentials with KYC read scope
+  assumptions: [ASM-005]
+- id: contract-credit-authority
+  name: Credit authority query contract
+  kind: api
+  status: provisional
+  version: 1.0-unverified
+  provider: system-credit-engine
+  consumers: [connector-credit, app-trade-control-tower]
+  dataFlows: [dataflow-credit-query, dataflow-credit-result]
+  operations:
+  - id: operation-query-credit-authority
+    intent: Return current facility, exposure, available amount, conditions, authority, and expiry for the current terms.
+    requestSchemas: [schema-credit-query]
+    responseSchemas: [schema-credit-result]
+    errors: [facility-not-found, insufficient-availability, authority-unavailable, rate-limited, timeout]
+    timeout: No cached approval is substituted when current authority cannot be obtained.
+    retry: Retry read-only queries with bounded exponential backoff and a current-terms hash.
+    idempotency: Read-only query keyed by legal entity and current terms hash.
+  authentication: OAuth 2.0 client credentials with credit decision read scope
+  assumptions: [ASM-006]
+- id: contract-core-trade
+  name: Core trade command and status contract
+  kind: api
+  status: provisional
+  version: 1.0-unverified
+  provider: system-core-trade
+  consumers: [connector-core-trade, workflow-external-dispatch, workflow-recovery-amendment]
+  dataFlows: [dataflow-core-trade-submit, dataflow-core-trade-result, dataflow-core-status-enquiry]
+  operations:
+  - id: operation-submit-core-trade
+    intent: Accept one authorized instrument or amendment version under a durable operation identity and request hash.
+    requestSchemas: [schema-core-trade-command]
+    responseSchemas: [schema-operation-acknowledgement]
+    errors: [validation-error, version-conflict, duplicate-operation, timeout-with-unknown-outcome, regional-unavailable]
+    timeout: Timeout is Unknown Outcome and cannot be treated as rejection or success.
+    retry: Never submit again until status enquiry proves no effect or the provider confirms same-key replay semantics.
+    idempotency: Operation identity is required to return the original accepted effect.
+  - id: operation-query-core-trade-status
+    intent: Return authoritative state for the original operation identity and request hash.
+    requestSchemas: [schema-operation-status-query]
+    responseSchemas: [schema-operation-status-result]
+    errors: [operation-not-found, evidence-conflict, timeout, regional-unavailable]
+    timeout: A timed-out enquiry preserves the recovery lock and unknown authoritative state without permitting another command.
+    retry: Retry read-only enquiry; preserve the recovery lock until consistent evidence is obtained.
+    idempotency: Read-only enquiry by operation identity.
+  authentication: Mutual TLS and OAuth 2.0 client credentials with command and enquiry scopes
+  assumptions: [ASM-002]
+- id: contract-swift-gateway
+  name: SWIFT message submission and status contract
+  kind: api
+  status: provisional
+  version: 1.0-unverified
+  provider: system-swift-gateway
+  consumers: [connector-swift, workflow-external-dispatch, workflow-recovery-amendment]
+  dataFlows: [dataflow-swift-submit, dataflow-swift-result, dataflow-swift-status-enquiry]
+  operations:
+  - id: operation-submit-swift-message
+    intent: Validate and submit one checker-authorized financial message under a durable operation identity and request hash.
+    requestSchemas: [schema-swift-message-command]
+    responseSchemas: [schema-operation-acknowledgement]
+    errors: [message-validation-error, duplicate-operation, certificate-failure, timeout-with-unknown-outcome, regional-unavailable]
+    timeout: Lost response is Unknown Outcome and requires gateway status enquiry before any retry.
+    retry: Reuse the original operation identity only when the gateway contract confirms safe replay.
+    idempotency: Operation identity prevents duplicate network submission and returns the original gateway reference.
+  - id: operation-query-swift-status
+    intent: Return authoritative validation, queue, network acknowledgement, rejection, or not-found evidence for the original operation.
+    requestSchemas: [schema-operation-status-query]
+    responseSchemas: [schema-operation-status-result]
+    errors: [operation-not-found, contradictory-status, certificate-failure, timeout, regional-unavailable]
+    timeout: A timed-out enquiry preserves unknown network state and prevents a second message submission.
+    retry: Retry read-only enquiry; never create a second message operation to discover status.
+    idempotency: Read-only enquiry by operation identity and network reference when known.
+  authentication: Mutual TLS with hardware-backed certificate and least-privilege gateway service identity
+  assumptions: [ASM-002]

@@ -1,0 +1,478 @@
+prototypes:
+- id: prototype-tenant-repairs
+  name: Tenant Repairs Interaction Prototype
+  technology: Single-file HTML, CSS, and JavaScript
+  uri: ../prototype.html
+  status: conceptual
+  description: A navigable prototype whose data-screen-id and data-action-id attributes match the architecture model.
+uiScreens:
+- id: screen-report-repair
+  name: Report a Repair
+  prototype: prototype-tenant-repairs
+  route: '#report-repair'
+  selector: '[data-screen-id="screen-report-repair"]'
+  component: portal-spa-client
+  actors:
+  - actor-tenant
+  purpose: Capture repair details and evidence.
+  dataBindings:
+  - control: property
+    schema: schema-repair-submission-command
+    field: propertyId
+    direction: input
+  - control: description
+    schema: schema-repair-submission-command
+    field: description
+    direction: input
+  - control: evidence
+    schema: schema-repair-submission-command
+    field: evidence
+    direction: input
+  - control: access-needs
+    schema: schema-repair-submission-command
+    field: accessNeeds
+    direction: input
+  - control: preferred-windows
+    schema: schema-repair-submission-command
+    field: preferredWindows
+    direction: input
+  - control: consent
+    schema: schema-repair-submission-command
+    field: consentConfirmed
+    direction: input
+  actions:
+  - id: action-submit-repair
+    label: Submit repair
+    trigger: trigger-tenant-submits-repair
+    stage: stage-capture-repair
+    invokes: server-api-repair
+  states:
+  - id: state-report-default
+    name: Ready for repair details
+    kind: default
+    description: The form is ready and preserves all entered values until a successful submission.
+    selector: '[data-state-id="state-report-default"]'
+  - id: state-report-validation-error
+    name: Validation needs attention
+    kind: validation-error
+    description: Field-level and summary errors explain what must be corrected without clearing valid values.
+    selector: '[data-state-id="state-report-validation-error"]'
+  - id: state-report-submitting
+    name: Submission in progress
+    kind: loading
+    description: The submit action is disabled while one operation is in progress and status is announced.
+    selector: '[data-state-id="state-report-submitting"]'
+  - id: state-report-submit-error
+    name: Submission could not be confirmed
+    kind: external-error
+    description: The tenant sees a non-technical error, retained values, and a safe retry route.
+    selector: '[data-state-id="state-report-submit-error"]'
+- id: screen-repair-submitted
+  name: Repair Submitted
+  prototype: prototype-tenant-repairs
+  route: '#repair-submitted'
+  selector: '[data-screen-id="screen-repair-submitted"]'
+  component: portal-spa-client
+  actors:
+  - actor-tenant
+  purpose: Confirm acceptance and show the repair reference.
+  dataBindings:
+  - control: reference-number
+    schema: schema-repair-request
+    field: referenceNumber
+    direction: output
+  - control: status
+    schema: schema-repair-request
+    field: status
+    direction: output
+  actions:
+  - id: action-view-repair-status
+    label: View repair status
+    stage: stage-accept-repair
+    invokes: portal-spa-client
+  states:
+  - id: state-submission-accepted
+    name: Repair accepted
+    kind: success
+    description: The accepted reference, current status, and next step are prominent.
+    selector: '[data-state-id="state-submission-accepted"]'
+- id: screen-triage-queue
+  name: Triage Queue
+  prototype: prototype-tenant-repairs
+  route: '#triage-queue'
+  selector: '[data-screen-id="screen-triage-queue"]'
+  component: app-repair-operations
+  actors:
+  - actor-repair-coordinator
+  purpose: Show repair requests awaiting accountable review.
+  dataBindings:
+  - control: queue
+    schema: schema-agent-review-task
+    field: status
+    direction: output
+  actions:
+  - id: action-open-triage-review
+    label: Open review
+    stage: stage-review-triage
+    invokes: page-repair-command-centre
+  states:
+  - id: state-triage-queue-ready
+    name: Reviews waiting
+    kind: default
+    description: Required human-review tasks are visible with source and urgency cues.
+    selector: '[data-state-id="state-triage-queue-ready"]'
+  - id: state-triage-queue-empty
+    name: No reviews waiting
+    kind: empty
+    description: The empty state confirms filters and that no mandatory review is currently waiting.
+    selector: '[data-state-id="state-triage-queue-empty"]'
+- id: screen-repair-review
+  name: Repair Triage Review
+  prototype: prototype-tenant-repairs
+  route: '#repair-review'
+  selector: '[data-screen-id="screen-repair-review"]'
+  component: page-repair-command-centre
+  actors:
+  - actor-repair-coordinator
+  purpose: Compare repair facts and AI proposal before recording a human decision.
+  dataBindings:
+  - control: repair-summary
+    schema: schema-repair-request
+    field: description
+    direction: output
+  - control: proposed-priority
+    schema: schema-triage-proposal
+    field: proposedPriority
+    direction: output
+  - control: decision-rationale
+    schema: schema-triage-decision
+    field: rationale
+    direction: input
+  actions:
+  - id: action-record-triage-decision
+    label: Record decision
+    stage: stage-review-triage
+    invokes: api-record-triage-decision
+  - id: action-open-emergency-approval
+    label: Request emergency approval
+    stage: stage-assess-emergency
+    invokes: app-repair-operations
+  - id: action-open-safeguarding-review
+    label: Request restricted safeguarding review
+    stage: stage-assess-safeguarding
+    invokes: workflow-safeguarding-escalation
+  states:
+  - id: state-triage-review-ready
+    name: Evidence ready for decision
+    kind: default
+    description: Source facts, AI proposal provenance, and accountable human fields remain visually distinct.
+    selector: '[data-state-id="state-triage-review-ready"]'
+  - id: state-triage-review-saving
+    name: Decision being recorded
+    kind: loading
+    description: The action is disabled while the accountable decision and audit fields are committed.
+    selector: '[data-state-id="state-triage-review-saving"]'
+- id: screen-emergency-approval
+  name: Emergency Approval
+  prototype: prototype-tenant-repairs
+  route: '#emergency-approval'
+  selector: '[data-screen-id="screen-emergency-approval"]'
+  component: app-repair-operations
+  actors:
+  - actor-duty-manager
+  purpose: Record the duty manager decision and safety instructions.
+  dataBindings:
+  - control: emergency-rationale
+    schema: schema-triage-decision
+    field: rationale
+    direction: output
+  - control: approved-by
+    schema: schema-work-order
+    field: approvedBy
+    direction: output
+  actions:
+  - id: action-approve-emergency
+    label: Approve emergency response
+    stage: stage-approve-emergency
+    invokes: api-approve-emergency-work-order
+  states:
+  - id: state-emergency-approval-ready
+    name: Emergency decision ready
+    kind: default
+    description: Evidence, consequence, current state, and rationale are visible before approval.
+    selector: '[data-state-id="state-emergency-approval-ready"]'
+  - id: state-emergency-permission-denied
+    name: Emergency approval denied
+    kind: permission-denied
+    description: An unauthorized user cannot perform the transition and sees how to request an authorized decision.
+    selector: '[data-state-id="state-emergency-permission-denied"]'
+- id: screen-work-order-review
+  name: Work Order Review
+  prototype: prototype-tenant-repairs
+  route: '#work-order-review'
+  selector: '[data-screen-id="screen-work-order-review"]'
+  component: app-repair-operations
+  actors:
+  - actor-repair-coordinator
+  purpose: Review AI-prepared scope, record accountable approval, and observe contractor booking status.
+  dataBindings:
+  - control: trade
+    schema: schema-work-order
+    field: trade
+    direction: input
+  - control: scope
+    schema: schema-work-order
+    field: scope
+    direction: input
+  - control: priority
+    schema: schema-work-order
+    field: priority
+    direction: input
+  - control: booking-status
+    schema: schema-contractor-booking-result
+    field: status
+    direction: output
+  actions:
+  - id: action-approve-dispatch
+    label: Approve and dispatch
+    trigger: trigger-coordinator-approves-dispatch
+    stage: stage-approve-standard-dispatch
+    invokes: api-approve-standard-work-order
+  - id: action-retry-dispatch
+    label: Retry safely
+    stage: stage-book-contractor
+    invokes: workflow-dispatch-contractor
+  states:
+  - id: state-work-order-draft
+    name: Draft awaiting approval
+    kind: default
+    description: AI-prepared scope remains editable and visibly unapproved.
+    selector: '[data-state-id="state-work-order-draft"]'
+  - id: state-work-order-dispatching
+    name: Booking in progress
+    kind: loading
+    description: The original operation identity is in progress and duplicate approval is disabled.
+    selector: '[data-state-id="state-work-order-dispatching"]'
+  - id: state-work-order-booking-failed
+    name: Booking outcome needs recovery
+    kind: external-error
+    description: Approval is preserved, the appointment is not claimed, and authorized replay guidance is shown.
+    selector: '[data-state-id="state-work-order-booking-failed"]'
+  - id: state-work-order-scheduled
+    name: Appointment confirmed
+    kind: success
+    description: The authoritative contractor booking identifier and appointment window are visible.
+    selector: '[data-state-id="state-work-order-scheduled"]'
+- id: screen-repair-status
+  name: Repair Status
+  prototype: prototype-tenant-repairs
+  route: '#repair-status'
+  selector: '[data-screen-id="screen-repair-status"]'
+  component: portal-spa-client
+  actors:
+  - actor-tenant
+  purpose: Show the current repair and confirmed appointment.
+  dataBindings:
+  - control: repair-status
+    schema: schema-repair-request
+    field: status
+    direction: output
+  - control: appointment-start
+    schema: schema-work-order
+    field: appointmentStart
+    direction: output
+  actions: []
+  states:
+  - id: state-repair-status-pending
+    name: Repair accepted and pending review
+    kind: default
+    description: The tenant sees the current stage and when another update should be expected.
+    selector: '[data-state-id="state-repair-status-pending"]'
+  - id: state-repair-status-scheduled
+    name: Appointment confirmed
+    kind: success
+    description: The confirmed window, contractor status, access instructions, and safety information are shown.
+    selector: '[data-state-id="state-repair-status-scheduled"]'
+  - id: state-repair-status-delayed
+    name: Appointment delayed
+    kind: recovery
+    description: The tenant sees that the service is resolving a booking issue and how urgent safety needs are handled meanwhile.
+    selector: '[data-state-id="state-repair-status-delayed"]'
+- id: screen-safeguarding-review
+  name: Restricted Safeguarding Review
+  prototype: prototype-tenant-repairs
+  route: '#safeguarding-review'
+  selector: '[data-screen-id="screen-safeguarding-review"]'
+  component: page-repair-command-centre
+  actors: [actor-safeguarding-lead]
+  purpose: Review restricted indicators, record the accountable response, and control disclosure.
+  dataBindings:
+  - {control: restricted-indicators, schema: schema-safeguarding-case, field: indicators, direction: output}
+  - {control: safeguarding-decision, schema: schema-safeguarding-case, field: decision, direction: input}
+  - {control: disclosure-restrictions, schema: schema-safeguarding-case, field: disclosureRestrictions, direction: input}
+  actions:
+  - id: action-record-safeguarding-decision
+    label: Record restricted decision
+    stage: stage-decide-safeguarding-response
+    invokes: workflow-safeguarding-escalation
+  - id: action-approve-safe-communication
+    label: Approve safe communication
+    stage: stage-communicate-safeguarding-next-step
+    invokes: workflow-safeguarding-escalation
+  states:
+  - id: state-safeguarding-restricted
+    name: Restricted review ready
+    kind: default
+    description: Restricted evidence is visible only to the safeguarding role and disclosure constraints are prominent.
+    selector: '[data-state-id="state-safeguarding-restricted"]'
+  - id: state-safeguarding-saving
+    name: Safeguarding decision being recorded
+    kind: loading
+    description: The restricted decision and audit fields are being committed through the governed workflow.
+    selector: '[data-state-id="state-safeguarding-saving"]'
+  - id: state-safeguarding-access-denied
+    name: Restricted safeguarding access denied
+    kind: permission-denied
+    description: A general repair user cannot discover or read restricted case content.
+    selector: '[data-state-id="state-safeguarding-access-denied"]'
+  - id: state-safeguarding-communication-approved
+    name: Safe communication approved
+    kind: success
+    description: Recipient, channel, approved content, and excluded restricted details are visible before delivery.
+    selector: '[data-state-id="state-safeguarding-communication-approved"]'
+- id: screen-outage-recovery
+  name: Contractor Outage Recovery
+  prototype: prototype-tenant-repairs
+  route: '#outage-recovery'
+  selector: '[data-screen-id="screen-outage-recovery"]'
+  component: page-repair-command-centre
+  actors: [actor-support-operator, actor-repair-coordinator, actor-repairs-service-owner]
+  purpose: Prioritize affected repairs, authorize fallback, reconcile original operations, and track unresolved work.
+  dataBindings:
+  - {control: affected-work-orders, schema: schema-work-order, field: status, direction: output}
+  - {control: dispatch-attempts, schema: schema-dispatch-attempt, field: result, direction: output}
+  - {control: recovery-operation, schema: schema-dispatch-attempt, field: operationId, direction: output}
+  actions:
+  - id: action-authorize-outage-fallback
+    label: Authorize fallback
+    stage: stage-authorize-outage-fallback
+    invokes: workflow-service-recovery
+  - id: action-reconcile-outage
+    label: Reconcile original operations
+    stage: stage-reconcile-outage-recovery
+    invokes: workflow-service-recovery
+  states:
+  - id: state-outage-detected
+    name: Outage contained
+    kind: external-error
+    description: New unsafe retries are contained and support ownership, duration, and affected operation count are visible.
+    selector: '[data-state-id="state-outage-detected"]'
+  - id: state-outage-impact-ready
+    name: Affected repairs prioritized
+    kind: default
+    description: Emergency, vulnerable-tenant, standard, and unknown-outcome work is grouped by last safe state.
+    selector: '[data-state-id="state-outage-impact-ready"]'
+  - id: state-outage-fallback-pending
+    name: Fallback awaiting authorization
+    kind: validation-error
+    description: Recovery cannot start until scope, authority, reconciliation strategy, and communication plan are complete.
+    selector: '[data-state-id="state-outage-fallback-pending"]'
+  - id: state-outage-reconciling
+    name: Recovery reconciliation running
+    kind: loading
+    description: Original operation identities are reconciled without issuing blind replacement bookings.
+    selector: '[data-state-id="state-outage-reconciling"]'
+  - id: state-outage-recovered
+    name: Outage recovery complete
+    kind: success
+    description: Reconciled, scheduled, manually handled, and unresolved repairs are clearly separated.
+    selector: '[data-state-id="state-outage-recovered"]'
+- id: screen-data-rights-request
+  name: Request My Repair Data
+  prototype: prototype-tenant-repairs
+  route: '#data-rights-request'
+  selector: '[data-screen-id="screen-data-rights-request"]'
+  component: portal-spa-client
+  actors: [actor-tenant]
+  purpose: Capture an access, correction, or deletion request without disclosing repair data before verification.
+  dataBindings:
+  - {control: request-type, schema: schema-data-rights-request, field: requestType, direction: input}
+  - {control: request-reference, schema: schema-data-rights-request, field: requestReference, direction: output}
+  actions:
+  - id: action-submit-data-rights-request
+    label: Submit data request
+    trigger: trigger-tenant-data-request
+    stage: stage-capture-data-request
+    invokes: workflow-data-rights
+  states:
+  - id: state-data-rights-request-ready
+    name: Data request ready
+    kind: default
+    description: Request types, identity steps, expected timing, and limits are explained before submission.
+    selector: '[data-state-id="state-data-rights-request-ready"]'
+  - id: state-data-rights-request-submitted
+    name: Data request submitted
+    kind: success
+    description: A request reference and verification next step are shown without displaying repair data.
+    selector: '[data-state-id="state-data-rights-request-submitted"]'
+- id: screen-data-rights-review
+  name: Data Rights Review
+  prototype: prototype-tenant-repairs
+  route: '#data-rights-review'
+  selector: '[data-screen-id="screen-data-rights-review"]'
+  component: page-repair-command-centre
+  actors: [actor-data-protection-officer]
+  purpose: Verify identity, review included and excluded records, approve redaction, and record deletion or retention exceptions.
+  dataBindings:
+  - {control: request-status, schema: schema-data-rights-request, field: status, direction: output}
+  - {control: response-summary, schema: schema-data-rights-request, field: responseSummary, direction: input}
+  - {control: redaction-rationale, schema: schema-data-rights-request, field: redactionAndExceptionRationale, direction: input}
+  actions:
+  - id: action-verify-data-rights-identity
+    label: Verify identity and scope
+    stage: stage-verify-data-request
+    invokes: workflow-data-rights
+  - id: action-approve-data-rights-response
+    label: Approve redacted response
+    stage: stage-assemble-redact-data
+    invokes: workflow-data-rights
+  states:
+  - id: state-data-rights-verification
+    name: Identity verification required
+    kind: validation-error
+    description: No repair data can be assembled until identity, authority, scope, and due date are verified.
+    selector: '[data-state-id="state-data-rights-verification"]'
+  - id: state-data-rights-redaction-review
+    name: Redaction review ready
+    kind: default
+    description: Included, redacted, excluded, and retained records are grouped with reasons and safeguarding restrictions.
+    selector: '[data-state-id="state-data-rights-redaction-review"]'
+  - id: state-data-rights-review-saving
+    name: Data-rights decision being recorded
+    kind: loading
+    description: Approval, redaction rationale, deletion outcome, and retention exceptions are being committed.
+    selector: '[data-state-id="state-data-rights-review-saving"]'
+- id: screen-data-rights-status
+  name: My Data Request Status
+  prototype: prototype-tenant-repairs
+  route: '#data-rights-status'
+  selector: '[data-screen-id="screen-data-rights-status"]'
+  component: portal-spa-client
+  actors: [actor-tenant]
+  purpose: Show verification, due date, delivery, and outcome through the verified tenant channel.
+  dataBindings:
+  - {control: request-status, schema: schema-data-rights-request, field: status, direction: output}
+  - {control: request-due-at, schema: schema-data-rights-request, field: dueAt, direction: output}
+  - {control: response-summary, schema: schema-data-rights-request, field: responseSummary, direction: output}
+  actions: []
+  states:
+  - id: state-data-rights-status-verifying
+    name: Identity verification in progress
+    kind: default
+    description: The tenant sees the request reference, current verification step, and due date.
+    selector: '[data-state-id="state-data-rights-status-verifying"]'
+  - id: state-data-rights-status-ready
+    name: Data response ready
+    kind: success
+    description: The approved response or deletion outcome is available only through the verified session.
+    selector: '[data-state-id="state-data-rights-status-ready"]'

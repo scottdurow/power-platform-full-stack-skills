@@ -6,6 +6,9 @@
     "**/reports/**",
     "**/transcripts/**",
     "**/snapshots/**",
-    "**/.realrun-runs/**"
+    "**/.realrun-runs/**",
+    "**/_fixtures/**",
+    "**/fixtures/**",
+    "solution-architecture-modelling/**"
   ]
 }

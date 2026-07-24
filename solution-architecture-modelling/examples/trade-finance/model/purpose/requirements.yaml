@@ -1,0 +1,129 @@
+requirements:
+- id: req-account-legal-entity-scope
+  type: security
+  priority: must
+  statement: Corporate users can see and act only within their authenticated corporate account and explicitly entitled legal entities.
+  rationale: Trade instructions and documents cannot cross customer or legal-entity boundaries even when users share a corporate group.
+  capabilities: [cap-corporate-intake, cap-governed-evidence]
+  scenarios: [scenario-corporate-submission]
+  acceptanceCriteria:
+  - {id: AC-SCOPE-001, statement: "A corporate subject without a legal-entity entitlement cannot discover, read, upload to, or submit that entity's trade application."}
+  - {id: AC-SCOPE-002, statement: Account and legal-entity scope is revalidated by the governed server operation and is never trusted from browser input alone.}
+- id: req-versioned-document-submission
+  type: functional
+  priority: must
+  statement: Every documentary upload is immutable, hash-addressed, versioned, attributed, and bound to one application version.
+  rationale: Examination and approval must never silently move to a newer or altered document.
+  capabilities: [cap-corporate-intake, cap-document-examination, cap-governed-evidence]
+  scenarios: [scenario-corporate-submission, scenario-document-examination]
+  acceptanceCriteria:
+  - {id: AC-DOC-001, statement: Uploading a replacement creates a new immutable version and retains the previous version and hash.}
+  - {id: AC-DOC-002, statement: Submission seals the current application and document version set with an evidence hash.}
+  - {id: AC-DOC-003, statement: A decision against a stale application or document version is refused and the current version is shown.}
+- id: req-document-examination-cure
+  type: functional
+  priority: must
+  statement: Examiners compare documentary facts, record rule-based discrepancies, request cure, and re-examine only the submitted cure version.
+  rationale: Documentary outcomes require traceable evidence, governing-rule references, and controlled corporate correction.
+  capabilities: [cap-document-examination]
+  scenarios: [scenario-document-examination]
+  acceptanceCriteria:
+  - {id: AC-EXAM-001, statement: "Each discrepancy records document version, cited location, rule reference, materiality, examiner, and rationale."}
+  - {id: AC-EXAM-002, statement: Corporate users receive only approved discrepancy text and can respond with a new cure version without changing examined evidence.}
+  - {id: AC-EXAM-003, statement: "Re-examination records whether each discrepancy is cured, routed to a separate authorized waiver decision, or remains outstanding."}
+- id: req-restricted-sanctions-decision
+  type: security
+  priority: must
+  statement: Sanctions screening and review use minimized facts, restricted records, named analysts, and a separate accountable officer decision.
+  rationale: Screening evidence can reveal sensitive matches and must not leak into general trade operations or corporate channels.
+  capabilities: [cap-sanctions-control, cap-governed-evidence]
+  scenarios: [scenario-sanctions-decision]
+  acceptanceCriteria:
+  - {id: AC-SAN-001, statement: "Screening receives only policy-approved parties, countries, identifiers, goods, vessels, and bounded text required for the check."}
+  - {id: AC-SAN-002, statement: General operations and corporate roles cannot discover restricted match evidence and receive only an approved status and next action.}
+  - {id: AC-SAN-003, statement: "Release, reject, or escalate records officer identity, source version, match evidence references, rationale, and review time."}
+- id: req-maker-checker-authority
+  type: governance
+  priority: must
+  statement: Credit, issuance, amendment, and recovery instructions require independent maker and checker authority against current evidence.
+  rationale: Self-approval and stale authority create unacceptable financial and regulatory exposure.
+  capabilities: [cap-credit-issuance, cap-service-continuity, cap-governed-evidence]
+  scenarios: [scenario-credit-issuance, scenario-external-recovery]
+  acceptanceCriteria:
+  - {id: AC-SOD-001, statement: The maker cannot approve or execute the same decision and receives an explicit denial rather than a hidden action.}
+  - {id: AC-SOD-002, statement: "The checker sees maker identity, current source version, credit and sanctions status, material terms, and evidence hash before approval."}
+  - {id: AC-SOD-003, statement: "Approval fails when authority, source version, conditions, or prerequisite decisions are stale or incomplete."}
+- id: req-external-operation-integrity
+  type: quality
+  priority: must
+  statement: Core trade and SWIFT instructions use durable operation identities, immutable request hashes, attributable acknowledgements, and authoritative status enquiry.
+  rationale: A timeout or lost response cannot safely indicate whether a financial instruction took effect.
+  capabilities: [cap-external-messaging, cap-governed-evidence]
+  scenarios: [scenario-credit-issuance, scenario-external-recovery]
+  acceptanceCriteria:
+  - {id: AC-EXT-001, statement: One authorized instruction version reserves one operation identity and concurrent dispatch is rejected.}
+  - {id: AC-EXT-002, statement: A timeout or lost response enters Unknown Outcome and cannot be replayed until authoritative reconciliation completes.}
+  - {id: AC-EXT-003, statement: "Core and SWIFT request hashes, attempts, acknowledgements, status enquiries, and final outcomes are retained as append-only evidence."}
+- id: req-regional-recovery-amendment
+  type: resilience
+  priority: must
+  statement: Regional failure and uncertain outcomes are contained, reconciled, independently authorized, and recovered through replay-safe or versioned amendment paths.
+  rationale: Availability recovery must preserve financial integrity and regulatory evidence rather than trading correctness for speed.
+  capabilities: [cap-service-continuity, cap-external-messaging]
+  scenarios: [scenario-external-recovery]
+  acceptanceCriteria:
+  - {id: AC-REC-001, statement: "Regional failure atomically stops new dispatch and seals an immutable snapshot of every affected operation identity, request hash, observed state, and last safe state."}
+  - {id: AC-REC-002, statement: Recovery records partial reconciliation explicitly and keeps the route contained until every operation in the sealed snapshot has authoritative core and SWIFT evidence.}
+  - {id: AC-REC-003, statement: Replay reuses the original operation identity when contractually safe; otherwise a checker-authorized amendment creates a new version and linked operation.}
+  - {id: AC-REC-004, statement: "Reopening requires zero unresolved snapshot operations, verified approved effects, current route health, and a service-owner decision distinct from containment and recovery preparation."}
+- id: req-data-governance-nonrepudiation
+  type: governance
+  priority: must
+  statement: Trade records have explicit residency, retention, minimization, legal-hold, audit, and nonrepudiation controls.
+  rationale: Long-lived cross-border evidence must remain defensible without retaining unrestricted copies indefinitely.
+  capabilities: [cap-governed-evidence, cap-controlled-change]
+  scenarios: [scenario-corporate-submission, scenario-sanctions-decision, scenario-credit-issuance, scenario-external-recovery]
+  acceptanceCriteria:
+  - {id: AC-DATA-001, statement: "Every persistent schema declares owner, source of truth, residency, retention, and classification."}
+  - {id: AC-DATA-002, statement: "Legal hold suspends disposal only for the scoped records and records authority, reason, start, review, release, and affected evidence."}
+  - {id: AC-DATA-003, statement: "Consequential decisions and external effects have immutable, hash-linked evidence sufficient to prove actor, source version, intent, time, and outcome."}
+- id: req-supervised-extraction-explanation
+  type: governance
+  priority: must
+  statement: AI extraction and explanation remain cited proposals that cannot create discrepancies, sanctions clearance, credit approval, issuance, amendment, or recovery decisions.
+  rationale: AI can reduce preparation effort but must not own regulated or financially consequential judgment.
+  capabilities: [cap-document-examination, cap-sanctions-control]
+  scenarios: [scenario-corporate-submission, scenario-document-examination, scenario-sanctions-decision]
+  acceptanceCriteria:
+  - {id: AC-AI-001, statement: "Every extracted fact records document version, cited location, confidence, model or configuration version, and generation time."}
+  - {id: AC-AI-002, statement: "Human reviewers can accept, correct, or reject proposed facts without overwriting source evidence or provenance."}
+- id: req-timers-handoffs
+  type: operational
+  priority: must
+  statement: Documentary, sanctions, credit, issuance, and recovery work has deterministic timers, named handoffs, escalation, and node-level test evidence.
+  rationale: Cross-border deadlines and follow-the-sun operations cannot depend on inbox memory or opaque automation.
+  capabilities: [cap-document-examination, cap-sanctions-control, cap-credit-issuance, cap-service-continuity]
+  scenarios: [scenario-corporate-submission, scenario-document-examination, scenario-sanctions-decision, scenario-credit-issuance, scenario-external-recovery]
+  acceptanceCriteria:
+  - {id: AC-TIMER-001, statement: "Each assigned stage records due time, timezone, owner, handoff history, escalation policy, and completion time."}
+  - {id: AC-TIMER-002, statement: Timer expiry alerts and reassigns work without making the underlying business decision.}
+- id: req-controlled-deployment
+  type: quality
+  priority: must
+  statement: The complete solution is built from source and promoted as one versioned managed release with environment-specific settings outside code.
+  rationale: Regulated behavior cannot vary because of unmanaged layers, hard-coded endpoints, or manual connection repair.
+  capabilities: [cap-controlled-change]
+  scenarios: []
+  acceptanceCriteria:
+  - {id: AC-DEPLOY-001, statement: Test and production receive the same checked managed artifact hash with target-specific settings and connections applied separately.}
+  - {id: AC-DEPLOY-002, statement: "Release gates verify solution checker, code builds, contract tests, security tests, recovery tests, and rollback readiness."}
+- id: req-prototype-traceability
+  type: design
+  priority: must
+  statement: Stable screens, actions, states, storyboards, and usability tests make every scenario and failure-control decision reviewable before build.
+  rationale: Human reviewers need to see validation, denial, stale data, restriction, uncertainty, and recovery rather than infer them from component names.
+  capabilities: [cap-corporate-intake, cap-document-examination, cap-sanctions-control, cap-credit-issuance, cap-service-continuity]
+  scenarios: [scenario-corporate-submission, scenario-document-examination, scenario-sanctions-decision, scenario-credit-issuance, scenario-external-recovery]
+  acceptanceCriteria:
+  - {id: AC-PROTOTYPE-001, statement: "Every stage appears in a storyboard using physical prototype screen, action, and state IDs."}
+  - {id: AC-PROTOTYPE-002, statement: "Every storyboard has one task-based usability test covering comprehension, completion, error recognition, and safe recovery."}

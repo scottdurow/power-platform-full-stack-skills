@@ -1,0 +1,285 @@
+decisions:
+- id: ADR-001
+  decision: Use a code-first Power Pages SPA for tenant repair intake.
+  context: Tenants need an authenticated, mobile, accessible journey that can be prototyped and source controlled while remaining inside the Power Platform delivery boundary.
+  rationale: The service needs an accessible, source-controlled client while retaining Power Pages identity, web roles, and
+    hosting.
+  alternatives:
+  - option: Standard Power Pages forms
+    tradeOff: Faster initial assembly but less control over the reviewed interaction states and code-level accessibility tests.
+  - option: Separate custom-hosted web application
+    tradeOff: Greater hosting freedom but introduces another identity, hosting, operations, and deployment boundary.
+  consequences:
+  - The team owns a React client, browser testing, and the contract to Power Pages server logic.
+  - The reviewed prototype must be reconciled with supported Power Pages code-site capabilities before build commitment.
+  requirements:
+  - req-accessible-intake
+  - req-prototype-traceability
+  targets:
+  - portal-tenant-repairs
+  - portal-spa-client
+  status: proposed
+  owner: stakeholder-service-owner
+  reviewTriggers:
+  - Usability or accessibility testing shows the selected interaction cannot meet its threshold.
+  - Supported Power Pages hosting, identity, or licensing constraints materially change.
+  evidence: [REF-001, REF-006]
+- id: ADR-002
+  decision: Place repair submission behind Power Pages server logic and a Dataverse custom API.
+  context: Repair creation must enforce authenticated tenant-to-property scope, validation, idempotency, and transaction rules that an untrusted browser cannot own.
+  rationale: The browser remains unprivileged and domain validation is reusable, testable, and transactional.
+  alternatives:
+  - option: Client-side Dataverse Web API writes
+    tradeOff: Less server code but exposes domain transitions to client manipulation and duplicates rules across clients.
+  - option: Power Automate submission flow
+    tradeOff: Low-code orchestration but weaker synchronous transaction, concurrency, and domain-operation semantics.
+  consequences:
+  - A versioned server contract and plug-in test project become required delivery artifacts.
+  - The identity-to-tenant mapping must be proved before implementation can be approved.
+  requirements:
+  - req-accessible-intake
+  - req-security-privacy
+  targets:
+  - server-api-repair
+  - api-submit-repair
+  - plugin-submit-repair
+  - plugin-work-order-audit
+  status: conditional
+  owner: stakeholder-security-privacy
+  reviewTriggers:
+  - The platform cannot provide the required server operation or anti-forgery boundary.
+  - Tenant identity mapping or transaction performance fails its fitness check.
+  evidence: [REF-002]
+- id: ADR-003
+  decision: Use AI only to prepare proposals; keep consequential repair decisions human-owned.
+  context: AI can reduce preparation effort, but emergency, safeguarding, priority, and dispatch decisions affect tenant safety and require accountable judgment.
+  rationale: The agent writes a proposal record, while a named human writes a separate decision record for triage, emergency,
+    safeguarding, and dispatch authority.
+  alternatives:
+  - option: Fully automated triage and dispatch
+    tradeOff: Lower handling effort but unacceptable accountability, safety, and explainability risk.
+  - option: Entirely manual triage
+    tradeOff: Avoids AI risk but retains repetitive preparation work and inconsistent summaries.
+  consequences:
+  - Proposal and decision records, permissions, UI sections, and audit trails remain separate.
+  - Staff usability testing and audit sampling are required to detect automation bias.
+  requirements:
+  - req-supervised-triage
+  - req-human-accountability
+  targets:
+  - agent-repair-triage
+  - mcp-repair-knowledge
+  - app-repair-operations
+  - page-repair-command-centre
+  - table-triage-proposal
+  - table-triage-decision
+  status: proposed
+  owner: stakeholder-service-owner
+  reviewTriggers:
+  - Policy changes what decisions may be AI-assisted.
+  - Staff comprehension testing finds that proposal and decision are not reliably distinguishable.
+- id: ADR-004
+  decision: Isolate contractor scheduling behind a custom connector and idempotent dispatch flow.
+  context: Contractor booking is an external, failure-prone operation where an unknown outcome followed by a blind retry can create duplicate appointments.
+  rationale: The boundary absorbs external API changes and prevents duplicate bookings during retries.
+  alternatives:
+  - option: Call the scheduling API directly from the app
+    tradeOff: Fewer components but couples user interaction to an external contract and failure behavior.
+  - option: Manual contractor booking
+    tradeOff: Avoids integration uncertainty but does not meet the intended coordination and audit outcome.
+  consequences:
+  - Automated dispatch cannot be enabled until the idempotency or reconciliation contract is agreed and tested.
+  - Durable dispatch states, correlation, alerting, and authorized replay are required.
+  requirements:
+  - req-contractor-dispatch
+  - req-security-privacy
+  targets:
+  - workflow-dispatch-contractor
+  - connector-contractor
+  - system-contractor-scheduling
+  status: conditional
+  owner: stakeholder-service-owner
+  reviewTriggers:
+  - The contractor changes operations, authentication, rate limits, or idempotency guarantees.
+  - Replay or recovery testing creates a duplicate or unresolved booking.
+  evidence: [REF-003, REF-005, REF-007]
+- id: ADR-005
+  decision: Send tenant communications through approved Microsoft 365 connectors and record each delivery attempt.
+  context: Appointment and safety messages need governed delivery, a visible audit history, and a recovery path when delivery fails.
+  rationale: Communication channels remain governed and auditable.
+  alternatives:
+  - option: Bespoke SMS or email provider
+    tradeOff: May improve channel reach but adds another supplier, identity, privacy, and operations boundary.
+  - option: Portal-only status
+    tradeOff: Simplifies integration but may not notify tenants promptly enough for emergency or appointment changes.
+  consequences:
+  - Approved channels and message content must be resolved before release.
+  - Delivery attempts, failures, correlation, and retry policy become persistent service records.
+  requirements:
+  - req-audit-communication
+  targets:
+  - workflow-notify-tenant
+  - connector-m365
+  - system-m365
+  - table-communication-log
+  status: proposed
+  owner: stakeholder-service-owner
+  reviewTriggers:
+  - Channel approval, tenant communication policy, or connector licensing changes.
+  - Delivery reliability fails the operational recovery threshold.
+- id: ADR-006
+  decision: Use Dataverse as the operational system of record for repair intake, proposals, decisions, work orders, and audit
+    records.
+  context: The service needs linked transactional records, named-user auditing, governed access, and managed-solution deployment, but evidence capacity remains unverified.
+  rationale: The service needs transactional updates, row-level security, named-user auditing, and linked operational records.
+  alternatives:
+  - option: Azure SQL operational store
+    tradeOff: Greater physical database control but weaker native integration with model-driven apps, security roles, and solution ALM.
+  - option: Dataverse records with external object storage for evidence
+    tradeOff: Adds a storage and lifecycle integration but may be necessary for evidence volume and cost.
+  consequences:
+  - Logical names, ownership, choice values, relationship behavior, and retention become durable platform decisions.
+  - Evidence storage remains conditional until volume, retention, and cost are validated.
+  requirements:
+  - req-audit-communication
+  - req-security-privacy
+  targets:
+  - dataverse-repairs
+  - table-repair-request
+  - table-repair-evidence
+  - table-triage-proposal
+  - table-triage-decision
+  - table-agent-review-task
+  - table-work-order
+  - table-dispatch-attempt
+  - table-communication-log
+  status: conditional
+  owner: stakeholder-service-owner
+  reviewTriggers:
+  - Evidence capacity, licensing, residency, or retention cannot meet the declared threshold.
+  - Transaction, security, or reporting needs no longer fit Dataverse constraints.
+- id: ADR-007
+  decision: Use separate tenant, workforce, agent, contractor-integration, and communication identities.
+  context: Interactive users and workloads cross different trust boundaries and must not borrow one another's authority or audit identity.
+  rationale: Each trust boundary has a named effective identity and least-privilege authorization model; automated services
+    never borrow a coordinator account.
+  alternatives:
+  - option: Shared service account for all automation
+    tradeOff: Easier connection setup but poor attribution, excessive privilege, and a larger credential blast radius.
+  consequences:
+  - Each workload identity needs explicit privileges, credential lifecycle, monitoring, and deployment configuration.
+  - Human approval remains attributable to delegated workforce identity only.
+  requirements:
+  - req-security-privacy
+  - req-human-accountability
+  targets:
+  - identity-tenant-external
+  - identity-workforce
+  - identity-agent-app
+  - identity-contractor-app
+  - identity-communication-service
+  status: proposed
+  owner: stakeholder-security-privacy
+  reviewTriggers:
+  - Platform authentication capabilities or credential policy changes.
+  - Access review finds privilege overlap between interactive and workload identities.
+- id: ADR-008
+  decision: Apply a repairs-specific data policy and correlated telemetry across public, AI, dispatch, and notification paths.
+  context: Sensitive repair details cross several connectors and asynchronous paths, so support needs correlation without copying sensitive payloads into logs.
+  rationale: Connector combinations and data egress are restricted, while correlation IDs make decisions and failures diagnosable
+    without changing business accountability.
+  alternatives:
+  - option: Rely on platform-default logging and tenant-wide data policy
+    tradeOff: Less configuration but insufficient service-specific egress control, ownership, and recovery evidence.
+  consequences:
+  - Telemetry fields, alerts, retention, redaction, ownership, and runbooks must be delivered with the feature.
+  - Correlation identifiers become part of domain and integration audit contracts.
+  requirements:
+  - req-security-privacy
+  - req-audit-communication
+  targets:
+  - policy-dlp-repairs
+  - telemetry-repair-service
+  status: proposed
+  owner: stakeholder-support-operations
+  reviewTriggers:
+  - New connectors, personal-data fields, or support failure modes are introduced.
+  - Recovery drills cannot diagnose an operation within the declared threshold.
+- id: ADR-009
+  decision: Synchronize authoritative property and tenancy reference data into Dataverse on a controlled schedule.
+  context: Submission and triage need a local, governed property reference, while the existing property platform remains authoritative.
+  rationale: Submission validation and triage require a local governed reference while the existing property platform remains
+    authoritative.
+  alternatives:
+  - option: Query the property platform synchronously for every repair action
+    tradeOff: Fresher data but makes tenant intake availability and latency depend directly on the external platform.
+  - option: Manually maintain property reference data
+    tradeOff: Avoids integration work but creates unacceptable staleness and reconciliation risk.
+  consequences:
+  - The sync contract needs watermark, deletion, staleness, failure, and replay semantics.
+  - Intake must define behavior when local reference data is stale or identity mapping is unresolved.
+  requirements:
+  - req-accessible-intake
+  - req-security-privacy
+  targets:
+  - system-property-master
+  - table-property
+  - dataflow-property-sync
+  status: conditional
+  owner: stakeholder-service-owner
+  reviewTriggers:
+  - The property platform cannot provide a reliable incremental contract.
+  - Permitted data freshness or availability requirements change.
+- id: ADR-010
+  decision: Promote one managed Tenant Repairs solution artifact through test and production.
+  context: The delivery team needs repeatable promotion without rebuilding or manually changing the tested application artifact per environment.
+  rationale: The tested artifact is the production artifact, reducing environment drift and making the planned design reproducible.
+  alternatives:
+  - option: Re-export independently for each environment
+    tradeOff: Operationally simple but makes test evidence apply to a different artifact than production.
+  - option: Manual unmanaged imports
+    tradeOff: Flexible during development but unsuitable for controlled production layering and rollback.
+  consequences:
+  - Environment variables, connection references, identities, and secrets remain external deployment settings.
+  - Artifact hashing, validation, smoke tests, and a rollback or forward-fix procedure become release gates.
+  requirements:
+  - req-controlled-deployment
+  targets:
+  - solution-tenant-repairs
+  - pipeline-repairs
+  - deployment-repairs-unmanaged-dev
+  - artifact-repairs-managed
+  - deployment-repairs-managed-test
+  - deployment-repairs-managed-prod
+  status: proposed
+  owner: stakeholder-delivery-team
+  reviewTriggers:
+  - Solution packaging cannot include a required artifact or creates unmanaged production layers.
+  - Deployment recovery testing fails or the environment strategy changes.
+- id: ADR-011
+  decision: Use PCF code components on model-driven forms and views for high-signal repair review.
+  context: Coordinators and duty managers review AI proposals, appointment risk, and the live repair queue inside the model-driven app; standard controls cannot convey safety signals, appointment urgency, or queue triage at a glance.
+  rationale: Bespoke code components render the safety indicators, appointment countdown, and priority-laned queue with accessible, testable UI while the underlying columns and views stay standard Dataverse, so data, security, and audit remain unchanged.
+  alternatives:
+  - option: Standard form fields and read-only views
+    tradeOff: No new code to maintain but weaker at-a-glance safety, urgency, and queue comprehension for accountable reviewers.
+  - option: Put every custom signal in the generative page only
+    tradeOff: Centralises custom UI but loses in-context rendering on the record form and the queue grid used during triage.
+  consequences:
+  - The team owns three code components, their manifests, and browser-based accessibility tests.
+  - Bound columns and views must stay compatible with the code components that render them.
+  requirements:
+  - req-supervised-triage
+  - req-human-accountability
+  targets:
+  - form-triage-proposal-main
+  - pcf-safety-badge
+  - form-work-order-main
+  - pcf-sla-countdown
+  - grid-repair-queue
+  - pcf-repair-kanban
+  status: proposed
+  owner: stakeholder-service-owner
+  reviewTriggers:
+  - Accessibility or usability testing shows a code component cannot meet its threshold.
+  - A bound column or view must change in a way a code component cannot support.

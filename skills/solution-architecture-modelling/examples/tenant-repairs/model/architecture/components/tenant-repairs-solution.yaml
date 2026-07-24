@@ -1,0 +1,380 @@
+components:
+- id: solution-tenant-repairs
+  type: solution
+  name: Tenant Repairs Service
+  purpose: Provide the complete repair intake, triage, approval, dispatch, communication, and audit service.
+  technology:
+    platform: Microsoft Power Platform
+    product: Power Platform solution
+  components:
+  - id: portal-tenant-repairs
+    type: powerPagesSpaSite
+    name: Tenant Repairs Portal
+    purpose: Provide the authenticated tenant experience.
+    technology:
+      platform: Microsoft Power Platform
+      product: Power Pages
+      pattern: Code-first SPA
+    components:
+    - id: portal-spa-client
+      type: powerPagesSpaClient
+      name: Tenant Repairs SPA Client
+      purpose: Capture repair details, evidence, access needs, and appointment preferences.
+      technology:
+        platform: Web
+        product: React SPA hosted by Power Pages
+    - id: server-api-repair
+      type: powerPagesServerLogicApi
+      name: Repair Submission Server API
+      purpose: Enforce authenticated server-side submission and anti-forgery controls.
+      technology:
+        platform: Microsoft Power Platform
+        product: Power Pages server logic
+      properties:
+        httpMethods:
+        - POST
+        webRoles:
+        - Tenant
+  - id: app-repair-operations
+    type: modelDrivenApp
+    name: Repair Operations
+    purpose: Provide the operational workspace for triage, approval, work-order, and communication records.
+    technology:
+      platform: Microsoft Power Platform
+      product: Model-driven app
+    components:
+    - id: page-repair-command-centre
+      type: generativePage
+      name: Repair Command Centre
+      purpose: Present a focused repair review and decision workspace.
+      technology:
+        platform: Microsoft Power Platform
+        product: Generative page
+  - id: agent-repair-triage
+    type: copilotStudioAgent
+    name: Repair Triage Agent
+    description: Prepares classifications, summaries, and safety indicators. It cannot approve emergency, safeguarding, priority,
+      or dispatch decisions.
+    purpose: Prepare a reviewable triage proposal.
+    technology:
+      platform: Microsoft Power Platform
+      product: Copilot Studio
+    logic:
+      determinism: probabilistic
+      mechanism: agent
+      description: Grounded prompt reasoning proposes classification, priority, safety indicators, and scope text; identical inputs may produce different proposals.
+      promptReference: prompts/repair-triage-instructions/v1
+      modelReference: Copilot Studio configured generative model deployment
+      evaluationRefs: [test-agent-triage-proposal-boundary]
+      guardComponents: [workflow-request-review]
+      humanReview: required
+      prohibitedUses: [Final priority decision, Emergency approval, Safeguarding decision, Contractor dispatch authorization]
+      outputContract: schema-triage-proposal
+    components:
+    - id: workflow-build-triage-pack
+      type: copilotStudioWorkflow
+      name: Build Triage Pack
+      purpose: Assemble the grounded case information and produce a structured proposal.
+      technology:
+        platform: Microsoft Power Platform
+        product: Copilot Studio Workflow
+        pattern: New workflows experience with native AI actions and node-level testing
+      logic:
+        determinism: hybrid
+        mechanism: orchestration
+        description: Deterministic grounding, schema validation, and persistence wrap one probabilistic structured-generation node.
+        promptReference: prompts/repair-triage-structured-output/v1
+        modelReference: Copilot Studio native AI action model deployment
+        evaluationRefs: [test-agent-triage-proposal-boundary]
+        guardComponents: [workflow-request-review]
+        humanReview: required
+        prohibitedUses: [Accountable triage decision, Emergency approval, Dispatch authorization]
+        outputContract: schema-triage-proposal
+    - id: workflow-request-review
+      type: copilotStudioWorkflow
+      name: Request Human Review
+      purpose: Create and assign an accountable review task.
+      technology:
+        platform: Microsoft Power Platform
+        product: Copilot Studio Workflow
+        pattern: New workflows experience with human-in-the-loop action
+      logic:
+        determinism: deterministic
+        mechanism: orchestration
+        description: Always creates and assigns a mandatory review task from a valid proposal; it performs no prompt reasoning.
+        humanReview: required
+  - id: workflow-dispatch-contractor
+    type: copilotStudioWorkflow
+    name: Dispatch Approved Work Order
+    purpose: Send approved work orders idempotently and reconcile booking results.
+    technology:
+      platform: Microsoft Power Platform
+      product: Copilot Studio Workflow
+      pattern: New workflows experience with connector actions and node-level tests
+  - id: workflow-notify-tenant
+    type: copilotStudioWorkflow
+    name: Notify Tenant
+    purpose: Send approved status, appointment, and safety communications.
+    technology:
+      platform: Microsoft Power Platform
+      product: Copilot Studio Workflow
+      pattern: New workflows experience with governed connector actions
+  - id: workflow-safeguarding-escalation
+    type: copilotStudioWorkflow
+    name: Safeguarding Escalation
+    purpose: Create restricted safeguarding work, request accountable review, and enforce approved disclosure.
+    technology:
+      platform: Microsoft Power Platform
+      product: Copilot Studio Workflow
+      pattern: New workflows experience with human-in-the-loop actions and node-level tests
+  - id: workflow-data-rights
+    type: copilotStudioWorkflow
+    name: Tenant Data Rights
+    purpose: Verify, assemble, redact, deliver, and audit tenant repair-data requests.
+    technology:
+      platform: Microsoft Power Platform
+      product: Copilot Studio Workflow
+      pattern: New workflows experience with human review, connector actions, and node-level tests
+  - id: workflow-service-recovery
+    type: copilotStudioWorkflow
+    name: Repair Service Recovery
+    purpose: Correlate an outage, assemble affected work, request fallback authorization, and coordinate safe reconciliation.
+    technology:
+      platform: Microsoft Power Platform
+      product: Copilot Studio Workflow
+      pattern: New workflows experience with agent handoffs, human review, and node-level tests
+  - id: connector-contractor
+    type: customConnector
+    name: Contractor Scheduling Connector
+    purpose: Provide a stable internal contract over the external scheduling API.
+    technology:
+      platform: Microsoft Power Platform
+      product: Custom connector
+  - id: connector-m365
+    type: standardConnector
+    name: Microsoft 365 Communication Connector
+    purpose: Send approved email or Teams notifications.
+    technology:
+      platform: Microsoft Power Platform
+      product: Microsoft 365 Outlook and Teams connectors
+  - id: mcp-repair-knowledge
+    type: mcpServer
+    name: Repair Knowledge MCP Server
+    purpose: Give the triage agent governed, read-only access to repair policy and safety guidance through a Model Context Protocol tool.
+    technology:
+      platform: Microsoft Power Platform
+      product: Model Context Protocol server
+  - id: dataverse-repairs
+    type: dataverse
+    name: Repairs Dataverse
+    purpose: Store the operational repair record and audit data.
+    technology:
+      platform: Microsoft Power Platform
+      product: Microsoft Dataverse
+    components:
+    - id: api-submit-repair
+      type: customApi
+      name: Submit Repair
+      purpose: Expose the governed repair-submission domain operation.
+      technology:
+        platform: Microsoft Dataverse
+        product: Custom API
+    - id: plugin-submit-repair
+      type: plugin
+      name: Submit Repair Plug-in
+      purpose: Validate references, enforce domain rules, create the repair record, and return the reference number.
+      technology:
+        platform: Microsoft Dataverse
+        product: .NET plug-in
+      pluginSteps:
+      - message: SubmitRepair
+        stage: MainOperation
+        mode: Synchronous
+        primaryTable: table-repair-request
+        description: Registered on the Submit Repair custom API message; runs the governed create in the main operation so the caller receives the repair reference synchronously.
+    - id: plugin-work-order-audit
+      type: plugin
+      name: Work Order Audit Plug-in
+      purpose: Capture an append-only audit entry whenever a work order's status, appointment, or contractor changes.
+      technology:
+        platform: Microsoft Dataverse
+        product: .NET plug-in
+      pluginSteps:
+      - message: Update
+        stage: PostOperation
+        mode: Asynchronous
+        primaryTable: table-work-order
+        rank: 1
+        filteringAttributes: [nsh_status, nsh_appointmentstart, nsh_contractorid]
+        images:
+        - name: Prior work order
+          type: PreImage
+          alias: PreWorkOrder
+          attributes: [nsh_status, nsh_appointmentstart, nsh_contractorid]
+        description: Fires after a work order update on the status, appointment, or contractor columns; the pre-image captures the prior values so the audit entry records exactly what changed.
+    - id: api-record-triage-decision
+      type: customApi
+      name: Record Triage Decision
+      purpose: Validate the current proposal and repair version before recording one accountable human triage decision.
+      technology:
+        platform: Microsoft Dataverse
+        product: Custom API
+      properties:
+        boundTable: table-triage-proposal
+    - id: api-approve-emergency-work-order
+      type: customApi
+      name: Approve Emergency Work Order
+      purpose: Enforce duty-manager authority and current evidence before recording emergency approval.
+      technology:
+        platform: Microsoft Dataverse
+        product: Custom API
+      properties:
+        boundTable: table-work-order
+    - id: api-approve-standard-work-order
+      type: customApi
+      name: Approve Standard Work Order
+      purpose: Enforce coordinator authority, state, version, scope, and rationale before dispatch eligibility.
+      technology:
+        platform: Microsoft Dataverse
+        product: Custom API
+      properties:
+        boundTable: table-work-order
+    - id: table-tenant
+      type: table
+      name: Tenant
+      purpose: Link the authenticated external identity to the tenant record.
+    - id: table-property
+      type: table
+      name: Property
+      purpose: Hold synchronized property and tenancy reference data.
+    - id: table-repair-request
+      type: table
+      name: Repair Request
+      purpose: Store the repair case and current state.
+      components:
+      - id: grid-repair-queue
+        type: dataverseView
+        name: Active Repair Queue
+        purpose: Public model-driven view of open repair requests ordered by priority and age.
+        technology:
+          platform: Microsoft Power Platform
+          product: Model-driven public view
+        properties:
+          viewType: public
+          table: table-repair-request
+        components:
+        - id: pcf-repair-kanban
+          type: pcfControl
+          name: Repair Queue Board
+          purpose: Render the active repair queue as a priority-laned board for coordinators.
+          technology:
+            platform: Microsoft Power Platform
+            product: Power Apps component framework code component
+            pattern: React dataset control
+          properties:
+            controlKind: dataset
+            boundTable: table-repair-request
+            boundView: grid-repair-queue
+            manifest: NSH.RepairQueueBoard
+    - id: table-repair-evidence
+      type: table
+      name: Repair Evidence
+      purpose: Store evidence metadata and file content.
+    - id: table-triage-proposal
+      type: table
+      name: Triage Proposal
+      purpose: Store the AI-prepared category, priority, safety indicators, rationale, and generation metadata.
+      components:
+      - id: form-triage-proposal-main
+        type: form
+        name: Triage Proposal Main Form
+        purpose: Present the AI proposal alongside the accountable human review controls.
+        technology:
+          platform: Microsoft Power Platform
+          product: Model-driven main form
+        properties:
+          formType: main
+          table: table-triage-proposal
+        components:
+        - id: pcf-safety-badge
+          type: pcfControl
+          name: Safety Indicator Badge
+          purpose: Render the AI safety indicators as an accessible colour-coded risk badge with reasons.
+          technology:
+            platform: Microsoft Power Platform
+            product: Power Apps component framework code component
+            pattern: React field control
+          properties:
+            controlKind: field
+            boundTable: table-triage-proposal
+            boundField: safetyIndicators
+            boundColumn: nsh_safetyindicators
+            manifest: NSH.SafetyIndicatorBadge
+    - id: table-triage-decision
+      type: table
+      name: Triage Decision
+      purpose: Store the accountable human category, priority, safety decision, next action, rationale, and decision identity.
+    - id: table-agent-review-task
+      type: table
+      name: Agent Review Task
+      purpose: Assign and track the mandatory human review of a triage proposal.
+    - id: table-work-order
+      type: table
+      name: Work Order
+      purpose: Store the approved contractor instruction and booking state.
+      components:
+      - id: form-work-order-main
+        type: form
+        name: Work Order Main Form
+        purpose: Present approval, dispatch, and appointment fields for one work order.
+        technology:
+          platform: Microsoft Power Platform
+          product: Model-driven main form
+        properties:
+          formType: main
+          table: table-work-order
+        components:
+        - id: pcf-sla-countdown
+          type: pcfControl
+          name: Appointment SLA Countdown
+          purpose: Show time remaining to the booked appointment and flag breached or at-risk work orders.
+          technology:
+            platform: Microsoft Power Platform
+            product: Power Apps component framework code component
+            pattern: React field control
+          properties:
+            controlKind: field
+            boundTable: table-work-order
+            boundField: appointmentStart
+            boundColumn: nsh_appointmentstart
+            manifest: NSH.AppointmentSlaCountdown
+    - id: table-dispatch-attempt
+      type: table
+      name: Dispatch Attempt
+      purpose: Record every contractor booking attempt, uncertain outcome, reconciliation, and result as append-only audit evidence.
+    - id: table-safeguarding-case
+      type: table
+      name: Safeguarding Case
+      purpose: Store restricted safeguarding assessment, decision, actions, and disclosure controls separately from general repair notes.
+    - id: table-data-rights-request
+      type: table
+      name: Data Rights Request
+      purpose: Track tenant repair-data request identity verification, scope, redaction, deletion outcome, due date, and delivery evidence.
+    - id: table-communication-log
+      type: table
+      name: Communication Log
+      purpose: Store outbound communication history and delivery status.
+  - id: policy-dlp-repairs
+    type: policy
+    name: Repairs Data Policy
+    purpose: Restrict connector combinations and data egress.
+    technology:
+      platform: Microsoft Power Platform
+      product: Data loss prevention policy
+  - id: telemetry-repair-service
+    type: telemetry
+    name: Repair Service Application Insights
+    purpose: Collect architecture-significant telemetry and correlation IDs.
+    technology:
+      platform: Microsoft Azure
+      product: Application Insights

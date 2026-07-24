@@ -1,0 +1,11 @@
+views:
+- id: view-solution-context
+  type: solutionContext
+  name: Community Grants solution context
+  purpose: Show the people and external registry and finance systems interacting with the solution.
+  audiences: [stakeholder-service-owner, stakeholder-applicant, stakeholder-grants-operations, stakeholder-delivery-security]
+  concerns: [concern-service-transparency, concern-integration-reliability, concern-delivery-feasibility]
+  actors: [actor-applicant, actor-grants-officer, actor-independent-assessor, actor-grants-service-owner, actor-appeals-officer]
+  system: solution-community-grants
+  externalSystems: [system-community-registry, system-finance]
+  includeRelationships: [applicant-uses-service, officer-uses-service, assessor-uses-service, owner-uses-service, appeals-officer-uses-service, service-integrates-registry, service-integrates-finance]

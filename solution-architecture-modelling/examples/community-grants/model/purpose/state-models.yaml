@@ -1,0 +1,239 @@
+stateModels:
+- id: state-model-grant-application
+  name: Grant application lifecycle
+  schema: schema-grant-application
+  stateField: status
+  initialState: application-draft
+  states:
+  - {id: application-draft, name: Draft, terminal: false}
+  - {id: application-submitted, name: Submitted, terminal: false}
+  - {id: application-registry-pending, name: Registry Pending, terminal: false}
+  - {id: application-ready, name: Ready for Assessment, terminal: false}
+  - {id: application-under-assessment, name: Under Assessment, terminal: false}
+  - {id: application-moderation, name: Moderation, terminal: false}
+  - {id: application-decision-recorded, name: Decision Recorded, terminal: true}
+  transitions:
+  - id: transition-submit-application
+    from: application-draft
+    to: application-submitted
+    trigger: action-submit-application
+    authorizedBy: [actor-applicant]
+    preconditions:
+    - The authenticated external subject resolves to the application organisation.
+    - Required fields, declarations, evidence limits, and programme window pass validation.
+    effects:
+    - Create the application once for the supplied submission operation identity.
+    - Return the application reference and submitted timestamp.
+  - id: transition-start-registry-verification
+    from: application-submitted
+    to: application-registry-pending
+    trigger: stage-verify-organisation
+    authorizedBy: [identity-registry-integration]
+    preconditions:
+    - The application has a registry number and no active verification operation exists for this version.
+    effects:
+    - Record one verification operation and expose Pending without claiming verification succeeded.
+  - id: transition-confirm-readiness
+    from: application-registry-pending
+    to: application-ready
+    trigger: action-confirm-readiness
+    authorizedBy: [actor-grants-officer]
+    preconditions:
+    - The current registry result is Verified Active and application validation remains current.
+    effects:
+    - Record the named officer, rationale, time, prior state, resulting state, and correlation identifier.
+  - id: transition-start-assessment
+    from: application-ready
+    to: application-under-assessment
+    trigger: stage-assign-blind-assessment
+    authorizedBy: [actor-grants-officer]
+    preconditions:
+    - The assessor is eligible and a pending conflict declaration exists for the assignment version.
+    effects:
+    - Expose only the blind evidence set after conflict clearance.
+  - id: transition-start-moderation
+    from: application-under-assessment
+    to: application-moderation
+    trigger: action-submit-score
+    authorizedBy: [actor-independent-assessor]
+    preconditions:
+    - The score matches the current assignment, conflict-clearance, evidence, and criteria versions.
+    effects:
+    - Preserve the assessor score and open moderation without exposing applicant identity to the assessor.
+  - id: transition-record-application-decision
+    from: application-moderation
+    to: application-decision-recorded
+    trigger: action-record-award
+    authorizedBy: [actor-grants-service-owner]
+    preconditions:
+    - Moderation is complete and the award reservation operation succeeds or records a decline.
+    effects:
+    - Link the immutable award decision while preserving assessment evidence.
+- id: state-model-grant-award
+  name: Grant award and finance lifecycle
+  schema: schema-award
+  stateField: status
+  initialState: award-pending-decision
+  states:
+  - {id: award-pending-decision, name: Pending Decision, terminal: false}
+  - {id: award-budget-reserved, name: Budget Reserved, terminal: false}
+  - {id: award-finance-pending, name: Finance Pending, terminal: false}
+  - {id: award-finance-unknown, name: Finance Unknown Outcome, terminal: false}
+  - {id: award-committed, name: Committed, terminal: false}
+  - {id: award-recovery-required, name: Recovery Required, terminal: false}
+  - {id: award-declined, name: Declined, terminal: true}
+  transitions:
+  - id: transition-decline-award
+    from: award-pending-decision
+    to: award-declined
+    trigger: action-record-award
+    authorizedBy: [actor-grants-service-owner]
+    preconditions:
+    - Moderation is complete, the current decision is Declined, and a rationale is supplied.
+    - The current application and moderation versions match and no prior decision exists for the operation identity.
+    effects:
+    - Record the accountable decline once without changing reserved budget or starting a finance operation.
+  - id: transition-reserve-award-budget
+    from: award-pending-decision
+    to: award-budget-reserved
+    trigger: action-record-award
+    authorizedBy: [actor-grants-service-owner]
+    preconditions:
+    - Moderation is complete and the current programme row has sufficient unreserved budget.
+    - No award exists for the reservation operation identity.
+    effects:
+    - Update the programme lock version and reserved budget in the same transaction as the accountable award decision.
+    failureState: award-pending-decision
+  - id: transition-send-finance-commitment
+    from: award-budget-reserved
+    to: award-finance-pending
+    trigger: dataflow-finance-commitment-request
+    authorizedBy: [identity-finance-integration]
+    preconditions:
+    - The award has a reservation and one stable finance operation identity.
+    effects:
+    - Record the outbound attempt without claiming a commitment exists.
+  - id: transition-finance-unknown
+    from: award-finance-pending
+    to: award-finance-unknown
+    trigger: state-finance-unknown
+    authorizedBy: [identity-finance-integration]
+    preconditions:
+    - The create operation timed out or returned an ambiguous result.
+    effects:
+    - Preserve the reservation, block another create, alert the owner, and require status reconciliation.
+  - id: transition-finance-committed
+    from: award-finance-pending
+    to: award-committed
+    trigger: dataflow-finance-commitment-result
+    authorizedBy: [identity-finance-integration]
+    preconditions:
+    - The authoritative result matches the active operation and includes a commitment identifier.
+    effects:
+    - Store the commitment identifier and committed status once.
+  - id: transition-reconcile-finance-unknown
+    from: award-finance-unknown
+    to: award-committed
+    trigger: action-reconcile-finance
+    authorizedBy: [actor-grants-officer, identity-finance-integration]
+    preconditions:
+    - An authorized officer invokes status lookup using the original finance operation identity.
+    effects:
+    - Record the authoritative commitment result without issuing a second create.
+    failureState: award-finance-unknown
+  - id: transition-mark-appeal-recovery
+    from: award-committed
+    to: award-recovery-required
+    trigger: stage-record-appeal-outcome
+    authorizedBy: [actor-appeals-officer]
+    preconditions:
+    - The independent appeal varies or overturns the award amount.
+    effects:
+    - Preserve the original commitment and require a guarded amendment and budget adjustment.
+  - id: transition-complete-award-recovery
+    from: award-recovery-required
+    to: award-committed
+    trigger: action-reconcile-finance
+    authorizedBy: [actor-grants-officer, identity-finance-integration]
+    preconditions:
+    - The guarded recovery matches the appeal, original reservation, and finance operation lineage.
+    effects:
+    - Adjust budget once and record the authoritative amended finance status.
+    failureState: award-recovery-required
+- id: state-model-grant-appeal
+  name: Grant appeal lifecycle
+  schema: schema-appeal
+  stateField: status
+  initialState: appeal-received
+  states:
+  - {id: appeal-received, name: Received, terminal: false}
+  - {id: appeal-admissibility-review, name: Admissibility Review, terminal: false}
+  - {id: appeal-admissible, name: Admissible, terminal: false}
+  - {id: appeal-under-review, name: Under Review, terminal: false}
+  - {id: appeal-outcome-recorded, name: Outcome Recorded, terminal: false}
+  - {id: appeal-recovery-pending, name: Recovery Pending, terminal: false}
+  - {id: appeal-closed, name: Closed, terminal: true}
+  transitions:
+  - id: transition-start-admissibility
+    from: appeal-received
+    to: appeal-admissibility-review
+    trigger: stage-check-appeal-admissibility
+    authorizedBy: [actor-appeals-officer]
+    preconditions:
+    - The appeal references an award owned by the authenticated applicant organisation.
+    effects:
+    - Assign an independent appeals officer and preserve the original award decision.
+  - id: transition-admit-appeal
+    from: appeal-admissibility-review
+    to: appeal-admissible
+    trigger: action-confirm-admissibility
+    authorizedBy: [actor-appeals-officer]
+    preconditions:
+    - Timing, scope, grounds, and reviewer independence checks pass.
+    effects:
+    - Record admissibility rationale and open independent review.
+  - id: transition-start-appeal-review
+    from: appeal-admissible
+    to: appeal-under-review
+    trigger: stage-review-appeal
+    authorizedBy: [actor-appeals-officer]
+    preconditions:
+    - The reviewer did not participate in the original assessment or award decision.
+    effects:
+    - Present immutable original records and permitted appeal evidence.
+  - id: transition-record-appeal-outcome
+    from: appeal-under-review
+    to: appeal-outcome-recorded
+    trigger: action-record-appeal-outcome
+    authorizedBy: [actor-appeals-officer]
+    preconditions:
+    - Outcome, rationale, effective amount, and reviewer identity are complete.
+    effects:
+    - Record a separate appeal outcome and determine whether recovery is required.
+  - id: transition-start-appeal-recovery
+    from: appeal-outcome-recorded
+    to: appeal-recovery-pending
+    trigger: stage-reconcile-award-recovery
+    authorizedBy: [actor-grants-officer]
+    preconditions:
+    - The outcome changes the effective award or finance commitment.
+    effects:
+    - Link the guarded budget and finance recovery operation.
+  - id: transition-close-appeal-without-recovery
+    from: appeal-outcome-recorded
+    to: appeal-closed
+    trigger: dataflow-appeal-outcome
+    authorizedBy: [actor-appeals-officer]
+    preconditions:
+    - The independent outcome is final and does not change the effective award or finance commitment.
+    effects:
+    - Expose the final independent outcome and confirm that no budget or finance recovery is required.
+  - id: transition-close-appeal
+    from: appeal-recovery-pending
+    to: appeal-closed
+    trigger: dataflow-finance-reconciliation
+    authorizedBy: [actor-grants-officer, identity-finance-integration]
+    preconditions:
+    - Budget and finance are authoritative or the no-change outcome requires no external recovery.
+    effects:
+    - Expose the final appeal outcome and recovery status to the applicant.

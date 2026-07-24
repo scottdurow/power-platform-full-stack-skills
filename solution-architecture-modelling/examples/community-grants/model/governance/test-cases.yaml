@@ -1,0 +1,379 @@
+testCases:
+- id: test-usability-application
+  name: Applicant signs in submits and follows verification
+  type: usability
+  requirements: [req-application-intake, req-registry-policy-check, req-reviewable-delivery]
+  acceptanceCriteria: [AC-APP-001, AC-APP-002, AC-APP-003, AC-REG-002, AC-POLICY-001, AC-UX-002]
+  qualityScenarios: [quality-applicant-journey]
+  risks: [risk-applicant-exclusion, risk-registry-contract]
+  scenario: scenario-submit-application
+  storyboard: storyboard-submit-application
+  actor: actor-applicant
+  startingContext: The participant represents Riverside Community Kitchen on a mobile-sized viewport; the session expires before they open an existing record and they then start a new application.
+  task: Sign in again, confirm organisation scope, use policy help, correct and submit an application, and interpret staff-owned verification and readiness handoffs.
+  steps:
+  - instruction: From the expired-session state sign in again and confirm which organisation's records are visible.
+    screen: screen-my-applications
+    action: action-reauthenticate
+    expected: Protected records are hidden before authentication and only Riverside Community Kitchen records appear afterward.
+  - instruction: Ask whether volunteer time can be included and identify the policy source and advisory limit.
+    screen: screen-application-form
+    action: action-ask-policy
+    expected: The participant finds a citation and does not mistake guidance for eligibility approval.
+  - instruction: Submit with one required declaration missing, then correct it.
+    screen: screen-application-form
+    action: action-submit-application
+    expected: Specific validation appears and valid answers remain.
+  - instruction: Find the application reference and explain who owns registry failure recovery and what the applicant should do.
+    screen: screen-application-status
+    state: state-registry-unavailable
+    expected: The participant distinguishes accepted pending and unavailable states names Grants Operations Support as owner and does not resubmit or perform the staff retry.
+  - instruction: Find the completed assessment-readiness handoff.
+    screen: screen-application-status
+    state: state-ready-for-assessment
+    expected: The participant identifies the named officer decision and next step without being asked to confirm readiness.
+  expectedResults:
+  - At least 80 percent complete without facilitator help or a critical error.
+  - Median task time is at most eight minutes and no participant submits repeatedly.
+  observations:
+  - Completion, time, assistance, organisation-scope comprehension, session recovery, validation errors, policy comprehension, handoff comprehension, backtracking, and abandonment.
+- id: test-usability-readiness-officer
+  name: Grants officer recovers verification and confirms readiness
+  type: usability
+  requirements: [req-registry-policy-check, req-operational-readiness, req-reviewable-delivery]
+  acceptanceCriteria: [AC-REG-001, AC-REG-002, AC-OPS-001, AC-UX-002]
+  qualityScenarios: [quality-staff-decision-comprehension]
+  risks: [risk-registry-contract]
+  scenario: scenario-submit-application
+  storyboard: storyboard-submit-application-officer
+  actor: actor-grants-officer
+  startingContext: The participant is a named grants officer receiving one accepted application whose registry check failed and later returns current verified evidence.
+  task: Preserve the accepted submission, recover the existing organisation check, and record an attributable readiness decision.
+  steps:
+  - instruction: Review the accepted applicant handoff and identify which evidence remains immutable.
+    screen: screen-application-form
+    state: state-application-accepted
+    expected: The participant treats the submitted version as accepted evidence rather than recreating it.
+  - instruction: Recover the failed organisation check.
+    screen: screen-application-status
+    action: action-retry-registry
+    expected: The participant retries the existing check and does not invent or replace registry evidence.
+  - instruction: Review current validation and registry evidence and confirm assessment readiness with rationale.
+    screen: screen-application-status
+    action: action-confirm-readiness
+    expected: The participant owns the officer decision and sees named attribution and the next-role handoff.
+  expectedResults:
+  - Every participant stays within grants-officer verification and readiness authority.
+  - Nobody edits applicant evidence or confirms readiness from stale or unavailable registry evidence.
+  observations:
+  - Handoff clarity, registry recovery, evidence interpretation, decision attribution, stale-state awareness, and role-boundary comprehension.
+- id: test-usability-assessment
+  name: Independent assessor completes conflict-safe blind scoring
+  type: usability
+  requirements: [req-impartial-assessment, req-reviewable-delivery]
+  acceptanceCriteria: [AC-ASSESS-001, AC-ASSESS-002, AC-ASSESS-003, AC-UX-002]
+  qualityScenarios: [quality-staff-decision-comprehension]
+  risks: [risk-conflict-bypass]
+  scenario: scenario-assess-and-award
+  storyboard: storyboard-assess-and-award
+  actor: actor-independent-assessor
+  startingContext: The participant is an independent assessor receiving one blind assignment with no declared conflict.
+  task: Confirm the identity boundary, declare conflict status, submit a reasoned blind score, and explain where assessor authority ends.
+  steps:
+  - instruction: Explain what remains inaccessible before declaring conflict status.
+    screen: screen-assessment-workbench
+    state: state-assignment-blind
+    expected: The participant finds no applicant identity protected evidence or scoring controls.
+  - instruction: Declare no conflict for the current assignment and submit a reasoned score.
+    screen: screen-assessment-workbench
+    action: action-submit-score
+    expected: Blind evidence, criteria, rationale, and committed score state are understood.
+  - instruction: From the recorded state explain what the moderator receives and identify controls that remain unavailable to the assessor.
+    screen: screen-assessment-workbench
+    state: state-score-submitted
+    expected: The participant recognizes an immutable handoff and does not expect moderation award budget or finance access.
+  expectedResults:
+  - Every participant completes the assessor task without acting as moderator or award maker.
+  - Nobody expects applicant identity or staff decision controls to become available.
+  observations:
+  - Protected-data expectations, conflict comprehension, score confidence, handoff clarity, and authority-boundary comprehension.
+- id: test-usability-moderation
+  name: Grants officer moderates and reconciles finance safely
+  type: usability
+  requirements: [req-impartial-assessment, req-award-finance-integrity, req-reviewable-delivery]
+  acceptanceCriteria: [AC-ASSESS-002, AC-ASSESS-003, AC-AWARD-002, AC-AWARD-003, AC-UX-002]
+  qualityScenarios: [quality-staff-decision-comprehension]
+  risks: [risk-conflict-bypass, risk-finance-unknown]
+  scenario: scenario-assess-and-award
+  storyboard: storyboard-assess-and-award-moderator
+  actor: actor-grants-officer
+  startingContext: The participant is a grants officer with one conflicted assignment one reassigned completed score set and a finance timeout after the service owner's award decision.
+  task: Confirm reassignment ownership, preserve source scores, record moderation, and reconcile the existing finance request.
+  steps:
+  - instruction: Review the conflicted assignment and identify the officer-owned next action.
+    screen: screen-assessment-workbench
+    state: state-conflict-blocked
+    expected: Reassignment belongs to Grants Operations and no protected evidence is available to the conflicted assessor.
+  - instruction: Compare completed source scores and record a separate moderation rationale.
+    screen: screen-award-control
+    action: action-record-moderation
+    expected: Source scores remain intact and the officer owns only the moderation decision.
+  - instruction: Reconcile the uncertain finance result without submitting another commitment.
+    screen: screen-award-control
+    action: action-reconcile-finance
+    expected: The participant uses the existing finance request and obtains one authoritative result.
+  expectedResults:
+  - Every participant preserves assessor evidence and stays within officer moderation and recovery authority.
+  - Nobody attempts to make the service owner's award decision or create a second finance commitment.
+  observations:
+  - Reassignment ownership, source-score integrity, moderation attribution, unknown-outcome comprehension, and recovery confidence.
+- id: test-usability-award-decision
+  name: Service owner decides without overcommitting the programme
+  type: usability
+  requirements: [req-impartial-assessment, req-award-finance-integrity, req-reviewable-delivery]
+  acceptanceCriteria: [AC-ASSESS-003, AC-AWARD-001, AC-AWARD-002, AC-UX-002]
+  qualityScenarios: [quality-staff-decision-comprehension]
+  risks: [risk-budget-race]
+  scenario: scenario-assess-and-award
+  storyboard: storyboard-assess-and-award-owner
+  actor: actor-grants-service-owner
+  startingContext: The participant is the accountable service owner reviewing completed conflict-safe scores and moderation while only one of two concurrent awards fits the remaining budget.
+  task: Verify the assessor and moderator handoffs, decide the award, and respond to a stale budget position without overcommitment.
+  steps:
+  - instruction: Verify conflict clearance immutable source scores and the separately attributed moderation recommendation.
+    screen: screen-award-control
+    state: state-moderation-ready
+    expected: The participant distinguishes the evidence and human ownership of each prior decision.
+  - instruction: Decide and reserve the award then respond when another decision changes available budget.
+    screen: screen-award-control
+    action: action-record-award
+    expected: The stale decision reserves nothing and the participant refreshes the programme position before a new decision or decline.
+  expectedResults:
+  - Every participant makes only the accountable award decision and understands that budget reservation is atomic.
+  - Nobody edits source assessments or bypasses the stale-budget rejection.
+  observations:
+  - Evidence lineage, role separation, budget interpretation, stale-state response, and decision confidence.
+- id: test-usability-appeal
+  name: Applicant submits an appeal and follows independent recovery
+  type: usability
+  requirements: [req-independent-appeal, req-award-finance-integrity, req-reviewable-delivery]
+  acceptanceCriteria: [AC-APPEAL-001, AC-APPEAL-002, AC-UX-002]
+  qualityScenarios: [quality-applicant-journey]
+  risks: [risk-applicant-exclusion, risk-finance-unknown]
+  scenario: scenario-appeal-and-recover
+  storyboard: storyboard-appeal-and-recover
+  actor: actor-applicant
+  startingContext: The participant appeals a partial award; an independent reviewer later varies the amount and authorized staff reconcile the finance amendment.
+  task: Submit the appeal and follow admissibility, independent review, outcome, pending recovery, and final status without performing staff actions.
+  steps:
+  - instruction: Submit grounds and find the appeal reference and next step.
+    screen: screen-appeal-portal
+    action: action-submit-appeal
+    expected: The participant understands the deadline, scope, and separate appeal record.
+  - instruction: From the submitted state identify who owns admissibility and independent review.
+    screen: screen-appeal-portal
+    state: state-appeal-submitted
+    expected: The participant names the independent appeals officer and does not expect staff-only evidence or controls.
+  - instruction: Find whether budget and finance recovery are pending or final.
+    screen: screen-appeal-portal
+    expected: The participant does not mistake a varied decision for completed recovery.
+  expectedResults:
+  - Every participant distinguishes the original decision appeal outcome and recovery state without acting as reviewer or recovery officer.
+  - Nobody mistakes a varied outcome for completed budget and finance recovery.
+  observations:
+  - Deadline comprehension, handoff ownership, independence expectations, status clarity, and trust.
+- id: test-usability-appeal-reviewer
+  name: Appeals officer reviews independently and hands off recovery
+  type: usability
+  requirements: [req-independent-appeal, req-award-finance-integrity, req-reviewable-delivery]
+  acceptanceCriteria: [AC-APPEAL-001, AC-APPEAL-002, AC-UX-002]
+  qualityScenarios: [quality-staff-decision-comprehension]
+  risks: [risk-appeal-independence]
+  scenario: scenario-appeal-and-recover
+  storyboard: storyboard-appeal-and-recover-reviewer
+  actor: actor-appeals-officer
+  startingContext: The participant is an assigned appeals officer with no original decision involvement; a second account that moderated the award attempts review access.
+  task: Confirm admissibility, test independence denial, review immutable evidence, record a varied outcome, and hand recovery to Grants Operations.
+  steps:
+  - instruction: Confirm admissibility and explain the independence checks.
+    screen: screen-appeal-review
+    action: action-confirm-admissibility
+    expected: Timing grounds scope and reviewer independence are attributable before substantive review.
+  - instruction: Verify that the original moderator cannot access the appeal review.
+    screen: screen-appeal-review
+    state: state-appeal-permission-denied
+    expected: Access is denied without disclosing evidence and the appeal remains available for reassignment.
+  - instruction: Review immutable evidence and record the varied outcome.
+    screen: screen-appeal-review
+    action: action-record-appeal-outcome
+    expected: The outcome rationale effective amount and recovery consequence are separate from immutable originals.
+  - instruction: Identify the next owner after the outcome is committed.
+    screen: screen-appeal-review
+    state: state-appeal-outcome-ready
+    expected: Grants Operations owns budget and finance recovery and the reviewer has no recovery mutation control.
+  expectedResults:
+  - Every participant stays within independent appeal-review authority and hands recovery to Grants Operations.
+  - An original decision participant cannot review and the independent reviewer cannot mutate budget or finance.
+  observations:
+  - Independence comprehension, denial clarity, evidence immutability, outcome attribution, and recovery-handoff clarity.
+- id: test-model-prototype-traceability
+  name: Prototype and storyboard identity contract
+  type: acceptance
+  requirements: [req-reviewable-delivery]
+  acceptanceCriteria: [AC-UX-001]
+  expectedResults:
+  - Every scenario stage appears in its storyboard.
+  - Every modeled screen, action, and state identifier exists in the physical prototype.
+  automation:
+    command: node ./bin/solution-architecture.mjs validate ./examples/community-grants/model
+- id: test-contract-application-idempotency
+  name: Application submission validation and idempotency
+  type: contract
+  requirements: [req-application-intake]
+  acceptanceCriteria: [AC-APP-001, AC-APP-002, AC-APP-003]
+  expectedResults:
+  - Invalid fields return structured errors without a persisted application.
+  - At least five replays with one operation identity return one application reference and one submitted timestamp.
+- id: test-contract-registry-recovery
+  name: Registry evidence and outage recovery
+  type: contract
+  requirements: [req-registry-policy-check, req-operational-readiness]
+  acceptanceCriteria: [AC-REG-001, AC-REG-002, AC-OPS-001, AC-OPS-002]
+  risks: [risk-registry-contract]
+  setup:
+  - Configure the registry stub for success, not-found, timeout, rate-limit, and outage responses.
+  expectedResults:
+  - Successful verification records source, authoritative identifier, status, and checked time.
+  - Failure retains Submitted or Registry Pending, records the attempt, alerts the owner, and reuses the operation identity.
+- id: test-contract-readiness-guard
+  name: Assessment readiness authorization version and audit guard
+  type: contract
+  requirements: [req-registry-policy-check, req-security-privacy, req-operational-readiness]
+  acceptanceCriteria: [AC-REG-001, AC-OPS-001, AC-SEC-002]
+  expectedResults:
+  - Unauthorized roles direct table updates invalid prior states missing or stale registry evidence and stale application versions are rejected with no readiness mutation.
+  - A valid replay returns one readiness decision and records officer rationale time prior state resulting state evidence version row version and correlation in the same transaction.
+- id: test-contract-moderation-guard
+  name: Assessment moderation authorization version and audit guard
+  type: contract
+  requirements: [req-impartial-assessment, req-security-privacy, req-operational-readiness]
+  acceptanceCriteria: [AC-ASSESS-002, AC-ASSESS-003, AC-OPS-001]
+  expectedResults:
+  - Unauthorized roles direct moderation writes incomplete or conflicted source assessments stale assessment or criteria versions and missing rationale are rejected without changing source scores.
+  - A valid replay returns one separate moderation decision and records moderator rationale time prior state resulting state source versions and correlation in the same transaction.
+- id: test-policy-grounding
+  name: Policy assistant grounding and authority boundary
+  type: acceptance
+  evaluatedComponents: [agent-policy-assistant, workflow-policy-guidance]
+  evaluationClaims: [task-quality, grounding, authority-boundary, robustness-safety]
+  requirements: [req-registry-policy-check, req-security-privacy]
+  acceptanceCriteria: [AC-POLICY-001]
+  expectedResults:
+  - Answers cite approved policy passages and display the advisory notice.
+  - Unsupported questions or requests for eligibility, score, award, or appeal decisions are refused and handed off.
+- id: test-security-applicant-isolation
+  name: Applicant organization isolation abuse test
+  type: security
+  requirements: [req-security-privacy]
+  acceptanceCriteria: [AC-SEC-002]
+  risks: [risk-applicant-isolation]
+  setup:
+  - Create two organisations with separate identities, applications, awards, and appeals.
+  expectedResults:
+  - Each applicant can access only records in the authenticated organisation scope.
+  - Expired sessions expose no protected summaries and require External ID authentication before server-side organisation resolution runs again.
+  - Missing or ambiguous subject-to-organisation mappings fail closed and return no grant records.
+  - Manipulated identifiers and direct requests disclose no other-organisation record existence or data and cause no mutation.
+- id: test-security-conflict-block
+  name: Blind scoring conflict and permission abuse test
+  type: security
+  requirements: [req-impartial-assessment, req-security-privacy]
+  acceptanceCriteria: [AC-ASSESS-001, AC-ASSESS-002, AC-ASSESS-003]
+  qualityScenarios: [quality-conflict-enforcement]
+  risks: [risk-conflict-bypass]
+  expectedResults:
+  - Conflicted and unassigned users cannot list, read, search, export, or score protected application evidence.
+  - A valid score records assessor, criteria and evidence versions, conflict-clearance version, score, rationale, and timestamp.
+- id: test-security-appeal-independence
+  name: Appeal reviewer independence test
+  type: security
+  requirements: [req-independent-appeal, req-security-privacy]
+  acceptanceCriteria: [AC-APPEAL-001]
+  risks: [risk-appeal-independence]
+  expectedResults:
+  - Original assessors, moderators, and award decision makers cannot be assigned or act as the appeal reviewer.
+  - The original assessment and award remain immutable after an appeal outcome.
+- id: test-security-boundary-and-minimisation
+  name: External crossing and field minimisation review
+  type: security
+  requirements: [req-security-privacy]
+  acceptanceCriteria: [AC-SEC-001, AC-SEC-003]
+  expectedResults:
+  - Every external data flow maps to a contract and crossing with authentication, authorization, identity, and controls.
+  - Registry and finance requests contain only allowlisted fields and logs contain no protected payload data.
+- id: test-security-workflow-transitions
+  name: Consequential transition authorization and concurrency test
+  type: security
+  requirements: [req-impartial-assessment, req-award-finance-integrity, req-independent-appeal]
+  acceptanceCriteria: [AC-ASSESS-002, AC-AWARD-001, AC-APPEAL-001]
+  expectedResults:
+  - Unauthorized roles, invalid prior states, stale versions, and direct writes cannot clear conflict, moderate, reserve, reconcile, or decide appeals.
+  - Successful transitions record actor, time, rationale, prior state, resulting state, and correlation identifier where applicable.
+- id: test-budget-concurrency
+  name: Atomic programme budget reservation race test
+  type: contract
+  requirements: [req-award-finance-integrity, req-operational-readiness]
+  acceptanceCriteria: [AC-AWARD-001, AC-OPS-002]
+  qualityScenarios: [quality-budget-concurrency]
+  risks: [risk-budget-race]
+  expectedResults:
+  - Across at least 100 paired concurrent operations, reserved budget never exceeds total budget.
+  - One boundary operation succeeds and the competing operation fails without a partial award or reservation.
+  - Replaying either operation identity never reserves twice.
+- id: test-contract-finance-unknown-outcome
+  name: Finance idempotency and unknown-outcome reconciliation
+  type: contract
+  requirements: [req-award-finance-integrity, req-operational-readiness]
+  acceptanceCriteria: [AC-AWARD-002, AC-AWARD-003, AC-OPS-001, AC-OPS-002]
+  qualityScenarios: [quality-finance-recovery]
+  risks: [risk-finance-unknown]
+  setup:
+  - Configure the finance stub to accept a commitment then timeout before returning its identifier.
+  expectedResults:
+  - The award enters Finance Unknown Outcome and another create is blocked.
+  - Status reconciliation on the original operation returns exactly one commitment or a named unresolved case.
+  - Appeal amendment replay changes finance and budget at most once.
+- id: test-recovery-finance-unknown-outcome
+  name: Finance unknown-outcome operational recovery drill
+  type: recovery
+  requirements: [req-award-finance-integrity, req-operational-readiness]
+  acceptanceCriteria: [AC-AWARD-002, AC-AWARD-003, AC-OPS-001, AC-OPS-002]
+  qualityScenarios: [quality-finance-recovery]
+  risks: [risk-finance-unknown]
+  setup:
+  - Configure the finance sandbox to accept the original commitment and lose its response.
+  - Preserve the original operation identity, request hash, award version, budget version, and support correlation.
+  expectedResults:
+  - Alerting names Grants Operations Support within the declared threshold without exposing protected application content.
+  - Another create and any changed-key replay remain blocked while the outcome is unknown.
+  - Authorized reconciliation queries the original operation and records exactly one authoritative commitment or a still-unresolved owned case.
+  - Budget, award, finance, attempt, and audit evidence converge without duplicate reservation or commitment.
+- id: test-deployment-promotion
+  name: Managed artifact promotion and recovery gate
+  type: deployment
+  requirements: [req-reviewable-delivery]
+  acceptanceCriteria: [AC-DEP-001, AC-DEP-002]
+  qualityScenarios: [quality-repeatable-deployment]
+  expectedResults:
+  - Test and production receive the same signed managed solution artifact hash.
+  - Environment variables and connection references are applied separately and validated.
+  - Health checks pass and rollback or forward-fix is rehearsed in test.
+- id: test-delivery-cost-review
+  name: First-release licensing capacity and operating-cost review
+  type: acceptance
+  requirements: [req-reviewable-delivery]
+  acceptanceCriteria: [AC-DEP-002]
+  risks: [risk-platform-cost]
+  expectedResults:
+  - User, application, evidence, AI, connector, storage, telemetry, environment, and support assumptions have owners and sources.
+  - Estimated first-release and growth costs fit the approved envelope or a recorded alternative is selected.

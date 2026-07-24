@@ -1,0 +1,53 @@
+assumptions:
+- id: ASM-001
+  statement: Corporate external identity claims can deterministically resolve one bank account and current legal-entity entitlements.
+  status: to-validate
+  owner: actor-trade-service-owner
+  dueBy: '2026-08-15'
+  validation: Prove two corporate groups, multiple legal entities, revoked entitlement, and non-disclosing denial in a production-like Power Pages site.
+  fallback: Require assisted organization linking and block submission until the bank resolves an explicit verified entitlement record.
+  affects: [identity-corporate-external, server-api-corporate-trade, plugin-submit-trade-application]
+  evidence: [REF-PORTAL]
+- id: ASM-002
+  statement: Core Trade and the SWIFT gateway support authoritative enquiry by durable client operation identity and safe same-key replay semantics.
+  status: unverified
+  owner: actor-resilience-manager
+  dueBy: '2026-08-15'
+  validation: Obtain versioned contracts and run accepted-response, lost-response, duplicate, not-found, contradictory-status, regional-failure, and same-key replay tests in approved sandboxes.
+  fallback: Keep external execution operator-assisted and require provider confirmation before any replay or amendment dispatch.
+  affects: [connector-core-trade, connector-swift, workflow-external-dispatch, workflow-recovery-amendment, schema-external-operation]
+  evidence: [REF-CORE, REF-SWIFT]
+- id: ASM-003
+  statement: The selected Power Platform and document-processing regions meet all in-scope country residency and backup requirements.
+  status: to-validate
+  owner: actor-trade-service-owner
+  dueBy: '2026-08-15'
+  validation: Complete country-by-country data inventory, residency mapping, backup assessment, model-processing location review, and legal approval.
+  fallback: Route affected legal entities to an approved in-region environment and extraction service or retain manual processing until available.
+  affects: [env-trade-prod, system-document-intelligence, schema-document-version, schema-sanctions-case]
+  evidence: [REF-RESIDENCY]
+- id: ASM-004
+  statement: The sanctions provider accepts the declared minimized field set and returns evidence sufficient for an accountable officer decision.
+  status: unverified
+  owner: actor-sanctions-officer
+  dueBy: '2026-08-15'
+  validation: Review provider schema with compliance and test representative party, country, goods, vessel, identifier, and bounded free-text cases.
+  fallback: Keep the transaction on compliance hold and use the approved restricted manual screening channel.
+  affects: [contract-sanctions-screening, dataflow-sanctions-screening-request, schema-sanctions-case]
+  evidence: [REF-SANCTIONS]
+- id: ASM-005
+  statement: The KYC registry provides authoritative, versioned, purpose-bound evidence with stable legal-entity matching, expiry, and bounded outage behavior.
+  status: unverified
+  owner: actor-credit-officer
+  dueBy: '2026-08-15'
+  validation: Obtain the versioned provider contract and test exact, ambiguous, expired, unavailable, and cross-entity queries using the minimized purpose-bound request.
+  fallback: Hold credit and issuance approval and use the approved restricted manual KYC evidence process.
+  affects: [contract-kyc-registry, system-kyc-registry, connector-kyc]
+- id: ASM-006
+  statement: The credit authority exposes current facility, exposure, conditions, decision authority, expiry, and source version with bounded outage behavior.
+  status: unverified
+  owner: actor-credit-officer
+  dueBy: '2026-08-15'
+  validation: Obtain the versioned provider contract and test current, expired, insufficient, unavailable, and changed-terms queries against an approved sandbox or stub.
+  fallback: Block credit and issuance approval and route to the approved manual credit-authority process without substituting cached approval.
+  affects: [contract-credit-authority, system-credit-engine, connector-credit]

@@ -1,0 +1,153 @@
+prototypes:
+- id: prototype-community-grants
+  name: Community Grant Awards and Appeals Prototype
+  technology: Single-file HTML, CSS, and JavaScript
+  uri: ../prototype.html
+  status: conceptual
+  description: A reviewable prototype whose stable screen, action, and state attributes match the canonical model.
+uiScreens:
+- id: screen-my-applications
+  name: My Organisation's Grants
+  prototype: prototype-community-grants
+  route: '#my-applications'
+  selector: '[data-screen-id="screen-my-applications"]'
+  component: portal-grants-client
+  actors: [actor-applicant]
+  purpose: Establish the authenticated organisation scope and show only its applications, awards, and appeals before any record opens.
+  dataBindings:
+  - {control: organisation-name, schema: schema-organization, field: organizationName, direction: output}
+  - {control: application-reference, schema: schema-grant-application, field: applicationReference, direction: output}
+  - {control: application-status, schema: schema-grant-application, field: status, direction: output}
+  actions:
+  - {id: action-reauthenticate, label: Sign in again, stage: stage-prepare-application, invokes: identity-applicant-external}
+  states:
+  - {id: state-my-applications, name: Organisation applications, kind: default, description: The signed-in organisation and only its grant records are visible., selector: '[data-state-id="state-my-applications"]'}
+  - {id: state-no-applications, name: No applications yet, kind: empty, description: The authenticated organisation has no grant records and can start an application., selector: '[data-state-id="state-no-applications"]'}
+  - {id: state-session-expired, name: Session expired, kind: permission-denied, description: Protected records are hidden until External ID authentication succeeds again; no client-supplied organisation identifier is trusted., selector: '[data-state-id="state-session-expired"]'}
+- id: screen-application-form
+  name: Grant Application
+  prototype: prototype-community-grants
+  route: '#application-form'
+  selector: '[data-screen-id="screen-application-form"]'
+  component: portal-grants-client
+  actors: [actor-applicant]
+  purpose: Prepare and validate a grant application with grounded policy help.
+  dataBindings:
+  - {control: project-title, schema: schema-application-submission-command, field: projectTitle, direction: input}
+  - {control: project-summary, schema: schema-application-submission-command, field: projectSummary, direction: input}
+  - {control: requested-amount, schema: schema-application-submission-command, field: requestedAmount, direction: input}
+  - {control: evidence, schema: schema-application-submission-command, field: evidenceManifest, direction: input}
+  actions:
+  - {id: action-ask-policy, label: Ask policy assistant, stage: stage-prepare-application, invokes: agent-policy-assistant}
+  - {id: action-submit-application, label: Submit application, trigger: trigger-applicant-submits-application, stage: stage-accept-application, invokes: server-api-grants}
+  states:
+  - {id: state-application-default, name: Application ready, kind: default, description: "Required fields, evidence, declarations, and cited policy help are visible.", selector: '[data-state-id="state-application-default"]'}
+  - {id: state-application-validation, name: Validation needs attention, kind: validation-error, description: Specific errors are summarized and valid values remain available for correction., selector: '[data-state-id="state-application-validation"]'}
+  - {id: state-application-submitting, name: Submission in progress, kind: loading, description: One operation is in progress and duplicate submission is disabled., selector: '[data-state-id="state-application-submitting"]'}
+  - {id: state-application-accepted, name: Application accepted, kind: success, description: The reference and next verification step are prominent., selector: '[data-state-id="state-application-accepted"]'}
+- id: screen-application-status
+  name: Application Verification and Readiness
+  prototype: prototype-community-grants
+  route: '#application-status'
+  selector: '[data-screen-id="screen-application-status"]'
+  component: page-grants-command-centre
+  actors: [actor-applicant, actor-grants-officer]
+  purpose: Show registry evidence, recovery ownership, and accountable assessment readiness.
+  dataBindings:
+  - {control: application-status, schema: schema-grant-application, field: status, direction: output}
+  - {control: registry-status, schema: schema-organization, field: registryStatus, direction: output}
+  - {control: readiness-rationale, schema: schema-assessment-readiness-command, field: rationale, direction: input}
+  actions:
+  - {id: action-retry-registry, label: Retry organisation check, stage: stage-verify-organisation, invokes: workflow-registry-verification}
+  - {id: action-confirm-readiness, label: Confirm assessment readiness, stage: stage-confirm-assessment-readiness, invokes: api-confirm-assessment-readiness}
+  states:
+  - {id: state-registry-checking, name: Registry verification running, kind: loading, description: The application remains accepted while one registry lookup is in progress., selector: '[data-state-id="state-registry-checking"]'}
+  - {id: state-registry-unavailable, name: Registry unavailable, kind: external-error, description: "Verification is not claimed; ownership, retained application state, and safe retry are shown.", selector: '[data-state-id="state-registry-unavailable"]'}
+  - {id: state-readiness-review, name: Readiness review, kind: default, description: Validation and registry evidence are ready for a named officer decision., selector: '[data-state-id="state-readiness-review"]'}
+  - {id: state-ready-for-assessment, name: Ready for assessment, kind: success, description: The accountable readiness decision and next assessment step are visible., selector: '[data-state-id="state-ready-for-assessment"]'}
+- id: screen-assessment-workbench
+  name: Blind Assessment Workbench
+  prototype: prototype-community-grants
+  route: '#assessment-workbench'
+  selector: '[data-screen-id="screen-assessment-workbench"]'
+  component: control-blind-scoring
+  actors: [actor-independent-assessor, actor-grants-officer]
+  purpose: Declare conflicts and record scores without revealing applicant identity.
+  dataBindings:
+  - {control: conflict-status, schema: schema-conflict-declaration, field: status, direction: input}
+  - {control: criteria-scores, schema: schema-assessment, field: criteriaScores, direction: input}
+  - {control: assessment-rationale, schema: schema-assessment, field: rationale, direction: input}
+  actions:
+  - {id: action-declare-clear, label: Declare no conflict, stage: stage-clear-assessor-conflict, invokes: api-record-assessment}
+  - {id: action-declare-conflict, label: Declare conflict, stage: stage-clear-assessor-conflict, invokes: api-record-assessment}
+  - {id: action-submit-score, label: Submit blind score, stage: stage-record-blind-score, invokes: api-record-assessment}
+  states:
+  - {id: state-assignment-blind, name: Blind assignment awaiting declaration, kind: default, description: Applicant identity is hidden and scoring is disabled until conflict declaration., selector: '[data-state-id="state-assignment-blind"]'}
+  - {id: state-conflict-blocked, name: Conflict blocks access, kind: permission-denied, description: Protected evidence and scoring are unavailable and reassignment guidance is shown., selector: '[data-state-id="state-conflict-blocked"]'}
+  - {id: state-assessment-ready, name: Conflict-clear scoring, kind: default, description: Approved blind evidence and criteria are available for scoring., selector: '[data-state-id="state-assessment-ready"]'}
+  - {id: state-score-submitted, name: Score recorded, kind: success, description: "Criteria version, evidence version, assessor, score, and rationale are committed.", selector: '[data-state-id="state-score-submitted"]'}
+- id: screen-award-control
+  name: Award and Finance Control
+  prototype: prototype-community-grants
+  route: '#award-control'
+  selector: '[data-screen-id="screen-award-control"]'
+  component: page-grants-command-centre
+  actors: [actor-grants-officer, actor-grants-service-owner]
+  purpose: Moderate scores, decide awards, protect budget, and reconcile finance outcomes.
+  dataBindings:
+  - {control: moderated-score, schema: schema-assessment-moderation-command, field: moderatedScore, direction: input}
+  - {control: moderation-rationale, schema: schema-assessment-moderation-command, field: rationale, direction: input}
+  - {control: approved-amount, schema: schema-award, field: approvedAmount, direction: input}
+  - {control: reserved-budget, schema: schema-grant-program, field: reservedBudget, direction: output}
+  - {control: finance-status, schema: schema-award, field: financeStatus, direction: output}
+  actions:
+  - {id: action-record-moderation, label: Record moderation, stage: stage-moderate-recommendation, invokes: api-record-moderation}
+  - {id: action-record-award, label: Decide and reserve award, stage: stage-decide-and-commit-award, invokes: api-reserve-award}
+  - {id: action-reconcile-finance, label: Reconcile original finance operation, stage: stage-reconcile-award-recovery, invokes: api-reconcile-finance}
+  states:
+  - {id: state-moderation-ready, name: Moderation ready, kind: default, description: "Source scores, variance, policy, and separate moderation rationale are visible.", selector: '[data-state-id="state-moderation-ready"]'}
+  - {id: state-moderation-recorded, name: Moderation recorded, kind: success, description: "The separate recommendation, rationale, moderator, source versions, and audit reference are committed while source scores remain immutable.", selector: '[data-state-id="state-moderation-recorded"]'}
+  - {id: state-budget-race, name: Budget changed during decision, kind: validation-error, description: The stale decision is rejected and current available budget is shown before another decision., selector: '[data-state-id="state-budget-race"]'}
+  - {id: state-finance-pending, name: Finance commitment pending, kind: loading, description: Budget is reserved but no external commitment is yet claimed., selector: '[data-state-id="state-finance-pending"]'}
+  - {id: state-finance-unknown, name: Finance outcome unknown, kind: external-error, description: The original operation is preserved and another create is blocked pending reconciliation., selector: '[data-state-id="state-finance-unknown"]'}
+  - {id: state-finance-recovered, name: Finance commitment reconciled, kind: recovery, description: One authoritative commitment and current budget position are visible., selector: '[data-state-id="state-finance-recovered"]'}
+- id: screen-appeal-portal
+  name: Appeal and Outcome Status
+  prototype: prototype-community-grants
+  route: '#appeal-portal'
+  selector: '[data-screen-id="screen-appeal-portal"]'
+  component: portal-grants-client
+  actors: [actor-applicant]
+  purpose: Submit an appeal and see independent review and recovery status.
+  dataBindings:
+  - {control: appeal-grounds, schema: schema-appeal, field: grounds, direction: input}
+  - {control: appeal-status, schema: schema-appeal, field: status, direction: output}
+  - {control: appeal-outcome, schema: schema-appeal, field: outcome, direction: output}
+  actions:
+  - {id: action-submit-appeal, label: Submit appeal, trigger: trigger-applicant-submits-appeal, stage: stage-submit-appeal, invokes: server-api-grants}
+  states:
+  - {id: state-appeal-ready, name: Appeal ready, kind: default, description: "Grounds, deadline, evidence rules, and independence statement are visible.", selector: '[data-state-id="state-appeal-ready"]'}
+  - {id: state-appeal-submitted, name: Appeal submitted, kind: success, description: The appeal reference and admissibility next step are visible., selector: '[data-state-id="state-appeal-submitted"]'}
+  - {id: state-appeal-recovery-pending, name: Award recovery pending, kind: recovery, description: The varied outcome is visible without claiming budget or finance recovery has completed., selector: '[data-state-id="state-appeal-recovery-pending"]'}
+  - {id: state-appeal-closed, name: Appeal and recovery complete, kind: success, description: The independent outcome and authoritative award and finance status are visible., selector: '[data-state-id="state-appeal-closed"]'}
+- id: screen-appeal-review
+  name: Independent Appeal Review
+  prototype: prototype-community-grants
+  route: '#appeal-review'
+  selector: '[data-screen-id="screen-appeal-review"]'
+  component: page-grants-command-centre
+  actors: [actor-appeals-officer]
+  purpose: Decide admissibility, review immutable original evidence, and record a separate outcome.
+  dataBindings:
+  - {control: admissibility-rationale, schema: schema-appeal, field: admissibilityRationale, direction: input}
+  - {control: appeal-outcome, schema: schema-appeal, field: outcome, direction: input}
+  - {control: effective-award, schema: schema-appeal, field: effectiveAwardAmount, direction: input}
+  actions:
+  - {id: action-confirm-admissibility, label: Confirm admissibility, stage: stage-check-appeal-admissibility, invokes: workflow-appeal-review}
+  - {id: action-open-appeal-evidence, label: Open independent review, stage: stage-review-appeal, invokes: page-grants-command-centre}
+  - {id: action-record-appeal-outcome, label: Record appeal outcome, stage: stage-record-appeal-outcome, invokes: workflow-appeal-review}
+  states:
+  - {id: state-admissibility-review, name: Admissibility review, kind: validation-error, description: "Timing, grounds, scope, and reviewer independence must be confirmed.", selector: '[data-state-id="state-admissibility-review"]'}
+  - {id: state-independent-review, name: Independent evidence review, kind: default, description: Original records remain immutable and reviewer independence is explicit., selector: '[data-state-id="state-independent-review"]'}
+  - {id: state-appeal-outcome-ready, name: Appeal outcome ready, kind: default, description: "Outcome, rationale, effective amount, and recovery consequence are visible before commit.", selector: '[data-state-id="state-appeal-outcome-ready"]'}
+  - {id: state-appeal-permission-denied, name: Appeal review denied, kind: permission-denied, description: A user involved in the original decision cannot review the appeal., selector: '[data-state-id="state-appeal-permission-denied"]'}

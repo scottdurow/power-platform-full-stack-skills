@@ -1,0 +1,33 @@
+boundaries:
+- id: boundary-public-reporting
+  type: trustBoundary
+  name: Authenticated Reporter Experience
+  contains: [portal-safety-reporting, portal-reporting-client, identity-reporter-external]
+- id: boundary-safety-production
+  type: trustBoundary
+  name: Safety Production Environment
+  contains: [server-api-reporting, app-case-workbench, app-medical-operations, page-medical-signoff, pcf-case-chronology, pcf-duplicate-version-compare, agent-case-extraction, workflow-extraction-proposal, workflow-follow-up-handoff, workflow-regulatory-handoff, workflow-regulatory-submission, workflow-acknowledgement-recovery, connector-terminology, connector-product-master, connector-regulator-gateway, dataverse-safety, identity-workforce, identity-agent-app, identity-reference-integration, identity-regulator-integration]
+- id: boundary-identifiable-health-data
+  type: dataBoundary
+  name: Identifiable Health Data
+  contains: [table-identity-vault, table-source-report, table-follow-up-request]
+- id: boundary-pseudonymized-case-data
+  type: dataBoundary
+  name: Pseudonymized Safety Case Data
+  contains: [table-safety-case, table-case-version, table-extraction-proposal, table-duplicate-decision, table-reference-snapshot, table-medical-assessment]
+- id: boundary-regulated-evidence
+  type: dataBoundary
+  name: Regulated Signature and Submission Evidence
+  contains: [table-electronic-signature, table-reporting-clock, table-regulatory-submission, table-submission-attempt, table-acknowledgement]
+- id: boundary-terminology-provider
+  type: trustBoundary
+  name: Terminology Provider
+  contains: [system-terminology]
+- id: boundary-product-master
+  type: trustBoundary
+  name: Product Master Platform
+  contains: [system-product-master]
+- id: boundary-regulator-gateway
+  type: trustBoundary
+  name: Regulator Gateway
+  contains: [system-regulator-gateway]

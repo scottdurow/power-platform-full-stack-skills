@@ -1,0 +1,689 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="icon" href="data:,">
+  <title>Meridian Trade Finance</title>
+  <script>
+    (() => {
+      const param = new URLSearchParams(window.location.search).get("clawpilotTheme");
+      const theme =
+        param || (window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
+      document.documentElement.setAttribute("data-theme", theme);
+    })();
+  </script>
+  <style>
+    :root {
+      color-scheme: light;
+      --cp-bg: #f7f4ef;
+      --cp-bg-elevated: #fcfbf8;
+      --cp-surface: #ffffff;
+      --cp-surface-soft: #f5f5f5;
+      --cp-border: #dedede;
+      --cp-border-strong: #919191;
+      --cp-text: #242424;
+      --cp-text-muted: #5c5c5c;
+      --cp-text-soft: #6f6f6f;
+      --cp-accent: #b11f4b;
+      --cp-accent-hover: #9a1a41;
+      --cp-accent-soft: rgba(177, 31, 75, 0.08);
+      --cp-accent-fg: #ffffff;
+      --cp-success: #16a34a;
+      --cp-danger: #dc2626;
+      --cp-warning: #f59e0b;
+      --cp-link: #0078d4;
+      --cp-shadow: 0 18px 48px rgba(0, 0, 0, 0.12);
+      --cp-overlay: rgba(255, 255, 255, 0.8);
+      --cp-panel: rgba(255, 255, 255, 0.86);
+      --cp-panel-strong: rgba(255, 255, 255, 0.96);
+      --cp-sheen: rgba(255, 255, 255, 0.55);
+      --cp-highlight: rgba(177, 31, 75, 0.12);
+    }
+    html[data-theme="dark"] {
+      color-scheme: dark;
+      --cp-bg: #3d3b3a;
+      --cp-bg-elevated: #343231;
+      --cp-surface: #292929;
+      --cp-surface-soft: #2e2e2e;
+      --cp-border: #474747;
+      --cp-border-strong: #5f5f5f;
+      --cp-text: #dedede;
+      --cp-text-muted: #919191;
+      --cp-text-soft: #b0b0b0;
+      --cp-accent: #fd8ea1;
+      --cp-accent-hover: #fb7b91;
+      --cp-accent-soft: rgba(253, 142, 161, 0.14);
+      --cp-accent-fg: #1a1a1a;
+      --cp-success: #4ade80;
+      --cp-danger: #f87171;
+      --cp-warning: #fbbf24;
+      --cp-link: #4da6ff;
+      --cp-shadow: 0 18px 48px rgba(0, 0, 0, 0.32);
+      --cp-overlay: rgba(41, 41, 41, 0.88);
+      --cp-panel: rgba(41, 41, 41, 0.72);
+      --cp-panel-strong: rgba(41, 41, 41, 0.96);
+      --cp-sheen: rgba(255, 255, 255, 0.04);
+      --cp-highlight: rgba(253, 142, 161, 0.12);
+    }
+    * { box-sizing: border-box; }
+    html { min-width: 320px; background: var(--cp-bg); }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background:
+        repeating-linear-gradient(135deg, var(--cp-bg), var(--cp-bg) 18px, var(--cp-bg-elevated) 18px, var(--cp-bg-elevated) 19px);
+      color: var(--cp-text);
+      font-family: "Segoe UI", Aptos, Calibri, -apple-system, BlinkMacSystemFont, sans-serif;
+      letter-spacing: 0;
+    }
+    button, input, select, textarea { font: inherit; letter-spacing: 0; }
+    button, select, input, textarea { color: var(--cp-text); }
+    button:focus-visible, select:focus-visible, input:focus-visible, textarea:focus-visible {
+      outline: 3px solid var(--cp-accent);
+      outline-offset: 2px;
+    }
+    [hidden] { display: none !important; }
+    .shell { min-height: 100vh; display: grid; grid-template-columns: 248px minmax(0, 1fr); }
+    .sidebar {
+      position: sticky;
+      top: 0;
+      height: 100vh;
+      overflow-y: auto;
+      border-right: 1px solid var(--cp-border);
+      background: var(--cp-panel-strong);
+      padding: 20px 12px;
+    }
+    .brand { display: flex; align-items: center; gap: 12px; padding: 0 8px 22px; }
+    .brand-mark {
+      width: 36px;
+      height: 36px;
+      flex: 0 0 36px;
+      display: grid;
+      place-items: center;
+      border-radius: 0.625rem;
+      background: var(--cp-accent);
+      color: var(--cp-accent-fg);
+      font-weight: 700;
+    }
+    .brand strong { display: block; font-size: 15px; }
+    .brand span { color: var(--cp-text-muted); font-size: 12px; }
+    .nav-label { padding: 10px 10px 6px; color: var(--cp-text-soft); font-size: 11px; font-weight: 700; text-transform: uppercase; }
+    .nav { display: grid; gap: 3px; }
+    .nav button {
+      width: 100%;
+      min-height: 40px;
+      display: block;
+      align-items: center;
+      border: 0;
+      border-radius: 0.625rem;
+      padding: 5px 8px;
+      background: transparent;
+      text-align: left;
+      cursor: pointer;
+    }
+    .nav button:hover { background: var(--cp-surface-soft); }
+    .nav button.active { background: var(--cp-accent-soft); color: var(--cp-accent); font-weight: 650; }
+    .sidebar-foot { margin: 20px 8px 0; padding-top: 16px; border-top: 1px solid var(--cp-border); color: var(--cp-text-muted); font-size: 12px; }
+    .main { min-width: 0; }
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      min-height: 64px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      padding: 10px 24px;
+      border-bottom: 1px solid var(--cp-border);
+      background: var(--cp-overlay);
+      -webkit-backdrop-filter: blur(14px);
+      backdrop-filter: blur(14px);
+    }
+    .context { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+    .context strong { font-size: 14px; }
+    .badge, .status-chip {
+      display: inline-flex;
+      align-items: center;
+      min-height: 24px;
+      padding: 2px 8px;
+      border: 1px solid var(--cp-border);
+      border-radius: 999px;
+      background: var(--cp-surface);
+      color: var(--cp-text-muted);
+      font-size: 12px;
+      white-space: nowrap;
+    }
+    .badge.accent { border-color: var(--cp-accent); color: var(--cp-accent); background: var(--cp-accent-soft); }
+    .role-picker { display: flex; align-items: center; gap: 8px; }
+    .role-picker label { color: var(--cp-text-muted); font-size: 12px; font-weight: 600; }
+    .role-picker select { max-width: 240px; min-height: 36px; border: 1px solid var(--cp-border); border-radius: 0.625rem; background: var(--cp-surface); padding: 4px 32px 4px 10px; }
+    .workspace { padding: 26px; }
+    .screen { max-width: 1500px; margin: 0 auto; animation: enter 180ms ease-out; }
+    @keyframes enter { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
+    @media (prefers-reduced-motion: reduce) { .screen { animation: none; } }
+    .page-head { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: 20px; margin-bottom: 18px; }
+    .page-head > div:first-child { min-width: 0; flex: 1 1 420px; }
+    .eyebrow { color: var(--cp-accent); font-size: 12px; font-weight: 700; text-transform: uppercase; }
+    h1 { margin: 4px 0 4px; font-size: 28px; line-height: 1.15; }
+    h2 { margin: 0; font-size: 17px; line-height: 1.3; }
+    h3 { margin: 0; font-size: 14px; }
+    p { margin: 0; }
+    .subtitle { color: var(--cp-text-muted); max-width: 760px; line-height: 1.45; }
+    .state-switcher { min-width: 0; max-width: 100%; flex: 0 1 auto; margin-left: auto; display: flex; overflow-x: auto; gap: 4px; padding: 3px; border: 1px solid var(--cp-border); border-radius: 0.625rem; background: var(--cp-surface-soft); }
+    .state-switcher button { min-height: 30px; border: 0; border-radius: 0.5rem; padding: 4px 9px; background: transparent; white-space: nowrap; cursor: pointer; color: var(--cp-text-muted); font-size: 12px; }
+    .state-switcher button.active { background: var(--cp-surface); color: var(--cp-text); font-weight: 650; box-shadow: 0 0 0 1px var(--cp-border); }
+    .layout { display: grid; grid-template-columns: minmax(0, 1.55fr) minmax(280px, 0.8fr); gap: 16px; align-items: start; }
+    .layout.equal { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .panel { min-width: 0; border: 1px solid var(--cp-border); border-radius: 16px; background: var(--cp-surface); box-shadow: 0 1px 2px var(--cp-border); }
+    .panel-head { min-height: 54px; display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 14px 16px; border-bottom: 1px solid var(--cp-border); }
+    .panel-body { padding: 16px; }
+    .fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+    .field { min-width: 0; }
+    .field.wide { grid-column: 1 / -1; }
+    .field label { display: block; margin-bottom: 5px; color: var(--cp-text-muted); font-size: 12px; font-weight: 650; }
+    .field input, .field select, .field textarea { width: 100%; min-height: 40px; border: 1px solid var(--cp-border); border-radius: 0.625rem; background: var(--cp-bg-elevated); padding: 8px 10px; }
+    .field textarea { min-height: 84px; resize: vertical; }
+    .field small { display: block; margin-top: 5px; color: var(--cp-text-muted); }
+    .toolbar { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 16px; padding-top: 16px; border-top: 1px solid var(--cp-border); }
+    .button { min-height: 38px; border: 1px solid var(--cp-border-strong); border-radius: 0.625rem; background: var(--cp-surface); padding: 7px 12px; font-weight: 650; cursor: pointer; }
+    .button:hover { background: var(--cp-surface-soft); }
+    .button.primary { border-color: var(--cp-accent); background: var(--cp-accent); color: var(--cp-accent-fg); }
+    .button.primary:hover { background: var(--cp-accent-hover); }
+    .button:disabled { cursor: not-allowed; opacity: 0.52; }
+    .state-panel { border-left: 4px solid var(--cp-border-strong); padding: 14px 14px 14px 16px; background: var(--cp-surface-soft); border-radius: 0.625rem; }
+    .state-panel + .state-panel { margin-top: 10px; }
+    .state-panel.default { border-left-color: var(--cp-link); }
+    .state-panel.success { border-left-color: var(--cp-success); }
+    .state-panel.warning { border-left-color: var(--cp-warning); }
+    .state-panel.danger { border-left-color: var(--cp-danger); }
+    .state-panel strong { display: block; margin-bottom: 5px; }
+    .state-panel p { color: var(--cp-text-muted); line-height: 1.45; }
+    .state-panel .meta { margin-top: 10px; display: grid; gap: 7px; }
+    .meta-row { display: flex; justify-content: space-between; gap: 12px; padding-top: 7px; border-top: 1px solid var(--cp-border); font-size: 12px; }
+    .meta-row span:first-child { color: var(--cp-text-muted); }
+    .callout { margin-bottom: 14px; padding: 12px 14px; border: 1px solid var(--cp-border); border-left: 4px solid var(--cp-accent); border-radius: 0.625rem; background: var(--cp-accent-soft); }
+    .callout-spaced { margin-top: 14px; }
+    .callout strong { display: block; margin-bottom: 3px; }
+    .callout p { color: var(--cp-text-muted); font-size: 13px; }
+    .table-wrap { max-width: 100%; overflow-x: auto; }
+    table { width: 100%; min-width: 600px; border-collapse: collapse; }
+    th, td { padding: 10px 12px; border-bottom: 1px solid var(--cp-border); text-align: left; vertical-align: top; }
+    th { color: var(--cp-text-muted); font-size: 11px; text-transform: uppercase; }
+    td { font-size: 13px; }
+    .version { font-family: Consolas, "Courier New", Courier, monospace; font-size: 12px; }
+    .version.current { color: var(--cp-accent); font-weight: 700; }
+    .split-doc { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); border: 1px solid var(--cp-border); border-radius: 0.625rem; overflow: hidden; }
+    .document { min-height: 310px; padding: 16px; background: var(--cp-bg-elevated); }
+    .document + .document { border-left: 1px solid var(--cp-border); }
+    .document-head { display: flex; justify-content: space-between; gap: 10px; padding-bottom: 12px; border-bottom: 1px solid var(--cp-border); }
+    .doc-lines { display: grid; gap: 9px; margin-top: 16px; }
+    .doc-line { min-height: 12px; border-radius: 2px; background: var(--cp-border); }
+    .doc-line.short { width: 58%; }
+    .doc-line.changed { background: var(--cp-highlight); border-left: 3px solid var(--cp-accent); }
+    .timeline { display: grid; gap: 0; }
+    .timeline-spaced { margin-top: 18px; }
+    .timeline-row { position: relative; display: grid; grid-template-columns: 18px minmax(0, 1fr); gap: 10px; min-height: 58px; }
+    .timeline-row:not(:last-child)::before { content: ""; position: absolute; left: 6px; top: 17px; bottom: -1px; width: 2px; background: var(--cp-border); }
+    .dot { width: 14px; height: 14px; margin-top: 3px; border-radius: 50%; border: 3px solid var(--cp-surface); background: var(--cp-accent); box-shadow: 0 0 0 1px var(--cp-border); }
+    .timeline-row p { margin-top: 3px; color: var(--cp-text-muted); font-size: 12px; }
+    .metric-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+    .metric { min-height: 86px; padding: 12px; border: 1px solid var(--cp-border); border-radius: 0.625rem; background: var(--cp-bg-elevated); }
+    .metric span { color: var(--cp-text-muted); font-size: 11px; text-transform: uppercase; }
+    .metric strong { display: block; margin-top: 8px; font-size: 17px; overflow-wrap: anywhere; }
+    .operation-grid { display: grid; grid-template-columns: minmax(0, 1fr) 48px minmax(0, 1fr); align-items: stretch; gap: 10px; }
+    .operation { padding: 14px; border: 1px solid var(--cp-border); border-radius: 0.625rem; background: var(--cp-bg-elevated); }
+    .operation-title { margin-top: 10px; }
+    .operation-link { display: grid; place-items: center; color: var(--cp-text-muted); font-weight: 700; }
+    .progress { height: 7px; margin-top: 12px; overflow: hidden; border-radius: 999px; background: var(--cp-border); }
+    .progress span { display: block; width: 62%; height: 100%; background: var(--cp-accent); }
+    .spinner { width: 18px; height: 18px; border: 2px solid var(--cp-border); border-top-color: var(--cp-accent); border-radius: 50%; animation: spin 800ms linear infinite; }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    .toast { position: fixed; right: 20px; bottom: 20px; z-index: 50; max-width: 360px; padding: 12px 14px; border: 1px solid var(--cp-border); border-left: 4px solid var(--cp-accent); border-radius: 0.625rem; background: var(--cp-panel-strong); box-shadow: var(--cp-shadow); }
+    .toast strong { display: block; margin-bottom: 3px; }
+    .toast span { color: var(--cp-text-muted); font-size: 13px; }
+    .section-spaced { margin-top: 16px; }
+    .field-error { color: var(--cp-danger) !important; font-weight: 650; }
+    [aria-invalid="true"] { border-color: var(--cp-danger) !important; }
+    [data-screen-id="screen-sanctions-review"] > .layout { display: none; }
+    [data-screen-id="screen-sanctions-review"].is-authorized > .layout { display: grid; }
+    [data-screen-id="screen-sanctions-review"].is-denied .state-switcher { display: none; }
+    [data-screen-id="screen-sanctions-review"].is-denied .subtitle { display: none; }
+    body.sanctions-denied .context, body.sanctions-denied .sidebar-foot { display: none; }
+    [data-screen-id="screen-recovery-console"] .page-head .state-switcher { display: none; }
+    @media (max-width: 1080px) {
+      .layout, .layout.equal { grid-template-columns: minmax(0, 1fr); }
+      .split-doc { grid-template-columns: minmax(0, 1fr); }
+      .document + .document { border-left: 0; border-top: 1px solid var(--cp-border); }
+    }
+    @media (max-width: 900px) {
+      .shell { display: block; }
+      .sidebar { position: sticky; z-index: 30; width: 100%; height: auto; padding: 8px 12px; border-right: 0; border-bottom: 1px solid var(--cp-border); overflow: visible; }
+      .brand { display: none; }
+      .nav-label, .sidebar-foot { display: none; }
+      .nav { display: flex; overflow-x: auto; gap: 4px; }
+      .nav button { width: auto; min-width: max-content; }
+      .topbar { top: 57px; padding: 8px 14px; }
+      .workspace { padding: 18px 14px; }
+      .state-switcher { width: 100%; margin-left: 0; }
+    }
+    @media (max-width: 620px) {
+      .topbar { align-items: stretch; flex-direction: column; }
+      .role-picker { justify-content: space-between; }
+      .role-picker select { max-width: 68vw; }
+      .page-head { flex-direction: column; }
+      h1 { font-size: 23px; }
+      .fields, .metric-grid { grid-template-columns: minmax(0, 1fr); }
+      .operation-grid { grid-template-columns: minmax(0, 1fr); }
+      .operation-link { min-height: 24px; }
+      .toolbar .button { flex: 1 1 100%; }
+    }
+  </style>
+</head>
+<body>
+  <div class="shell">
+    <aside class="sidebar" aria-label="Trade finance navigation">
+      <div class="brand"><div class="brand-mark">M</div><div><strong>Meridian Trade Finance</strong><span>Exception orchestration</span></div></div>
+      <div class="nav-label">Corporate</div>
+      <nav class="nav">
+        <button type="button" data-nav-screen="screen-my-transactions">My transactions</button>
+        <button type="button" data-nav-screen="screen-corporate-application">Application</button>
+        <button type="button" data-nav-screen="screen-document-versions">Documents</button>
+        <button type="button" data-nav-screen="screen-submission-review">Submission</button>
+        <button type="button" data-nav-screen="screen-corporate-cure">Discrepancy cure</button>
+      </nav>
+      <div class="nav-label">Bank operations</div>
+      <nav class="nav">
+        <button type="button" data-nav-screen="screen-examination-workbench">Document examination</button>
+        <button type="button" data-nav-screen="screen-sanctions-review">Sanctions review</button>
+        <button type="button" data-nav-screen="screen-credit-issuance">Credit and issuance</button>
+        <button type="button" data-nav-screen="screen-external-operations">External operations</button>
+        <button type="button" data-nav-screen="screen-recovery-console">Route recovery</button>
+      </nav>
+      <div class="sidebar-foot">Review transaction<br><strong>TF-00018427</strong></div>
+    </aside>
+    <main class="main">
+      <header class="topbar">
+        <div class="context"><strong>TF-00018427</strong><span class="badge">Northstar Components Ltd</span><span class="badge accent">Version 4</span></div>
+        <div class="role-picker"><label for="role-select">Acting role</label><select id="role-select"><option value="corporate-preparer">Corporate Preparer</option><option value="corporate-authorizer">Corporate Authorizer</option><option value="examiner">Document Examiner</option><option value="operations-maker">Operations Maker</option><option value="operations-checker">Operations Checker</option><option value="sanctions-analyst">Sanctions Analyst</option><option value="sanctions-officer">Sanctions Officer</option><option value="credit-officer">Credit Officer</option><option value="resilience-manager">Resilience Manager</option><option value="service-owner">Trade Finance Service Owner</option></select></div>
+      </header>
+      <div class="workspace">
+        <section class="screen" data-screen-id="screen-my-transactions" data-route="my-transactions">
+          <div class="page-head"><div><div class="eyebrow">Corporate portal</div><h1>My trade transactions</h1><p class="subtitle">Signed-in account Northstar Global. Only entitled legal entities and owned transactions are returned.</p></div><div class="state-switcher"><button data-state-target="state-transactions-session-expired">Session expired</button><button data-state-target="state-transactions-owned">Owned records</button></div></div>
+          <div class="layout equal"><div class="panel" id="owned-transactions-panel" hidden><div class="panel-head"><h2>Owner-scoped queue</h2><span class="status-chip">2 records</span></div><div class="panel-body"><div class="table-wrap"><table><thead><tr><th>Reference</th><th>Legal entity</th><th>Status</th><th>Next action</th></tr></thead><tbody><tr><td>TF-00018427</td><td>Northstar Components Ltd</td><td>Draft v4</td><td><button class="button primary" type="button" data-action-id="action-open-owned-transaction">Open application</button></td></tr><tr><td>TF-00018103</td><td>Northstar Components Ltd</td><td>Awaiting authorizer</td><td>Corporate Authorizer</td></tr></tbody></table></div></div></div><div class="panel"><div class="panel-head"><h2>Session and scope</h2><span class="status-chip">External identity</span></div><div class="panel-body"><div class="state-panel danger" data-state-id="state-transactions-session-expired" role="alert"><strong>Session expired</strong><p>Protected transaction content is hidden. Sign in again to restore only your account and entitled legal-entity records.</p><div class="toolbar"><button class="button primary" type="button" data-action-id="action-reauthenticate-transactions">Sign in again</button></div></div><div class="state-panel default" data-state-id="state-transactions-owned" hidden><strong>Northstar Global transactions</strong><p>Account, legal-entity entitlement, assignment, status, and next owned action were filtered by the server.</p></div></div></div></div>
+        </section>
+
+        <section class="screen" data-screen-id="screen-corporate-application" data-route="corporate-application">
+          <div class="panel" id="application-required-terms"><div class="panel-head"><h2>Required shipment and charge terms</h2><span class="status-chip">Correct before sealing</span></div><div class="panel-body"><div class="fields"><div class="field"><label for="expiry-place">Expiry place</label><input id="expiry-place" data-required-application-field aria-describedby="expiry-place-error" value=""><small class="field-error" id="expiry-place-error" hidden>Enter the place where presentation expires.</small></div><div class="field"><label for="latest-shipment-date">Latest shipment date</label><input id="latest-shipment-date" data-required-application-field aria-describedby="latest-shipment-date-error" type="date" value=""><small class="field-error" id="latest-shipment-date-error" hidden>Enter the latest permitted shipment date.</small></div><div class="field"><label for="charge-allocation">Charge allocation</label><select id="charge-allocation" data-required-application-field aria-describedby="charge-allocation-error"><option value="">Select allocation</option><option value="applicant">Applicant pays issuing-bank charges</option><option value="shared">Shared by applicant and beneficiary</option><option value="beneficiary">Beneficiary pays all charges</option></select><small class="field-error" id="charge-allocation-error" hidden>Select who pays bank and correspondent charges.</small></div></div></div></div>
+          <div class="page-head"><div><div class="eyebrow">Corporate portal</div><h1>Corporate application</h1><p class="subtitle">Account Northstar Global / legal entity Northstar Components Ltd</p></div><div class="state-switcher"><button data-state-target="state-application-default">Draft</button><button data-state-target="state-application-validation">Validation</button><button data-state-target="state-application-permission-denied">Denied</button></div></div>
+          <div class="layout">
+            <div class="panel"><div class="panel-head"><h2>Instrument terms</h2><span class="status-chip">Draft v4</span></div><div class="panel-body"><div class="fields"><div class="field"><label for="entity">Legal entity</label><select id="entity"><option>Northstar Components Ltd</option><option>Unentitled entity</option></select></div><div class="field"><label for="instrument">Instrument</label><select id="instrument"><option>Import Letter of Credit</option></select></div><div class="field"><label for="amount">Amount</label><input id="amount" value="2,450,000.00"></div><div class="field"><label for="currency">Currency</label><input id="currency" value="USD"></div><div class="field wide"><label for="beneficiary">Beneficiary</label><input id="beneficiary" value="Eastbridge Industrial Export Co."></div><div class="field wide"><label for="terms">Special terms</label><textarea id="terms">Partial shipment permitted. Presentation within 21 days of shipment.</textarea></div></div><div class="toolbar"><button class="button primary" type="button" data-action-id="action-save-application">Save application draft</button></div></div></div>
+            <div class="panel"><div class="panel-head"><h2>Current state</h2><span class="status-chip">Scoped</span></div><div class="panel-body"><div class="state-panel default" data-state-id="state-application-default"><strong>Draft within entitled scope</strong><p>The account and legal entity are resolved from the signed-in organization claim.</p><div class="meta"><div class="meta-row"><span>Preparer</span><strong>A. Morgan</strong></div><div class="meta-row"><span>Legal entity</span><strong>NSC-GB-042</strong></div></div></div><div class="state-panel danger" data-state-id="state-application-validation" role="alert" hidden><strong>Three fields need attention</strong><p>Expiry place, latest shipment date, and charge allocation are required. Your entered values are retained.</p></div><div class="state-panel danger" data-state-id="state-application-permission-denied" role="alert" hidden><strong>Legal entity unavailable</strong><p>Your organization is not entitled to act for the selected legal entity. No record details were disclosed.</p></div></div></div>
+          </div>
+        </section>
+
+        <section class="screen" data-screen-id="screen-document-versions" data-route="document-versions" hidden>
+          <div class="page-head"><div><div class="eyebrow">Corporate portal</div><h1>Versioned document upload</h1><p class="subtitle">Every replacement becomes a new immutable version with a separate content hash.</p></div><div class="state-switcher"><button data-state-target="state-documents-default">Versions</button><button data-state-target="state-document-upload-validation">Rejected</button><button data-state-target="state-document-uploaded">Uploaded</button></div></div>
+          <div class="layout">
+            <div class="panel"><div class="panel-head"><h2>Document pack</h2><button class="button primary" type="button" data-action-id="action-upload-document-version">Upload new document version</button></div><div class="table-wrap" tabindex="0" aria-label="Document versions table"><table><thead><tr><th>Document</th><th>Version</th><th>Uploaded</th><th>Hash</th><th>Status</th></tr></thead><tbody><tr><td>Commercial invoice.pdf</td><td class="version current">v3 current</td><td>A. Morgan / 09:42</td><td class="version">78d2...a941</td><td>Ready for review</td></tr><tr><td>Commercial invoice.pdf</td><td class="version">v2</td><td>A. Morgan / 08:18</td><td class="version">b107...4e22</td><td>Superseded</td></tr><tr><td>Bill of lading.pdf</td><td class="version current">v1 current</td><td>A. Morgan / 08:21</td><td class="version">e21f...b880</td><td>Ready for review</td></tr><tr><td>Insurance certificate.pdf</td><td class="version current">v2 current</td><td>A. Morgan / 08:27</td><td class="version">0c9a...d3a1</td><td>Ready for review</td></tr></tbody></table></div></div>
+            <div class="panel"><div class="panel-head"><h2>Upload state</h2><span class="status-chip">4 files</span></div><div class="panel-body"><div class="state-panel default" data-state-id="state-documents-default"><strong>Current pack is complete</strong><p>Three current documents and one superseded version are retained.</p></div><div class="state-panel danger" data-state-id="state-document-upload-validation" role="alert" hidden><strong>Upload rejected</strong><p>packing-list.exe is not an approved document type. Existing valid versions were not changed.</p></div><div class="state-panel success" data-state-id="state-document-uploaded" role="status" hidden><strong>Commercial invoice v4 uploaded</strong><p>The prior v3 remains available. New hash: <span class="version">cc88...019f</span>.</p></div></div></div>
+          </div>
+        </section>
+
+        <section class="screen" data-screen-id="screen-submission-review" data-route="submission-review" hidden>
+          <div class="page-head"><div><div class="eyebrow">Corporate portal</div><h1>Seal and authorize submission</h1><p class="subtitle">Independent authorization applies only to the current sealed terms and document set.</p></div><div class="state-switcher"><button data-state-target="state-submission-ready">Ready</button><button data-state-target="state-submission-self-approval-denied">Self-approval</button><button data-state-target="state-submission-stale">Stale</button><button data-state-target="state-submission-accepted">Accepted</button></div></div>
+          <div class="layout equal">
+            <div class="panel"><div class="panel-head"><h2>Sealed evidence</h2><span class="status-chip">Version 4</span></div><div class="panel-body"><div class="metric-grid"><div class="metric"><span>Amount</span><strong>USD 2.45m</strong></div><div class="metric"><span>Documents</span><strong>3 current</strong></div><div class="metric"><span>Preparer</span><strong>A. Morgan</strong></div></div><div class="callout callout-spaced"><strong>Evidence hash</strong><p class="version">sha256:f3d2a9a...c8910b4</p></div><div class="toolbar"><button class="button" type="button" data-action-id="action-seal-submission">Validate and seal current version</button><button class="button primary" type="button" data-action-id="action-authorize-submission">Authorize and submit</button></div></div></div>
+            <div class="panel"><div class="panel-head"><h2>Authorization state</h2><span class="status-chip">Maker-checker</span></div><div class="panel-body"><div class="state-panel default" data-state-id="state-submission-ready"><strong>Ready for independent authorization</strong><p>Terms v4 and all current document hashes are sealed. Authorizer must differ from preparer.</p></div><div class="state-panel danger" data-state-id="state-submission-self-approval-denied" role="alert" hidden><strong>Self-approval denied</strong><p>A. Morgan prepared this version and cannot authorize it. Assign a corporate authorizer.</p></div><div class="state-panel warning" data-state-id="state-submission-stale" role="alert" hidden><strong>Seal is stale</strong><p>Commercial invoice v4 was uploaded after this seal. Review changes and create a new evidence hash.</p></div><div class="state-panel success" data-state-id="state-submission-accepted" role="status" hidden><strong>TF-00018427 accepted</strong><p>Version 4 was authorized by L. Chen and assigned to documentary examination.</p></div></div></div>
+          </div>
+        </section>
+
+        <section class="screen" data-screen-id="screen-examination-workbench" data-route="examination" hidden>
+          <div class="panel" id="cure-disposition-commands"><div class="panel-head"><h2>Current cure commands</h2><span class="status-chip">Cure v6 current</span></div><div class="panel-body"><p class="subtitle">A stale write is refused first; reloading and final disposition are separate commands.</p><div class="toolbar"><button class="button" type="button" data-action-id="action-attempt-cure-disposition">Attempt stale disposition</button><button class="button" type="button" data-action-id="action-reload-current-cure">Reload current cure version</button><button class="button primary" type="button" data-action-id="action-record-cure-disposition">Record current cure disposition</button></div></div></div>
+          <div class="page-head"><div><div class="eyebrow">Trade control tower</div><h1>Documentary examination</h1><p class="subtitle">Current source v4, cited extraction, discrepancy register, and review clock.</p></div><div class="state-switcher"><button data-state-target="state-examination-current">Current</button><button data-state-target="state-examination-stale-version">Stale</button><button data-state-target="state-examination-discrepant">Discrepant</button><button data-state-target="state-examination-cured">Cured</button></div></div>
+          <div class="panel"><div class="panel-head"><h2>Invoice comparison</h2><span class="status-chip">Due in 03:42:18</span></div><div class="panel-body"><div class="split-doc"><article class="document"><div class="document-head"><strong>Source v4</strong><span class="version">cc88...019f</span></div><div class="doc-lines"><div class="doc-line"></div><div class="doc-line short"></div><div class="doc-line changed"></div><div class="doc-line"></div><div class="doc-line changed"></div><div class="doc-line short"></div></div></article><article class="document"><div class="document-head"><strong>Cited extraction</strong><span class="badge accent">Proposal</span></div><div class="doc-lines"><div class="doc-line"></div><div class="doc-line short"></div><div class="doc-line changed"></div><div class="doc-line"></div><div class="doc-line changed"></div><div class="doc-line short"></div></div></article></div><div class="toolbar"><button class="button" type="button" data-action-id="action-review-document-pack">Review current document pack</button><button class="button" type="button" data-action-id="action-record-discrepancy">Record discrepancy</button><button class="button" type="button" data-action-id="action-issue-cure-request">Issue approved cure request</button></div></div></div>
+          <div class="panel section-spaced"><div class="panel-head"><h2>Examination state</h2><span class="status-chip">Assigned: R. Iqbal</span></div><div class="panel-body"><div class="state-panel default" data-state-id="state-examination-current"><strong>Current pack under examination</strong><p>Source, prior version, citations, and confidence are visible separately. Generated facts are not examiner decisions.</p></div><div class="state-panel danger" data-state-id="state-examination-stale-version" role="alert" hidden><strong>Version changed during review</strong><p>Cure v6 replaced v5. Your rationale is retained; reload differences before disposition.</p></div><div class="state-panel warning" data-state-id="state-examination-discrepant" role="status" hidden><strong>Two discrepancies recorded</strong><p>Invoice amount mismatch and insurance expiry are linked to source v4 with rule citations and approved corporate text.</p></div><div class="state-panel success" data-state-id="state-examination-cured" role="status" hidden><strong>Current cure accepted</strong><p>Cure v6 resolves both discrepancies. Examiner R. Iqbal recorded the disposition at 14:08 UTC.</p></div></div></div>
+        </section>
+
+        <section class="screen" data-screen-id="screen-corporate-cure" data-route="corporate-cure" hidden>
+          <div class="page-head"><div><div class="eyebrow">Corporate portal</div><h1>Discrepancy cure</h1><p class="subtitle">Approved corporate text only. Internal review notes and restricted evidence are not disclosed.</p></div><div class="state-switcher"><button data-state-target="state-cure-requested">Requested</button><button data-state-target="state-cure-validation">Validation</button><button data-state-target="state-cure-submitted">Submitted</button></div></div>
+          <div class="layout"><div class="panel"><div class="panel-head"><h2>Open discrepancies</h2><span class="status-chip">Due 16 Jul 17:00 UTC</span></div><div class="panel-body"><div class="callout"><strong>DC-00004189 - Invoice amount</strong><p>The total amount on the commercial invoice must equal the authorized instrument amount.</p></div><div class="callout"><strong>DC-00004190 - Insurance expiry</strong><p>The insurance certificate must remain valid through the required coverage period.</p></div><div class="field"><label for="cure-file">Replacement document</label><input id="cure-file" type="file"></div><div class="toolbar"><button class="button primary" type="button" data-action-id="action-submit-cure-version">Submit cure version</button></div></div></div><div class="panel"><div class="panel-head"><h2>Cure state</h2><span class="status-chip">Application v4</span></div><div class="panel-body"><div class="state-panel default" data-state-id="state-cure-requested"><strong>Cure requested</strong><p>Upload a new immutable version and link it to one or both open discrepancies.</p></div><div class="state-panel danger" data-state-id="state-cure-validation" role="alert" hidden><strong>Cure not submitted</strong><p>Select a supported document and at least one discrepancy. Existing versions remain unchanged.</p></div><div class="state-panel success" data-state-id="state-cure-submitted" role="status" hidden><strong>Cure v6 submitted</strong><p>The new version is immutable and assigned to R. Iqbal for re-examination.</p></div></div></div></div>
+        </section>
+
+        <section class="screen" data-screen-id="screen-sanctions-review" data-route="sanctions-review" hidden>
+          <div class="panel" id="sanctions-denial-view" hidden><div class="panel-head"><h2>Restricted workspace unavailable</h2><span class="status-chip">Access controlled</span></div><div class="panel-body" id="sanctions-denial-body"></div></div>
+          <div class="page-head"><div><div class="eyebrow">Restricted compliance</div><h1>Sanctions review</h1><p class="subtitle">Case SC-00000712. Match evidence is restricted to assigned compliance roles.</p></div><div class="state-switcher"><button data-state-target="state-sanctions-screening">Screening</button><button data-state-target="state-sanctions-restricted">Restricted</button><button data-state-target="state-sanctions-permission-denied">Denied</button><button data-state-target="state-sanctions-decided">Decided</button></div></div>
+          <div class="layout"><div class="panel"><div class="panel-head"><h2>Minimized screening brief</h2><span class="badge accent">Restricted</span></div><div class="panel-body"><div class="metric-grid"><div class="metric"><span>Parties</span><strong>4</strong></div><div class="metric"><span>Countries</span><strong>GB, CN, AE</strong></div><div class="metric"><span>Identifiers</span><strong>6</strong></div></div><div class="callout callout-spaced"><strong>Facts hash</strong><p class="version">9b71...0c2f / Policy SAN-2026.07</p></div><div class="field"><label for="findings">Analyst findings</label><textarea id="findings">Potential beneficiary alias requires documentary comparison. Vessel match is false positive by IMO identifier.</textarea></div><div class="toolbar"><button class="button" type="button" data-action-id="action-create-restricted-case">Assign restricted case</button><button class="button" type="button" data-action-id="action-record-sanctions-investigation">Record analyst findings</button><button class="button primary" type="button" data-action-id="action-decide-sanctions">Record officer decision</button></div></div></div><div class="panel"><div class="panel-head"><h2>Compliance state</h2><span class="status-chip">Assigned team: L2</span></div><div class="panel-body"><div class="state-panel warning" data-state-id="state-sanctions-screening"><strong>Screening in progress</strong><p>General operations sees Compliance hold only. Full documents, credit evidence, and internal notes were not sent.</p><div class="progress"><span></span></div></div><div class="state-panel default" data-state-id="state-sanctions-restricted" hidden><strong>Restricted evidence available</strong><p>Screening reference SR-881920 matches the minimized facts hash. Analyst and officer roles are distinct.</p></div><div class="state-panel danger" data-state-id="state-sanctions-permission-denied" role="alert" hidden><strong>Restricted access denied</strong><p>This role cannot discover whether a sanctions case or match exists.</p></div><div class="state-panel success" data-state-id="state-sanctions-decided" role="status" hidden><strong>Released with bounded status</strong><p>Officer M. Okafor recorded the outcome. Operations receives Released; match evidence remains restricted.</p></div></div></div></div>
+        </section>
+
+        <section class="screen" data-screen-id="screen-credit-issuance" data-route="credit-issuance" hidden>
+          <div class="page-head"><div><div class="eyebrow">Trade control tower</div><h1>Credit and issuance authorization</h1><p class="subtitle">Current authority, independent maker-checker evidence, and dispatch readiness.</p></div><div class="state-switcher"><button data-state-target="state-credit-current">Current</button><button data-state-target="state-credit-stale">Stale</button><button data-state-target="state-issuance-self-approval-denied">Self-approval</button><button data-state-target="state-issuance-authorized">Authorized</button></div></div>
+          <div class="layout"><div class="panel"><div class="panel-head"><h2>Authority evidence</h2><span class="status-chip">Refreshed 13:58 UTC</span></div><div class="panel-body"><div class="metric-grid"><div class="metric"><span>KYC</span><strong>Current</strong></div><div class="metric"><span>Availability</span><strong>USD 3.2m</strong></div><div class="metric"><span>Sanctions</span><strong>Released</strong></div></div><div class="timeline timeline-spaced"><div class="timeline-row"><span class="dot"></span><div><strong>Credit decision</strong><p>C. Evans / AUTH-7782 / expires 16:00 UTC</p></div></div><div class="timeline-row"><span class="dot"></span><div><strong>Issuance maker</strong><p>J. Patel / terms v4 / evidence f3d2...0b4</p></div></div><div class="timeline-row"><span class="dot"></span><div><strong>Checker pending</strong><p>Distinct subject and current prerequisites required</p></div></div></div><div class="toolbar"><button class="button" type="button" data-action-id="action-refresh-credit-evidence">Verify current due diligence and credit</button><button class="button" type="button" data-action-id="action-record-credit-decision">Record credit decision</button><button class="button" type="button" data-action-id="action-prepare-issuance">Prepare issuance instruction</button><button class="button primary" type="button" data-action-id="action-authorize-issuance">Independently authorize issuance</button></div></div></div><div class="panel"><div class="panel-head"><h2>Decision state</h2><span class="status-chip">Source v4</span></div><div class="panel-body"><div class="state-panel default" data-state-id="state-credit-current"><strong>Authority evidence is current</strong><p>Facility, exposure, conditions, authority, expiry, KYC, and sanctions prerequisites are attributable.</p></div><div class="state-panel danger" data-state-id="state-credit-stale" role="alert" hidden><strong>Credit authority expired</strong><p>AUTH-7711 expired at 13:30 UTC. Refresh before recording a credit or issuance decision.</p></div><div class="state-panel danger" data-state-id="state-issuance-self-approval-denied" role="alert" hidden><strong>Maker cannot approve</strong><p>J. Patel prepared this instruction. A distinct Operations Checker must review current evidence.</p></div><div class="state-panel success" data-state-id="state-issuance-authorized" role="status" hidden><strong>Issuance authorized</strong><p>Checker S. Williams approved terms v4 and evidence hash f3d2...0b4. Dispatch identities can now be reserved.</p></div></div></div></div>
+        </section>
+
+        <section class="screen" data-screen-id="screen-external-operations" data-route="external-operations" hidden>
+          <div class="toolbar" id="operation-recovery-route" hidden><button class="button primary" type="button" data-action-id="action-open-recovery">Open recovery for original SWIFT operation</button></div>
+          <div class="page-head"><div><div class="eyebrow">Trade control tower</div><h1>External operation monitor</h1><p class="subtitle">Core and SWIFT operations remain independently attributable. Transport completion is not business completion.</p></div><div class="state-switcher"><button data-state-target="state-operation-ready">Ready</button><button data-state-target="state-operation-dispatching">Dispatching</button><button data-state-target="state-operation-lost-response">Unknown</button><button data-state-target="state-operation-confirmed">Confirmed</button></div></div>
+          <div class="panel"><div class="panel-head"><h2>Authorized operation set</h2><button class="button primary" type="button" data-action-id="action-dispatch-issuance">Dispatch authorized issuance</button></div><div class="panel-body"><div class="operation-grid"><div class="operation"><span class="badge">Core Trade</span><h2 class="operation-title">OP-CORE-28491</h2><p class="version">request 447b...ac12</p><div class="progress"><span></span></div></div><div class="operation-link">AND</div><div class="operation"><span class="badge">SWIFT Gateway</span><h2 class="operation-title">OP-SWIFT-28492</h2><p class="version">request 9d11...f660</p><div class="progress"><span></span></div></div></div></div></div>
+          <div class="panel section-spaced"><div class="panel-head"><h2>Operation state</h2><span class="status-chip">Recovery lock held</span></div><div class="panel-body"><div class="state-panel default" data-state-id="state-operation-ready"><strong>Two operation identities reserved</strong><p>Both request hashes match issuance approval AD-00009181. No external effect has been claimed.</p></div><div class="state-panel warning" data-state-id="state-operation-dispatching" role="status" hidden><strong>Dispatch in progress</strong><p>Core accepted; SWIFT is awaiting gateway acknowledgement. The application remains Dispatching.</p><div class="progress"><span></span></div></div><div class="state-panel danger" data-state-id="state-operation-lost-response" role="alert" hidden><strong>SWIFT outcome is unknown</strong><p>The gateway response was lost after submission. New-message retry is disabled; reconcile OP-SWIFT-28492 first.</p></div><div class="state-panel success" data-state-id="state-operation-confirmed" role="status" hidden><strong>Authoritative outcomes confirmed</strong><p>Core CT-7700184 and SWIFT ACK-090188 match their original identities and request hashes.</p></div></div></div>
+        </section>
+
+        <section class="screen" data-screen-id="screen-recovery-console" data-route="recovery" hidden>
+          <div class="panel" id="route-incident-control"><div class="panel-head"><h2>Route incident RI-00000127</h2><span class="badge accent" id="route-incident-status">Detected</span></div><div class="panel-body"><div class="metric-grid"><div class="metric"><span>Sealed operations</span><strong>3</strong></div><div class="metric"><span>Reconciled</span><strong id="route-reconciled-count">0</strong></div><div class="metric"><span>Unresolved</span><strong id="route-unresolved-count">3</strong></div></div><div class="callout callout-spaced"><strong>Immutable affected-operation snapshot</strong><p class="version">sha256:5e2d7f1...ab419 / detection watermark 14:02:18 UTC</p></div><div class="state-panel warning" data-state-id="state-recovery-partially-reconciled" role="status" hidden><strong>Partially reconciled: route remains contained</strong><p>Two of three sealed operations have authoritative outcomes. OP-SWIFT-28492 remains unresolved; replay and reopening are prohibited.</p></div><div class="state-panel success" data-state-id="state-recovery-reconciled" role="status" hidden><strong>Sealed snapshot fully reconciled</strong><p>All three affected operations have authoritative dispositions and the unresolved count is zero.</p></div><div class="state-panel success" data-state-id="state-recovery-authorized" role="status" hidden><strong>Recovery independently authorized</strong><p>Checker S. Bell approved AD-00009193 against current snapshot and evidence hashes; maker J. Patel remains distinct.</p></div><div class="state-panel warning" data-state-id="state-recovery-verifying" role="status" hidden><strong>Approved recovery is being verified</strong><p>Only authorized no-action, same-key enquiry continuation, and linked amendment paths are running. The route remains contained.</p></div><div class="state-panel default" data-state-id="state-recovery-reopen-pending" hidden><strong>Reopen pending service-owner authority</strong><p>All approved effects are verified and route health probes pass. A distinct service owner must authorize reopening.</p></div><div class="state-panel danger" data-state-id="state-recovery-reopen-blocked" role="alert" hidden><strong>Route reopening blocked</strong><p>Containment remains active until unresolved operations reach zero and verification and health evidence are current.</p></div><div class="state-panel danger" data-state-id="state-recovery-reopen-denied" role="alert" hidden><strong>Reopening authority denied</strong><p>This role cannot reopen the route. Assign the Trade Finance Service Owner; no route state changed.</p></div><div class="toolbar"><button class="button primary" type="button" data-action-id="action-reopen-route">Reopen verified route</button></div></div></div>
+          <div class="page-head"><div><div class="eyebrow">Resilience control</div><h1>Regional recovery and amendment</h1><p class="subtitle">Route UK-SOUTH is contained. Original identities remain locked until authoritative final state is verified.</p></div><div class="state-switcher"><button data-state-target="state-regional-failure">Failure</button><button data-state-target="state-recovery-reconciling">Reconciling</button><button data-state-target="state-recovery-strategy-ready">Strategy</button><button data-state-target="state-recovery-self-approval-denied">Self-approval</button><button data-state-target="state-recovery-safe">Recovered</button></div></div>
+          <div class="layout"><div class="panel"><div class="panel-head"><h2>Recovery case RC-00000342</h2><span class="badge accent">Route contained</span></div><div class="panel-body"><div class="table-wrap" tabindex="0" aria-label="External operations requiring recovery"><table><thead><tr><th>Operation</th><th>Internal state</th><th>Authoritative evidence</th><th>Lock</th></tr></thead><tbody><tr><td class="version">OP-CORE-28491</td><td>Confirmed</td><td>Booked / CT-7700184</td><td>Held</td></tr><tr><td class="version">OP-SWIFT-28492</td><td>Unknown Outcome</td><td>Enquiry pending</td><td>Held</td></tr><tr><td class="version">OP-CORE-28487</td><td>Failed</td><td>Not found</td><td>Held</td></tr></tbody></table></div><div class="toolbar"><button class="button" type="button" data-action-id="action-contain-regional-failure">Contain affected route</button><button class="button" type="button" data-action-id="action-reconcile-outcome">Reconcile authoritative outcome</button><button class="button" type="button" data-action-id="action-prepare-recovery">Prepare recovery or amendment</button><button class="button" type="button" data-action-id="action-authorize-recovery">Independently authorize recovery</button><button class="button primary" type="button" data-action-id="action-execute-recovery">Execute and verify recovery</button></div></div></div><div class="panel"><div class="panel-head"><h2>Recovery state</h2><span class="status-chip">Owner: NOC Trade</span></div><div class="panel-body"><div class="state-panel danger" data-state-id="state-regional-failure" role="alert"><strong>Regional route contained</strong><p>New automated dispatch is disabled. Accepted applications and last safe states remain available.</p></div><div class="state-panel warning" data-state-id="state-recovery-reconciling" role="status" hidden><strong>Authoritative reconciliation</strong><p>Core and SWIFT enquiries use original operation identities and request hashes. No replay is enabled.</p><div class="progress"><span></span></div></div><div class="state-panel default" data-state-id="state-recovery-strategy-ready" hidden><strong>Strategy ready for independent check</strong><p>Proposed: no action for Core, same-key SWIFT enquiry continuation, linked amendment only if network evidence proves prior effect.</p></div><div class="state-panel danger" data-state-id="state-recovery-self-approval-denied" role="alert" hidden><strong>Recovery self-approval denied</strong><p>The strategy maker cannot authorize the same recovery. Assign an Operations Checker.</p></div><div class="state-panel success" data-state-id="state-recovery-safe" role="status" hidden><strong>Safe recovery verified</strong><p>Final core and SWIFT states are consistent. Evidence is hash-linked and UK-SOUTH may reopen by service-owner decision.</p></div></div></div></div>
+        </section>
+      </div>
+    </main>
+  </div>
+  <div class="toast" id="toast" role="status" aria-live="polite" hidden><strong id="toast-title">State updated</strong><span id="toast-body"></span></div>
+  <script>
+    (() => {
+      const screens = Array.from(document.querySelectorAll("[data-screen-id]"));
+      const navButtons = Array.from(document.querySelectorAll("[data-nav-screen]"));
+      const roleSelect = document.getElementById("role-select");
+      const toast = document.getElementById("toast");
+      const toastTitle = document.getElementById("toast-title");
+      const toastBody = document.getElementById("toast-body");
+      const sanctionsScreen = document.querySelector('[data-screen-id="screen-sanctions-review"]');
+      const sanctionsLayout = sanctionsScreen.querySelector(".layout");
+      const sanctionsLayoutAnchor = document.createComment("restricted sanctions content boundary");
+      const sanctionsStateSwitcher = sanctionsScreen.querySelector(".state-switcher");
+      const sanctionsStateSwitcherAnchor = document.createComment("restricted sanctions state controls boundary");
+      const sanctionsSubtitle = sanctionsScreen.querySelector(".subtitle");
+      const sanctionsSubtitleText = sanctionsSubtitle.textContent;
+      const sanctionsDenialView = document.getElementById("sanctions-denial-view");
+      const sanctionsDeniedState = sanctionsLayout.querySelector('[data-state-id="state-sanctions-permission-denied"]');
+      const requiredApplicationFields = Array.from(document.querySelectorAll("[data-required-application-field]"));
+      const operationRecoveryRoute = document.getElementById("operation-recovery-route");
+      const routeIncidentStatus = document.getElementById("route-incident-status");
+      const routeReconciledCount = document.getElementById("route-reconciled-count");
+      const routeUnresolvedCount = document.getElementById("route-unresolved-count");
+      let toastTimer;
+      const routeIncident = { contained: false, reconciliationPass: 0, reconciled: false, strategyPrepared: false, authorized: false, verificationPass: 0, verified: false, reopened: false };
+      sanctionsLayout.before(sanctionsLayoutAnchor);
+      sanctionsStateSwitcher.before(sanctionsStateSwitcherAnchor);
+      document.getElementById("sanctions-denial-body").append(sanctionsDeniedState);
+      document.querySelector('[data-screen-id="screen-corporate-application"] .page-head').after(document.getElementById("application-required-terms"));
+      document.querySelector('[data-screen-id="screen-examination-workbench"] .page-head').after(document.getElementById("cure-disposition-commands"));
+      document.querySelector('[data-screen-id="screen-external-operations"] .page-head').after(document.getElementById("operation-recovery-route"));
+      document.querySelector('[data-screen-id="screen-recovery-console"] .page-head').after(document.getElementById("route-incident-control"));
+      sanctionsScreen.querySelector(".page-head").after(sanctionsDenialView);
+
+      const roleDefaults = {
+        "corporate-preparer": "screen-my-transactions",
+        "corporate-authorizer": "screen-my-transactions",
+        "examiner": "screen-examination-workbench",
+        "operations-maker": "screen-credit-issuance",
+        "operations-checker": "screen-credit-issuance",
+        "sanctions-analyst": "screen-sanctions-review",
+        "sanctions-officer": "screen-sanctions-review",
+        "credit-officer": "screen-credit-issuance",
+        "resilience-manager": "screen-recovery-console",
+        "service-owner": "screen-recovery-console"
+      };
+
+      const actionStates = {
+        "action-reauthenticate-transactions": "state-transactions-owned",
+        "action-save-application": "state-application-validation",
+        "action-upload-document-version": "state-document-uploaded",
+        "action-seal-submission": "state-submission-ready",
+        "action-review-document-pack": "state-examination-current",
+        "action-record-discrepancy": "state-examination-discrepant",
+        "action-issue-cure-request": "state-examination-discrepant",
+        "action-attempt-cure-disposition": "state-examination-stale-version",
+        "action-reload-current-cure": "state-examination-current",
+        "action-record-cure-disposition": "state-examination-cured",
+        "action-submit-cure-version": "state-cure-submitted",
+        "action-record-sanctions-investigation": "state-sanctions-restricted",
+        "action-refresh-credit-evidence": "state-credit-current",
+        "action-record-credit-decision": "state-credit-current",
+        "action-prepare-issuance": "state-credit-current",
+        "action-dispatch-issuance": "state-operation-dispatching",
+        "action-contain-regional-failure": "state-regional-failure"
+      };
+
+      function isSanctionsRole() {
+        return roleSelect.value === "sanctions-analyst" || roleSelect.value === "sanctions-officer";
+      }
+
+      function setSanctionsDisclosure(allowed) {
+        sanctionsScreen.classList.toggle("is-authorized", allowed);
+        sanctionsScreen.classList.toggle("is-denied", !allowed);
+        if (allowed && !sanctionsLayout.isConnected) sanctionsLayoutAnchor.after(sanctionsLayout);
+        if (!allowed && sanctionsLayout.isConnected) sanctionsLayout.remove();
+        if (allowed && !sanctionsStateSwitcher.isConnected) sanctionsStateSwitcherAnchor.after(sanctionsStateSwitcher);
+        if (!allowed && sanctionsStateSwitcher.isConnected) sanctionsStateSwitcher.remove();
+        sanctionsLayout.hidden = false;
+        sanctionsSubtitle.textContent = allowed ? sanctionsSubtitleText : "";
+        sanctionsDenialView.hidden = allowed;
+        document.body.classList.toggle("sanctions-denied", !allowed && !sanctionsScreen.hidden);
+      }
+
+      function validateApplication() {
+        let firstInvalid = null;
+        requiredApplicationFields.forEach((field) => {
+          const invalid = !field.value.trim();
+          field.setAttribute("aria-invalid", String(invalid));
+          document.getElementById(field.getAttribute("aria-describedby")).hidden = !invalid;
+          if (invalid && !firstInvalid) firstInvalid = field;
+        });
+        showState(firstInvalid ? "state-application-validation" : "state-application-default");
+        firstInvalid?.focus();
+        return !firstInvalid;
+      }
+
+      function updateRouteIncident(status, reconciled, unresolved) {
+        routeIncidentStatus.textContent = status;
+        routeReconciledCount.textContent = String(reconciled);
+        routeUnresolvedCount.textContent = String(unresolved);
+      }
+
+      function renderReopenedRoute() {
+        const safeState = document.querySelector('[data-state-id="state-recovery-safe"]');
+        updateRouteIncident("Reopened", 3, 0);
+        safeState.querySelector("strong").textContent = "Route safely reopened";
+        safeState.querySelector("p").textContent = "Trade Finance Service Owner P. Shah reopened UK-SOUTH after zero unresolved operations, verified effects, current hashes, and passing route health gates.";
+      }
+
+      function notify(title, body) {
+        clearTimeout(toastTimer);
+        toastTitle.textContent = title;
+        toastBody.textContent = body;
+        toast.hidden = false;
+        toastTimer = setTimeout(() => { toast.hidden = true; }, 3200);
+      }
+
+      function stateScreen(stateId) {
+        const state = document.querySelector(`[data-state-id="${stateId}"]`);
+        return state ? state.closest("[data-screen-id]") : null;
+      }
+
+      function showState(stateId) {
+        const sanctionsState = stateId.startsWith("state-sanctions-");
+        const screen = sanctionsState ? sanctionsScreen : stateScreen(stateId);
+        if (!screen) return;
+        if (screen === sanctionsScreen) {
+          const allowed = stateId !== "state-sanctions-permission-denied" && isSanctionsRole();
+          if (!allowed) stateId = "state-sanctions-permission-denied";
+          setSanctionsDisclosure(allowed);
+        }
+        screen.querySelectorAll("[data-state-id]").forEach((state) => { state.hidden = state.dataset.stateId !== stateId; });
+        screen.querySelectorAll("[data-state-target]").forEach((button) => { button.classList.toggle("active", button.dataset.stateTarget === stateId); });
+        operationRecoveryRoute.hidden = stateId !== "state-operation-lost-response";
+      }
+
+      function showScreen(screenId, updateHash = true) {
+        const target = document.querySelector(`[data-screen-id="${screenId}"]`);
+        if (!target) return;
+        screens.forEach((screen) => { screen.hidden = screen !== target; });
+        navButtons.forEach((button) => { button.classList.toggle("active", button.dataset.navScreen === screenId); });
+        document.body.classList.remove("sanctions-denied");
+        if (target === sanctionsScreen) showState(isSanctionsRole() ? "state-sanctions-screening" : "state-sanctions-permission-denied");
+        if (updateHash) history.replaceState(null, "", `#${target.dataset.route}`);
+        document.querySelector(".workspace").scrollTo?.({ top: 0 });
+      }
+
+      function screenFromHash() {
+        const route = location.hash.replace(/^#/, "");
+        return screens.find((screen) => screen.dataset.route === route)?.dataset.screenId;
+      }
+
+      window.setState = (screen, stateId) => {
+        if (!screen?.dataset.screenId || !stateId) return;
+        const reviewRole = {
+          "state-submission-self-approval-denied": "corporate-preparer",
+          "state-submission-accepted": "corporate-authorizer",
+          "state-sanctions-screening": "sanctions-analyst",
+          "state-sanctions-restricted": "sanctions-analyst",
+          "state-sanctions-permission-denied": "operations-maker",
+          "state-sanctions-decided": "sanctions-officer",
+          "state-issuance-self-approval-denied": "operations-maker",
+          "state-issuance-authorized": "operations-checker",
+          "state-regional-failure": "resilience-manager",
+          "state-recovery-partially-reconciled": "resilience-manager",
+          "state-recovery-reconciled": "resilience-manager",
+          "state-recovery-strategy-ready": "operations-maker",
+          "state-recovery-self-approval-denied": "operations-maker",
+          "state-recovery-authorized": "operations-checker",
+          "state-recovery-verifying": "resilience-manager",
+          "state-recovery-reopen-pending": "resilience-manager",
+          "state-recovery-reopen-denied": "resilience-manager",
+          "state-recovery-safe": "service-owner"
+        }[stateId];
+        if (reviewRole) roleSelect.value = reviewRole;
+        if (stateId === "state-recovery-safe") renderReopenedRoute();
+        showScreen(screen.dataset.screenId, false);
+        showState(stateId);
+      };
+
+      navButtons.forEach((button) => button.addEventListener("click", () => showScreen(button.dataset.navScreen)));
+      document.querySelectorAll("[data-state-target]").forEach((button) => button.addEventListener("click", () => showState(button.dataset.stateTarget)));
+
+      document.querySelectorAll("[data-action-id]").forEach((button) => {
+        button.addEventListener("click", () => {
+          const action = button.dataset.actionId;
+          const role = roleSelect.value;
+          let state = actionStates[action];
+          if (action === "action-save-application") {
+            const valid = validateApplication();
+            notify(valid ? "Draft saved" : "Correct required fields", valid ? "Required shipment and charge terms were retained." : "Expiry place, latest shipment date, and charge allocation are required.");
+            return;
+          }
+          if (action === "action-reauthenticate-transactions") {
+            document.getElementById("owned-transactions-panel").hidden = false;
+          }
+          if (action === "action-open-owned-transaction") {
+            showScreen("screen-corporate-application");
+            showState("state-application-default");
+            notify("Owned transaction opened", "TF-00018427 remains scoped to Northstar Global and Northstar Components Ltd.");
+            return;
+          }
+          if (action === "action-open-recovery") {
+            showScreen("screen-recovery-console");
+            showState("state-regional-failure");
+            notify("Recovery opened", "OP-SWIFT-28492 is linked to route incident RI-00000127.");
+            return;
+          }
+          if (action === "action-contain-regional-failure") {
+            if (role !== "resilience-manager") {
+              notify("Containment authority required", "Assign the Resilience Manager; no route state changed.");
+              return;
+            }
+            routeIncident.contained = true;
+            updateRouteIncident("Contained", 0, 3);
+            showState("state-regional-failure");
+          }
+          if (action === "action-reconcile-outcome") {
+            if (!routeIncident.contained || role !== "resilience-manager") {
+              showState("state-recovery-reopen-blocked");
+              notify("Reconciliation blocked", "Containment and Resilience Manager authority are required.");
+              return;
+            }
+            routeIncident.reconciliationPass += 1;
+            if (routeIncident.reconciliationPass === 1) {
+              updateRouteIncident("Partially reconciled", 2, 1);
+              showState("state-recovery-partially-reconciled");
+            } else {
+              routeIncident.reconciled = true;
+              updateRouteIncident("Reconciled", 3, 0);
+              showState("state-recovery-reconciled");
+            }
+            notify("Authoritative evidence recorded", routeIncident.reconciled ? "All sealed operations are reconciled." : "One sealed operation remains unresolved.");
+            return;
+          }
+          if (action === "action-prepare-recovery") {
+            if (!routeIncident.reconciled || role !== "operations-maker") {
+              showState("state-recovery-reopen-blocked");
+              notify("Strategy preparation blocked", "Use the Operations Maker after all sealed operations are reconciled.");
+              return;
+            }
+            routeIncident.strategyPrepared = true;
+            showState("state-recovery-strategy-ready");
+            notify("Strategy prepared", "A distinct Operations Checker is required.");
+            return;
+          }
+          if (action === "action-authorize-recovery") {
+            if (role === "operations-maker") state = "state-recovery-self-approval-denied";
+            else if (role === "operations-checker" && routeIncident.strategyPrepared) {
+              routeIncident.authorized = true;
+              state = "state-recovery-authorized";
+            } else {
+              state = "state-recovery-reopen-blocked";
+            }
+          }
+          if (action === "action-execute-recovery") {
+            if (!routeIncident.authorized || role !== "resilience-manager") {
+              showState("state-recovery-reopen-blocked");
+              notify("Verification blocked", "Independent authorization and Resilience Manager execution are required.");
+              return;
+            }
+            routeIncident.verificationPass += 1;
+            if (routeIncident.verificationPass === 1) showState("state-recovery-verifying");
+            else {
+              routeIncident.verified = true;
+              showState("state-recovery-reopen-pending");
+            }
+            notify("Recovery verification", routeIncident.verified ? "Verification is complete; service-owner reopening is pending." : "Approved effects are being re-enquired.");
+            return;
+          }
+          if (action === "action-reopen-route") {
+            if (!routeIncident.verified) state = "state-recovery-reopen-blocked";
+            else if (role !== "service-owner") state = "state-recovery-reopen-denied";
+            else {
+              routeIncident.reopened = true;
+              renderReopenedRoute();
+              state = "state-recovery-safe";
+            }
+          }
+          if (action === "action-authorize-submission") state = role === "corporate-authorizer" ? "state-submission-accepted" : "state-submission-self-approval-denied";
+          if (action === "action-create-restricted-case") state = role.startsWith("sanctions-") ? "state-sanctions-restricted" : "state-sanctions-permission-denied";
+          if (action === "action-decide-sanctions") state = role === "sanctions-officer" ? "state-sanctions-decided" : "state-sanctions-permission-denied";
+          if (action === "action-authorize-issuance") state = role === "operations-checker" ? "state-issuance-authorized" : "state-issuance-self-approval-denied";
+          if (state) showState(state);
+          notify("State updated", button.textContent.trim());
+        });
+      });
+
+      roleSelect.addEventListener("change", () => {
+        const current = screens.find((screen) => !screen.hidden)?.dataset.screenId;
+        const recoveryRoles = ["resilience-manager", "operations-maker", "operations-checker", "service-owner"];
+        const target = current === "screen-sanctions-review" || (current === "screen-recovery-console" && recoveryRoles.includes(roleSelect.value)) ? current : roleDefaults[roleSelect.value];
+        showScreen(target);
+        if (roleSelect.value === "operations-maker" && target === "screen-credit-issuance") showState("state-issuance-self-approval-denied");
+        notify("Acting role changed", roleSelect.options[roleSelect.selectedIndex].text);
+      });
+
+      window.addEventListener("hashchange", () => showScreen(screenFromHash() || roleDefaults[roleSelect.value], false));
+      screens.forEach((screen) => {
+        const firstState = screen.querySelector("[data-state-id]");
+        if (firstState) showState(firstState.dataset.stateId);
+      });
+      showState("state-regional-failure");
+      document.getElementById("owned-transactions-panel").hidden = true;
+      showScreen(screenFromHash() || "screen-my-transactions", false);
+    })();
+  </script>
+</body>
+</html>

@@ -1,0 +1,199 @@
+stateModels:
+- id: state-model-safety-case
+  name: Safety case lifecycle
+  schema: schema-safety-case
+  stateField: status
+  initialState: safety-case-draft
+  states:
+  - {id: safety-case-draft, name: Draft, terminal: false}
+  - {id: safety-case-incomplete, name: Missing Minimum Information, terminal: false}
+  - {id: safety-case-processing, name: Processing, terminal: false}
+  - {id: safety-case-medical-review, name: Medical Review, terminal: false}
+  - {id: safety-case-signed, name: Signed, terminal: false}
+  - {id: safety-case-submission, name: Submission In Progress, terminal: false}
+  transitions:
+  - id: transition-accept-safety-report
+    from: safety-case-draft
+    to: safety-case-processing
+    trigger: stage-verify-minimum-information
+    authorizedBy: [actor-intake-specialist]
+    preconditions:
+    - Identifiable reporter, identifiable patient, suspect product, and adverse event minimum information are present.
+    - Jurisdiction and clock policy are configured and the authenticated reporter is permitted to submit.
+    effects:
+    - Create restricted identity data, pseudonymized case, first immutable version, clock evidence, and reference number atomically.
+    failureState: safety-case-incomplete
+  - id: transition-send-case-to-medical-review
+    from: safety-case-processing
+    to: safety-case-medical-review
+    trigger: trigger-case-ready-for-medical-review
+    authorizedBy: [actor-case-processor]
+    preconditions:
+    - Current immutable version and processing completeness checks pass.
+    effects:
+    - Record the medical-review handoff and current version hash.
+  - id: transition-record-current-signature
+    from: safety-case-medical-review
+    to: safety-case-signed
+    trigger: action-sign-current-version
+    authorizedBy: [actor-medical-reviewer]
+    preconditions:
+    - Medical assessment, terminology snapshot, product snapshot, and case version are current.
+    - No terminology or product-reference outage remains unresolved and the assessment was renewed after the latest recovered lookup.
+    effects:
+    - Create immutable electronic-signature evidence bound to the version hash.
+  - id: transition-start-regulatory-submission
+    from: safety-case-signed
+    to: safety-case-submission
+    trigger: action-release-e2b
+    authorizedBy: [actor-regulatory-specialist]
+    preconditions:
+    - Signature is current and destination, gateway profile, clock rule, and due date are approved.
+    effects:
+    - Create an immutable released message and operation identity.
+- id: state-model-case-version
+  name: Immutable case-version lifecycle
+  schema: schema-case-version
+  stateField: status
+  initialState: case-version-draft
+  states:
+  - {id: case-version-draft, name: Draft, terminal: false}
+  - {id: case-version-current, name: Current, terminal: false}
+  - {id: case-version-signed, name: Signed, terminal: false}
+  - {id: case-version-superseded, name: Superseded, terminal: true}
+  transitions:
+  - id: transition-publish-case-version
+    from: case-version-draft
+    to: case-version-current
+    trigger: stage-create-superseding-version
+    authorizedBy: [actor-case-processor]
+    preconditions:
+    - Parent version, change reason, source evidence, content hash, and actor are complete.
+    effects:
+    - Freeze the version and mark the former current version superseded.
+  - id: transition-sign-case-version
+    from: case-version-current
+    to: case-version-signed
+    trigger: action-sign-current-version
+    authorizedBy: [actor-medical-reviewer]
+    preconditions:
+    - Assessment and reference snapshots match the current content hash.
+    - Authoritative terminology and product lookups are available and current after any recorded outage.
+    effects:
+    - Bind electronic signature evidence to the version hash.
+  - id: transition-supersede-current-case-version
+    from: case-version-current
+    to: case-version-superseded
+    trigger: stage-create-superseding-version
+    authorizedBy: [actor-case-processor]
+    preconditions:
+    - A new immutable child version has passed acceptance and references this exact current parent hash.
+    - No concurrent version has already replaced the current parent.
+    effects:
+    - Mark the former current version superseded without changing its source, content, hash, or prior decisions.
+- id: state-model-regulatory-submission
+  name: Regulatory submission lifecycle
+  schema: schema-regulatory-submission
+  stateField: status
+  initialState: submission-draft
+  states:
+  - {id: submission-draft, name: Draft, terminal: false}
+  - {id: submission-released, name: Released, terminal: false}
+  - {id: submission-transmitted, name: Transmitted, terminal: false}
+  - {id: submission-ack-unknown, name: Acknowledgement Unknown, terminal: false}
+  - {id: submission-rejected, name: Rejected, terminal: false}
+  - {id: submission-accepted, name: Accepted, terminal: true}
+  - {id: submission-superseded, name: Superseded, terminal: true}
+  transitions:
+  - id: transition-release-submission
+    from: submission-draft
+    to: submission-released
+    trigger: action-release-e2b
+    authorizedBy: [actor-regulatory-specialist]
+    preconditions:
+    - Current signature, jurisdiction, due date, destination profile, and message validation pass.
+    effects:
+    - Freeze message content and hash and record release identity and time.
+  - id: transition-transmit-submission
+    from: submission-released
+    to: submission-transmitted
+    trigger: stage-transmit-e2b-message
+    authorizedBy: [identity-regulator-integration]
+    preconditions:
+    - One active operation identity exists for the released message.
+    effects:
+    - Append a transmission attempt without claiming regulatory acceptance.
+    failureState: submission-ack-unknown
+  - id: transition-record-rejection
+    from: submission-transmitted
+    to: submission-rejected
+    trigger: trigger-gateway-rejects-message
+    authorizedBy: [identity-regulator-integration]
+    preconditions:
+    - A verified negative acknowledgement matches the message and operation identity.
+    effects:
+    - Preserve acknowledgement evidence and create correction work.
+  - id: transition-record-verified-acceptance
+    from: submission-transmitted
+    to: submission-accepted
+    trigger: trigger-gateway-acceptance-verified
+    authorizedBy: [identity-regulator-integration]
+    preconditions:
+    - The raw positive acknowledgement is authenticated and parsed under the configured destination gateway profile.
+    - Gateway message identity, original operation identity, submission attempt, current released replacement, message hash, destination, and gateway profile version all match.
+    - The acknowledgement outcome is unambiguously accepted and no authoritative rejection or unresolved contradictory evidence exists.
+    effects:
+    - Append immutable acknowledgement evidence and mark only the matched current released submission accepted.
+    - Preserve every prior release, attempt, rejection, unknown result, and replacement link.
+  - id: transition-mark-ack-unknown
+    from: submission-transmitted
+    to: submission-ack-unknown
+    trigger: trigger-acknowledgement-unknown
+    authorizedBy: [identity-regulator-integration]
+    preconditions:
+    - No authoritative positive or negative acknowledgement is available by the configured threshold.
+    effects:
+    - Block blind replay and assign reconciliation.
+  - id: transition-retain-unresolved-acknowledgement
+    from: submission-ack-unknown
+    to: submission-ack-unknown
+    trigger: trigger-acknowledgement-reconciliation-unresolved
+    authorizedBy: [actor-support-operator]
+    preconditions:
+    - The original operation identity, attempt, message hash, destination, and gateway profile remain the subject of reconciliation.
+    - The authoritative query is pending, reports operation not found, is unavailable, or conflicts with separately received evidence.
+    effects:
+    - Pending evidence follows the approved polling schedule; not-found evidence escalates to the regulator-contact runbook without creating a replacement.
+    - Unavailable evidence retains the owned outage state; contradictory evidence is quarantined for dual review and blocks acceptance, correction release, replay, and resubmission.
+    - Append each query and evidence result without changing the matched submission to accepted or rejected.
+  - id: transition-recover-verified-acceptance
+    from: submission-ack-unknown
+    to: submission-accepted
+    trigger: trigger-gateway-acceptance-verified
+    authorizedBy: [identity-regulator-integration]
+    preconditions:
+    - The raw positive acknowledgement is authenticated and parsed under the configured destination gateway profile.
+    - Gateway message identity, original operation identity, submission attempt, current released replacement, message hash, destination, and gateway profile version all match.
+    - The acknowledgement outcome is unambiguously accepted and no authoritative rejection or unresolved contradictory evidence exists.
+    effects:
+    - Resolve the unknown state with immutable positive acknowledgement evidence and preserve the complete reconciliation history.
+  - id: transition-record-late-rejection
+    from: submission-ack-unknown
+    to: submission-rejected
+    trigger: trigger-gateway-late-rejection-verified
+    authorizedBy: [identity-regulator-integration]
+    preconditions:
+    - The raw negative acknowledgement is authenticated and parsed under the configured destination gateway profile.
+    - Gateway message identity, original operation identity, submission attempt, current released replacement, message hash, destination, and gateway profile version all match.
+    - No verified positive acknowledgement exists for the matched current released submission.
+    effects:
+    - Preserve the late acknowledgement and reconciliation evidence, mark the matched submission rejected, and create owned correction work.
+  - id: transition-recover-submission
+    from: submission-rejected
+    to: submission-superseded
+    trigger: trigger-correction-approved
+    authorizedBy: [actor-regulatory-specialist]
+    preconditions:
+    - Corrected case version and any required new medical signature are current.
+    effects:
+    - Link the corrected replacement and retain the rejected message as immutable evidence.

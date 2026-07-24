@@ -1,0 +1,13 @@
+components:
+- id: system-terminology
+  type: externalSystem
+  name: Safety Terminology Service
+  description: Authoritative versioned medical terminology lookup service; exact provider and licensed datasets remain to be approved.
+- id: system-product-master
+  type: externalSystem
+  name: Product Master
+  description: Authoritative product, authorization, expectedness, and jurisdiction reference service.
+- id: system-regulator-gateway
+  type: externalSystem
+  name: Regulatory Gateway
+  description: One or more jurisdiction-specific E2B transport and acknowledgement gateways with provisional profiles.

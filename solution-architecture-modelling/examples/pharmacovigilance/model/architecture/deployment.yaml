@@ -1,0 +1,48 @@
+components:
+- id: tenant-safety
+  type: tenant
+  name: Safety Microsoft Entra Tenant
+  purpose: Provide workforce, external, application, and workload identity governance.
+  components:
+  - id: environment-group-safety
+    type: environmentGroup
+    name: Safety Managed Environment Group
+    purpose: Apply governance, data policies, routing, and deployment rules consistently.
+    components:
+    - id: environment-safety-dev
+      type: environment
+      name: Safety Development
+      purpose: Unmanaged solution development and code-first integration.
+      technology: {platform: Microsoft Power Platform, product: Managed Environment}
+      components:
+      - {id: deployment-safety-unmanaged-dev, type: solutionDeployment, name: Development Unmanaged Deployment, purpose: Active development deployment in the dedicated development environment.}
+    - id: environment-safety-test
+      type: environment
+      name: Safety Test
+      purpose: "Managed integration, security, contract, and usability verification."
+      technology: {platform: Microsoft Power Platform, product: Managed Environment}
+      components:
+      - {id: deployment-safety-managed-test, type: solutionDeployment, name: Test Managed Deployment, purpose: Managed deployment of the candidate artifact to test.}
+    - id: environment-safety-validation
+      type: environment
+      name: Safety Validation
+      purpose: "Independent business validation, gateway-profile rehearsal, and release approval."
+      technology: {platform: Microsoft Power Platform, product: Managed Environment}
+      components:
+      - {id: deployment-safety-managed-validation, type: solutionDeployment, name: Validation Managed Deployment, purpose: Managed deployment of the same artifact for independent validation.}
+    - id: environment-safety-prod
+      type: environment
+      name: Safety Production
+      purpose: Validated production workload.
+      technology: {platform: Microsoft Power Platform, product: Managed Environment}
+      components:
+      - {id: deployment-safety-managed-prod, type: solutionDeployment, name: Production Managed Deployment, purpose: Approved managed deployment of the same validated artifact.}
+- id: artifact-safety-managed
+  type: solutionArtifact
+  name: Pharmacovigilance Managed Solution
+  purpose: Immutable managed artifact containing solution-aware components, deployment metadata, and versioned settings definitions.
+- id: pipeline-safety
+  type: deploymentPipeline
+  name: Safety Solution Pipeline
+  purpose: Build, check, test, sign, promote, verify, and retain evidence for one artifact hash across environments.
+  technology: {platform: Microsoft Power Platform, product: Power Platform Pipelines and source-controlled build automation}

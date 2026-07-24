@@ -1,0 +1,14 @@
+views:
+- id: view-award-finance-data-flow
+  type: dataFlow
+  name: Award budget and finance recovery data flow
+  purpose: Show atomic reservation, minimal finance exchange, unknown outcome, appeal adjustment, and authoritative reconciliation.
+  audiences: [stakeholder-service-owner, stakeholder-grants-operations, stakeholder-appeals, stakeholder-delivery-security]
+  concerns: [concern-public-fund-integrity, concern-integration-reliability, concern-security-privacy]
+  dynamic: true
+  scenario: scenario-assess-and-award
+  dataFlows: [dataflow-moderation-decision, dataflow-award-reservation, dataflow-finance-commitment-request, dataflow-finance-commitment-result, dataflow-integration-attempt, dataflow-award-recovery, dataflow-finance-reconciliation]
+  triggerLineage:
+    required: true
+    rootTrigger: trigger-application-ready-for-assessment
+    path: [table-assessment, app-grants-operations, api-reserve-award, plugin-reserve-award, table-grant-program, table-award, workflow-finance-commitment, connector-finance, system-finance, api-reconcile-finance]

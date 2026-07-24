@@ -1,0 +1,138 @@
+stakeholders:
+- id: stakeholder-applicant
+  name: Community organisation representative
+  role: Represents applicants, including people using mobile devices or assistive technology.
+  representedBy: actor-applicant
+  concerns: [concern-applicant-usability, concern-service-transparency, concern-security-privacy]
+  reviewResponsibilities:
+  - Complete application and appeal tasks without implementation guidance.
+  - Confirm validation, policy advice, status, and recovery language are understandable.
+- id: stakeholder-grants-operations
+  name: Grants operations representative
+  role: Represents grants officers coordinating verification, assessment, moderation, and recovery.
+  representedBy: actor-grants-officer
+  concerns: [concern-impartial-accountability, concern-operational-usability, concern-integration-reliability]
+  reviewResponsibilities:
+  - Walk normal, registry-failure, budget-race, and finance-recovery storyboards.
+  - Confirm evidence, decisions, and external states remain distinguishable.
+- id: stakeholder-assessor
+  name: Independent assessor representative
+  role: Represents assessors who declare conflicts and score identity-minimized evidence.
+  representedBy: actor-independent-assessor
+  concerns: [concern-impartial-accountability, concern-operational-usability, concern-security-privacy]
+  reviewResponsibilities:
+  - Confirm blind evidence is sufficient for scoring.
+  - Confirm conflict and permission denial prevents protected discovery and scoring.
+- id: stakeholder-service-owner
+  name: Grants service owner
+  role: Owns service outcomes, award controls, budget authority, operating risk, and residual-risk acceptance.
+  representedBy: actor-grants-service-owner
+  concerns: [concern-impartial-accountability, concern-public-fund-integrity, concern-integration-reliability, concern-delivery-feasibility]
+  reviewResponsibilities:
+  - Resolve blocking assumptions and approve material trade-offs.
+  - Confirm award, budget, finance, and support ownership before release.
+- id: stakeholder-appeals
+  name: Appeals service representative
+  role: Represents independent appeal reviewers and procedural fairness.
+  representedBy: actor-appeals-officer
+  concerns: [concern-impartial-accountability, concern-service-transparency, concern-security-privacy]
+  reviewResponsibilities:
+  - Confirm reviewer independence and immutable original decisions.
+  - Validate appeal status and award recovery communication.
+- id: stakeholder-delivery-security
+  name: Delivery, security, and support team
+  role: Builds, secures, deploys, monitors, and recovers the service.
+  concerns: [concern-security-privacy, concern-integration-reliability, concern-public-fund-integrity, concern-delivery-feasibility]
+  reviewResponsibilities:
+  - Validate contracts, access rules, lifecycle transitions, concurrency, and trust crossings.
+  - Verify deployment, telemetry, alerts, and recovery drills before production.
+
+concerns:
+- id: concern-applicant-usability
+  name: Inclusive application and appeal journeys
+  category: usability-accessibility
+  priority: must
+  statement: Applicants must understand, complete, correct, and recover application and appeal tasks on mobile and with assistive technology.
+  addressedBy:
+    requirements: [req-application-intake, req-independent-appeal, req-reviewable-delivery]
+    qualityScenarios: [quality-applicant-journey]
+    risks: [risk-applicant-exclusion]
+    views: [view-scenario-storyboards]
+    decisions: [ADR-001]
+- id: concern-operational-usability
+  name: Safe staff decisions
+  category: usability-safety
+  priority: must
+  statement: Staff must distinguish source evidence, policy advice, conflict state, scores, moderation, budget state, and finance outcome.
+  addressedBy:
+    requirements: [req-impartial-assessment, req-award-finance-integrity, req-reviewable-delivery]
+    qualityScenarios: [quality-staff-decision-comprehension]
+    risks: [risk-conflict-bypass, risk-finance-unknown]
+    views: [view-capability-responsibility, view-scenario-storyboards]
+    decisions: [ADR-006, ADR-007, ADR-008, ADR-009]
+- id: concern-impartial-accountability
+  name: Impartial and attributable decisions
+  category: governance
+  priority: must
+  statement: Conflicts, scores, moderation, awards, and appeals must be attributable to authorized independent roles.
+  addressedBy:
+    requirements: [req-impartial-assessment, req-independent-appeal]
+    qualityScenarios: [quality-conflict-enforcement]
+    risks: [risk-conflict-bypass, risk-appeal-independence]
+    views: [view-capability-responsibility, view-assessment-runtime]
+    decisions: [ADR-007, ADR-010]
+- id: concern-public-fund-integrity
+  name: Budget and commitment integrity
+  category: reliability-financial-control
+  priority: must
+  statement: Concurrent decisions and uncertain finance responses must never overcommit budget or create duplicate commitments.
+  addressedBy:
+    requirements: [req-award-finance-integrity, req-operational-readiness]
+    qualityScenarios: [quality-budget-concurrency, quality-finance-recovery]
+    risks: [risk-budget-race, risk-finance-unknown]
+    views: [view-award-finance-data-flow, view-assessment-runtime]
+    decisions: [ADR-008, ADR-009]
+- id: concern-integration-reliability
+  name: Dependable registry and finance integration
+  category: reliability-operability
+  priority: must
+  statement: External failure and unknown outcomes need durable state, operation identity, ownership, and safe reconciliation.
+  addressedBy:
+    requirements: [req-registry-policy-check, req-award-finance-integrity, req-operational-readiness]
+    qualityScenarios: [quality-finance-recovery]
+    risks: [risk-registry-contract, risk-finance-unknown]
+    views: [view-registry-data-flow, view-award-finance-data-flow, view-security-boundaries]
+    decisions: [ADR-005, ADR-009]
+- id: concern-security-privacy
+  name: Applicant privacy and least privilege
+  category: security-privacy
+  priority: must
+  statement: Applicants, assessors, officers, agents, and workloads must see and change only the records and fields required for their role.
+  addressedBy:
+    requirements: [req-security-privacy, req-impartial-assessment]
+    qualityScenarios: [quality-conflict-enforcement]
+    risks: [risk-applicant-isolation, risk-conflict-bypass]
+    views: [view-security-boundaries, view-dataverse-erd]
+    decisions: [ADR-003, ADR-004, ADR-007, ADR-011]
+- id: concern-service-transparency
+  name: Clear status and recovery
+  category: service-experience
+  priority: must
+  statement: Applicants and staff must know what is accepted, pending, failed, unknown, recovered, or final.
+  addressedBy:
+    requirements: [req-operational-readiness, req-reviewable-delivery]
+    qualityScenarios: [quality-applicant-journey, quality-finance-recovery]
+    risks: [risk-applicant-exclusion, risk-finance-unknown]
+    views: [view-scenario-storyboards]
+    decisions: [ADR-005, ADR-009, ADR-010]
+- id: concern-delivery-feasibility
+  name: Feasible and repeatable delivery
+  category: delivery-changeability
+  priority: should
+  statement: The team needs provisionable metadata, explicit dependencies, controlled configuration, and one repeatable release artifact.
+  addressedBy:
+    requirements: [req-reviewable-delivery]
+    qualityScenarios: [quality-repeatable-deployment]
+    risks: [risk-platform-cost]
+    views: [view-solution-overview, view-deployment]
+    decisions: [ADR-004, ADR-011]

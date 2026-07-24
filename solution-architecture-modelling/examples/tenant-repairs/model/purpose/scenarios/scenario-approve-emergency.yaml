@@ -1,0 +1,80 @@
+scenarios:
+- id: scenario-approve-emergency
+  name: Approve and dispatch an emergency repair response
+  capability: cap-triage-safety
+  journey: journey-resolve-repair
+  rootTrigger: trigger-repair-needs-emergency-review
+  lineageSummary: "Safety indicator \u2192 Coordinator assessment \u2192 Duty manager approval \u2192 Automated dispatch \u2192\
+    \ Tenant confirmation"
+  requirements:
+  - req-supervised-triage
+  - req-human-accountability
+  - req-contractor-dispatch
+  - req-audit-communication
+  - req-security-privacy
+  - req-prototype-traceability
+  outcome: An emergency response is approved by a named duty manager, dispatched, and communicated with a complete decision
+    record.
+  stages:
+  - id: stage-assess-emergency
+    name: Assess emergency indicators
+    responsible:
+    - actor-repair-coordinator
+    accountable: actor-repair-coordinator
+    consulted:
+    - actor-duty-manager
+    informed: []
+    performedBy:
+    - actor-repair-coordinator
+    - app-repair-operations
+    outcome: Evidence and tenant circumstances are assessed against emergency and safeguarding policy.
+    requirements:
+    - req-supervised-triage
+    - req-human-accountability
+    - req-prototype-traceability
+  - id: stage-approve-emergency
+    name: Approve emergency response
+    responsible:
+    - actor-duty-manager
+    accountable: actor-duty-manager
+    consulted:
+    - actor-repair-coordinator
+    - actor-safeguarding-lead
+    informed: []
+    performedBy:
+    - actor-duty-manager
+    - app-repair-operations
+    outcome: The duty manager approves or declines emergency treatment and any safeguarding escalation.
+    requirements:
+    - req-human-accountability
+  - id: stage-dispatch-emergency
+    name: Dispatch approved emergency response
+    responsible:
+    - actor-repair-coordinator
+    - actor-contractor-dispatcher
+    accountable: actor-repair-coordinator
+    consulted: []
+    informed:
+    - actor-duty-manager
+    performedBy:
+    - workflow-dispatch-contractor
+    - connector-contractor
+    outcome: The approved work order is sent to the contractor service without duplicate booking.
+    requirements:
+    - req-contractor-dispatch
+    - req-security-privacy
+  - id: stage-confirm-emergency
+    name: Confirm emergency arrangements
+    responsible:
+    - actor-repair-coordinator
+    accountable: actor-repair-coordinator
+    consulted: []
+    informed:
+    - actor-tenant
+    - actor-duty-manager
+    performedBy:
+    - workflow-notify-tenant
+    - connector-m365
+    outcome: The tenant receives the attendance plan and approved safety instructions.
+    requirements:
+    - req-audit-communication

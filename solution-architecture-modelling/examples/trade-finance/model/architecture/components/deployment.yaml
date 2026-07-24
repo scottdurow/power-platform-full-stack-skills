@@ -1,0 +1,45 @@
+components:
+- id: pipeline-trade-finance
+  type: deploymentPipeline
+  name: Trade Finance Deployment Pipeline
+  purpose: Build code artifacts, check the solution, and promote one immutable managed package through controlled environments.
+  technology: {platform: Azure DevOps and Microsoft Power Platform, product: Power Platform Build Tools}
+- id: artifact-trade-finance-managed
+  type: solutionArtifact
+  name: Trade Finance Managed Solution Artifact
+  purpose: Provide the immutable solution package promoted to test and production.
+- id: tenant-meridian-bank
+  type: tenant
+  name: Meridian Bank Tenant
+  components:
+  - id: env-group-trade-finance
+    type: environmentGroup
+    name: Trade Finance Environment Group
+    components:
+    - id: env-trade-dev
+      type: environment
+      name: Trade Finance Development
+      properties: {environmentType: development, managedEnvironment: false, region: United Kingdom}
+      components:
+      - id: deployment-trade-unmanaged-dev
+        type: solutionDeployment
+        name: Trade Finance Unmanaged Development Solution
+        properties: {solutionType: unmanaged}
+    - id: env-trade-test
+      type: environment
+      name: Trade Finance Test
+      properties: {environmentType: test, managedEnvironment: true, region: United Kingdom}
+      components:
+      - id: deployment-trade-managed-test
+        type: solutionDeployment
+        name: Trade Finance Managed Test Deployment
+        properties: {solutionType: managed}
+    - id: env-trade-prod
+      type: environment
+      name: Trade Finance Production
+      properties: {environmentType: production, managedEnvironment: true, region: United Kingdom}
+      components:
+      - id: deployment-trade-managed-prod
+        type: solutionDeployment
+        name: Trade Finance Managed Production Deployment
+        properties: {solutionType: managed}

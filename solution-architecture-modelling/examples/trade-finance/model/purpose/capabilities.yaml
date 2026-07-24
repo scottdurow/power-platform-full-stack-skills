@@ -1,0 +1,9 @@
+capabilities:
+- {id: cap-corporate-intake, name: Account-scoped corporate trade intake, description: "Capture, version, authorize, and submit an instruction within one corporate account and legal entity."}
+- {id: cap-document-examination, name: Documentary examination and cure, description: "Extract, compare, examine, discrepancy, cure, and re-examine immutable document versions."}
+- {id: cap-sanctions-control, name: Restricted sanctions control, description: Minimize screening data and conduct restricted analyst and officer review.}
+- {id: cap-credit-issuance, name: Credit and issuance control, description: Verify authority and complete independent maker-checker issuance.}
+- {id: cap-external-messaging, name: Core and financial messaging integrity, description: Submit and reconcile operation-keyed core and SWIFT instructions.}
+- {id: cap-service-continuity, name: Trade service continuity, description: Contain regional failure and recover through safe replay or versioned amendment.}
+- {id: cap-governed-evidence, name: Governed trade evidence, description: "Preserve residency, legal hold, minimization, audit, and nonrepudiation evidence."}
+- {id: cap-controlled-change, name: Controlled solution change, description: "Build, test, promote, and recover one managed source-controlled release."}

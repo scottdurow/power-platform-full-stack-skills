@@ -1,0 +1,64 @@
+accessRules:
+- id: access-tenant-create-repair
+  name: Tenant creates a repair for an occupied property
+  subject: actor-tenant
+  resource: api-submit-repair
+  operations: [create]
+  scope: The authenticated external subject resolves to the tenant, and the property is an active property occupied by that tenant.
+  enforcement: Power Pages web role and table permissions plus server-side identity, property, anti-forgery, validation, and idempotency checks in the Submit Repair operation.
+  deniedBehavior: Return the same non-disclosing denial for an unknown, inactive, or other-tenant property and persist no repair data.
+  testCases: [test-security-tenant-isolation]
+- id: access-tenant-read-own-repair
+  name: Tenant reads only an owned repair
+  subject: actor-tenant
+  resource: table-repair-request
+  operations: [read]
+  scope: The repair tenant lookup resolves to the authenticated tenant contact through the approved relationship chain.
+  enforcement: Power Pages table permissions and a server-side owner-scope check for any custom status endpoint.
+  deniedBehavior: Do not disclose whether another tenant's repair exists.
+  testCases: [test-security-tenant-isolation]
+- id: access-coordinator-triage
+  name: Repair coordinator records triage decisions
+  subject: actor-repair-coordinator
+  resource: table-triage-decision
+  operations: [read, create]
+  scope: Active repair requests assigned to the coordinator's service area and still awaiting an accountable decision.
+  enforcement: Dataverse security role plus a server-side transition operation checking current state and optimistic concurrency.
+  deniedBehavior: Reject stale, out-of-scope, or already-decided records and retain the current state.
+  testCases: [test-security-workflow-transitions]
+- id: access-duty-manager-emergency
+  name: Duty manager approves emergency response
+  subject: actor-duty-manager
+  resource: table-work-order
+  operations: [approve-emergency, reject-emergency]
+  scope: Emergency approval requests in Pending Approval with a recorded coordinator assessment.
+  enforcement: Dedicated Dataverse privilege and server-side transition operation validating role, current state, concurrency, rationale, and required evidence.
+  deniedBehavior: Reject the transition and preserve Pending Approval without starting dispatch.
+  testCases: [test-security-workflow-transitions, test-usability-emergency-review]
+- id: access-coordinator-standard-dispatch
+  name: Repair coordinator approves standard dispatch
+  subject: actor-repair-coordinator
+  resource: table-work-order
+  operations: [approve-standard-dispatch]
+  scope: Draft standard work orders linked to an approved triage decision and containing complete scope, trade, and priority.
+  enforcement: Dedicated server-side transition operation; direct form updates to approval fields are not permitted.
+  deniedBehavior: Reject incomplete, stale, emergency, or already-approved work orders.
+  testCases: [test-security-workflow-transitions, test-usability-standard-dispatch]
+- id: access-dispatch-workload
+  name: Dispatch workload updates booking state
+  subject: identity-contractor-app
+  resource: table-work-order
+  operations: [start-dispatch, record-booking, record-failure, reconcile]
+  scope: Approved work orders carrying the original correlation and dispatch operation identity.
+  enforcement: Least-privilege application-user role plus guarded server operations enforcing allowed transitions and idempotency.
+  deniedBehavior: Reject an invalid transition or mismatched operation identity and alert support without overwriting the last safe state.
+  testCases: [test-contract-contractor-idempotency, test-security-workflow-transitions, test-recovery-contractor-failure]
+- id: access-agent-proposal-only
+  name: Triage agent creates proposals but not decisions
+  subject: identity-agent-app
+  resource: table-triage-proposal
+  operations: [read-grounding-data, create-proposal, create-review-task]
+  scope: Minimum repair and property facts for a repair awaiting triage preparation.
+  enforcement: Application-user role has no create or update privilege on triage decisions, approval fields, or dispatch state.
+  deniedBehavior: Reject attempts to write accountable decisions or work-order approvals and correlate the violation.
+  testCases: [test-security-workflow-transitions, test-usability-emergency-review]

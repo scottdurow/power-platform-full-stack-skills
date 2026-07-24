@@ -1,0 +1,76 @@
+model:
+  schemaVersion: 1.1-planning
+  profile:
+    id: power-platform-solution-architecture
+    version: 1.1-planning
+    path: profile.yaml
+  id: trade-finance-exception-orchestration
+  name: Cross-Border Trade Finance Exception Orchestration
+  description: A Level 3 architecture for corporate trade-instrument submission, document examination, restricted sanctions review, maker-checker issuance, and safe recovery from uncertain external outcomes.
+  provenance:
+    authorship: ai-assisted
+    humanOwner: actor-trade-service-owner
+    reviewStatus: in-review
+    createdAt: '2026-07-13'
+    modelName: Solution architecture planning agent
+    promptReference: ../README.md
+  planningIntent:
+    problemStatement: Cross-border trade instruments span corporate legal entities, document versions, sanctions evidence, credit authority, correspondent networks, and core booking systems. Exceptions are currently fragmented across channels, creating stale decisions, over-disclosure, self-approval risk, duplicate external effects, and uncertain recovery after lost responses or regional outages.
+    designObjectives:
+    - Preserve account and legal-entity boundaries from portal submission through every decision and disclosure.
+    - Separate maker, checker, sanctions, credit, operations, and recovery authority with explicit actor-only accountability.
+    - Treat document versions, sanctions evidence, approvals, external operation identities, and legal holds as immutable audit evidence.
+    - Minimize sanctions and customer data at every boundary while enforcing residency and restricted-review controls.
+    - Reconcile unknown outcomes before replay so SWIFT and core trade effects are never guessed or duplicated.
+    - Trace every scenario stage to reasoned technology, contracts, data movement, prototype states, tests, and implementation work.
+    inScope:
+    - Account-scoped corporate application and versioned documentary upload
+    - AI-assisted extraction and explanation with human document examination
+    - Discrepancy creation, corporate cure, and stale-version protection
+    - Restricted sanctions review and decision recording
+    - Maker-checker credit and issuance authorization
+    - SWIFT and core trade submission with unknown-outcome reconciliation
+    - Regional outage containment, recovery, and amendment processing
+    - Legal hold, nonrepudiation, residency, telemetry, and managed-solution ALM
+    outOfScope:
+    - General ledger settlement and nostro reconciliation
+    - Pricing optimization and autonomous credit decisions
+    - Customer onboarding replacement
+    - Physical document custody after bank receipt
+    - Correspondent-bank case management
+    - Autonomous sanctions clearance or autonomous issuance
+    openQuestions:
+    - Which countries require in-region document storage or prohibit cross-region model processing?
+    - Which SWIFT gateway operations support status enquiry by client operation identity?
+    - What evidence and expiry semantics are authoritative for external KYC and sanctions decisions?
+    - Which core trade commands support idempotency and amendment version preconditions?
+    - What documentary examination timetable applies per instrument, presentation location, and governing ruleset?
+    constraints:
+    - A person who prepares a credit, issuance, sanctions, amendment, or recovery decision cannot approve the same decision.
+    - Restricted sanctions facts are visible only to assigned compliance reviewers and explicitly authorized oversight roles.
+    - No external response timeout is interpreted as success or failure without authoritative reconciliation.
+    - Legal hold overrides disposal while preserving the original retention schedule and release authority.
+    - Production receives managed solutions only; endpoints, regions, feature flags, and connections are environment settings.
+    - New implementation uses no Canvas Apps, Custom Pages, Power Fx, classic Agent Flows, or Power Automate.
+    successMeasures:
+    - Every scenario stage has one accountable actor, complete RACI, one reasoned realization, and storyboard coverage.
+    - Every acceptance criterion maps to an executable or planned test with observable results.
+    - Permission denial, self-approval, stale version, sanctions restriction, lost response, regional failure, and safe recovery are visibly reviewable in the prototype.
+    - External contracts and crossings make minimization, identity, idempotency, timeout, and reconciliation behavior explicit.
+    - Coding agents can order all artifacts and stop on unresolved hard-gate assumptions without inventing integration behavior.
+  designRules:
+  - RACI contains human or business actors only; automation appears only in performedBy and realizations.
+  - Every scenario stage has exactly one realization with component role, reason, decisions, data flows, and screens.
+  - Account, legal entity, instrument, document version, decision version, and external operation identity remain explicit.
+  - Sanctions screening receives only the minimum normalized parties, countries, identifiers, goods, vessels, and free text justified by policy.
+  - Unknown external outcomes enter reconciliation and never permit blind replay.
+  - Every consequential decision records maker, checker, source version, rationale, timestamp, and immutable evidence hash.
+  - The YAML model is canonical; generated views and reports are disposable outputs.
+  - Prototype screens, actions, and states use stable IDs shared by storyboards and usability tests.
+  - Every persistent Dataverse entity maps one-to-one to a table component and appears in the required ERD.
+  maintenanceModel:
+    approach: structural-impact-analysis
+    rules:
+    - Trace requirements, scenarios, stages, realizations, contracts, state transitions, data flows, access rules, tests, artifacts, and work items.
+    - Treat changes to party data, document versions, sanctions policy, credit authority, or external operation semantics as cross-cutting impact triggers.
+    - Never infer successful external effects from transport completion alone.

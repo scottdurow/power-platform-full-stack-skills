@@ -1,0 +1,29 @@
+components:
+- {id: pipeline-community-grants, type: deploymentPipeline, name: Community Grants Deployment Pipeline, purpose: "Build, validate, and promote one managed solution artifact.", technology: {platform: Microsoft Power Platform, product: Pipelines}}
+- {id: artifact-community-grants-managed, type: solutionArtifact, name: Community Grants Managed Solution Artifact, purpose: Carry the immutable tested solution into downstream environments.}
+- id: tenant-council
+  type: tenant
+  name: Council Microsoft Tenant
+  components:
+  - id: env-group-community-services
+    type: environmentGroup
+    name: Community Services Environment Group
+    components:
+    - id: env-grants-dev
+      type: environment
+      name: Grants Development
+      properties: {environmentType: development, managedEnvironment: false, region: United Kingdom}
+      components:
+      - {id: deployment-grants-unmanaged-dev, type: solutionDeployment, name: Community Grants Unmanaged Development Solution, properties: {solutionType: unmanaged}}
+    - id: env-grants-test
+      type: environment
+      name: Grants Test
+      properties: {environmentType: test, managedEnvironment: true, region: United Kingdom}
+      components:
+      - {id: deployment-grants-managed-test, type: solutionDeployment, name: Community Grants Managed Test Deployment, properties: {solutionType: managed}}
+    - id: env-grants-prod
+      type: environment
+      name: Grants Production
+      properties: {environmentType: production, managedEnvironment: true, region: United Kingdom}
+      components:
+      - {id: deployment-grants-managed-prod, type: solutionDeployment, name: Community Grants Managed Production Deployment, properties: {solutionType: managed}}

@@ -1,0 +1,33 @@
+components:
+- id: actor-reporter
+  type: actor
+  name: Reporter
+  description: Authenticated patient, consumer, caregiver, or healthcare professional who submits and follows a safety report.
+- id: actor-intake-specialist
+  type: actor
+  name: Safety Intake Specialist
+  description: Verifies minimum report information, reporting-clock evidence, source provenance, and follow-up needs.
+- id: actor-case-processor
+  type: actor
+  name: Safety Case Processor
+  description: Owns case data quality, coding preparation, duplicate review, version lineage, and processing completeness.
+- id: actor-medical-reviewer
+  type: actor
+  name: Medical Reviewer
+  description: Owns medical assessment, causality, seriousness, expectedness, reportability rationale, and electronic sign-off.
+- id: actor-regulatory-specialist
+  type: actor
+  name: Regulatory Submission Specialist
+  description: Owns destination selection, release, acknowledgement interpretation, correction, and resubmission.
+- id: actor-safety-service-owner
+  type: actor
+  name: Safety Service Owner
+  description: Accountable for service policy, jurisdiction configuration, operational controls, and release readiness.
+- id: actor-privacy-officer
+  type: actor
+  name: Privacy and Security Officer
+  description: Owns identifiable health-data separation, pseudonymization, access, disclosure, retention, and incident controls.
+- id: actor-support-operator
+  type: actor
+  name: Safety Platform Support Operator
+  description: Detects and coordinates recovery from terminology, product-master, workflow, and regulator-gateway failures.

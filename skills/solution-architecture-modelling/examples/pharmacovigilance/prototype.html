@@ -1,0 +1,630 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="data:,">
+<title>Aegis Safety Case Review Prototype</title>
+<script>
+  (() => {
+    const param = new URLSearchParams(window.location.search).get("clawpilotTheme");
+    const theme =
+      param || (window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
+    document.documentElement.setAttribute("data-theme", theme);
+  })();
+</script>
+<style>
+:root {
+  color-scheme: light;
+  --cp-bg: #f7f4ef;
+  --cp-bg-elevated: #fcfbf8;
+  --cp-surface: #ffffff;
+  --cp-surface-soft: #f5f5f5;
+  --cp-border: #dedede;
+  --cp-border-strong: #919191;
+  --cp-text: #242424;
+  --cp-text-muted: #5c5c5c;
+  --cp-text-soft: #6f6f6f;
+  --cp-accent: #b11f4b;
+  --cp-accent-hover: #9a1a41;
+  --cp-accent-soft: rgba(177, 31, 75, 0.08);
+  --cp-accent-fg: #ffffff;
+  --cp-success: #16a34a;
+  --cp-danger: #dc2626;
+  --cp-warning: #f59e0b;
+  --cp-link: #0078d4;
+  --cp-shadow: 0 18px 48px rgba(0, 0, 0, 0.12);
+  --cp-overlay: rgba(255, 255, 255, 0.8);
+  --cp-panel: rgba(255, 255, 255, 0.86);
+  --cp-panel-strong: rgba(255, 255, 255, 0.96);
+  --cp-sheen: rgba(255, 255, 255, 0.55);
+  --cp-highlight: rgba(177, 31, 75, 0.12);
+}
+html[data-theme="dark"] {
+  color-scheme: dark;
+  --cp-bg: #3d3b3a;
+  --cp-bg-elevated: #343231;
+  --cp-surface: #292929;
+  --cp-surface-soft: #2e2e2e;
+  --cp-border: #474747;
+  --cp-border-strong: #5f5f5f;
+  --cp-text: #dedede;
+  --cp-text-muted: #919191;
+  --cp-text-soft: #b0b0b0;
+  --cp-accent: #fd8ea1;
+  --cp-accent-hover: #fb7b91;
+  --cp-accent-soft: rgba(253, 142, 161, 0.14);
+  --cp-accent-fg: #1a1a1a;
+  --cp-success: #4ade80;
+  --cp-danger: #f87171;
+  --cp-warning: #fbbf24;
+  --cp-link: #4da6ff;
+  --cp-shadow: 0 18px 48px rgba(0, 0, 0, 0.32);
+  --cp-overlay: rgba(41, 41, 41, 0.88);
+  --cp-panel: rgba(41, 41, 41, 0.72);
+  --cp-panel-strong: rgba(41, 41, 41, 0.96);
+  --cp-sheen: rgba(255, 255, 255, 0.04);
+  --cp-highlight: rgba(253, 142, 161, 0.12);
+}
+*{box-sizing:border-box}
+html{min-height:100%}
+body{margin:0;min-height:100vh;background:var(--cp-bg);color:var(--cp-text);font-family:"Segoe UI",Aptos,Calibri,-apple-system,BlinkMacSystemFont,sans-serif;letter-spacing:0}
+button,input,textarea,select{font:inherit;letter-spacing:0}
+button,a{touch-action:manipulation}
+button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible,[tabindex]:focus-visible{outline:3px solid var(--cp-link);outline-offset:2px}
+.app-shell{display:grid;grid-template-columns:248px minmax(0,1fr);min-height:100vh}
+.rail{position:sticky;top:0;height:100vh;background:var(--cp-bg-elevated);border-right:1px solid var(--cp-border);display:flex;flex-direction:column;padding:20px 14px;overflow:auto}
+.brand{display:flex;align-items:center;gap:12px;padding:2px 8px 22px;border-bottom:1px solid var(--cp-border)}
+.brand-mark{width:34px;height:34px;border:2px solid var(--cp-accent);border-radius:8px;display:grid;place-items:center;color:var(--cp-accent);font-weight:800}
+.brand strong{display:block;font-size:1rem}
+.eyebrow{font-size:.72rem;line-height:1.25;text-transform:uppercase;color:var(--cp-text-muted);font-weight:700}
+.nav-title{margin:22px 8px 8px;font-size:.72rem;text-transform:uppercase;color:var(--cp-text-muted);font-weight:700}
+.nav{display:grid;gap:4px}
+.nav a{display:grid;grid-template-columns:28px minmax(0,1fr);align-items:center;gap:8px;color:var(--cp-text);text-decoration:none;padding:10px;border-radius:8px;border:1px solid transparent}
+.nav a:hover{background:var(--cp-surface-soft);border-color:var(--cp-border)}
+.nav a.active{background:var(--cp-accent-soft);border-color:var(--cp-accent);color:var(--cp-accent);font-weight:700}
+.nav-index{font-family:Consolas,"Courier New",Courier,monospace;font-size:.72rem;color:var(--cp-text-muted)}
+.rail-note{margin-top:auto;padding:14px 8px 2px;color:var(--cp-text-muted);font-size:.78rem;line-height:1.5;border-top:1px solid var(--cp-border)}
+.workspace{min-width:0}
+.topbar{position:sticky;top:0;z-index:5;display:flex;align-items:center;justify-content:space-between;gap:16px;padding:13px 24px;background:var(--cp-panel-strong);border-bottom:1px solid var(--cp-border)}
+.topbar-context{display:flex;align-items:center;gap:10px;min-width:0}
+.topbar-context strong{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.environment{padding:4px 8px;border:1px solid var(--cp-border);border-radius:6px;color:var(--cp-text-muted);font-size:.76rem;white-space:nowrap}
+.topbar-user{display:flex;align-items:center;gap:9px;color:var(--cp-text-muted);font-size:.8rem;white-space:nowrap}
+.avatar{width:28px;height:28px;border-radius:50%;display:grid;place-items:center;background:var(--cp-accent);color:var(--cp-accent-fg);font-weight:700}
+.content{max-width:1380px;margin:0 auto;padding:24px}
+.screen{display:none}
+.screen.active{display:block;animation:enter .18s ease-out}
+@keyframes enter{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+.page-heading{display:flex;align-items:flex-end;justify-content:space-between;gap:24px;margin-bottom:18px}
+.page-heading h1{margin:4px 0 5px;font-size:1.7rem;line-height:1.15;font-weight:720}
+.page-heading p{margin:0;color:var(--cp-text-muted);max-width:760px}
+.context-strip{display:flex;gap:18px;flex-wrap:wrap;align-items:center;padding:10px 12px;border:1px solid var(--cp-border);background:var(--cp-surface);border-radius:8px;margin-bottom:16px;font-size:.82rem}
+.context-strip strong{font-family:Consolas,"Courier New",Courier,monospace;font-size:.78rem}
+.clock{margin-left:auto;display:flex;align-items:center;gap:8px;color:var(--cp-danger);font-weight:700}
+.clock::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--cp-danger)}
+.state-switcher{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:14px;padding:6px;background:var(--cp-surface-soft);border:1px solid var(--cp-border);border-radius:8px}
+.state-switcher button{border:1px solid transparent;background:none;color:var(--cp-text-muted);border-radius:6px;padding:7px 9px;cursor:pointer;font-size:.78rem}
+.state-switcher button:hover,.state-switcher button.active{background:var(--cp-surface);border-color:var(--cp-border-strong);color:var(--cp-text)}
+.state{display:none;border-left:4px solid var(--cp-border-strong);background:var(--cp-surface);border-top:1px solid var(--cp-border);border-right:1px solid var(--cp-border);border-bottom:1px solid var(--cp-border);border-radius:0 8px 8px 0;padding:13px 15px;margin-bottom:16px}
+.state.active{display:flex;align-items:flex-start;gap:12px}
+.state strong{display:block;margin-bottom:3px}
+.state p{margin:0;color:var(--cp-text-muted);line-height:1.45}
+.state.default{border-left-color:var(--cp-link)}
+.state.success{border-left-color:var(--cp-success)}
+.state.error{border-left-color:var(--cp-danger)}
+.state.warning{border-left-color:var(--cp-warning)}
+.state.loading{border-left-color:var(--cp-link)}
+.state.recovery{border-left-color:var(--cp-accent)}
+.state-symbol{width:22px;height:22px;flex:0 0 22px;border:2px solid currentColor;border-radius:50%;display:grid;place-items:center;font-size:.7rem;font-weight:800;color:var(--cp-text-muted)}
+.state.success .state-symbol{color:var(--cp-success)}
+.state.error .state-symbol{color:var(--cp-danger)}
+.state.warning .state-symbol{color:var(--cp-warning)}
+.state.loading .state-symbol{border-top-color:var(--cp-link);animation:spin .8s linear infinite;color:var(--cp-link)}
+@keyframes spin{to{transform:rotate(360deg)}}
+.layout{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(300px,.8fr);gap:16px;align-items:start}
+.panel{background:var(--cp-surface);border:1px solid var(--cp-border);border-radius:8px;min-width:0}
+.panel-header{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:14px 16px;border-bottom:1px solid var(--cp-border)}
+.panel-header h2{font-size:.98rem;margin:0}
+.panel-body{padding:16px}
+.panel-body.compact{padding:0}
+.section-title{margin:0 0 12px;font-size:.78rem;text-transform:uppercase;color:var(--cp-text-muted);font-weight:700}
+.form-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px}
+.field{display:grid;gap:6px;min-width:0}
+.field.full{grid-column:1/-1}
+.field span{font-size:.78rem;font-weight:650;color:var(--cp-text-muted)}
+.field em{font-style:normal;color:var(--cp-danger)}
+input,textarea,select{width:100%;border:1px solid var(--cp-border-strong);background:var(--cp-surface);color:var(--cp-text);border-radius:6px;padding:9px 10px;min-height:40px}
+textarea{resize:vertical;min-height:88px;line-height:1.45}
+.invalid{border-color:var(--cp-danger)}
+.field-error{display:none;color:var(--cp-danger);font-size:.76rem;font-weight:650}
+.field-error.show{display:block}
+.check{display:flex;align-items:flex-start;gap:9px;font-size:.82rem;color:var(--cp-text-muted)}
+.check input{width:auto;min-height:0;margin-top:3px}
+.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:16px;padding-top:14px;border-top:1px solid var(--cp-border)}
+button{border:1px solid var(--cp-border-strong);background:var(--cp-surface);color:var(--cp-text);border-radius:7px;padding:8px 12px;cursor:pointer;font-weight:650}
+button:hover{background:var(--cp-surface-soft)}
+button.primary{background:var(--cp-accent);border-color:var(--cp-accent);color:var(--cp-accent-fg)}
+button.primary:hover{background:var(--cp-accent-hover)}
+button.danger{color:var(--cp-danger);border-color:var(--cp-danger)}
+button:disabled{opacity:.55;cursor:not-allowed}
+.metric-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1px;background:var(--cp-border)}
+.metric{background:var(--cp-surface);padding:15px}
+.metric span{display:block;color:var(--cp-text-muted);font-size:.72rem;text-transform:uppercase;font-weight:700}
+.metric strong{display:block;margin-top:4px;font-size:1.05rem}
+.metric small{display:block;color:var(--cp-text-muted);margin-top:3px}
+.badge{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--cp-border);border-radius:999px;padding:3px 8px;font-size:.72rem;font-weight:700;white-space:nowrap}
+.badge::before{content:"";width:6px;height:6px;border-radius:50%;background:var(--cp-border-strong)}
+.badge.good::before{background:var(--cp-success)}
+.badge.warn::before{background:var(--cp-warning)}
+.badge.bad::before{background:var(--cp-danger)}
+.badge.ai{color:var(--cp-accent);border-color:var(--cp-accent)}
+.badge.ai::before{background:var(--cp-accent)}
+.list{display:grid}
+.list-row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;padding:13px 16px;border-bottom:1px solid var(--cp-border);align-items:center}
+.list-row:last-child{border-bottom:0}
+.list-row strong{display:block;font-size:.87rem}
+.list-row p{margin:3px 0 0;color:var(--cp-text-muted);font-size:.78rem}
+.facts{display:grid;gap:10px}
+.fact{display:grid;grid-template-columns:128px minmax(0,1fr);gap:12px;border-bottom:1px solid var(--cp-border);padding-bottom:9px}
+.fact:last-child{border-bottom:0;padding-bottom:0}
+.fact dt{color:var(--cp-text-muted);font-size:.76rem;font-weight:650}
+.fact dd{margin:0;font-size:.84rem;overflow-wrap:anywhere}
+.mono{font-family:Consolas,"Courier New",Courier,monospace;font-size:.78rem}
+.proposal-block{border-left:3px solid var(--cp-accent);background:var(--cp-accent-soft);padding:12px;margin-bottom:12px}
+.proposal-block p{margin:5px 0;color:var(--cp-text-muted);font-size:.82rem}
+.timeline{position:relative;display:grid;gap:0;padding-left:24px}
+.timeline::before{content:"";position:absolute;left:7px;top:8px;bottom:8px;width:2px;background:var(--cp-border)}
+.timeline-item{position:relative;padding:0 0 17px 9px}
+.timeline-item:last-child{padding-bottom:0}
+.timeline-item::before{content:"";position:absolute;left:-22px;top:5px;width:10px;height:10px;border:2px solid var(--cp-surface);border-radius:50%;background:var(--cp-border-strong)}
+.timeline-item.current::before{background:var(--cp-accent)}
+.timeline-item strong{display:block;font-size:.82rem}
+.timeline-item span{display:block;color:var(--cp-text-muted);font-size:.74rem;margin-top:2px}
+.compare{display:grid;grid-template-columns:150px repeat(2,minmax(0,1fr));border-top:1px solid var(--cp-border);border-left:1px solid var(--cp-border);min-width:680px}
+.compare>div{padding:10px;border-right:1px solid var(--cp-border);border-bottom:1px solid var(--cp-border);font-size:.8rem;overflow-wrap:anywhere}
+.compare .head{background:var(--cp-surface-soft);font-weight:700}
+.compare .different{background:var(--cp-accent-soft)}
+.scroll{overflow:auto;max-width:100%}
+.decision-bar{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-top:14px;padding:13px;background:var(--cp-surface-soft);border:1px solid var(--cp-border);border-radius:8px}
+.decision-bar p{margin:2px 0 0;color:var(--cp-text-muted);font-size:.78rem}
+.signature-box{border:1px solid var(--cp-border-strong);padding:14px;border-radius:8px;background:var(--cp-bg-elevated)}
+.signature-box h3{margin:0 0 7px;font-size:.9rem}
+.signature-box p{margin:4px 0;color:var(--cp-text-muted);font-size:.79rem}
+.attempts{width:100%;border-collapse:collapse;font-size:.78rem;min-width:700px}
+.attempts th,.attempts td{text-align:left;padding:9px 10px;border-bottom:1px solid var(--cp-border);vertical-align:top}
+.attempts th{background:var(--cp-surface-soft);color:var(--cp-text-muted);font-size:.7rem;text-transform:uppercase}
+.attempts tr:last-child td{border-bottom:0}
+.notice{padding:12px;border:1px solid var(--cp-border);border-radius:8px;background:var(--cp-bg-elevated);font-size:.8rem;color:var(--cp-text-muted);line-height:1.45}
+.state-action{margin-top:10px}
+[hidden]{display:none!important}
+.notice strong{color:var(--cp-text)}
+.hidden-by-state{display:none!important}
+@media(max-width:980px){.app-shell{grid-template-columns:76px minmax(0,1fr)}.rail{padding:18px 9px}.brand{justify-content:center;padding:0 0 18px}.brand-copy,.nav-title,.nav-label,.rail-note{display:none}.nav a{grid-template-columns:1fr;justify-items:center;padding:10px 5px}.nav-index{font-size:.78rem}.layout{grid-template-columns:1fr}.clock{margin-left:0}.topbar{padding:12px 16px}.content{padding:18px}}
+@media(max-width:680px){.app-shell{display:block}.rail{position:sticky;top:0;z-index:8;width:100%;height:auto;display:block;padding:8px;border-right:0;border-bottom:1px solid var(--cp-border)}.brand,.nav-title,.rail-note{display:none}.nav{display:flex;overflow-x:auto;gap:6px}.nav a{display:flex;min-width:max-content;padding:8px 10px}.nav-label{display:inline}.topbar{top:51px}.topbar-user span:not(.avatar){display:none}.content{padding:14px}.page-heading{align-items:flex-start;flex-direction:column;gap:10px}.page-heading h1{font-size:1.38rem}.form-grid{grid-template-columns:1fr}.field.full{grid-column:auto}.metric-grid{grid-template-columns:1fr}.context-strip{gap:9px}.clock{width:100%}.decision-bar{align-items:flex-start;flex-direction:column}.fact{grid-template-columns:1fr;gap:3px}.state-switcher{flex-wrap:nowrap;overflow-x:auto}.state-switcher button{min-width:max-content}}
+</style>
+</head>
+<body>
+<div class="app-shell">
+  <aside class="rail" aria-label="Prototype navigation">
+    <div class="brand"><div class="brand-mark" aria-hidden="true">AS</div><div class="brand-copy"><strong>Aegis Safety</strong><span class="eyebrow">Case review prototype</span></div></div>
+    <div class="nav-title">Work areas</div>
+    <nav class="nav" id="nav">
+      <a href="#report-and-follow-up" data-route="report-and-follow-up"><span class="nav-index">01</span><span class="nav-label">Report / My Reports</span></a>
+      <a href="#case-processing" data-route="case-processing"><span class="nav-index">02</span><span class="nav-label">Case processing</span></a>
+      <a href="#duplicate-version-review" data-route="duplicate-version-review"><span class="nav-index">03</span><span class="nav-label">Duplicate / versions</span></a>
+      <a href="#medical-signoff" data-route="medical-signoff"><span class="nav-index">04</span><span class="nav-label">Medical sign-off</span></a>
+      <a href="#regulatory-submission" data-route="regulatory-submission"><span class="nav-index">05</span><span class="nav-label">Regulatory recovery</span></a>
+    </nav>
+    <div class="rail-note">Conceptual review data only.<br>Jurisdiction, clock, gateway, signature, and retention rules remain unresolved.</div>
+  </aside>
+  <div class="workspace">
+    <header class="topbar">
+      <div class="topbar-context"><strong id="surface-name">Authenticated reporting</strong><span class="environment">VALIDATION PREVIEW</span></div>
+      <div class="topbar-user"><span id="role-name">Reporter view</span><span class="avatar" aria-hidden="true">AR</span></div>
+    </header>
+    <main class="content">
+      <section class="screen" data-screen-id="screen-report-and-follow-up" data-route="report-and-follow-up" data-surface="Authenticated reporting" data-role="Reporter view">
+        <div class="page-heading"><div><span class="eyebrow">Power Pages code-first reporting</span><h1>Report a suspected adverse event</h1><p>Submit source information securely, then use My Reports for status and requested follow-up.</p></div><span class="badge good">Authenticated</span></div>
+        <div class="state-switcher" aria-label="Report storyboard states">
+          <button data-preview-state="state-report-default">Default</button><button data-preview-state="state-report-session-expired">Session expired</button><button data-preview-state="state-report-minimum-info-error">Missing minimum info</button><button data-preview-state="state-report-accepted">Accepted</button><button data-preview-state="state-report-processing">Processing</button><button data-preview-state="state-report-follow-up-requested">Follow-up</button><button data-preview-state="state-report-follow-up-submitted">Follow-up accepted</button>
+        </div>
+        <div class="state default active" data-state-id="state-report-default" role="status"><span class="state-symbol">i</span><div><strong>Source report ready</strong><p>Required minimum information is marked. Your contact and patient identifiers are stored separately from case processing.</p></div></div>
+        <div class="state error" data-state-id="state-report-session-expired" role="alert"><span class="state-symbol">!</span><div><strong>Your secure session expired</strong><p>My Reports and protected draft content are hidden. Entered values remain protected and will return only after you authenticate again.</p><button class="state-action primary" data-action-id="action-reauthenticate-my-reports" id="reauthenticate-reporter">Reauthenticate</button></div></div>
+        <div class="state error" data-state-id="state-report-minimum-info-error" role="alert"><span class="state-symbol">!</span><div><strong>One minimum-information element is missing</strong><p>Add an identifiable reporter email or telephone number. Patient, product, and event details have been retained.</p></div></div>
+        <div class="state success" data-state-id="state-report-accepted" role="status"><span class="state-symbol">OK</span><div><strong>Report PV-00018427 accepted</strong><p>Received 13 July, 09:42 UTC. Current reporter-safe status: Processing. We may request medically relevant follow-up here.</p></div></div>
+        <div class="state default" data-state-id="state-report-processing" role="status"><span class="state-symbol">i</span><div><strong>Report PV-00018427 is processing</strong><p>Internal extraction proposals and staff decisions are not shown in My Reports. Your safe status and any requested follow-up will appear here.</p></div></div>
+        <div class="state default" data-state-id="state-report-follow-up-requested" role="status"><span class="state-symbol">i</span><div><strong>Follow-up requested for PV-00018427</strong><p>Please confirm the event outcome and the final dose date by 17 July. These questions are limited to this report.</p></div></div>
+        <div class="state success" data-state-id="state-report-follow-up-submitted" role="status"><span class="state-symbol">OK</span><div><strong>Follow-up accepted</strong><p>Your response created case version 3. Earlier submitted information remains preserved in the safety record.</p></div></div>
+        <div class="layout">
+          <div class="panel" id="report-details-panel">
+            <div class="panel-header"><h2>Report details</h2><span class="badge">Draft source</span></div>
+            <div class="panel-body" id="report-form-content">
+              <div class="form-grid">
+                <label class="field"><span>Your name <em>*</em></span><input id="reporter-name" value="Alex Rivera" autocomplete="name"></label>
+                <label class="field"><span>Email or telephone <em>*</em></span><input id="reporter-contact" placeholder="Required for an identifiable reporter" autocomplete="email"><small class="field-error" id="reporter-contact-error">Enter an email address or telephone number.</small></label>
+                <label class="field"><span>Patient reference <em>*</em></span><input id="patient-identity" value="Initials AR, age 54"></label>
+                <label class="field"><span>Suspect product <em>*</em></span><input id="product-exposure" value="Example product 20 mg"></label>
+                <label class="field full"><span>What happened? <em>*</em></span><textarea id="adverse-event">Severe rash began two days after starting the product. Treatment was stopped and urgent care was sought.</textarea></label>
+                <label class="field"><span>Reporter qualification</span><select><option>Patient / consumer</option><option>Healthcare professional</option><option>Caregiver</option></select></label>
+                <label class="field"><span>Country of event</span><select><option>To be confirmed</option><option>United Kingdom</option><option>United States</option><option>European Union</option></select></label>
+                <label class="check field full"><input id="followup-consent" type="checkbox" checked><span>I agree that the safety team may contact me for information needed to assess this report.</span></label>
+              </div>
+              <div class="actions"><button class="primary" data-action-id="action-submit-safety-report" id="submit-report">Submit safety report</button><button data-action-id="action-correct-minimum-information" id="correct-report" hidden>Review missing information</button><button data-action-id="action-submit-follow-up" id="submit-followup" hidden>Submit requested follow-up</button></div>
+            </div>
+          </div>
+          <aside class="panel" id="my-reports-panel">
+            <div class="panel-header"><h2>My Reports</h2><span class="badge good">Reporter-safe</span></div>
+            <div class="panel-body compact list" id="my-reports-content">
+              <div class="list-row"><div><strong>PV-00018427</strong><p>Suspected rash | Current status: Processing</p></div><span class="badge warn">Follow-up due</span></div>
+              <div class="list-row"><div><strong>PV-00017602</strong><p>Outcome update received | 02 July</p></div><span class="badge good">Accepted</span></div>
+            </div>
+            <div class="panel-body" id="my-reports-privacy"><div class="notice"><strong>Not shown here:</strong> internal medical assessment, duplicate decisions, reporting destination, submission status, or other reporters' cases.</div></div>
+          </aside>
+        </div>
+      </section>
+
+      <section class="screen" data-screen-id="screen-case-processing" data-route="case-processing" data-surface="Safety Case Processing Workbench" data-role="Case processor">
+        <div class="page-heading"><div><span class="eyebrow">Power Apps Code App</span><h1>Case PV-00018427</h1><p>Review source provenance, extraction advice, reporting clock, follow-up, and duplicate candidates.</p></div><button data-action-id="action-open-duplicate-review" data-go="duplicate-version-review">Open candidate comparison</button></div>
+        <div class="context-strip"><span><strong>SUBJECT</strong> PSN-8F31C2</span><span><strong>VERSION</strong> 2 current</span><span><strong>OWNER</strong> Safety Intake West</span><span class="clock">Expedited review due 16 July, 09:42 UTC</span></div>
+        <div class="state-switcher" aria-label="Case-processing storyboard states"><button data-preview-state="state-case-source-received">Source received</button><button data-preview-state="state-case-processing-default">Default</button><button data-preview-state="state-case-extraction-proposal-ready">AI proposal</button><button data-preview-state="state-case-follow-up-planned">Follow-up planned</button><button data-preview-state="state-case-follow-up-version-ready">Follow-up version</button><button data-preview-state="state-case-duplicate-candidates">Duplicate candidates</button></div>
+        <div class="state default" data-state-id="state-case-source-received"><span class="state-symbol">i</span><div><strong>Authenticated source received</strong><p>Reporter capture is complete. The processor sees pseudonymized source and provenance, not the reporter's session or direct-identifier workspace.</p></div></div>
+        <div class="state default active" data-state-id="state-case-processing-default"><span class="state-symbol">i</span><div><strong>Processing version 2</strong><p>Direct identifiers are not available in this workspace. Purpose-bound re-identification requires separate authorization and audit.</p></div></div>
+        <div class="state default" data-state-id="state-case-extraction-proposal-ready"><span class="state-symbol">AI</span><div><strong>Extraction proposal awaiting review</strong><p>Advice only. Four proposed facts have source spans; two are marked uncertain. No accepted case fields were changed.</p></div></div>
+        <div class="state success" data-state-id="state-case-follow-up-planned"><span class="state-symbol">OK</span><div><strong>Follow-up FU-000042 assigned</strong><p>Two approved questions were sent through My Reports. Owner: Safety Intake West. Due 17 July.</p></div></div>
+        <div class="state success" data-state-id="state-case-follow-up-version-ready"><span class="state-symbol">v3</span><div><strong>Reporter follow-up created version 3</strong><p>New immutable source and parent lineage are ready for processor review. The prior accepted report remains unchanged.</p></div></div>
+        <div class="state warning" data-state-id="state-case-duplicate-candidates"><span class="state-symbol">2</span><div><strong>Two candidate duplicates require review</strong><p>Highest score: 0.86. Similarity is not a decision; no records have been merged.</p></div></div>
+        <div class="layout">
+          <div class="panel">
+            <div class="panel-header"><h2>Current case facts</h2><span class="badge good">Pseudonymized</span></div>
+            <div class="panel-body"><dl class="facts"><div class="fact"><dt>Source</dt><dd>Authenticated consumer report, received 13 July 09:42 UTC</dd></div><div class="fact"><dt>Patient</dt><dd>PSN-8F31C2 | adult | age 54</dd></div><div class="fact"><dt>Product</dt><dd>Example product 20 mg | oral | start date 08 July</dd></div><div class="fact"><dt>Event</dt><dd>Severe rash | onset 10 July | urgent care sought</dd></div><div class="fact"><dt>Clock evidence</dt><dd>First organization receipt | policy <span class="mono">UNRESOLVED-JURISDICTION</span></dd></div></dl></div>
+            <div class="panel-header"><h2>Grounded extraction proposal</h2><span class="badge ai">AI proposal only</span></div>
+            <div class="panel-body">
+              <div class="proposal-block"><strong>Proposed seriousness: medically significant</strong><p>Source span: "urgent care was sought" | confidence 0.72 | requires human review</p></div>
+              <div class="proposal-block"><strong>Proposed outcome: unknown</strong><p>No source statement confirms resolution. Follow-up recommended.</p></div>
+              <label class="field"><span>Processor review note</span><textarea>Accept event and product facts. Do not accept seriousness proposal until medical review. Request event outcome and final dose date.</textarea></label>
+              <div class="actions"><button data-action-id="action-approve-extraction-proposal" id="approve-proposal">Accept facts with changes</button><button class="primary" data-action-id="action-request-follow-up" id="request-followup">Request follow-up</button></div>
+            </div>
+          </div>
+          <aside class="panel">
+            <div class="panel-header"><h2>Case chronology</h2><span class="badge">PCF view</span></div>
+            <div class="panel-body timeline"><div class="timeline-item"><strong>Source report accepted</strong><span>13 Jul 09:42 | SRC-000221</span></div><div class="timeline-item"><strong>Version 1 frozen</strong><span>13 Jul 09:42 | hash 19bc...7e1</span></div><div class="timeline-item"><strong>Proposal generated</strong><span>13 Jul 09:44 | model ext-2.1</span></div><div class="timeline-item current"><strong>Version 2 current</strong><span>13 Jul 10:18 | processor correction</span></div></div>
+            <div class="panel-header"><h2>Candidate duplicates</h2><span class="badge warn">2 pending</span></div>
+            <div class="panel-body compact list"><div class="list-row"><div><strong>PV-00017891</strong><p>Score 0.86 | same product | different onset</p></div><span class="mono">v4</span></div><div class="list-row"><div><strong>PV-00016203</strong><p>Score 0.61 | similar event term</p></div><span class="mono">v2</span></div></div>
+          </aside>
+        </div>
+      </section>
+
+      <section class="screen" data-screen-id="screen-duplicate-version-review" data-route="duplicate-version-review" data-surface="Duplicate and Version Review" data-role="Case processor">
+        <div class="page-heading"><div><span class="eyebrow">PCF chronology and comparison</span><h1>Candidate review: PV-00018427 vs PV-00017891</h1><p>Compare source chronology and exact immutable versions before recording an accountable decision.</p></div><span class="badge warn">Candidate score 0.86</span></div>
+        <div class="state-switcher" aria-label="Duplicate storyboard states"><button data-preview-state="state-duplicate-review-default">Default comparison</button><button data-preview-state="state-duplicate-review-stale">Stale versions</button><button data-preview-state="state-duplicate-suggestion-rejected">Suggestion rejected</button><button data-preview-state="state-duplicate-version-created">New version</button></div>
+        <div class="state default active" data-state-id="state-duplicate-review-default"><span class="state-symbol">i</span><div><strong>No automatic merge</strong><p>Review chronology, field differences, source provenance, and version hashes. Direct identifiers remain restricted.</p></div></div>
+        <div class="state error" data-state-id="state-duplicate-review-stale"><span class="state-symbol">!</span><div><strong>Candidate version changed</strong><p>Your rationale is preserved, but the decision is blocked until both current candidate hashes are reloaded.</p></div></div>
+        <div class="state success" data-state-id="state-duplicate-suggestion-rejected"><span class="state-symbol">OK</span><div><strong>Duplicate suggestion rejected</strong><p>Decision DUP-000911 preserved both cases. Reason: onset and exposure episodes are materially different.</p></div></div>
+        <div class="state success" data-state-id="state-duplicate-version-created"><span class="state-symbol">v3</span><div><strong>Superseding version 3 created</strong><p>Parent v2 and content hash are retained. Earlier source, duplicate rejection, and versions remain immutable.</p></div></div>
+        <div class="layout">
+          <div class="panel">
+            <div class="panel-header"><h2>Field comparison</h2><span class="badge">Exact versions</span></div>
+            <div class="panel-body scroll" tabindex="0" aria-label="Scrollable duplicate comparison table"><div class="compare"><div class="head">Field</div><div class="head">PV-00018427 | v2</div><div class="head">PV-00017891 | v4</div><div>Patient pseudonym</div><div>PSN-8F31C2</div><div>PSN-8F31C2</div><div>Product</div><div>Example product 20 mg</div><div>Example product 20 mg</div><div>Exposure start</div><div class="different">08 Jul</div><div class="different">14 May</div><div>Event onset</div><div class="different">10 Jul</div><div class="different">20 May</div><div>Event</div><div>Severe rash</div><div>Rash, generalized</div><div>Outcome</div><div class="different">Unknown</div><div class="different">Recovered 26 May</div><div>Source</div><div>Consumer portal</div><div>Healthcare professional</div><div>Content hash</div><div class="mono">63ad...8f2</div><div class="mono">e22c...1b4</div></div></div>
+            <div class="panel-body">
+              <label class="field"><span>Decision rationale</span><textarea id="duplicate-rationale">Reject candidate: matching pseudonym and product, but exposure and onset dates describe separate treatment episodes and the earlier event had recovered.</textarea></label>
+              <div class="actions"><button class="primary" data-action-id="action-reload-duplicate-comparison" id="reload-duplicate" hidden>Reload current candidate versions</button><button class="danger" data-action-id="action-reject-duplicate-suggestion" id="reject-duplicate">Reject duplicate suggestion</button><button class="primary" data-action-id="action-create-superseding-version" id="create-version" hidden>Create independent correction version</button></div>
+            </div>
+          </div>
+          <aside class="panel">
+            <div class="panel-header"><h2>Combined chronology</h2><span class="badge">PCF view</span></div>
+            <div class="panel-body timeline"><div class="timeline-item"><strong>Candidate source received</strong><span>18 May | healthcare professional</span></div><div class="timeline-item"><strong>Candidate outcome updated</strong><span>26 May | recovered</span></div><div class="timeline-item"><strong>Current source received</strong><span>13 Jul | consumer</span></div><div class="timeline-item current"><strong>Duplicate review opened</strong><span>13 Jul 10:22 | Morgan Lee</span></div></div>
+            <div class="panel-body"><div class="notice"><strong>First-release decision contract:</strong> reviewed hashes, outcome, rationale, processor, time, and correlation are append-only. Confirmed linking, merge, and unmerge are disabled until a reversible canonical-case contract is approved.</div></div>
+          </aside>
+        </div>
+      </section>
+
+      <section class="screen" data-screen-id="screen-medical-signoff" data-route="medical-signoff" data-surface="Medical Safety Operations" data-role="Medical reviewer">
+        <div class="page-heading"><div><span class="eyebrow">Model-driven Generative Page</span><h1>Medical assessment and sign-off</h1><p>Assess the exact current version with attributable terminology and product context before electronic signature.</p></div><span class="badge good" id="medical-version-badge">Version 3 current</span></div>
+        <div class="context-strip"><span><strong>CASE</strong> PV-00018427</span><span><strong>HASH</strong> <span class="mono" id="medical-version-hash">91fe...cc8</span></span><span><strong>REFERENCES</strong> Term 28.0 | Product 2026.07</span><span class="clock">Review due 16 July, 09:42 UTC</span></div>
+        <div class="state-switcher" aria-label="Medical storyboard states"><button data-preview-state="state-medical-default">Default</button><button data-preview-state="state-medical-terminology-outage">Terminology outage</button><button data-preview-state="state-medical-assessment-ready">Assessment ready</button><button data-preview-state="state-medical-signature-stale">Stale signature</button><button data-preview-state="state-medical-signed">Signed</button></div>
+        <div class="state default active" data-state-id="state-medical-default"><span class="state-symbol">i</span><div><strong>Version 3 ready for assessment</strong><p>All displayed values and recovered reference versions contribute to the assessment and signature currency check.</p></div></div>
+        <div class="state error" data-state-id="state-medical-terminology-outage" role="alert"><span class="state-symbol">!</span><div><strong>Authoritative terminology unavailable</strong><p>Entered medical work is preserved. Support incident PV-OPS-318 is open. Sign-off remains blocked; no substitute code was created.</p></div></div>
+        <div class="state success" data-state-id="state-medical-assessment-ready"><span class="state-symbol">OK</span><div><strong>Medical assessment recorded</strong><p>Assessment MED-001042 is unsigned and bound to version <span id="assessment-version">3</span>, hash <span class="mono" id="assessment-version-hash">91fe...cc8</span>, and recovered reference snapshot <span class="mono">b642...3a9</span>.</p></div></div>
+        <div class="state error" data-state-id="state-medical-signature-stale" role="alert"><span class="state-symbol">!</span><div><strong>Signature currency check failed</strong><p>Follow-up created version 4 after this assessment. Review the highlighted changes, renew the assessment, and sign the current hash.</p></div></div>
+        <div class="state success" data-state-id="state-medical-signed"><span class="state-symbol">OK</span><div><strong>Version 4 signed</strong><p>Dr Samira Khan | intent: medical approval for regulatory preparation | signed 13 July 11:06 UTC | hash <span class="mono">07bd...ca1</span></p></div></div>
+        <div class="layout">
+          <div class="panel">
+            <div class="panel-header"><h2>Medical judgement</h2><span class="badge" id="assessment-badge">Unsigned assessment</span></div>
+            <div class="panel-body">
+              <div class="form-grid"><label class="field"><span>Seriousness</span><select><option>Serious - medically significant</option><option>Not serious</option></select></label><label class="field"><span>Causality</span><select><option>Possible</option><option>Probable</option><option>Unlikely</option></select></label><label class="field"><span>Expectedness</span><select><option>Unexpected</option><option>Expected</option></select></label><label class="field"><span>Listedness</span><select><option>Not listed</option><option>Listed</option></select></label><label class="field full"><span>Medical rationale</span><textarea>Temporal relationship is compatible. Alternative causes are not documented. Urgent care attendance supports medical significance. Follow-up is needed for outcome and treatment details.</textarea></label></div>
+              <div class="notice" id="medical-outage-history" hidden><strong>Outage context retained:</strong> PV-OPS-318 interrupted terminology lookup. Entered judgement was preserved; recovered evidence must be snapshotted before assessment or signature.</div>
+              <div class="actions"><button data-action-id="action-retry-reference-lookup" id="retry-reference">Test authoritative reference lookup</button><button data-action-id="action-record-medical-assessment" id="record-assessment">Record medical assessment for v3</button></div>
+            </div>
+            <div class="panel-header"><h2>Electronic signature</h2><span class="badge bad" id="signature-badge">Not signed</span></div>
+            <div class="panel-body"><div class="signature-box"><h3>Signature intent</h3><p>I attest that I reviewed the exact case version and reference snapshots shown above and approve this medical assessment for regulatory preparation.</p><p><strong>Signer:</strong> Dr Samira Khan | <strong>Strong authentication:</strong> current</p></div><div class="actions"><button class="primary" data-action-id="action-sign-current-version" id="sign-version" disabled>Sign current version</button></div></div>
+          </div>
+          <aside class="panel">
+            <div class="panel-header"><h2>Reference context</h2><span class="badge good" id="reference-badge">Authoritative</span></div>
+            <div class="panel-body"><dl class="facts"><div class="fact"><dt>Event term</dt><dd>10037844 | Rash generalized</dd></div><div class="fact"><dt>Terminology</dt><dd>Safety terminology 28.0 | effective 01 Mar</dd></div><div class="fact"><dt>Product</dt><dd>PRD-204881 | Example product 20 mg</dd></div><div class="fact"><dt>Authorization</dt><dd>UNRESOLVED-JURISDICTION</dd></div><div class="fact"><dt>Expectedness source</dt><dd>Product reference 2026.07</dd></div></dl></div>
+            <div class="panel-header"><h2>Version chronology</h2><span class="badge">PCF view</span></div>
+            <div class="panel-body timeline"><div class="timeline-item"><strong>Version 2 superseded</strong><span>Processor correction</span></div><div class="timeline-item current" id="medical-version-3"><strong id="medical-version-3-label">Version 3 current</strong><span>Assessment hash 91fe...cc8</span></div><div class="timeline-item" id="medical-version-4" hidden><strong>Version 4 current</strong><span>Follow-up accepted | hash 07bd...ca1</span></div></div>
+          </aside>
+        </div>
+      </section>
+
+      <section class="screen" data-screen-id="screen-regulatory-submission" data-route="regulatory-submission" data-surface="Regulatory Submission and Recovery" data-role="Regulatory specialist">
+        <div class="page-heading"><div><span class="eyebrow">Code App and Copilot Studio Workflows</span><h1>E2B submission PV-SUB-000773</h1><p>Release the current signed message, preserve every attempt, and recover rejection or acknowledgement uncertainty without blind replay.</p></div><span class="badge warn" id="submission-badge">Draft</span></div>
+        <div class="context-strip"><span><strong>DESTINATION</strong> <span id="submission-destination">UNRESOLVED-GATEWAY</span></span><span><strong>PROFILE</strong> <span id="submission-profile">E2B(R3) provisional</span></span><span><strong>MESSAGE</strong> <span class="mono">a81c...62e</span></span><span class="clock">Due 16 July, 09:42 UTC</span></div>
+        <div class="state-switcher" aria-label="Regulatory storyboard states"><button data-preview-state="state-regulatory-default">Production blocked</button><button data-preview-state="state-regulatory-release-ready">Sandbox ready</button><button data-preview-state="state-regulatory-transmitting">Transmitting</button><button data-preview-state="state-regulatory-rejected">Rejected</button><button data-preview-state="state-regulatory-ack-unknown">Unknown</button><button data-preview-state="state-regulatory-reconciling">Reconciling</button><button data-preview-state="state-regulatory-ack-pending">Pending</button><button data-preview-state="state-regulatory-ack-not-found">Not found</button><button data-preview-state="state-regulatory-ack-contradictory">Contradictory</button><button data-preview-state="state-regulatory-late-rejected">Late rejection</button><button data-preview-state="state-regulatory-correction-ready">Correction</button><button data-preview-state="state-regulatory-accepted">Accepted</button></div>
+        <div class="state error active" data-state-id="state-regulatory-default"><span class="state-symbol">!</span><div><strong>Production release blocked</strong><p>Jurisdiction, clock, gateway profile, certificate, and acknowledgement semantics are unresolved. No production release action is available.</p></div></div>
+        <div class="state default" data-state-id="state-regulatory-release-ready"><span class="state-symbol">i</span><div><strong>Certified sandbox message ready</strong><p>Sandbox destination, policy, signature, profile, certificate, validation, and hash checks pass. This does not clear production stop conditions.</p></div></div>
+        <div class="state loading" data-state-id="state-regulatory-transmitting" role="status"><span class="state-symbol"></span><div><strong>Transmitting operation E2B-OP-773</strong><p>Transport is in progress. No regulatory acceptance is claimed until verified acknowledgement evidence is recorded.</p></div></div>
+        <div class="state error" data-state-id="state-regulatory-rejected" role="alert"><span class="state-symbol">!</span><div><strong>Gateway rejected the message</strong><p>ACK-000551 | code B.2.i.1 invalid for destination profile. Rejected hash and raw acknowledgement remain immutable.</p></div></div>
+        <div class="state error" data-state-id="state-regulatory-ack-unknown" role="alert"><span class="state-symbol">?</span><div><strong>Acknowledgement unknown</strong><p>Transport correlation exists but no authoritative acknowledgement is available. Blind replay is blocked; support owns reconciliation.</p></div></div>
+        <div class="state loading" data-state-id="state-regulatory-reconciling" role="status"><span class="state-symbol"></span><div><strong>Reconciling original operation</strong><p>Querying gateway status for operation E2B-OP-773 and message hash <span class="mono">a81c...62e</span>. No replacement send has started.</p></div></div>
+        <div class="state recovery" data-state-id="state-regulatory-ack-pending"><span class="state-symbol">i</span><div><strong>Authoritative status remains pending</strong><p>The matched operation stays unresolved under the approved polling schedule. Acceptance, correction release, replay, and resubmission remain blocked.</p></div></div>
+        <div class="state error" data-state-id="state-regulatory-ack-not-found" role="alert"><span class="state-symbol">!</span><div><strong>Original operation not found</strong><p>The gateway could not find E2B-OP-773. Regulator-contact escalation is owned; no replacement or acceptance has been created.</p></div></div>
+        <div class="state error" data-state-id="state-regulatory-ack-contradictory" role="alert"><span class="state-symbol">!</span><div><strong>Contradictory evidence quarantined</strong><p>Conflicting inbound and queried evidence requires dual review. Acceptance, correction release, replay, and resubmission remain blocked.</p></div></div>
+        <div class="state error" data-state-id="state-regulatory-late-rejected" role="alert"><span class="state-symbol">!</span><div><strong>Late authoritative rejection verified</strong><p>Negative evidence matches the current replacement, operation, attempt, message hash, destination, and profile. Accountable correction is now the only next command.</p></div></div>
+        <div class="state recovery" data-state-id="state-regulatory-correction-ready"><span class="state-symbol">v5</span><div><strong>Corrected version and replacement message ready</strong><p>Version 5, renewed medical signature, and replacement lineage are complete. Rejected evidence remains unchanged.</p></div></div>
+        <div class="state success" data-state-id="state-regulatory-accepted"><span class="state-symbol">OK</span><div><strong>Authoritative acceptance recorded</strong><p>ACK-000558 | received 13 July 11:21 UTC | verified gateway sender | accepted message hash <span class="mono">3d92...ef7</span>.</p></div></div>
+        <div class="layout">
+          <div class="panel">
+            <div class="metric-grid"><div class="metric"><span>Current version</span><strong>v4 signed</strong><small>Hash 07bd...ca1</small></div><div class="metric"><span>Reporting clock</span><strong>2d 22h</strong><small>Production policy unresolved</small></div><div class="metric"><span>Gateway status</span><strong id="gateway-status">Not released</strong><small id="gateway-status-note">Acceptance requires verified acknowledgement</small></div></div>
+            <div class="panel-header"><h2>Release checks</h2><span class="badge warn" id="release-checks-badge">4 unresolved production stops</span></div>
+            <div class="panel-body"><dl class="facts"><div class="fact"><dt>Medical signature</dt><dd><span class="badge good">Current</span> SIG-000441</dd></div><div class="fact"><dt>Jurisdiction rule</dt><dd><span class="badge warn">Unresolved in production</span> Owner: Safety Service Owner</dd></div><div class="fact"><dt>Gateway profile</dt><dd><span class="badge warn">Production provisional</span> Sandbox certification is separate</dd></div><div class="fact"><dt>Message validation</dt><dd><span class="badge good">Pass</span> Conceptual profile checks</dd></div></dl><div class="actions"><button class="primary" data-action-id="action-release-e2b" id="release-e2b" hidden>Validate and release in certified sandbox</button><button data-action-id="action-reconcile-acknowledgement" id="reconcile-ack" hidden>Reconcile original operation</button><button data-action-id="action-create-correction" id="create-correction" hidden>Create corrected version</button><button class="primary" data-action-id="action-resubmit-e2b" id="resubmit-e2b" hidden>Release and resubmit correction</button></div></div>
+            <div class="panel-header"><h2>Attempt and acknowledgement history</h2><span class="badge">Append-only</span></div>
+            <div class="panel-body compact scroll" tabindex="0" aria-label="Scrollable submission attempt history"><table class="attempts"><thead><tr><th>Time</th><th>Operation</th><th>Message hash</th><th>Result</th><th>Evidence</th></tr></thead><tbody id="attempt-rows"><tr><td>10:54</td><td class="mono">E2B-OP-768</td><td class="mono">fe11...d04</td><td><span class="badge bad">Rejected</span></td><td>ACK-000551</td></tr><tr><td>11:02</td><td class="mono">E2B-OP-773</td><td class="mono">a81c...62e</td><td><span class="badge warn">Unknown</span></td><td>Transport only</td></tr></tbody></table></div>
+          </div>
+          <aside class="panel">
+            <div class="panel-header"><h2>Recovery ownership</h2><span class="badge bad" id="recovery-ownership-badge">Action required</span></div>
+            <div class="panel-body"><dl class="facts"><div class="fact"><dt>Regulatory</dt><dd>Interpret destination errors and authorize release</dd></div><div class="fact"><dt>Processing</dt><dd>Correct structured case data through a new version</dd></div><div class="fact"><dt>Medical</dt><dd>Renew assessment and signature if medical content changed</dd></div><div class="fact"><dt>Support</dt><dd>Reconcile unknown acknowledgement against original operation</dd></div></dl></div>
+            <div class="panel-body"><div class="notice"><strong>Hard stop:</strong> this prototype does not decide jurisdiction, clock start, expedited deadline, destination, gateway profile, certificate, acknowledgement semantics, or regulator contact route.</div></div>
+          </aside>
+        </div>
+      </section>
+    </main>
+  </div>
+</div>
+<script>
+const screens=[...document.querySelectorAll('.screen')];
+const navLinks=[...document.querySelectorAll('[data-route]')].filter(item=>item.closest('#nav'));
+const surfaceName=document.getElementById('surface-name');
+const roleName=document.getElementById('role-name');
+const reportScreen=document.querySelector('[data-screen-id="screen-report-and-follow-up"]');
+const duplicateScreen=document.querySelector('[data-screen-id="screen-duplicate-version-review"]');
+const medicalScreen=document.querySelector('[data-screen-id="screen-medical-signoff"]');
+const regulatoryScreen=document.querySelector('[data-screen-id="screen-regulatory-submission"]');
+const submissionBadge=document.getElementById('submission-badge');
+const gatewayStatus=document.getElementById('gateway-status');
+
+let reportReturnState='state-report-default';
+let referenceAvailable=true;
+let outageSeen=false;
+let currentMedicalVersion=3;
+let assessmentVersion=null;
+let staleSignatureDetected=false;
+let correctedSubmission=false;
+
+function currentStateId(screen){return screen.querySelector('[data-state-id].active')?.dataset.stateId||''}
+
+function syncReportActions(stateId){
+  document.getElementById('submit-report').hidden=stateId!=='state-report-default';
+  document.getElementById('correct-report').hidden=stateId!=='state-report-minimum-info-error';
+  document.getElementById('submit-followup').hidden=stateId!=='state-report-follow-up-requested';
+  const expired=stateId==='state-report-session-expired';
+  document.getElementById('report-details-panel').hidden=expired;
+  document.getElementById('my-reports-panel').hidden=expired;
+}
+
+function syncDuplicateActions(stateId){
+  document.getElementById('reject-duplicate').hidden=stateId!=='state-duplicate-review-default';
+  document.getElementById('reload-duplicate').hidden=stateId!=='state-duplicate-review-stale';
+  document.getElementById('create-version').hidden=stateId!=='state-duplicate-suggestion-rejected';
+}
+
+function renderMedicalVersion(){
+  const version4=currentMedicalVersion===4;
+  document.getElementById('medical-version-badge').textContent=`Version ${currentMedicalVersion} current`;
+  document.getElementById('medical-version-hash').textContent=version4?'07bd...ca1':'91fe...cc8';
+  document.getElementById('medical-version-3').classList.toggle('current',!version4);
+  document.getElementById('medical-version-3-label').textContent=version4?'Version 3 assessed (stale)':'Version 3 current';
+  document.getElementById('medical-version-4').hidden=!version4;
+  document.getElementById('medical-version-4').classList.toggle('current',version4);
+  document.getElementById('record-assessment').textContent=`Record medical assessment for v${currentMedicalVersion}`;
+  document.getElementById('assessment-version').textContent=String(assessmentVersion||currentMedicalVersion);
+  document.getElementById('assessment-version-hash').textContent=(assessmentVersion||currentMedicalVersion)===4?'07bd...ca1':'91fe...cc8';
+}
+
+function syncMedicalActions(stateId){
+  const outage=stateId==='state-medical-terminology-outage';
+  const signed=stateId==='state-medical-signed';
+  const canAssess=referenceAvailable&&(stateId==='state-medical-default'||stateId==='state-medical-signature-stale');
+  const canSign=referenceAvailable&&stateId==='state-medical-assessment-ready'&&assessmentVersion===currentMedicalVersion;
+  document.getElementById('retry-reference').disabled=!(stateId==='state-medical-default'||outage);
+  document.getElementById('record-assessment').disabled=!canAssess;
+  document.getElementById('sign-version').disabled=!canSign||signed;
+  const referenceBadge=document.getElementById('reference-badge');
+  referenceBadge.textContent=referenceAvailable?'Authoritative':'Unavailable';
+  referenceBadge.className=referenceAvailable?'badge good':'badge bad';
+  const signatureBadge=document.getElementById('signature-badge');
+  signatureBadge.textContent=signed?'Current':'Not signed';
+  signatureBadge.className=signed?'badge good':'badge bad';
+  const assessmentBadge=document.getElementById('assessment-badge');
+  assessmentBadge.textContent=signed?'Assessment signed':stateId==='state-medical-signature-stale'?'Assessment stale':assessmentVersion===currentMedicalVersion?'Unsigned current assessment':'Unsigned assessment';
+  assessmentBadge.className=signed?'badge good':stateId==='state-medical-signature-stale'?'badge bad':'badge';
+  document.getElementById('medical-outage-history').hidden=!outageSeen;
+  renderMedicalVersion();
+}
+
+const regulatoryMeta={
+  'state-regulatory-default':['Production blocked','Release blocked','bad'],
+  'state-regulatory-release-ready':['Sandbox ready','Not released','warn'],
+  'state-regulatory-transmitting':['Transmitting','Transport in progress','warn'],
+  'state-regulatory-rejected':['Rejected','Negative acknowledgement','bad'],
+  'state-regulatory-ack-unknown':['Unresolved','No authoritative result','bad'],
+  'state-regulatory-reconciling':['Reconciling','Status query in progress','warn'],
+  'state-regulatory-ack-pending':['Pending','Authoritative status pending','warn'],
+  'state-regulatory-ack-not-found':['Not found','Regulator contact required','bad'],
+  'state-regulatory-ack-contradictory':['Contradictory','Evidence quarantined','bad'],
+  'state-regulatory-late-rejected':['Late rejection','Verified negative acknowledgement','bad'],
+  'state-regulatory-correction-ready':['Correction ready','Replacement not sent','warn'],
+  'state-regulatory-accepted':['Accepted','Authoritative acceptance','good']
+};
+
+function syncRegulatoryActions(stateId){
+  const validAction={
+    'state-regulatory-release-ready':'release-e2b',
+    'state-regulatory-ack-unknown':'reconcile-ack',
+    'state-regulatory-rejected':'create-correction',
+    'state-regulatory-late-rejected':'create-correction',
+    'state-regulatory-correction-ready':'resubmit-e2b'
+  }[stateId];
+  ['release-e2b','reconcile-ack','create-correction','resubmit-e2b'].forEach(id=>document.getElementById(id).hidden=id!==validAction);
+  const sandbox=stateId!=='state-regulatory-default';
+  document.getElementById('submission-destination').textContent=sandbox?'CERTIFIED-SANDBOX':'UNRESOLVED-GATEWAY';
+  document.getElementById('submission-profile').textContent=sandbox?'E2B(R3) sandbox profile 1.0':'E2B(R3) provisional';
+  const checks=document.getElementById('release-checks-badge');
+  checks.textContent=sandbox?'Sandbox evidence only':'4 unresolved production stops';
+  checks.className='badge warn';
+  const accepted=stateId==='state-regulatory-accepted';
+  document.getElementById('gateway-status-note').textContent=accepted?'Verified acknowledgement matched all release identities':'Acceptance requires verified acknowledgement';
+  const recoveryBadge=document.getElementById('recovery-ownership-badge');
+  recoveryBadge.textContent=accepted?'Evidence complete':'Action required';
+  recoveryBadge.className=accepted?'badge good':'badge bad';
+}
+
+function setState(screen,stateId){
+  screen.querySelectorAll('[data-state-id]').forEach(state=>state.classList.toggle('active',state.dataset.stateId===stateId));
+  screen.querySelectorAll('[data-preview-state]').forEach(button=>button.classList.toggle('active',button.dataset.previewState===stateId));
+  if(screen===reportScreen)syncReportActions(stateId);
+  if(screen===duplicateScreen)syncDuplicateActions(stateId);
+  if(screen===medicalScreen)syncMedicalActions(stateId);
+  if(screen===regulatoryScreen)syncRegulatoryActions(stateId);
+}
+
+function setSubmissionState(stateId){
+  setState(regulatoryScreen,stateId);
+  const [label,status,tone]=regulatoryMeta[stateId];
+  submissionBadge.textContent=label;
+  submissionBadge.className=`badge ${tone}`;
+  gatewayStatus.textContent=status;
+}
+
+function previewMedicalState(stateId){
+  if(stateId==='state-medical-default'){
+    referenceAvailable=true;currentMedicalVersion=3;assessmentVersion=null;staleSignatureDetected=false;
+  }else if(stateId==='state-medical-terminology-outage'){
+    referenceAvailable=false;currentMedicalVersion=3;assessmentVersion=null;outageSeen=true;
+  }else if(stateId==='state-medical-assessment-ready'){
+    referenceAvailable=true;currentMedicalVersion=3;assessmentVersion=3;staleSignatureDetected=false;
+  }else if(stateId==='state-medical-signature-stale'){
+    referenceAvailable=true;currentMedicalVersion=4;assessmentVersion=3;staleSignatureDetected=true;
+  }else if(stateId==='state-medical-signed'){
+    referenceAvailable=true;currentMedicalVersion=4;assessmentVersion=4;staleSignatureDetected=true;
+  }
+  setState(medicalScreen,stateId);
+}
+
+function showScreen(){
+  const route=location.hash.slice(1)||'report-and-follow-up';
+  let active=screens.find(screen=>screen.dataset.route===route);
+  if(!active){active=screens[0];history.replaceState(null,'','#'+active.dataset.route)}
+  screens.forEach(screen=>screen.classList.toggle('active',screen===active));
+  navLinks.forEach(link=>link.classList.toggle('active',link.dataset.route===active.dataset.route));
+  surfaceName.textContent=active.dataset.surface;
+  roleName.textContent=active.dataset.role;
+  document.title=active.querySelector('h1').textContent+' | Aegis Safety';
+  window.scrollTo({top:0,left:0,behavior:'instant'});
+}
+
+document.addEventListener('click',event=>{
+  const button=event.target.closest('button');
+  if(!button)return;
+  if(button.dataset.previewState){
+    const screen=button.closest('.screen');
+    if(screen===reportScreen&&button.dataset.previewState==='state-report-session-expired')reportReturnState=currentStateId(screen);
+    if(screen===medicalScreen){previewMedicalState(button.dataset.previewState)}
+    else if(screen===regulatoryScreen){
+      correctedSubmission=['state-regulatory-correction-ready','state-regulatory-accepted'].includes(button.dataset.previewState);
+      setSubmissionState(button.dataset.previewState);
+    }else{setState(screen,button.dataset.previewState)}
+    return;
+  }
+  if(button.dataset.go){location.hash=button.dataset.go}
+});
+
+addEventListener('hashchange',showScreen);
+
+document.getElementById('submit-report').addEventListener('click',()=>{
+  const contact=document.getElementById('reporter-contact');
+  if(!contact.value.trim()){
+    contact.classList.add('invalid');
+    document.getElementById('reporter-contact-error').classList.add('show');
+    setState(reportScreen,'state-report-minimum-info-error');
+    contact.focus();
+    return;
+  }
+  contact.classList.remove('invalid');
+  document.getElementById('reporter-contact-error').classList.remove('show');
+  setState(reportScreen,'state-report-accepted');
+});
+
+document.getElementById('correct-report').addEventListener('click',()=>{
+  const contact=document.getElementById('reporter-contact');
+  contact.value='alex.rivera@example.invalid';
+  contact.classList.remove('invalid');
+  document.getElementById('reporter-contact-error').classList.remove('show');
+  setState(reportScreen,'state-report-default');
+  contact.focus();
+});
+
+document.getElementById('reauthenticate-reporter').addEventListener('click',()=>setState(reportScreen,reportReturnState==='state-report-session-expired'?'state-report-default':reportReturnState));
+document.getElementById('submit-followup').addEventListener('click',()=>setState(reportScreen,'state-report-follow-up-submitted'));
+document.getElementById('approve-proposal').addEventListener('click',()=>setState(document.querySelector('[data-screen-id="screen-case-processing"]'),'state-case-processing-default'));
+document.getElementById('request-followup').addEventListener('click',()=>setState(document.querySelector('[data-screen-id="screen-case-processing"]'),'state-case-follow-up-planned'));
+document.getElementById('reject-duplicate').addEventListener('click',()=>setState(duplicateScreen,'state-duplicate-suggestion-rejected'));
+document.getElementById('reload-duplicate').addEventListener('click',()=>setState(duplicateScreen,'state-duplicate-review-default'));
+document.getElementById('create-version').addEventListener('click',()=>setState(duplicateScreen,'state-duplicate-version-created'));
+
+document.getElementById('retry-reference').addEventListener('click',()=>{
+  if(!outageSeen){
+    referenceAvailable=false;outageSeen=true;setState(medicalScreen,'state-medical-terminology-outage');
+  }else{
+    referenceAvailable=true;setState(medicalScreen,'state-medical-default');
+  }
+});
+
+document.getElementById('record-assessment').addEventListener('click',()=>{
+  assessmentVersion=currentMedicalVersion;
+  setState(medicalScreen,'state-medical-assessment-ready');
+});
+
+document.getElementById('sign-version').addEventListener('click',()=>{
+  if(!staleSignatureDetected&&currentMedicalVersion===3){
+    currentMedicalVersion=4;staleSignatureDetected=true;setState(medicalScreen,'state-medical-signature-stale');return;
+  }
+  if(!referenceAvailable||assessmentVersion!==currentMedicalVersion)return;
+  setState(medicalScreen,'state-medical-signed');
+});
+
+document.getElementById('release-e2b').addEventListener('click',()=>{
+  correctedSubmission=false;setSubmissionState('state-regulatory-transmitting');
+  setTimeout(()=>setSubmissionState('state-regulatory-rejected'),550);
+});
+document.getElementById('reconcile-ack').addEventListener('click',()=>{
+  setSubmissionState('state-regulatory-reconciling');
+  setTimeout(()=>setSubmissionState('state-regulatory-ack-pending'),550);
+});
+document.getElementById('create-correction').addEventListener('click',()=>{
+  correctedSubmission=true;setSubmissionState('state-regulatory-correction-ready');
+});
+document.getElementById('resubmit-e2b').addEventListener('click',()=>{
+  correctedSubmission=true;setSubmissionState('state-regulatory-transmitting');
+  setTimeout(()=>{
+    setSubmissionState('state-regulatory-accepted');
+    if(!document.querySelector('[data-accepted-attempt]'))document.getElementById('attempt-rows').insertAdjacentHTML('beforeend','<tr data-accepted-attempt><td>11:21</td><td class="mono">E2B-OP-781</td><td class="mono">3d92...ef7</td><td><span class="badge good">Accepted</span></td><td>ACK-000558 verified against replacement, operation, attempt, hash, destination, and profile</td></tr>');
+  },550);
+});
+
+showScreen();
+screens.forEach(screen=>{const activeState=screen.querySelector('[data-state-id].active');if(activeState)setState(screen,activeState.dataset.stateId)});
+</script>
+</body>
+</html>

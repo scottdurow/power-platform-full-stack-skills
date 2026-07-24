@@ -1,0 +1,222 @@
+implementationArtifacts:
+- id: artifact-prototype
+  name: Community grants review prototype
+  artifactType: html-prototype
+  component: portal-grants-client
+  sourceRoot: examples/community-grants/prototype.html
+  dependsOn: []
+  contracts: []
+  testCases: [test-usability-application, test-usability-readiness-officer, test-usability-assessment, test-usability-moderation, test-usability-award-decision, test-usability-appeal, test-usability-appeal-reviewer, test-model-prototype-traceability]
+  testCommand: node ./bin/solution-architecture.mjs validate ./examples/community-grants/model
+  deploymentUnit: Review artifact only
+  notes: Iterate with applicants and staff before fixing implementation layout.
+- id: artifact-dataverse-schema
+  name: Community Grants Dataverse schema
+  artifactType: power-platform-solution-schema
+  component: dataverse-community-grants
+  sourceRoot: src/solutions/CommunityGrants
+  dependsOn: []
+  contracts: [contract-list-owned-grant-records, contract-submit-application, contract-confirm-assessment-readiness, contract-record-assessment, contract-record-moderation, contract-reserve-award, contract-reconcile-finance]
+  testCases: [test-contract-readiness-guard, test-contract-moderation-guard, test-security-workflow-transitions, test-budget-concurrency, test-security-applicant-isolation]
+  buildCommand: pac solution pack --zipfile out/CommunityGrants.zip --folder src/solutions/CommunityGrants --packagetype Both
+  testCommand: node ./bin/solution-architecture.mjs validate ./examples/community-grants/model
+  deploymentUnit: Community Grants solution
+  notes: Approve publisher, logical names, option values, ownership, cascade, retention, and budget lock metadata before provisioning.
+- id: artifact-domain-plugins
+  name: Grants domain Custom APIs and plug-ins
+  artifactType: dataverse-plugin-project
+  component: plugin-reserve-award
+  sourceRoot: src/plugins/CommunityGrants.Commands
+  dependsOn: [artifact-dataverse-schema]
+  contracts: [contract-submit-application, contract-confirm-assessment-readiness, contract-record-assessment, contract-record-moderation, contract-reserve-award, contract-reconcile-finance]
+  testCases: [test-contract-application-idempotency, test-contract-readiness-guard, test-contract-moderation-guard, test-security-conflict-block, test-security-workflow-transitions, test-budget-concurrency, test-contract-finance-unknown-outcome]
+  buildCommand: dotnet build src/plugins/CommunityGrants.Commands
+  testCommand: dotnet test tests/CommunityGrants.Commands.Tests
+  deploymentUnit: Community Grants solution
+- id: artifact-applicant-portal
+  name: Applicant Power Pages code-first portal
+  artifactType: power-pages-code-site
+  component: portal-grants-client
+  sourceRoot: src/apps/community-grants-portal
+  dependsOn: [artifact-prototype, artifact-domain-plugins]
+  contracts: [contract-list-owned-grant-records, contract-submit-application]
+  testCases: [test-usability-application, test-usability-appeal, test-security-applicant-isolation, test-contract-application-idempotency]
+  buildCommand: npm --prefix src/apps/community-grants-portal run build
+  testCommand: npm --prefix src/apps/community-grants-portal test
+  deploymentUnit: Community Grants Power Pages site
+- id: artifact-policy-agent
+  name: Grounded grants policy assistant and workflow
+  artifactType: copilot-studio-agent
+  component: agent-policy-assistant
+  sourceRoot: src/agents/community-grants-policy
+  dependsOn: [artifact-dataverse-schema]
+  contracts: []
+  testCases: [test-policy-grounding]
+  deploymentUnit: Community Grants solution
+  notes: The agent identity has no eligibility, score, award, or appeal write privilege.
+- id: artifact-operations-experience
+  name: Grants Operations app Generative Page and PCF control
+  artifactType: model-driven-app
+  component: app-grants-operations
+  sourceRoot: src/solutions/CommunityGrants
+  dependsOn: [artifact-prototype, artifact-domain-plugins]
+  contracts: [contract-confirm-assessment-readiness, contract-record-assessment, contract-record-moderation, contract-reserve-award, contract-reconcile-finance]
+  testCases: [test-usability-readiness-officer, test-usability-assessment, test-usability-moderation, test-usability-award-decision, test-usability-appeal-reviewer, test-contract-readiness-guard, test-contract-moderation-guard, test-security-conflict-block, test-security-appeal-independence, test-budget-concurrency]
+  deploymentUnit: Community Grants solution
+- id: artifact-security-configuration
+  name: Roles identities permissions and data policy
+  artifactType: power-platform-security-configuration
+  component: policy-dlp-grants
+  sourceRoot: src/solutions/CommunityGrants/security
+  dependsOn: [artifact-dataverse-schema, artifact-domain-plugins]
+  contracts: [contract-list-owned-grant-records, contract-submit-application, contract-confirm-assessment-readiness, contract-record-assessment, contract-record-moderation, contract-reserve-award, contract-reconcile-finance, contract-community-registry, contract-finance-commitment]
+  testCases: [test-security-applicant-isolation, test-contract-readiness-guard, test-contract-moderation-guard, test-security-conflict-block, test-security-appeal-independence, test-security-boundary-and-minimisation, test-security-workflow-transitions]
+  deploymentUnit: Community Grants solution and environment governance
+- id: artifact-registry-integration
+  name: Registry connector and verification workflow
+  artifactType: copilot-studio-workflow
+  component: workflow-registry-verification
+  sourceRoot: src/workflows/verify-community-organisation
+  dependsOn: [artifact-dataverse-schema, artifact-security-configuration]
+  contracts: [contract-community-registry]
+  testCases: [test-contract-registry-recovery, test-security-boundary-and-minimisation]
+  deploymentUnit: Community Grants solution
+  notes: Do not implement guessed operations; ASM-001 is a blocking input.
+- id: artifact-assessment-workflow
+  name: Conflict-safe assignment workflow
+  artifactType: copilot-studio-workflow
+  component: workflow-assessment-assignment
+  sourceRoot: src/workflows/assign-grant-assessment
+  dependsOn: [artifact-domain-plugins, artifact-security-configuration]
+  contracts: [contract-record-assessment]
+  testCases: [test-security-conflict-block, test-usability-assessment, test-usability-moderation]
+  deploymentUnit: Community Grants solution
+- id: artifact-finance-integration
+  name: Finance connector and commitment recovery workflow
+  artifactType: copilot-studio-workflow
+  component: workflow-finance-commitment
+  sourceRoot: src/workflows/commit-grant-award
+  dependsOn: [artifact-domain-plugins, artifact-security-configuration]
+  contracts: [contract-finance-commitment, contract-reconcile-finance]
+  testCases: [test-contract-finance-unknown-outcome, test-security-boundary-and-minimisation, test-budget-concurrency]
+  deploymentUnit: Community Grants solution
+  notes: Do not automate commitment create or amendment until ASM-002 is confirmed by contract tests.
+- id: artifact-appeal-workflow
+  name: Independent appeal workflow
+  artifactType: copilot-studio-workflow
+  component: workflow-appeal-review
+  sourceRoot: src/workflows/review-grant-appeal
+  dependsOn: [artifact-domain-plugins, artifact-security-configuration]
+  contracts: [contract-reconcile-finance]
+  testCases: [test-usability-appeal, test-usability-appeal-reviewer, test-security-appeal-independence, test-contract-finance-unknown-outcome]
+  deploymentUnit: Community Grants solution
+- id: artifact-operations-runbooks
+  name: Telemetry alerts and recovery runbooks
+  artifactType: operations-configuration
+  component: telemetry-grants
+  sourceRoot: ops/community-grants
+  dependsOn: [artifact-registry-integration, artifact-finance-integration, artifact-appeal-workflow]
+  contracts: [contract-community-registry, contract-finance-commitment]
+  testCases: [test-contract-registry-recovery, test-contract-finance-unknown-outcome]
+  deploymentUnit: Community Grants monitoring and support configuration
+- id: artifact-managed-release
+  name: Managed solution and deployment settings
+  artifactType: power-platform-managed-solution
+  component: artifact-community-grants-managed
+  sourceRoot: src/solutions/CommunityGrants
+  dependsOn: [artifact-applicant-portal, artifact-policy-agent, artifact-operations-experience, artifact-registry-integration, artifact-assessment-workflow, artifact-finance-integration, artifact-appeal-workflow, artifact-operations-runbooks]
+  contracts: [contract-list-owned-grant-records, contract-submit-application, contract-confirm-assessment-readiness, contract-record-assessment, contract-record-moderation, contract-reserve-award, contract-reconcile-finance, contract-community-registry, contract-finance-commitment]
+  testCases: [test-deployment-promotion, test-delivery-cost-review]
+  buildCommand: pac solution pack --zipfile out/CommunityGrants_managed.zip --folder src/solutions/CommunityGrants --packagetype Managed
+  testCommand: node ./bin/solution-architecture.mjs lint ./examples/community-grants/model --strict
+  deploymentUnit: Immutable managed solution artifact
+
+workItems:
+- id: work-review-prototype
+  name: Validate application assessment and appeal interactions
+  objective: Walk normal, validation, conflict, permission, registry-failure, budget-race, unknown-outcome, and recovery states before implementation layout is fixed.
+  owner: stakeholder-service-owner
+  dependsOn: []
+  artifacts: [artifact-prototype]
+  acceptanceTests: [test-usability-application, test-usability-readiness-officer, test-usability-assessment, test-usability-moderation, test-usability-award-decision, test-usability-appeal, test-usability-appeal-reviewer, test-model-prototype-traceability]
+  exitCriteria:
+  - Critical usability and accessibility findings are resolved in the prototype and canonical model.
+  - Reviewers can distinguish evidence, advice, human decisions, internal state, external state, and next action.
+  parallelizable: true
+- id: work-resolve-blocking-evidence
+  name: Resolve identity registry finance and cost assumptions
+  objective: Replace unverified identity and external operations with evidence-backed contracts and a feasible cost envelope before irreversible implementation.
+  owner: stakeholder-service-owner
+  dependsOn: []
+  artifacts: [artifact-registry-integration, artifact-finance-integration]
+  acceptanceTests: [test-contract-registry-recovery, test-contract-finance-unknown-outcome, test-security-applicant-isolation, test-delivery-cost-review]
+  exitCriteria:
+  - ASM-001, ASM-002, and ASM-003 are confirmed or rejected with fallback selected.
+  - Registry and finance contracts are versioned and testable.
+  parallelizable: true
+- id: work-provision-data-core
+  name: Finalize and provision the grants data core
+  objective: Establish stable physical metadata, relationships, lifecycle fields, auditing, retention, and budget lock required by all features.
+  owner: stakeholder-delivery-security
+  dependsOn: [work-resolve-blocking-evidence]
+  artifacts: [artifact-dataverse-schema]
+  acceptanceTests: [test-contract-readiness-guard, test-contract-moderation-guard, test-security-workflow-transitions, test-budget-concurrency]
+  exitCriteria:
+  - Irreversible names, ownership, choice values, cascade, retention, and lock metadata are approved.
+  - Provisioned schema and canonical model validations pass.
+  parallelizable: false
+- id: work-build-domain-integrity
+  name: Build governed submission assessment award and recovery operations
+  objective: Implement identity, idempotency, conflict, concurrency, authorization, and audit rules before exposing client writes.
+  owner: stakeholder-delivery-security
+  dependsOn: [work-provision-data-core]
+  artifacts: [artifact-domain-plugins, artifact-security-configuration]
+  acceptanceTests: [test-contract-application-idempotency, test-contract-readiness-guard, test-contract-moderation-guard, test-security-applicant-isolation, test-security-conflict-block, test-security-workflow-transitions, test-budget-concurrency]
+  exitCriteria:
+  - Direct clients cannot bypass organisation scope, conflict clearance, reviewer independence, or budget locks.
+  - Unit, abuse, idempotency, and concurrent tests pass.
+  parallelizable: false
+- id: work-build-experiences
+  name: Build applicant and staff experiences
+  objective: Implement reviewed screens, actions, states, accessibility, and role separation against governed server operations.
+  owner: stakeholder-delivery-security
+  dependsOn: [work-review-prototype, work-build-domain-integrity]
+  artifacts: [artifact-applicant-portal, artifact-policy-agent, artifact-operations-experience]
+  acceptanceTests: [test-usability-application, test-usability-readiness-officer, test-usability-assessment, test-usability-moderation, test-usability-award-decision, test-usability-appeal, test-usability-appeal-reviewer, test-policy-grounding, test-security-conflict-block]
+  exitCriteria:
+  - Representative tasks meet thresholds with realistic data and identities.
+  - Policy advice, conflict, human decision, and external state remain distinct.
+  parallelizable: true
+- id: work-build-workflows-integrations
+  name: Build current Copilot Studio Workflows and external integrations
+  objective: Implement agreed registry and finance contracts with minimisation, durable state, operation identity, and safe recovery.
+  owner: stakeholder-delivery-security
+  dependsOn: [work-resolve-blocking-evidence, work-build-domain-integrity]
+  artifacts: [artifact-registry-integration, artifact-assessment-workflow, artifact-finance-integration, artifact-appeal-workflow]
+  acceptanceTests: [test-contract-registry-recovery, test-contract-finance-unknown-outcome, test-security-boundary-and-minimisation, test-security-appeal-independence]
+  exitCriteria:
+  - Contract, outage, unknown-outcome, minimisation, and replay tests pass.
+  - No external failure creates a false verified, committed, amended, or closed state.
+  parallelizable: true
+- id: work-operationalize
+  name: Add telemetry alerts and recovery runbooks
+  objective: Make registry, conflict, budget, finance, and appeal recovery failures visible and owned before release rehearsal.
+  owner: stakeholder-delivery-security
+  dependsOn: [work-build-experiences, work-build-workflows-integrations]
+  artifacts: [artifact-operations-runbooks]
+  acceptanceTests: [test-contract-registry-recovery, test-contract-finance-unknown-outcome]
+  exitCriteria:
+  - Alerts route to named owners and recovery drills meet thresholds.
+  - Logs use correlation without protected payload content.
+  parallelizable: false
+- id: work-package-release
+  name: Package verify and promote one release artifact
+  objective: Promote the same validated managed solution with separate configuration and rehearsed recovery.
+  owner: stakeholder-delivery-security
+  dependsOn: [work-operationalize]
+  artifacts: [artifact-managed-release]
+  acceptanceTests: [test-deployment-promotion, test-delivery-cost-review]
+  exitCriteria:
+  - Strict model lint, implementation tests, deployment smoke tests, and cost review pass.
+  - Test and production artifact hashes match.
+  parallelizable: false

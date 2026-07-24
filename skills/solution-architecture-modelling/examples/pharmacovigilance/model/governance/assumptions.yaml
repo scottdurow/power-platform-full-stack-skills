@@ -1,0 +1,65 @@
+assumptions:
+- id: ASM-PV-001
+  statement: First-release jurisdictions, product authorizations, calendar rules, clock-start evidence, pause rules, expedited timelines, and override authority can be represented by a versioned policy configuration.
+  status: unverified
+  owner: stakeholder-service-owner
+  dueBy: '2026-08-14'
+  validation: Obtain approved jurisdiction matrices from Regulatory Affairs and Legal, test representative dates including holidays and follow-up, and record signed policy evidence.
+  fallback: Block regulatory release and keep processing in a reviewable non-submission state until each required rule is approved.
+  affects: [table-reporting-clock, schema-reporting-clock, plugin-accept-safety-report, plugin-release-submission, dataflow-submission-release]
+- id: ASM-PV-002
+  statement: The proposed identity-vault separation, pseudonymization, re-identification purposes, residency, backup geography, retention, deletion, and legal-hold model is lawful for every first-release jurisdiction.
+  status: to-validate
+  owner: stakeholder-security-privacy
+  dueBy: '2026-08-14'
+  validation: Complete privacy impact, records, residency, threat, and subject-rights reviews using provisioned test metadata and two isolated reporter identities.
+  fallback: Restrict release to a narrower approved geography or retain the existing validated safety system until controls are approved.
+  affects: [table-identity-vault, schema-identity-vault, api-reidentify-case, plugin-reidentify-case, boundary-identifiable-health-data]
+- id: ASM-PV-003
+  statement: The selected terminology provider exposes licensed, versioned, attributable search operations with acceptable availability, latency, and history access.
+  status: unverified
+  owner: stakeholder-medical
+  dueBy: '2026-08-14'
+  validation: Obtain the executed license and versioned contract, verify historical-version queries, inject outages, and run terminology contract and recovery tests.
+  fallback: Keep medical sign-off blocked during outage and use an approved validated reference process outside the new service without inventing codes.
+  affects: [system-terminology, connector-terminology, contract-terminology, dataflow-terminology-query]
+- id: ASM-PV-004
+  statement: Product master can return authoritative product, authorization, jurisdiction, expectedness, effective-date, and version context for every first-release product.
+  status: unverified
+  owner: stakeholder-service-owner
+  dueBy: '2026-08-14'
+  validation: Obtain the versioned product contract, reconcile representative products against Regulatory Affairs records, and test ambiguity and historical effective dates.
+  fallback: Block medical sign-off and destination release for unresolved products and route to an approved manual product-data review.
+  affects: [system-product-master, connector-product-master, contract-product-master, dataflow-product-query]
+- id: ASM-PV-005
+  statement: Each regulator gateway supports a stable sender identity, destination profile, message correlation, negative acknowledgement, and authoritative status or reconciliation route.
+  status: unverified
+  owner: stakeholder-regulatory
+  dueBy: '2026-08-28'
+  validation: Complete gateway onboarding and certification, obtain profile documentation, and run accepted, rejected, timeout, delayed acknowledgement, duplicate, and status-query tests.
+  fallback: Keep the destination disabled and submit through the currently validated regulatory process until certification and reconciliation are proven.
+  affects: [system-regulator-gateway, connector-regulator-gateway, contract-regulator-gateway, workflow-acknowledgement-recovery]
+- id: ASM-PV-006
+  statement: Gateway certificate storage, rotation, revocation, acknowledgement authenticity, polling schedule, retry, regulator contact, and unknown-outcome escalation rules can be configured without embedding secrets or jurisdiction policy in code.
+  status: to-validate
+  owner: stakeholder-regulatory
+  dueBy: '2026-08-28'
+  validation: Rehearse certificate rotation and revocation in validation, inspect transport traces, execute the unknown-outcome runbook, and obtain Security and Regulatory approval.
+  fallback: Disable automated transmission or reconciliation for the destination and use the approved validated manual gateway procedure.
+  affects: [identity-regulator-integration, workflow-regulatory-submission, workflow-acknowledgement-recovery, contract-regulator-gateway]
+- id: ASM-PV-007
+  statement: Electronic signature controls, reauthentication, signer identity, intent, time, audit, retention, and stale-signature invalidation meet applicable electronic-record requirements.
+  status: to-validate
+  owner: stakeholder-medical
+  dueBy: '2026-08-21'
+  validation: Obtain Quality and Legal requirements, validate the signed-hash evidence with representative reviewers, and execute stale-version and identity-abuse tests.
+  fallback: Keep electronic sign-off disabled and use the existing validated signature process until controls are approved.
+  affects: [api-sign-case-version, plugin-sign-case-version, table-electronic-signature, schema-electronic-signature]
+- id: ASM-PV-008
+  statement: Power Platform, Copilot Studio, connector, storage, Application Insights, gateway, terminology, and product licensing and capacity fit the approved first-release operating envelope.
+  status: to-validate
+  owner: stakeholder-service-owner
+  dueBy: '2026-08-21'
+  validation: Apply forecast reporters, cases, versions, files, AI calls, reference queries, submissions, telemetry, environments, and users to an approved capacity and cost model.
+  fallback: Reduce scope, remove optional AI assistance, tier attachments, or retain existing processing for out-of-envelope jurisdictions.
+  affects: [solution-pharmacovigilance, dataverse-safety, agent-case-extraction, telemetry-safety-service]

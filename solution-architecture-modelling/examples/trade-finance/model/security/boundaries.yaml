@@ -1,0 +1,41 @@
+boundaries:
+- id: boundary-corporate-channel
+  type: trustBoundary
+  name: Corporate External Channel
+  contains: [portal-corporate-trade, portal-corporate-client, identity-corporate-external]
+- id: boundary-trade-production
+  type: trustBoundary
+  name: Trade Finance Production Environment
+  contains: [server-api-corporate-trade, app-trade-control-tower, agent-trade-document, workflow-extract-documents, workflow-document-timer-handoff, workflow-sanctions-handoff, workflow-credit-issuance, workflow-external-dispatch, workflow-recovery-amendment, connector-document-intelligence, connector-sanctions, connector-kyc, connector-credit, connector-core-trade, connector-swift, dataverse-trade, telemetry-trade-service, policy-trade-data]
+- id: boundary-restricted-compliance
+  type: dataBoundary
+  name: Restricted Sanctions Review Boundary
+  contains: [app-trade-compliance, page-sanctions-review, table-sanctions-case, identity-sanctions-integration]
+- id: boundary-trade-data
+  type: dataBoundary
+  name: Restricted Trade and Documentary Data
+  contains: [table-corporate-account, table-legal-entity, table-trade-application, table-document-version, table-extraction-result, table-discrepancy, table-credit-decision, table-approval-decision, table-route-control, table-external-operation, table-route-incident, table-amendment, table-audit-evidence, table-legal-hold]
+- id: boundary-document-service
+  type: trustBoundary
+  name: Regional Document Intelligence Service
+  contains: [system-document-intelligence]
+- id: boundary-sanctions-service
+  type: trustBoundary
+  name: Sanctions Screening Provider
+  contains: [system-sanctions-screening]
+- id: boundary-kyc-service
+  type: trustBoundary
+  name: Enterprise KYC Registry
+  contains: [system-kyc-registry]
+- id: boundary-credit-service
+  type: trustBoundary
+  name: Credit Authority Engine
+  contains: [system-credit-engine]
+- id: boundary-core-trade
+  type: trustBoundary
+  name: Core Trade Platform
+  contains: [system-core-trade]
+- id: boundary-swift
+  type: trustBoundary
+  name: SWIFT Gateway
+  contains: [system-swift-gateway]

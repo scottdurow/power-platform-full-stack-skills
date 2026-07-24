@@ -1,0 +1,9 @@
+views:
+- id: view-security-boundaries
+  type: securityBoundary
+  name: Community Grants security architecture
+  purpose: Show applicant, workforce, protected-data, registry, and finance boundaries with identity and flow controls.
+  audiences: [stakeholder-delivery-security, stakeholder-service-owner, stakeholder-assessor, stakeholder-appeals]
+  concerns: [concern-security-privacy, concern-impartial-accountability, concern-public-fund-integrity, concern-integration-reliability]
+  boundaries: [boundary-public-applicant, boundary-grants-production, boundary-grants-protected-data, boundary-community-registry, boundary-council-finance]
+  crossings: [crossing-applicant-portal, crossing-portal-server, crossing-server-data, crossing-workforce-operations, crossing-registry, crossing-finance]

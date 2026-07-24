@@ -1,0 +1,17 @@
+journeys:
+- id: journey-report-and-follow-up
+  name: Report and follow up a suspected adverse event
+  capabilities: [cap-report-intake-follow-up, cap-data-protection]
+  scenarios: [scenario-report-follow-up]
+- id: journey-control-case-lineage
+  name: Resolve duplicates and control case versions
+  capabilities: [cap-case-version-control, cap-data-protection]
+  scenarios: [scenario-duplicate-version]
+- id: journey-medical-sign-off
+  name: Assess and sign a current case version
+  capabilities: [cap-medical-governance, cap-case-version-control]
+  scenarios: [scenario-medical-signoff]
+- id: journey-submit-and-recover
+  name: Submit a case and recover regulator outcomes
+  capabilities: [cap-regulatory-submission, cap-case-version-control]
+  scenarios: [scenario-regulatory-submission]

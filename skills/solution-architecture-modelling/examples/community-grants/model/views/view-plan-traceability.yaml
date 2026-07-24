@@ -1,0 +1,9 @@
+views:
+- id: view-plan-traceability
+  type: planTraceability
+  name: Community Grants plan traceability
+  purpose: Show how requirements lead to capabilities and the three Level 1 scenarios.
+  audiences: [stakeholder-service-owner, stakeholder-applicant, stakeholder-grants-operations, stakeholder-delivery-security]
+  concerns: [concern-applicant-usability, concern-impartial-accountability, concern-public-fund-integrity, concern-delivery-feasibility]
+  required: true
+  requirements: [req-application-intake, req-registry-policy-check, req-impartial-assessment, req-award-finance-integrity, req-independent-appeal, req-security-privacy, req-operational-readiness, req-reviewable-delivery]

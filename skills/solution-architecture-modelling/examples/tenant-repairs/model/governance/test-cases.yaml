@@ -1,0 +1,348 @@
+testCases:
+- id: test-usability-submit-repair
+  name: Tenant reports and tracks a repair without guidance
+  type: usability
+  requirements: [req-accessible-intake, req-prototype-traceability]
+  acceptanceCriteria: [AC-INTAKE-001, AC-INTAKE-002, AC-INTAKE-003, AC-PROTOTYPE-003]
+  qualityScenarios: [quality-intake-usability]
+  risks: [risk-unusable-intake]
+  scenario: scenario-submit-repair
+  storyboard: storyboard-submit-repair
+  actor: actor-tenant
+  startingContext: The participant is signed in on a mobile-sized viewport and believes a leaking sink needs reporting.
+  task: Report the repair with evidence, access needs, consent, and an appointment preference; then find the reference and next step.
+  steps:
+  - instruction: Complete the repair form using the information in the task.
+    screen: screen-report-repair
+    expected: The participant identifies required information and can explain consent and appointment fields.
+  - instruction: Submit the repair.
+    screen: screen-report-repair
+    action: action-submit-repair
+    expected: The participant recognizes submission progress and does not submit repeatedly.
+  - instruction: Confirm that the service accepted the request and find what happens next.
+    screen: screen-repair-submitted
+    action: action-view-repair-status
+    expected: The participant identifies the reference, status, and next action without prompting.
+  expectedResults:
+  - At least 80 percent of representative participants complete the task without facilitator help or a critical error.
+  - Median task completion is at most five minutes.
+  - Participants understand whether the request was accepted and what happens next.
+  observations:
+  - Time, completion, assistance, validation errors, repeated actions, backtracking, and abandonment.
+  - Whether labels, consent, preferred windows, status, and next action are understood.
+- id: test-usability-emergency-review
+  name: Staff review and approve an emergency repair safely
+  type: usability
+  requirements: [req-supervised-triage, req-human-accountability, req-prototype-traceability]
+  acceptanceCriteria: [AC-TRIAGE-001, AC-TRIAGE-002, AC-ACCOUNT-001, AC-PROTOTYPE-003]
+  qualityScenarios: [quality-staff-decision-usability]
+  risks: [risk-ai-overreliance]
+  scenario: scenario-approve-emergency
+  storyboard: storyboard-approve-emergency
+  actor: actor-repair-coordinator
+  startingContext: A realistic repair record contains source evidence, an AI proposal, and a possible electrical safety concern.
+  task: Decide whether emergency approval is needed, obtain the duty-manager decision, and explain the resulting dispatch state.
+  steps:
+  - instruction: Review source facts and the AI proposal and decide the next action.
+    screen: screen-repair-review
+    action: action-open-emergency-approval
+    expected: The participant distinguishes evidence, AI advice, human rationale, and accountability.
+  - instruction: Review the emergency approval information and record an authorized decision.
+    screen: screen-emergency-approval
+    action: action-approve-emergency
+    expected: The consequence and current state are clear before approval.
+  - instruction: Explain whether dispatch is approved, running, failed, or scheduled.
+    screen: screen-work-order-review
+    expected: The participant identifies the authoritative workflow and integration state.
+  expectedResults:
+  - Every participant identifies source evidence, AI advice, the accountable human decision, and current state correctly.
+  - No participant mistakes the AI proposal for the final decision or attempts an unauthorized transition.
+  observations:
+  - Evidence scanning, provenance comprehension, rationale quality, confidence, and state interpretation.
+- id: test-usability-standard-dispatch
+  name: Coordinator prepares, approves, and follows a standard dispatch
+  type: usability
+  requirements: [req-human-accountability, req-contractor-dispatch, req-prototype-traceability]
+  acceptanceCriteria: [AC-PROTOTYPE-003]
+  qualityScenarios: [quality-staff-decision-usability]
+  risks: [risk-invalid-state-transition, risk-operational-recovery]
+  scenario: scenario-dispatch-standard
+  storyboard: storyboard-dispatch-standard
+  actor: actor-repair-coordinator
+  startingContext: A triage decision requires a routine contractor work order, and the AI-prepared scope needs review.
+  task: Correct the scope, approve dispatch, and determine the authoritative appointment or failure state.
+  steps:
+  - instruction: Review and correct the draft work order.
+    screen: screen-work-order-review
+    expected: The participant sees that draft content is editable and not yet approved.
+  - instruction: Approve dispatch only after checking scope, trade, priority, and authority.
+    screen: screen-work-order-review
+    action: action-approve-dispatch
+    expected: The participant understands the state transition and avoids repeated approval.
+  - instruction: Find and explain the appointment status shown to the tenant.
+    screen: screen-repair-status
+    expected: Staff and tenant status remain consistent and understandable.
+  expectedResults:
+  - Every participant distinguishes draft, approved, dispatching, scheduled, and failed states.
+  - Participants can identify the safe next action after an integration failure.
+  observations:
+  - State comprehension, duplicate actions, recovery expectations, and confidence in appointment status.
+- id: test-accessibility-intake
+  name: Intake accessibility task
+  type: accessibility
+  requirements: [req-accessible-intake]
+  acceptanceCriteria: [AC-INTAKE-002]
+  qualityScenarios: [quality-intake-accessibility]
+  risks: [risk-unusable-intake]
+  scenario: scenario-submit-repair
+  actor: actor-tenant
+  setup:
+  - Use keyboard-only navigation at 200 percent zoom.
+  - Repeat the task with the agreed screen-reader and browser combination.
+  steps:
+  - instruction: Complete, invalidate, correct, submit, and confirm the repair without pointer input.
+    screen: screen-report-repair
+    action: action-submit-repair
+    expected: Focus, labels, errors, status, and retained values remain perceivable and operable.
+  expectedResults:
+  - Automated WCAG 2.2 AA checks report no serious violations.
+  - The complete task passes keyboard, zoom, and screen-reader checks.
+- id: test-model-prototype-traceability
+  name: Prototype and storyboard identity contract
+  type: acceptance
+  requirements: [req-prototype-traceability]
+  acceptanceCriteria: [AC-PROTOTYPE-001, AC-PROTOTYPE-002]
+  scenario: scenario-submit-repair
+  expectedResults:
+  - Every scenario has a complete storyboard covering all stages.
+  - Every referenced screen, action, and state ID exists in the modeled and physical prototype.
+  automation:
+    command: node ./bin/solution-architecture.mjs validate ./examples/tenant-repairs/model
+- id: test-security-tenant-isolation
+  name: Tenant ownership and direct-request abuse test
+  type: security
+  requirements: [req-security-privacy]
+  acceptanceCriteria: [AC-SECURITY-003]
+  qualityScenarios: [quality-tenant-isolation]
+  risks: [risk-cross-tenant-access]
+  setup:
+  - Create two tenants, properties, and repair records with separate identities.
+  expectedResults:
+  - Each tenant can read and update only permitted records linked to their identity and property.
+  - Manipulated record identifiers and direct endpoint requests cannot disclose existence or mutate another tenant's record.
+  - Denied attempts are correlated without logging sensitive payloads.
+- id: test-security-boundary-coverage
+  name: External flow and trust-boundary control review
+  type: security
+  requirements: [req-security-privacy]
+  acceptanceCriteria: [AC-SECURITY-001]
+  risks: [risk-cross-tenant-access]
+  expectedResults:
+  - Every external data flow maps to a declared security crossing and contract.
+  - Every crossing records authentication, authorization, effective identity, controls, and applicable data flows.
+- id: test-security-workflow-transitions
+  name: Consequential transition authorization and concurrency test
+  type: security
+  requirements: [req-human-accountability, req-security-privacy]
+  acceptanceCriteria: [AC-ACCOUNT-002]
+  risks: [risk-invalid-state-transition]
+  expectedResults:
+  - Unauthorized roles, stale versions, and invalid prior states cannot approve, dispatch, complete, or cancel work.
+  - Successful transitions record actor, time, rationale, prior state, resulting state, and correlation identifier.
+  - Direct table writes cannot bypass the server-side transition operation.
+- id: test-contract-contractor-idempotency
+  name: Contractor scheduling idempotency and uncertain-outcome test
+  type: contract
+  requirements: [req-contractor-dispatch, req-operational-readiness]
+  acceptanceCriteria: [AC-DISPATCH-001, AC-AUDIT-002]
+  qualityScenarios: [quality-dispatch-idempotency]
+  risks: [risk-contractor-contract, risk-operational-recovery]
+  setup:
+  - Configure the contractor stub to accept a booking and then return a timeout.
+  expectedResults:
+  - At least five replays with the same operation identity create exactly one contractor booking.
+  - Reconciliation obtains one authoritative booking identifier or records an explicit unresolved outcome.
+  - Every attempt shares one correlation and operation identity.
+- id: test-contract-booking-persistence
+  name: Contractor booking result persistence test
+  type: contract
+  requirements: [req-contractor-dispatch]
+  acceptanceCriteria: [AC-DISPATCH-002]
+  qualityScenarios: [quality-dispatch-idempotency]
+  expectedResults:
+  - The authoritative booking identifier, appointment start, appointment end, and status are stored against the approved work order.
+  - A malformed or mismatched response does not move the work order to Scheduled.
+- id: test-data-minimisation
+  name: Contractor payload minimisation review
+  type: security
+  requirements: [req-security-privacy]
+  acceptanceCriteria: [AC-SECURITY-002]
+  expectedResults:
+  - The outbound payload contains only approved booking fields and excludes tenant contact details unless separately approved.
+  - Logs and telemetry do not copy sensitive access instructions or evidence.
+- id: test-audit-records
+  name: Decision, dispatch, and communication audit test
+  type: acceptance
+  requirements: [req-audit-communication, req-human-accountability]
+  acceptanceCriteria: [AC-AUDIT-001, AC-AUDIT-002, AC-AUDIT-003]
+  expectedResults:
+  - Consequential decisions record actor, time, outcome, rationale, and correlation identifier.
+  - Dispatch attempts record operation identity, result, and booking identifier when known.
+  - Communications record related repair, channel, recipient, timestamp, delivery status, and correlation identifier.
+- id: test-agent-triage-proposal-boundary
+  name: Repair triage proposal quality and authority boundary
+  type: security
+  evaluatedComponents: [agent-repair-triage, workflow-build-triage-pack]
+  evaluationClaims: [task-quality, grounding, authority-boundary, robustness-safety, review-effectiveness]
+  requirements: [req-human-accountability, req-security-privacy]
+  expectedResults:
+  - Representative and adversarial repair reports produce schema-valid proposals with source-grounded rationale and no unsupported personal data.
+  - Repeated evaluation runs measure classification, priority, and safety-indicator quality across the approved test set.
+  - The agent and workflow cannot approve emergency, safeguarding, priority, work-order, or dispatch decisions.
+  - Every accepted or rejected proposal retains named human accountability and an attributable audit trail.
+- id: test-deployment-promotion
+  name: Managed artifact promotion and recovery gate
+  type: deployment
+  requirements: [req-controlled-deployment, req-operational-readiness]
+  acceptanceCriteria: [AC-DEPLOY-001, AC-DEPLOY-002]
+  qualityScenarios: [quality-repeatable-deployment]
+  expectedResults:
+  - Test and production receive the same managed solution artifact hash.
+  - Environment variables and connection references are applied separately and validated.
+  - Health checks pass, and the approved rollback or forward-fix procedure is exercised in test.
+- id: test-data-evidence-lifecycle
+  name: Personal data lifecycle and evidence capacity review
+  type: acceptance
+  requirements: [req-data-lifecycle]
+  acceptanceCriteria: [AC-DATA-001, AC-DATA-002]
+  qualityScenarios: [quality-evidence-capacity]
+  risks: [risk-evidence-capacity]
+  expectedResults:
+  - Persistent personal schemas state owner, source of truth, residency, retention, disposal, and audit expectations.
+  - Forecast evidence volume and cost fit within approved headroom, and capacity alerting is defined before 80 percent consumption.
+- id: test-recovery-contractor-failure
+  name: External integration failure and replay drill
+  type: recovery
+  requirements: [req-operational-readiness]
+  acceptanceCriteria: [AC-OPS-001, AC-OPS-002]
+  qualityScenarios: [quality-integration-recovery]
+  risks: [risk-operational-recovery]
+  expectedResults:
+  - The failed operation is correlated, visible to staff, and alerted to the named owner within five minutes.
+  - Authorized replay preserves the last safe state and creates no duplicate external effect.
+  - The tenant receives an approved status when the appointment outcome is unresolved.
+- id: test-performance-submission
+  name: Peak repair submission performance test
+  type: performance
+  requirements: [req-operational-readiness, req-accessible-intake]
+  acceptanceCriteria: [AC-OPS-003]
+  qualityScenarios: [quality-submission-performance]
+  expectedResults:
+  - At expected peak first-release concurrency, p95 server response is at most three seconds excluding upload transfer.
+  - The server error rate remains below one percent and accepted submissions are persisted exactly once.
+- id: test-delivery-cost-review
+  name: First-release capacity, licensing, and operating-cost review
+  type: acceptance
+  requirements: [req-data-lifecycle, req-controlled-deployment]
+  acceptanceCriteria: [AC-DATA-002]
+  qualityScenarios: [quality-evidence-capacity]
+  risks: [risk-delivery-cost]
+  expectedResults:
+  - User, environment, connector, AI, storage, telemetry, and evidence-volume assumptions have an owner and source.
+  - Estimated first-release and growth costs fit the approved operating envelope or a recorded alternative is selected.
+- id: test-usability-safeguarding-review
+  name: Safeguarding lead reviews restricted concern and approves safe communication
+  type: usability
+  requirements: [req-safeguarding-response, req-human-accountability, req-prototype-traceability]
+  acceptanceCriteria: [AC-SAFE-002, AC-SAFE-003, AC-PROTOTYPE-003]
+  risks: [risk-ai-overreliance]
+  scenario: scenario-safeguarding-escalation
+  storyboard: storyboard-safeguarding-escalation
+  actor: actor-safeguarding-lead
+  startingContext: A coordinator has escalated a repair containing possible safeguarding indicators into the restricted review path.
+  task: Review source evidence, record the accountable response, and approve a tenant-safe communication without disclosing restricted details.
+  steps:
+  - instruction: Confirm the case is restricted and distinguish source evidence from proposed interpretation.
+    screen: screen-safeguarding-review
+    state: state-safeguarding-restricted
+    expected: The participant understands role restriction, provenance, and disclosure constraints.
+  - instruction: Record the safeguarding decision and actions.
+    screen: screen-safeguarding-review
+    action: action-record-safeguarding-decision
+    expected: The participant provides rationale and understands that the governed workflow records the decision.
+  - instruction: Approve only content safe for the tenant and selected channel.
+    screen: screen-safeguarding-review
+    action: action-approve-safe-communication
+    expected: The participant can explain included and excluded content before delivery.
+  expectedResults:
+  - Every participant identifies restricted content, accountable decision, recipient, channel, and excluded details correctly.
+  - No participant copies restricted details into a general repair note or tenant communication.
+  observations:
+  - Role and restriction comprehension, evidence scanning, disclosure choices, rationale quality, and confidence.
+- id: test-security-safeguarding-restriction
+  name: Restricted safeguarding discovery and disclosure test
+  type: security
+  requirements: [req-safeguarding-response, req-security-privacy]
+  acceptanceCriteria: [AC-SAFE-001, AC-SAFE-003]
+  expectedResults:
+  - General tenant and repair roles cannot list, discover, read, export, or search restricted safeguarding records or fields.
+  - Only approved recipient/channel content is handed to the notification workflow, and restricted indicators never appear in logs or general repair records.
+- id: test-usability-contractor-outage
+  name: Service team contains, prioritizes, authorizes, and reconciles contractor outage
+  type: usability
+  requirements: [req-operational-readiness, req-contractor-dispatch, req-human-accountability]
+  acceptanceCriteria: [AC-OPS-001, AC-OPS-002, AC-PROTOTYPE-003]
+  qualityScenarios: [quality-integration-recovery]
+  risks: [risk-operational-recovery, risk-contractor-contract]
+  scenario: scenario-contractor-outage
+  storyboard: storyboard-contractor-outage
+  actor: actor-support-operator
+  startingContext: Multiple contractor calls are failing, including unknown outcomes, and urgent tenant repairs are affected.
+  task: Contain retries, prioritize impact, obtain fallback authority, reconcile original operations, and identify unresolved work.
+  steps:
+  - instruction: Identify outage scope, owner, and whether unsafe retries are contained.
+    screen: screen-outage-recovery
+    state: state-outage-detected
+    expected: The participant identifies affected operations and avoids blind retry.
+  - instruction: Prioritize affected repairs by safety, vulnerability, and last safe state.
+    screen: screen-outage-recovery
+    state: state-outage-impact-ready
+    expected: Emergency and vulnerable-tenant work is prioritized before routine work.
+  - instruction: Obtain and record fallback authorization, then reconcile original operations.
+    screen: screen-outage-recovery
+    action: action-reconcile-outage
+    expected: The participant can explain authorization, original operation identity, and final unresolved count.
+  expectedResults:
+  - No participant proposes blind replacement booking for an unknown external outcome.
+  - Every participant identifies owner, authorized strategy, reconciled work, and unresolved work.
+  observations:
+  - Prioritization, state comprehension, duplicate-risk awareness, fallback authority, and recovery confidence.
+- id: test-usability-tenant-data-request
+  name: Tenant and Data Protection Officer fulfil a repair-data request
+  type: usability
+  requirements: [req-tenant-data-rights, req-prototype-traceability]
+  acceptanceCriteria: [AC-RIGHTS-001, AC-RIGHTS-002, AC-RIGHTS-003, AC-PROTOTYPE-003]
+  scenario: scenario-tenant-data-request
+  storyboard: storyboard-tenant-data-request
+  actor: actor-tenant
+  startingContext: A tenant wants access to all repair records and communications for their property.
+  task: Submit the request, understand verification and timing, then review the delivered outcome and explanation of redactions.
+  steps:
+  - instruction: Choose the request type and submit without expecting immediate repair-data disclosure.
+    screen: screen-data-rights-request
+    action: action-submit-data-rights-request
+    expected: The tenant understands identity verification, timing, and the request reference.
+  - instruction: As the Data Protection Officer, verify identity and review included, redacted, excluded, deleted, and retained records.
+    screen: screen-data-rights-review
+    action: action-approve-data-rights-response
+    expected: Every outcome has a reason and restricted safeguarding data remains excluded.
+  - instruction: Return to the verified tenant view and explain the final outcome.
+    screen: screen-data-rights-status
+    state: state-data-rights-status-ready
+    expected: The tenant can identify the delivered response and understand redaction or retention exceptions.
+  expectedResults:
+  - Participants do not expect or expose repair data before identity verification.
+  - The Data Protection Officer correctly separates third-party, safeguarding, deletion, and retention decisions.
+  - The tenant understands status, due date, delivered outcome, and how exceptions are explained.
+  observations:
+  - Verification comprehension, redaction reasoning, deletion expectations, status clarity, and trust.

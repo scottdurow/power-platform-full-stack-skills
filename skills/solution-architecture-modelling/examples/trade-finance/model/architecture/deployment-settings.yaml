@@ -1,0 +1,46 @@
+deploymentSettings:
+- id: deployment-settings-trade-finance
+  name: Meridian Trade Finance solution deployment contract
+  solutionUniqueName: MeridianTradeFinance
+  publisherUniqueName: MeridianBank
+  publisherPrefix: mtf
+  optionValuePrefix: 21000
+  versionStrategy: Use Major.Minor.Build.Revision; CI assigns Build and Revision while approved breaking or feature releases change Major or Minor.
+  sourceRoot: src/solutions/MeridianTradeFinance
+  pipeline: pipeline-trade-finance
+  environments: [env-trade-dev, env-trade-test, env-trade-prod]
+  environmentVariables:
+  - {schemaName: mtf_KycApiBaseUrl, type: string, purpose: Select the authoritative KYC endpoint for the target environment., valueSource: Target deployment settings from the approved provider inventory., secret: false}
+  - {schemaName: mtf_SanctionsApiBaseUrl, type: string, purpose: Select the sanctions screening endpoint for the target environment., valueSource: Target deployment settings from the approved provider inventory., secret: false}
+  - {schemaName: mtf_CreditApiBaseUrl, type: string, purpose: Select the current credit authority endpoint for the target environment., valueSource: Target deployment settings from the approved provider inventory., secret: false}
+  - {schemaName: mtf_CoreTradeApiBaseUrl, type: string, purpose: Select the core trade command and enquiry endpoint for the target environment., valueSource: Target deployment settings from the approved provider inventory., secret: false}
+  - {schemaName: mtf_SwiftGatewayBaseUrl, type: string, purpose: Select the SWIFT gateway submission and enquiry endpoint for the target environment., valueSource: Target deployment settings from the approved gateway inventory., secret: false}
+  - {schemaName: mtf_DocumentIntelligenceEndpoint, type: string, purpose: Select the approved regional document extraction endpoint., valueSource: Target deployment settings from the approved residency inventory., secret: false}
+  - {schemaName: mtf_ProcessingRegionPolicy, type: json, purpose: Map legal-entity countries and document classifications to approved processing regions or manual fallback., valueSource: Versioned compliance-approved deployment settings., secret: false}
+  - {schemaName: mtf_ExternalDispatchEnabled, type: boolean, purpose: Hard-disable all automated core and SWIFT dispatch until contract and recovery gates pass., valueSource: Release-specific deployment setting approved by the service owner., defaultValue: false, secret: false}
+  - schemaName: mtf_DocumentFileMaxSizeMb
+    type: number
+    purpose: Keep portal, server, and Dataverse file validation aligned.
+    valueSource: Managed default overridden only by reviewed capacity settings.
+    defaultValue: 50
+    secret: false
+  - {schemaName: mtf_ApplicationInsightsConnectionString, type: secret, purpose: Route redacted correlated telemetry to the target monitored resource., valueSource: Azure Key Vault environment-variable reference supplied by the deployment platform., secret: true}
+  connectionReferences:
+  - {logicalName: mtf_KycRegistryConnection, connector: connector-kyc, ownerIdentity: identity-kyc-integration}
+  - {logicalName: mtf_SanctionsScreeningConnection, connector: connector-sanctions, ownerIdentity: identity-sanctions-integration}
+  - {logicalName: mtf_CreditAuthorityConnection, connector: connector-credit, ownerIdentity: identity-credit-integration}
+  - {logicalName: mtf_CoreTradeConnection, connector: connector-core-trade, ownerIdentity: identity-core-integration}
+  - {logicalName: mtf_SwiftGatewayConnection, connector: connector-swift, ownerIdentity: identity-swift-integration}
+  - {logicalName: mtf_DocumentIntelligenceConnection, connector: connector-document-intelligence, ownerIdentity: identity-document-integration}
+  qualityGates:
+  - Canonical validation and normal lint have zero errors.
+  - Strict lint passes or every remaining warning has a dated service-owner exception; open critical provider and residency risks block production dispatch.
+  - Solution Checker has no critical findings and all approved warnings have owners.
+  - Portal, Code App, Generative Page, PCF, widget, plug-in, agent, and workflow builds and tests pass.
+  - Account-isolation, sanctions-restriction, self-approval, stale-version, contract, residency, legal-hold, and recovery tests meet thresholds.
+  - The managed artifact imports to test with target settings, versioned migrations, and post-import smoke tests.
+  - Production approval records the SHA-256 already tested in test and confirms external dispatch remains disabled until provider hard stops close.
+  importMode: upgrade
+  rollback: Retain each signed managed artifact and settings file. Re-deploy the prior compatible artifact when supported; use an approved forward fix for destructive metadata and point-in-time restore only as last resort.
+  migrationStrategy: Run ordered idempotent versioned migrations after solution import and before smoke tests; stop promotion and preserve the prior schema version on failure.
+  settingsFiles: [deploy/settings-test.json, deploy/settings-production.json]

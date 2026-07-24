@@ -1,0 +1,81 @@
+storyboards:
+- id: storyboard-submit-application
+  name: Applicant signs in submits and follows verification
+  scenario: scenario-submit-application
+  actor: actor-applicant
+  prototype: prototype-community-grants
+  frames:
+  - {sequence: 1, stage: stage-prepare-application, screen: screen-my-applications, action: action-reauthenticate, state: state-session-expired, narrative: An expired session hides protected records and the applicant signs in again to restore server-resolved organisation scope., dataSchemas: [schema-organization, schema-grant-application], expectedOutcome: Reauthentication restores only the signed-in organisation's grant summaries.}
+  - {sequence: 2, stage: stage-prepare-application, screen: screen-application-form, action: action-ask-policy, state: state-application-default, narrative: The applicant prepares a complete application and checks cited policy guidance., dataSchemas: [schema-application-submission-command, schema-policy-guidance-response], expectedOutcome: The application is complete and policy help is visibly advisory.}
+  - {sequence: 3, stage: stage-accept-application, screen: screen-application-form, action: action-submit-application, state: state-application-validation, narrative: Validation identifies a missing declaration and preserves valid answers for correction., dataSchemas: [schema-application-submission-command], expectedOutcome: The applicant corrects the exact problem without re-entry or duplicate submission.}
+  - {sequence: 4, stage: stage-accept-application, screen: screen-application-form, state: state-application-accepted, narrative: The corrected submission is accepted once and receives a public application reference., dataSchemas: [schema-grant-application], expectedOutcome: The applicant knows the application is accepted and awaits organisation verification.}
+  - {sequence: 5, stage: stage-verify-organisation, screen: screen-application-status, state: state-registry-unavailable, narrative: A registry outage retains the application and names Grants Operations Support as recovery owner., dataSchemas: [schema-grant-application, schema-integration-attempt], expectedOutcome: The applicant knows not to resubmit and understands that staff will retry the existing check.}
+  - {sequence: 6, stage: stage-confirm-assessment-readiness, screen: screen-application-status, state: state-ready-for-assessment, narrative: The applicant observes the named officer's completed readiness handoff., dataSchemas: [schema-grant-application], expectedOutcome: The applicant sees the verified next step without being asked to make the officer decision.}
+- id: storyboard-submit-application-officer
+  name: Grants officer verifies and confirms readiness
+  scenario: scenario-submit-application
+  actor: actor-grants-officer
+  prototype: prototype-community-grants
+  frames:
+  - {sequence: 1, stage: stage-prepare-application, screen: screen-application-form, state: state-application-default, narrative: The officer receives a prepared applicant handoff and distinguishes applicant evidence from advisory guidance., dataSchemas: [schema-application-submission-command, schema-policy-guidance-response], expectedOutcome: Applicant preparation remains applicant-owned and advice remains non-decisional.}
+  - {sequence: 2, stage: stage-accept-application, screen: screen-application-form, state: state-application-accepted, narrative: The officer observes the server-accepted application reference and submitted version., dataSchemas: [schema-grant-application], expectedOutcome: The officer does not recreate or edit the accepted submission.}
+  - {sequence: 3, stage: stage-verify-organisation, screen: screen-application-status, action: action-retry-registry, state: state-registry-unavailable, narrative: The officer owns the failed organisation check and retries it without creating replacement evidence., dataSchemas: [schema-registry-verification-result, schema-integration-attempt], expectedOutcome: The last safe state is retained and one verification lineage is reconciled.}
+  - {sequence: 4, stage: stage-confirm-assessment-readiness, screen: screen-application-status, action: action-confirm-readiness, state: state-readiness-review, narrative: The officer reviews current validation and registry evidence and records an attributable readiness rationale., dataSchemas: [schema-grant-application, schema-organization], expectedOutcome: The guarded operation rejects stale or unverified evidence and records the named officer on success.}
+  - {sequence: 5, stage: stage-confirm-assessment-readiness, screen: screen-application-status, state: state-ready-for-assessment, narrative: The officer verifies the applicant and assessment queue receive the completed handoff., dataSchemas: [schema-grant-application], expectedOutcome: Readiness is explicit attributable and visible to the next authorized role.}
+- id: storyboard-assess-and-award
+  name: Independent assessor completes conflict-safe blind scoring
+  scenario: scenario-assess-and-award
+  actor: actor-independent-assessor
+  prototype: prototype-community-grants
+  frames:
+  - {sequence: 1, stage: stage-assign-blind-assessment, screen: screen-assessment-workbench, state: state-assignment-blind, narrative: The assessor receives an identity-minimized assignment and no protected evidence before declaring conflict status., dataSchemas: [schema-conflict-declaration], expectedOutcome: Assignment is visible while scoring and protected evidence remain blocked.}
+  - {sequence: 2, stage: stage-clear-assessor-conflict, screen: screen-assessment-workbench, action: action-declare-clear, state: state-assessment-ready, narrative: The assessor declares no conflict for the current assignment version and receives only approved blind evidence., dataSchemas: [schema-conflict-declaration], expectedOutcome: Clearance is attributable and version-bound.}
+  - {sequence: 3, stage: stage-record-blind-score, screen: screen-assessment-workbench, action: action-submit-score, state: state-assessment-ready, narrative: The assessor records criteria scores and rationale against current blind evidence., dataSchemas: [schema-assessment], expectedOutcome: A complete score is committed once with evidence criteria assignment and clearance versions.}
+  - {sequence: 4, stage: stage-moderate-recommendation, screen: screen-assessment-workbench, state: state-score-submitted, narrative: The assessor sees that the immutable source score has been handed to a separate moderator., dataSchemas: [schema-assessment], expectedOutcome: The assessor cannot moderate or rewrite the submitted score.}
+  - {sequence: 5, stage: stage-decide-and-commit-award, screen: screen-assessment-workbench, state: state-score-submitted, narrative: The assessor view remains read-only while award and finance work proceeds in other authorized roles., dataSchemas: [schema-assessment], expectedOutcome: No award budget or finance controls are exposed to the assessor.}
+- id: storyboard-assess-and-award-moderator
+  name: Grants officer moderates and reconciles the staff handoff
+  scenario: scenario-assess-and-award
+  actor: actor-grants-officer
+  prototype: prototype-community-grants
+  frames:
+  - {sequence: 1, stage: stage-assign-blind-assessment, screen: screen-assessment-workbench, state: state-assignment-blind, narrative: The grants officer verifies that an eligible identity-minimized assignment was created., dataSchemas: [schema-conflict-declaration], expectedOutcome: Assignment administration does not disclose applicant identity to the assessor.}
+  - {sequence: 2, stage: stage-clear-assessor-conflict, screen: screen-assessment-workbench, state: state-conflict-blocked, narrative: The officer observes a declared conflict and owns reassignment without opening protected evidence for the conflicted assessor., dataSchemas: [schema-conflict-declaration], expectedOutcome: Conflict denial and reassignment ownership are unmistakable.}
+  - {sequence: 3, stage: stage-record-blind-score, screen: screen-assessment-workbench, state: state-score-submitted, narrative: The officer receives completed version-bound source scores from conflict-clear assessors., dataSchemas: [schema-assessment], expectedOutcome: Submitted source scores remain immutable.}
+  - {sequence: 4, stage: stage-moderate-recommendation, screen: screen-award-control, action: action-record-moderation, state: state-moderation-ready, narrative: The officer compares source scores and records a separate moderation recommendation and rationale., dataSchemas: [schema-assessment], expectedOutcome: The guarded operation preserves source scores and attributes the moderation decision.}
+  - {sequence: 5, stage: stage-decide-and-commit-award, screen: screen-award-control, action: action-reconcile-finance, stageAlignment: handoff, stageAlignmentReason: The award stage exposes the explicit transfer into the appeal and finance recovery stage without assigning reconciliation accountability to the award decision., state: state-finance-unknown, narrative: After the service owner decides the award the officer reconciles an uncertain finance result instead of issuing another commitment., dataSchemas: [schema-award, schema-integration-attempt], expectedOutcome: The officer acts only on recovery authority and obtains one authoritative finance result.}
+- id: storyboard-assess-and-award-owner
+  name: Service owner decides and protects the programme budget
+  scenario: scenario-assess-and-award
+  actor: actor-grants-service-owner
+  prototype: prototype-community-grants
+  frames:
+  - {sequence: 1, stage: stage-assign-blind-assessment, screen: screen-assessment-workbench, state: state-assignment-blind, narrative: The service owner reviews evidence that assignment remained blind and role-scoped., dataSchemas: [schema-conflict-declaration], expectedOutcome: The owner accounts for assignment controls without acting as assessor.}
+  - {sequence: 2, stage: stage-clear-assessor-conflict, screen: screen-assessment-workbench, state: state-conflict-blocked, narrative: The owner verifies that a conflict blocked discovery and triggered reassignment., dataSchemas: [schema-conflict-declaration], expectedOutcome: A conflicted assignment contributes no score or protected-data exposure.}
+  - {sequence: 3, stage: stage-record-blind-score, screen: screen-assessment-workbench, state: state-score-submitted, narrative: The owner receives immutable source-score evidence from the assessor handoff., dataSchemas: [schema-assessment], expectedOutcome: Assessment evidence is complete before decision review.}
+  - {sequence: 4, stage: stage-moderate-recommendation, screen: screen-award-control, state: state-moderation-ready, narrative: The owner reviews the officer's separate moderated recommendation without rewriting source assessments., dataSchemas: [schema-assessment], expectedOutcome: Moderation attribution and rationale are visible before the award decision.}
+  - {sequence: 5, stage: stage-decide-and-commit-award, screen: screen-award-control, action: action-record-award, state: state-budget-race, narrative: A concurrent decision changes available budget and the owner's stale award is rejected before reservation., dataSchemas: [schema-grant-program, schema-award], expectedOutcome: The owner sees current budget records a refreshed decision or decline and never overcommits funds.}
+- id: storyboard-appeal-and-recover
+  name: Applicant submits an appeal and follows independent recovery
+  scenario: scenario-appeal-and-recover
+  actor: actor-applicant
+  prototype: prototype-community-grants
+  frames:
+  - {sequence: 1, stage: stage-submit-appeal, screen: screen-appeal-portal, action: action-submit-appeal, state: state-appeal-ready, narrative: "The applicant reviews deadline, grounds, evidence rules, and independence before submitting.", dataSchemas: [schema-appeal], expectedOutcome: The applicant understands what an appeal can and cannot change.}
+  - {sequence: 2, stage: stage-submit-appeal, screen: screen-appeal-portal, state: state-appeal-submitted, narrative: The appeal receives a reference while the original award remains unchanged., dataSchemas: [schema-appeal, schema-award], expectedOutcome: A separate trackable appeal exists.}
+  - {sequence: 3, stage: stage-check-appeal-admissibility, screen: screen-appeal-portal, state: state-appeal-submitted, narrative: The applicant sees that an independent appeals officer now owns admissibility., dataSchemas: [schema-appeal], expectedOutcome: The applicant is not asked to perform the reviewer check.}
+  - {sequence: 4, stage: stage-review-appeal, screen: screen-appeal-portal, state: state-appeal-submitted, narrative: The applicant follows review status while original assessment and award records remain unchanged., dataSchemas: [schema-appeal, schema-award], expectedOutcome: Independent review is trackable without exposing staff-only evidence or controls.}
+  - {sequence: 5, stage: stage-record-appeal-outcome, screen: screen-appeal-portal, state: state-appeal-recovery-pending, narrative: The applicant sees the independent varied outcome separately from unfinished budget and finance recovery., dataSchemas: [schema-appeal, schema-award], expectedOutcome: A decision is not mistaken for completed recovery.}
+  - {sequence: 6, stage: stage-reconcile-award-recovery, screen: screen-appeal-portal, state: state-appeal-closed, narrative: The applicant receives the final outcome only after the authorized recovery handoff completes., dataSchemas: [schema-appeal, schema-award], expectedOutcome: Appeal award and finance status agree without requiring applicant intervention.}
+- id: storyboard-appeal-and-recover-reviewer
+  name: Appeals officer reviews independently and hands off recovery
+  scenario: scenario-appeal-and-recover
+  actor: actor-appeals-officer
+  prototype: prototype-community-grants
+  frames:
+  - {sequence: 1, stage: stage-submit-appeal, screen: screen-appeal-review, state: state-admissibility-review, narrative: The appeals officer receives a separate submitted appeal without altering the original award., dataSchemas: [schema-appeal, schema-award], expectedOutcome: The applicant submission is a read-only handoff to the reviewer.}
+  - {sequence: 2, stage: stage-check-appeal-admissibility, screen: screen-appeal-review, action: action-confirm-admissibility, state: state-admissibility-review, narrative: The reviewer confirms timing grounds scope and personal independence., dataSchemas: [schema-appeal], expectedOutcome: Only an admissible appeal reaches substantive review.}
+  - {sequence: 3, stage: stage-review-appeal, screen: screen-appeal-review, action: action-open-appeal-evidence, state: state-independent-review, narrative: The reviewer compares immutable original records with permitted appeal evidence., dataSchemas: [schema-grant-application, schema-assessment, schema-award, schema-appeal], expectedOutcome: Original records remain visible and immutable under an independent identity.}
+  - {sequence: 4, stage: stage-review-appeal, screen: screen-appeal-review, state: state-appeal-permission-denied, narrative: A user involved in the original decision is denied and the appeal remains available for reassignment., dataSchemas: [schema-appeal], expectedOutcome: Reviewer independence is enforced rather than merely stated.}
+  - {sequence: 5, stage: stage-record-appeal-outcome, screen: screen-appeal-review, action: action-record-appeal-outcome, state: state-appeal-outcome-ready, narrative: The reviewer records a separate outcome rationale effective amount and recovery consequence., dataSchemas: [schema-appeal], expectedOutcome: The outcome is attributable and cannot be written by an original decision participant.}
+  - {sequence: 6, stage: stage-reconcile-award-recovery, screen: screen-appeal-review, state: state-appeal-outcome-ready, narrative: The reviewer hands the committed outcome to Grants Operations and cannot mutate budget or finance., dataSchemas: [schema-appeal, schema-award], expectedOutcome: Recovery ownership changes explicitly while reviewer authority stops at the appeal outcome.}

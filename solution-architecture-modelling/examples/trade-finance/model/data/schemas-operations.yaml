@@ -1,0 +1,194 @@
+dataSchemas:
+- id: schema-route-control
+  name: Route Control
+  kind: entity
+  classification: confidential-operational
+  owner: actor-trade-service-owner
+  sourceOfTruth: Trade Finance Dataverse for whether one external dispatch route is enabled and for the optimistic concurrency version used by containment and reopening operations.
+  residency: United Kingdom Power Platform geography; contains operational routing identifiers and control evidence only.
+  retention: Retain control history and audit evidence for ten years after the last incident or longer under legal hold or operational investigation.
+  component: table-route-control
+  fields:
+  - {id: routeControlId, type: guid, required: true, key: primary, logicalName: mtf_routecontrolid, schemaName: mtf_RouteControlId, displayName: Route Control}
+  - {id: routeKey, type: string, required: true, key: alternate, logicalName: mtf_routekey, schemaName: mtf_RouteKey, displayName: Route Key, maxLength: 160}
+  - {id: routeRegion, type: string, required: true, logicalName: mtf_routeregion, schemaName: mtf_RouteRegion, displayName: Route Region, maxLength: 50}
+  - {id: dispatchEnabled, type: boolean, required: true, logicalName: mtf_dispatchenabled, schemaName: mtf_DispatchEnabled, displayName: Dispatch Enabled, defaultValue: true}
+  - {id: controlVersion, type: string, required: true, logicalName: mtf_controlversion, schemaName: mtf_ControlVersion, displayName: Control Version, maxLength: 80}
+  - {id: changedBySubject, type: string, required: true, logicalName: mtf_changedbysubject, schemaName: mtf_ChangedBySubject, displayName: Changed By Subject, maxLength: 200}
+  - {id: changedAt, type: datetime, required: true, logicalName: mtf_changedat, schemaName: mtf_ChangedAt, displayName: Changed At, dateBehavior: user-independent}
+  - {id: healthEvidenceHash, type: string, required: false, logicalName: mtf_healthevidencehash, schemaName: mtf_HealthEvidenceHash, displayName: Health Evidence Hash, maxLength: 128}
+  dataverse: {logicalName: mtf_routecontrol, schemaName: mtf_RouteControl, displayName: Route Control, displayCollectionName: Route Controls, ownership: organization, primaryNameField: routeKey, auditing: true, changeTracking: true, isActivity: false}
+- id: schema-external-operation
+  name: External Operation
+  kind: entity
+  classification: restricted-financial
+  lifecycleRequired: true
+  owner: actor-trade-service-owner
+  sourceOfTruth: Trade Finance Dataverse for operation identity and recovery state; external systems remain authoritative for their accepted effects.
+  residency: United Kingdom Power Platform geography; store identifiers, hashes, and bounded evidence rather than unrestricted external content.
+  retention: Retain every attempt and reconciliation for ten years after instrument closure or longer under legal hold.
+  component: table-external-operation
+  fields:
+  - {id: externalOperationId, type: guid, required: true, key: primary, logicalName: mtf_externaloperationid, schemaName: mtf_ExternalOperationId, displayName: External Operation}
+  - {id: operationIdentity, type: string, required: true, key: alternate, logicalName: mtf_operationidentity, schemaName: mtf_OperationIdentity, displayName: Operation Identity, maxLength: 120}
+  - {id: tradeApplicationId, type: lookup, required: true, key: foreign, lookupTarget: schema-trade-application, logicalName: mtf_tradeapplicationid, schemaName: mtf_TradeApplicationId, displayName: Trade Application}
+  - {id: operationType, type: choice, required: true, choiceSet: choice-external-operation-type, logicalName: mtf_operationtype, schemaName: mtf_OperationType, displayName: Operation Type}
+  - {id: status, type: choice, required: true, choiceSet: choice-external-operation-status, logicalName: mtf_status, schemaName: mtf_Status, displayName: Status, defaultValue: 210000000}
+  - {id: requestHash, type: string, required: true, logicalName: mtf_requesthash, schemaName: mtf_RequestHash, displayName: Request Hash, maxLength: 128}
+  - {id: routeRegion, type: string, required: true, logicalName: mtf_routeregion, schemaName: mtf_RouteRegion, displayName: Route Region, maxLength: 50}
+  - {id: recoveryLock, type: string, required: true, logicalName: mtf_recoverylock, schemaName: mtf_RecoveryLock, displayName: Recovery Lock, maxLength: 100}
+  - {id: attemptCount, type: integer, required: true, logicalName: mtf_attemptcount, schemaName: mtf_AttemptCount, displayName: Attempt Count, defaultValue: 0}
+  - {id: externalReference, type: string, required: false, logicalName: mtf_externalreference, schemaName: mtf_ExternalReference, displayName: External Reference, maxLength: 160}
+  - {id: authoritativeEvidence, type: json, required: false, classification: restricted-financial, logicalName: mtf_authoritativeevidence, schemaName: mtf_AuthoritativeEvidence, displayName: Authoritative Evidence}
+  - {id: updatedAt, type: datetime, required: true, logicalName: mtf_updatedat, schemaName: mtf_UpdatedAt, displayName: Updated At, dateBehavior: user-independent}
+  relationships:
+  - id: rel-operation-application
+    to: schema-trade-application
+    cardinality: many-to-one
+    sourceField: tradeApplicationId
+    targetField: tradeApplicationId
+    label: executes for
+    schemaName: mtf_TradeApplication_ExternalOperation
+    cascade: {assign: no-cascade, delete: restrict, merge: no-cascade, reparent: no-cascade, share: no-cascade, unshare: no-cascade}
+  dataverse: {logicalName: mtf_externaloperation, schemaName: mtf_ExternalOperation, displayName: External Operation, displayCollectionName: External Operations, ownership: organization, primaryNameField: operationIdentity, auditing: true, changeTracking: true, isActivity: false}
+- id: schema-amendment
+  name: Trade Amendment
+  kind: entity
+  classification: restricted-financial
+  lifecycleRequired: true
+  owner: actor-trade-operations-checker
+  sourceOfTruth: Trade Finance Dataverse until confirmed by Core Trade.
+  residency: United Kingdom Power Platform geography with the same legal-entity and evidence controls as the base application.
+  retention: Retain for ten years after instrument closure or longer under legal hold.
+  component: table-amendment
+  fields:
+  - {id: amendmentId, type: guid, required: true, key: primary, logicalName: mtf_amendmentid, schemaName: mtf_AmendmentId, displayName: Amendment}
+  - {id: amendmentReference, type: string, required: true, key: alternate, logicalName: mtf_amendmentreference, schemaName: mtf_AmendmentReference, displayName: Amendment Reference, maxLength: 80, format: 'autonumber:AM-{SEQNUM:10}'}
+  - {id: tradeApplicationId, type: lookup, required: true, key: foreign, lookupTarget: schema-trade-application, logicalName: mtf_tradeapplicationid, schemaName: mtf_TradeApplicationId, displayName: Trade Application}
+  - {id: baseVersion, type: integer, required: true, logicalName: mtf_baseversion, schemaName: mtf_BaseVersion, displayName: Base Version}
+  - {id: proposedVersion, type: integer, required: true, logicalName: mtf_proposedversion, schemaName: mtf_ProposedVersion, displayName: Proposed Version}
+  - {id: changeSummary, type: multiline, required: true, logicalName: mtf_changesummary, schemaName: mtf_ChangeSummary, displayName: Change Summary, maxLength: 4000}
+  - {id: evidenceHash, type: string, required: true, logicalName: mtf_evidencehash, schemaName: mtf_EvidenceHash, displayName: Evidence Hash, maxLength: 128}
+  - {id: makerSubject, type: string, required: true, logicalName: mtf_makersubject, schemaName: mtf_MakerSubject, displayName: Maker Subject, maxLength: 200}
+  - {id: checkerSubject, type: string, required: false, logicalName: mtf_checkersubject, schemaName: mtf_CheckerSubject, displayName: Checker Subject, maxLength: 200}
+  - {id: status, type: choice, required: true, choiceSet: choice-amendment-status, logicalName: mtf_status, schemaName: mtf_Status, displayName: Status, defaultValue: 210000000}
+  relationships:
+  - id: rel-amendment-application
+    to: schema-trade-application
+    cardinality: many-to-one
+    sourceField: tradeApplicationId
+    targetField: tradeApplicationId
+    label: amends
+    schemaName: mtf_TradeApplication_Amendment
+    cascade: {assign: no-cascade, delete: restrict, merge: no-cascade, reparent: no-cascade, share: no-cascade, unshare: no-cascade}
+  dataverse: {logicalName: mtf_amendment, schemaName: mtf_Amendment, displayName: Trade Amendment, displayCollectionName: Trade Amendments, ownership: organization, primaryNameField: amendmentReference, auditing: true, changeTracking: true, isActivity: false}
+- id: schema-route-incident
+  name: Route Incident
+  kind: entity
+  classification: confidential-operational
+  lifecycleRequired: true
+  owner: actor-resilience-manager
+  sourceOfTruth: Trade Finance Dataverse for route containment, the immutable population affected at detection, reconciliation progress, recovery authority, verification, and reopening evidence.
+  residency: United Kingdom Power Platform geography; retain operation identities, hashes, route facts, and bounded evidence pointers rather than external payload content.
+  retention: Retain for ten years after the last affected instrument closes or longer under legal hold or operational investigation.
+  component: table-route-incident
+  fields:
+  - {id: routeIncidentId, type: guid, required: true, key: primary, logicalName: mtf_routeincidentid, schemaName: mtf_RouteIncidentId, displayName: Route Incident}
+  - {id: incidentReference, type: string, required: true, key: alternate, logicalName: mtf_incidentreference, schemaName: mtf_IncidentReference, displayName: Incident Reference, maxLength: 80, format: 'autonumber:RI-{SEQNUM:10}'}
+  - {id: routeControlId, type: lookup, required: true, key: foreign, lookupTarget: schema-route-control, logicalName: mtf_routecontrolid, schemaName: mtf_RouteControlId, displayName: Route Control}
+  - {id: routeRegion, type: string, required: true, logicalName: mtf_routeregion, schemaName: mtf_RouteRegion, displayName: Route Region, maxLength: 50}
+  - {id: routeKey, type: string, required: true, logicalName: mtf_routekey, schemaName: mtf_RouteKey, displayName: Route Key, maxLength: 160}
+  - {id: status, type: choice, required: true, choiceSet: choice-route-incident-status, logicalName: mtf_status, schemaName: mtf_Status, displayName: Status, defaultValue: 210000000}
+  - {id: detectedAt, type: datetime, required: true, logicalName: mtf_detectedat, schemaName: mtf_DetectedAt, displayName: Detected At, dateBehavior: user-independent}
+  - {id: detectionEvidenceHash, type: string, required: true, logicalName: mtf_detectionevidencehash, schemaName: mtf_DetectionEvidenceHash, displayName: Detection Evidence Hash, maxLength: 128}
+  - {id: affectedOperationSnapshot, type: json, required: true, classification: restricted-financial, logicalName: mtf_affectedoperationsnapshot, schemaName: mtf_AffectedOperationSnapshot, displayName: Affected Operation Snapshot}
+  - {id: snapshotHash, type: string, required: true, logicalName: mtf_snapshothash, schemaName: mtf_SnapshotHash, displayName: Snapshot Hash, maxLength: 128}
+  - {id: affectedOperationCount, type: integer, required: true, logicalName: mtf_affectedoperationcount, schemaName: mtf_AffectedOperationCount, displayName: Affected Operation Count}
+  - {id: reconciledOperationCount, type: integer, required: true, logicalName: mtf_reconciledoperationcount, schemaName: mtf_ReconciledOperationCount, displayName: Reconciled Operation Count, defaultValue: 0}
+  - {id: unresolvedOperationCount, type: integer, required: true, logicalName: mtf_unresolvedoperationcount, schemaName: mtf_UnresolvedOperationCount, displayName: Unresolved Operation Count}
+  - {id: containmentOwnerSubject, type: string, required: false, logicalName: mtf_containmentownersubject, schemaName: mtf_ContainmentOwnerSubject, displayName: Containment Owner Subject, maxLength: 200}
+  - {id: containedAt, type: datetime, required: false, logicalName: mtf_containedat, schemaName: mtf_ContainedAt, displayName: Contained At, dateBehavior: user-independent}
+  - {id: recoveryDecisionId, type: lookup, required: false, key: foreign, lookupTarget: schema-approval-decision, logicalName: mtf_recoverydecisionid, schemaName: mtf_RecoveryDecisionId, displayName: Recovery Decision}
+  - {id: verificationEvidenceHash, type: string, required: false, logicalName: mtf_verificationevidencehash, schemaName: mtf_VerificationEvidenceHash, displayName: Verification Evidence Hash, maxLength: 128}
+  - {id: reopenRequestedBySubject, type: string, required: false, logicalName: mtf_reopenrequestedbysubject, schemaName: mtf_ReopenRequestedBySubject, displayName: Reopen Requested By, maxLength: 200}
+  - {id: reopenedBySubject, type: string, required: false, logicalName: mtf_reopenedbysubject, schemaName: mtf_ReopenedBySubject, displayName: Reopened By, maxLength: 200}
+  - {id: reopenedAt, type: datetime, required: false, logicalName: mtf_reopenedat, schemaName: mtf_ReopenedAt, displayName: Reopened At, dateBehavior: user-independent}
+  - {id: rowVersion, type: string, required: true, logicalName: mtf_rowversion, schemaName: mtf_RowVersion, displayName: Row Version, maxLength: 80}
+  relationships:
+  - id: rel-route-incident-control
+    to: schema-route-control
+    cardinality: many-to-one
+    sourceField: routeControlId
+    targetField: routeControlId
+    label: controls incident route
+    schemaName: mtf_RouteControl_RouteIncident
+    cascade: {assign: no-cascade, delete: restrict, merge: no-cascade, reparent: no-cascade, share: no-cascade, unshare: no-cascade}
+  - id: rel-route-incident-recovery-decision
+    to: schema-approval-decision
+    cardinality: many-to-one
+    sourceField: recoveryDecisionId
+    targetField: approvalDecisionId
+    label: authorized by
+    schemaName: mtf_ApprovalDecision_RouteIncident
+    cascade: {assign: no-cascade, delete: restrict, merge: no-cascade, reparent: no-cascade, share: no-cascade, unshare: no-cascade}
+  dataverse: {logicalName: mtf_routeincident, schemaName: mtf_RouteIncident, displayName: Route Incident, displayCollectionName: Route Incidents, ownership: user-or-team, primaryNameField: incidentReference, auditing: true, changeTracking: true, isActivity: false}
+- id: schema-audit-evidence
+  name: Audit Evidence
+  kind: entity
+  classification: restricted-audit
+  owner: actor-trade-service-owner
+  sourceOfTruth: Trade Finance Dataverse append-only hash-linked evidence ledger.
+  residency: United Kingdom Power Platform geography; evidence references preserve source residency rather than copying unrestricted content.
+  retention: Retain for ten years after instrument closure or longer under legal hold and regulatory investigation.
+  component: table-audit-evidence
+  fields:
+  - {id: auditEvidenceId, type: guid, required: true, key: primary, logicalName: mtf_auditevidenceid, schemaName: mtf_AuditEvidenceId, displayName: Audit Evidence}
+  - {id: evidenceReference, type: string, required: true, key: alternate, logicalName: mtf_evidencereference, schemaName: mtf_EvidenceReference, displayName: Evidence Reference, maxLength: 80, format: 'autonumber:AE-{SEQNUM:12}'}
+  - {id: tradeApplicationId, type: lookup, required: true, key: foreign, lookupTarget: schema-trade-application, logicalName: mtf_tradeapplicationid, schemaName: mtf_TradeApplicationId, displayName: Trade Application}
+  - {id: evidenceType, type: string, required: true, logicalName: mtf_evidencetype, schemaName: mtf_EvidenceType, displayName: Evidence Type, maxLength: 100}
+  - {id: contentHash, type: string, required: true, logicalName: mtf_contenthash, schemaName: mtf_ContentHash, displayName: Content Hash, maxLength: 128}
+  - {id: previousHash, type: string, required: false, logicalName: mtf_previoushash, schemaName: mtf_PreviousHash, displayName: Previous Hash, maxLength: 128}
+  - {id: actorSubject, type: string, required: true, logicalName: mtf_actorsubject, schemaName: mtf_ActorSubject, displayName: Actor Subject, maxLength: 200}
+  - {id: sourceVersion, type: integer, required: true, logicalName: mtf_sourceversion, schemaName: mtf_SourceVersion, displayName: Source Version}
+  - {id: evidencePointer, type: string, required: true, logicalName: mtf_evidencepointer, schemaName: mtf_EvidencePointer, displayName: Evidence Pointer, maxLength: 500}
+  - {id: recordedAt, type: datetime, required: true, logicalName: mtf_recordedat, schemaName: mtf_RecordedAt, displayName: Recorded At, dateBehavior: user-independent}
+  relationships:
+  - id: rel-audit-application
+    to: schema-trade-application
+    cardinality: many-to-one
+    sourceField: tradeApplicationId
+    targetField: tradeApplicationId
+    label: evidences
+    schemaName: mtf_TradeApplication_AuditEvidence
+    cascade: {assign: no-cascade, delete: restrict, merge: no-cascade, reparent: no-cascade, share: no-cascade, unshare: no-cascade}
+  dataverse: {logicalName: mtf_auditevidence, schemaName: mtf_AuditEvidence, displayName: Audit Evidence, displayCollectionName: Audit Evidence, ownership: organization, primaryNameField: evidenceReference, auditing: true, changeTracking: false, isActivity: false}
+- id: schema-legal-hold
+  name: Legal Hold
+  kind: entity
+  classification: restricted-legal
+  owner: actor-trade-service-owner
+  sourceOfTruth: Trade Finance Dataverse for scoped disposal suspension and release authority.
+  residency: United Kingdom Power Platform geography with references to affected evidence in original residency locations.
+  retention: Retain the hold record permanently or under legal policy after release; affected records remain retained while the hold is active.
+  component: table-legal-hold
+  fields:
+  - {id: legalHoldId, type: guid, required: true, key: primary, logicalName: mtf_legalholdid, schemaName: mtf_LegalHoldId, displayName: Legal Hold}
+  - {id: holdReference, type: string, required: true, key: alternate, logicalName: mtf_holdreference, schemaName: mtf_HoldReference, displayName: Hold Reference, maxLength: 80, format: 'autonumber:LH-{SEQNUM:10}'}
+  - {id: tradeApplicationId, type: lookup, required: true, key: foreign, lookupTarget: schema-trade-application, logicalName: mtf_tradeapplicationid, schemaName: mtf_TradeApplicationId, displayName: Trade Application}
+  - {id: authorityReference, type: string, required: true, logicalName: mtf_authorityreference, schemaName: mtf_AuthorityReference, displayName: Authority Reference, maxLength: 200}
+  - {id: reason, type: multiline, required: true, logicalName: mtf_reason, schemaName: mtf_Reason, displayName: Reason, maxLength: 4000}
+  - {id: scope, type: json, required: true, classification: restricted-legal, logicalName: mtf_scope, schemaName: mtf_Scope, displayName: Hold Scope}
+  - {id: status, type: choice, required: true, choiceSet: choice-legal-hold-status, logicalName: mtf_status, schemaName: mtf_Status, displayName: Status, defaultValue: 210000000}
+  - {id: startedAt, type: datetime, required: true, logicalName: mtf_startedat, schemaName: mtf_StartedAt, displayName: Started At, dateBehavior: user-independent}
+  - {id: reviewAt, type: datetime, required: true, logicalName: mtf_reviewat, schemaName: mtf_ReviewAt, displayName: Review At, dateBehavior: user-independent}
+  - {id: releasedAt, type: datetime, required: false, logicalName: mtf_releasedat, schemaName: mtf_ReleasedAt, displayName: Released At, dateBehavior: user-independent}
+  relationships:
+  - id: rel-hold-application
+    to: schema-trade-application
+    cardinality: many-to-one
+    sourceField: tradeApplicationId
+    targetField: tradeApplicationId
+    label: suspends disposal for
+    schemaName: mtf_TradeApplication_LegalHold
+    cascade: {assign: no-cascade, delete: restrict, merge: no-cascade, reparent: no-cascade, share: no-cascade, unshare: no-cascade}
+  dataverse: {logicalName: mtf_legalhold, schemaName: mtf_LegalHold, displayName: Legal Hold, displayCollectionName: Legal Holds, ownership: user-or-team, primaryNameField: holdReference, auditing: true, changeTracking: true, isActivity: false}

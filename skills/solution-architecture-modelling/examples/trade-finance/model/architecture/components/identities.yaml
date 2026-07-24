@@ -1,0 +1,52 @@
+components:
+- id: identity-corporate-external
+  type: identity
+  name: Corporate External Identity
+  purpose: Authenticate a corporate user and carry immutable organization, account, legal-entity-entitlement, and subject claims.
+  technology: {platform: Microsoft Entra, product: External ID}
+  properties: {provider: Microsoft Entra External ID}
+- id: identity-workforce
+  type: identity
+  name: Trade Workforce Identity
+  purpose: Authenticate named employees so examination, sanctions, credit, approval, and recovery decisions are attributable.
+  technology: {platform: Microsoft Entra, product: Microsoft Entra ID}
+- id: identity-agent-app
+  type: identity
+  name: Trade Agent Workload Identity
+  purpose: Run extraction and explanation with least privilege and no authority to create consequential decisions.
+  technology: {platform: Microsoft Entra, product: Workload identity}
+- id: identity-kyc-integration
+  type: identity
+  name: KYC Integration Identity
+  purpose: Authenticate due-diligence queries independently of users.
+  technology: {platform: Microsoft Entra, product: Application registration}
+- id: identity-sanctions-integration
+  type: identity
+  name: Sanctions Integration Identity
+  purpose: Authenticate minimized screening requests within the restricted compliance boundary.
+  technology: {platform: Microsoft Entra, product: Application registration}
+- id: identity-credit-integration
+  type: identity
+  name: Credit Integration Identity
+  purpose: Authenticate read-only credit authority queries.
+  technology: {platform: Microsoft Entra, product: Application registration}
+- id: identity-core-integration
+  type: identity
+  name: Core Trade Integration Identity
+  purpose: Authenticate operation-keyed core trade commands and status enquiries.
+  technology: {platform: Microsoft Entra, product: Application registration}
+- id: identity-swift-integration
+  type: identity
+  name: SWIFT Integration Identity
+  purpose: Authenticate message submission and status enquiries with hardware-backed credentials.
+  technology: {platform: Microsoft Entra and bank PKI, product: Application identity and certificate}
+- id: identity-document-integration
+  type: identity
+  name: Document Intelligence Identity
+  purpose: Authenticate regional extraction calls without exposing interactive credentials.
+  technology: {platform: Microsoft Entra, product: Managed identity}
+- id: identity-deployment
+  type: identity
+  name: Trade Finance Deployment Identity
+  purpose: Import managed solutions and bind environment settings with minimal pipeline privileges.
+  technology: {platform: Microsoft Entra, product: Service principal}

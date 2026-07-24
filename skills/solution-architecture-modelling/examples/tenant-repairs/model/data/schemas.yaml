@@ -1,0 +1,1403 @@
+dataSchemas:
+- id: schema-tenant
+  name: Tenant
+  kind: entity
+  classification: personal
+  owner: actor-repairs-service-owner
+  sourceOfTruth: Property Master System; Dataverse retains the synchronized external identity link used by the repairs service.
+  residency: Canada Power Platform geography; confirm the selected environment and backup geography before provisioning.
+  retention: Retain while the tenancy is active and for seven years after the final related repair closes, then dispose under the approved housing retention schedule.
+  fields:
+  - id: tenantId
+    type: guid
+    required: true
+    key: primary
+    logicalName: nsh_tenantid
+    schemaName: nsh_TenantId
+    displayName: Tenant
+  - id: externalIdentitySubject
+    type: string
+    required: true
+    key: alternate
+    logicalName: nsh_externalidentitysubject
+    schemaName: nsh_ExternalIdentitySubject
+    displayName: External Identity Subject
+    maxLength: 200
+  - id: displayName
+    type: string
+    required: true
+    logicalName: nsh_displayname
+    schemaName: nsh_DisplayName
+    displayName: Display Name
+    maxLength: 200
+  - id: email
+    type: email
+    required: true
+    classification: personal
+    logicalName: nsh_email
+    schemaName: nsh_Email
+    displayName: Email
+    maxLength: 320
+  component: table-tenant
+  ownershipType: user
+  owningBusinessUnit: bu-repairs-operations
+  dataverse:
+    logicalName: nsh_tenant
+    schemaName: nsh_Tenant
+    displayName: Tenant
+    displayCollectionName: Tenants
+    ownership: organization
+    primaryNameField: displayName
+    auditing: true
+    changeTracking: true
+    isActivity: false
+- id: schema-property
+  name: Property
+  kind: entity
+  classification: personal-sensitive
+  owner: actor-repairs-service-owner
+  sourceOfTruth: Property Master System; Dataverse is a synchronized operational reference for repair validation and triage.
+  residency: Canada Power Platform geography; confirm the selected environment and backup geography before provisioning.
+  retention: Retain while the property is managed and for seven years after the final related repair closes, then dispose under the approved housing retention schedule.
+  fields:
+  - id: propertyId
+    type: guid
+    required: true
+    key: primary
+    logicalName: nsh_propertyid
+    schemaName: nsh_PropertyId
+    displayName: Property
+  - id: externalPropertyId
+    type: string
+    required: true
+    key: alternate
+    logicalName: nsh_externalpropertyid
+    schemaName: nsh_ExternalPropertyId
+    displayName: External Property ID
+    maxLength: 100
+  - id: address
+    type: string
+    required: true
+    classification: personal
+    logicalName: nsh_address
+    schemaName: nsh_Address
+    displayName: Address
+    maxLength: 300
+  - id: accessNotes
+    type: multiline
+    required: false
+    classification: personal-sensitive
+    logicalName: nsh_accessnotes
+    schemaName: nsh_AccessNotes
+    displayName: Access Notes
+    maxLength: 2000
+  - id: tenantId
+    type: lookup
+    required: true
+    key: foreign
+    lookupTarget: schema-tenant
+    logicalName: nsh_tenantid
+    schemaName: nsh_TenantId
+    displayName: Tenant
+  component: table-property
+  ownershipType: user
+  owningBusinessUnit: bu-repairs-operations
+  relationships:
+  - to: schema-tenant
+    cardinality: many-to-one
+    label: occupied by
+    id: rel-property-tenant
+    sourceField: tenantId
+    targetField: tenantId
+    schemaName: nsh_Tenant_Property
+    cascade:
+      assign: no-cascade
+      delete: restrict
+      merge: no-cascade
+      reparent: no-cascade
+      share: no-cascade
+      unshare: no-cascade
+  dataverse:
+    logicalName: nsh_property
+    schemaName: nsh_Property
+    displayName: Property
+    displayCollectionName: Properties
+    ownership: organization
+    primaryNameField: address
+    auditing: true
+    changeTracking: true
+    isActivity: false
+- id: schema-repair-request
+  name: Repair Request
+  kind: entity
+  classification: personal-sensitive
+  lifecycleRequired: true
+  owner: actor-repairs-service-owner
+  sourceOfTruth: Tenant Repairs Dataverse after the governed Submit Repair operation accepts the request.
+  residency: Canada Power Platform geography; confirm the selected environment and backup geography before provisioning.
+  retention: Retain the repair and consequential decision history for seven years after closure; dispose evidence independently when its shorter approved period expires.
+  fields:
+  - id: repairRequestId
+    type: guid
+    required: true
+    key: primary
+    logicalName: nsh_repairrequestid
+    schemaName: nsh_RepairRequestId
+    displayName: Repair Request
+  - id: referenceNumber
+    type: string
+    required: true
+    key: alternate
+    logicalName: nsh_referencenumber
+    schemaName: nsh_ReferenceNumber
+    displayName: Reference Number
+    maxLength: 50
+    format: autonumber:TR-{SEQNUM:6}
+  - id: tenantId
+    type: lookup
+    required: true
+    key: foreign
+    lookupTarget: schema-tenant
+    logicalName: nsh_tenantid
+    schemaName: nsh_TenantId
+    displayName: Tenant
+  - id: propertyId
+    type: lookup
+    required: true
+    key: foreign
+    lookupTarget: schema-property
+    logicalName: nsh_propertyid
+    schemaName: nsh_PropertyId
+    displayName: Property
+  - id: description
+    type: multiline
+    required: true
+    classification: personal-sensitive
+    logicalName: nsh_description
+    schemaName: nsh_Description
+    displayName: Description
+    maxLength: 4000
+  - id: reportedAt
+    type: datetime
+    required: true
+    logicalName: nsh_reportedat
+    schemaName: nsh_ReportedAt
+    displayName: Reported At
+    dateBehavior: user-local
+  - id: preferredWindows
+    type: json
+    required: false
+    logicalName: nsh_preferredwindows
+    schemaName: nsh_PreferredWindows
+    displayName: Preferred Windows
+  - id: accessNeeds
+    type: multiline
+    required: false
+    classification: personal-sensitive
+    logicalName: nsh_accessneeds
+    schemaName: nsh_AccessNeeds
+    displayName: Access Needs
+    maxLength: 2000
+  - id: status
+    type: choice
+    required: true
+    choiceSet: choice-repair-status
+    logicalName: nsh_status
+    schemaName: nsh_Status
+    displayName: Status
+    defaultValue: 100000001
+  - id: safetyIndicator
+    type: boolean
+    required: true
+    logicalName: nsh_safetyindicator
+    schemaName: nsh_SafetyIndicator
+    displayName: Safety Indicator
+    defaultValue: false
+  component: table-repair-request
+  ownershipType: user
+  owningBusinessUnit: bu-repairs-operations
+  relationships:
+  - to: schema-tenant
+    cardinality: many-to-one
+    label: reported by
+    id: rel-repair-request-tenant
+    sourceField: tenantId
+    targetField: tenantId
+    schemaName: nsh_Tenant_RepairRequest
+    cascade:
+      assign: no-cascade
+      delete: restrict
+      merge: no-cascade
+      reparent: no-cascade
+      share: no-cascade
+      unshare: no-cascade
+  - to: schema-property
+    cardinality: many-to-one
+    label: concerns
+    id: rel-repair-request-property
+    sourceField: propertyId
+    targetField: propertyId
+    schemaName: nsh_Property_RepairRequest
+    cascade:
+      assign: no-cascade
+      delete: restrict
+      merge: no-cascade
+      reparent: no-cascade
+      share: no-cascade
+      unshare: no-cascade
+  dataverse:
+    logicalName: nsh_repairrequest
+    schemaName: nsh_RepairRequest
+    displayName: Repair Request
+    displayCollectionName: Repair Requests
+    ownership: organization
+    primaryNameField: referenceNumber
+    auditing: true
+    changeTracking: true
+    isActivity: false
+- id: schema-repair-evidence
+  name: Repair Evidence
+  kind: entity
+  classification: personal-sensitive
+  owner: actor-repairs-service-owner
+  sourceOfTruth: Tenant Repairs Dataverse for accepted first-release evidence, subject to the unresolved capacity decision.
+  residency: Canada Power Platform geography; confirm file and backup residency before accepting ASM-003.
+  retention: Retain file content for two years after repair closure unless safeguarding, dispute, or legal-hold policy requires longer; retain audit metadata for seven years.
+  fields:
+  - id: evidenceId
+    type: guid
+    required: true
+    key: primary
+    logicalName: nsh_repairevidenceid
+    schemaName: nsh_RepairEvidenceId
+    displayName: Repair Evidence
+  - id: repairRequestId
+    type: lookup
+    required: true
+    key: foreign
+    lookupTarget: schema-repair-request
+    logicalName: nsh_repairrequestid
+    schemaName: nsh_RepairRequestId
+    displayName: Repair Request
+  - id: fileName
+    type: string
+    required: true
+    logicalName: nsh_filename
+    schemaName: nsh_FileName
+    displayName: File Name
+    maxLength: 255
+  - id: mimeType
+    type: string
+    required: true
+    logicalName: nsh_mimetype
+    schemaName: nsh_MimeType
+    displayName: MIME Type
+    maxLength: 100
+  - id: fileContent
+    type: file
+    required: true
+    classification: personal-sensitive
+    logicalName: nsh_filecontent
+    schemaName: nsh_FileContent
+    displayName: File Content
+    fileMaxSizeMb: 10
+  - id: caption
+    type: string
+    required: false
+    logicalName: nsh_caption
+    schemaName: nsh_Caption
+    displayName: Caption
+    maxLength: 500
+  - id: uploadedAt
+    type: datetime
+    required: true
+    logicalName: nsh_uploadedat
+    schemaName: nsh_UploadedAt
+    displayName: Uploaded At
+    dateBehavior: user-local
+  component: table-repair-evidence
+  ownershipType: user
+  owningBusinessUnit: bu-repairs-operations
+  relationships:
+  - to: schema-repair-request
+    cardinality: many-to-one
+    label: supports
+    id: rel-evidence-repair-request
+    sourceField: repairRequestId
+    targetField: repairRequestId
+    schemaName: nsh_RepairRequest_RepairEvidence
+    cascade:
+      assign: no-cascade
+      delete: cascade
+      merge: no-cascade
+      reparent: no-cascade
+      share: no-cascade
+      unshare: no-cascade
+  dataverse:
+    logicalName: nsh_repairevidence
+    schemaName: nsh_RepairEvidence
+    displayName: Repair Evidence
+    displayCollectionName: Repair Evidence
+    ownership: organization
+    primaryNameField: fileName
+    auditing: true
+    changeTracking: false
+    isActivity: false
+- id: schema-triage-proposal
+  name: Triage Proposal
+  kind: entity
+  classification: personal-sensitive
+  owner: actor-repairs-service-owner
+  sourceOfTruth: Tenant Repairs Dataverse; the proposal is AI-generated advice and never the accountable decision.
+  residency: Canada Power Platform geography; confirm the selected environment and backup geography before provisioning.
+  retention: Retain with the related repair decision history for seven years after repair closure, then dispose under the approved schedule.
+  component: table-triage-proposal
+  ownershipType: user
+  owningBusinessUnit: bu-repairs-operations
+  fields:
+  - id: triageProposalId
+    type: guid
+    required: true
+    key: primary
+    logicalName: nsh_triageproposalid
+    schemaName: nsh_TriageProposalId
+    displayName: Triage Proposal
+  - id: proposalReference
+    type: string
+    required: true
+    key: alternate
+    logicalName: nsh_proposalreference
+    schemaName: nsh_ProposalReference
+    displayName: Proposal Reference
+    maxLength: 50
+    format: autonumber:TP-{SEQNUM:6}
+  - id: repairRequestId
+    type: lookup
+    required: true
+    key: foreign
+    lookupTarget: schema-repair-request
+    logicalName: nsh_repairrequestid
+    schemaName: nsh_RepairRequestId
+    displayName: Repair Request
+  - id: proposedCategory
+    type: choice
+    required: true
+    choiceSet: choice-repair-category
+    logicalName: nsh_proposedcategory
+    schemaName: nsh_ProposedCategory
+    displayName: Proposed Category
+  - id: proposedPriority
+    type: choice
+    required: true
+    choiceSet: choice-repair-priority
+    logicalName: nsh_proposedpriority
+    schemaName: nsh_ProposedPriority
+    displayName: Proposed Priority
+  - id: safetyIndicators
+    type: json
+    required: true
+    logicalName: nsh_safetyindicators
+    schemaName: nsh_SafetyIndicators
+    displayName: Safety Indicators
+  - id: rationale
+    type: multiline
+    required: true
+    logicalName: nsh_rationale
+    schemaName: nsh_Rationale
+    displayName: Proposal Rationale
+    maxLength: 4000
+  - id: generatedAt
+    type: datetime
+    required: true
+    logicalName: nsh_generatedat
+    schemaName: nsh_GeneratedAt
+    displayName: Generated At
+    dateBehavior: user-independent
+  - id: modelVersion
+    type: string
+    required: true
+    logicalName: nsh_modelversion
+    schemaName: nsh_ModelVersion
+    displayName: Model Version
+    maxLength: 100
+  - id: reviewStatus
+    type: choice
+    required: true
+    choiceSet: choice-review-status
+    logicalName: nsh_reviewstatus
+    schemaName: nsh_ReviewStatus
+    displayName: Review Status
+    defaultValue: 100000000
+  relationships:
+  - to: schema-repair-request
+    cardinality: many-to-one
+    label: proposes triage for
+    id: rel-triage-proposal-repair-request
+    sourceField: repairRequestId
+    targetField: repairRequestId
+    schemaName: nsh_RepairRequest_TriageProposal
+    cascade:
+      assign: no-cascade
+      delete: cascade
+      merge: no-cascade
+      reparent: no-cascade
+      share: no-cascade
+      unshare: no-cascade
+  dataverse:
+    logicalName: nsh_triageproposal
+    schemaName: nsh_TriageProposal
+    displayName: Triage Proposal
+    displayCollectionName: Triage Proposals
+    ownership: organization
+    primaryNameField: proposalReference
+    auditing: true
+    changeTracking: true
+    isActivity: false
+- id: schema-triage-decision
+  name: Triage Decision
+  kind: entity
+  classification: personal-sensitive
+  owner: actor-repairs-service-owner
+  sourceOfTruth: Tenant Repairs Dataverse; this record is the accountable human triage decision.
+  residency: Canada Power Platform geography; confirm the selected environment and backup geography before provisioning.
+  retention: Retain with the related repair and audit history for seven years after repair closure, then dispose under the approved schedule.
+  component: table-triage-decision
+  ownershipType: user
+  owningBusinessUnit: bu-repairs-operations
+  fields:
+  - id: triageDecisionId
+    type: guid
+    required: true
+    key: primary
+    logicalName: nsh_triagedecisionid
+    schemaName: nsh_TriageDecisionId
+    displayName: Triage Decision
+  - id: decisionReference
+    type: string
+    required: true
+    key: alternate
+    logicalName: nsh_decisionreference
+    schemaName: nsh_DecisionReference
+    displayName: Decision Reference
+    maxLength: 50
+    format: autonumber:TD-{SEQNUM:6}
+  - id: repairRequestId
+    type: lookup
+    required: true
+    key: foreign
+    lookupTarget: schema-repair-request
+    logicalName: nsh_repairrequestid
+    schemaName: nsh_RepairRequestId
+    displayName: Repair Request
+  - id: triageProposalId
+    type: lookup
+    required: false
+    key: foreign
+    lookupTarget: schema-triage-proposal
+    logicalName: nsh_triageproposalid
+    schemaName: nsh_TriageProposalId
+    displayName: Reviewed Proposal
+  - id: decidedCategory
+    type: choice
+    required: true
+    choiceSet: choice-repair-category
+    logicalName: nsh_decidedcategory
+    schemaName: nsh_DecidedCategory
+    displayName: Decided Category
+  - id: decidedPriority
+    type: choice
+    required: true
+    choiceSet: choice-repair-priority
+    logicalName: nsh_decidedpriority
+    schemaName: nsh_DecidedPriority
+    displayName: Decided Priority
+  - id: safetyDecision
+    type: choice
+    required: true
+    choiceSet: choice-safety-decision
+    logicalName: nsh_safetydecision
+    schemaName: nsh_SafetyDecision
+    displayName: Safety Decision
+  - id: nextAction
+    type: choice
+    required: true
+    choiceSet: choice-next-action
+    logicalName: nsh_nextaction
+    schemaName: nsh_NextAction
+    displayName: Next Action
+  - id: rationale
+    type: multiline
+    required: true
+    logicalName: nsh_rationale
+    schemaName: nsh_Rationale
+    displayName: Decision Rationale
+    maxLength: 4000
+  - id: decidedBy
+    type: lookup
+    required: true
+    lookupTarget: systemuser
+    logicalName: nsh_decidedby
+    schemaName: nsh_DecidedBy
+    displayName: Decided By
+  - id: decidedAt
+    type: datetime
+    required: true
+    logicalName: nsh_decidedat
+    schemaName: nsh_DecidedAt
+    displayName: Decided At
+    dateBehavior: user-independent
+  relationships:
+  - to: schema-repair-request
+    cardinality: many-to-one
+    label: decides triage for
+    id: rel-triage-decision-repair-request
+    sourceField: repairRequestId
+    targetField: repairRequestId
+    schemaName: nsh_RepairRequest_TriageDecision
+    cascade:
+      assign: no-cascade
+      delete: restrict
+      merge: no-cascade
+      reparent: no-cascade
+      share: no-cascade
+      unshare: no-cascade
+  - to: schema-triage-proposal
+    cardinality: many-to-one
+    label: reviews
+    id: rel-triage-decision-proposal
+    sourceField: triageProposalId
+    targetField: triageProposalId
+    schemaName: nsh_TriageProposal_TriageDecision
+    cascade:
+      assign: no-cascade
+      delete: restrict
+      merge: no-cascade
+      reparent: no-cascade
+      share: no-cascade
+      unshare: no-cascade
+  dataverse:
+    logicalName: nsh_triagedecision
+    schemaName: nsh_TriageDecision
+    displayName: Triage Decision
+    displayCollectionName: Triage Decisions
+    ownership: organization
+    primaryNameField: decisionReference
+    auditing: true
+    changeTracking: true
+    isActivity: false
+- id: schema-agent-review-task
+  name: Agent Review Task
+  kind: entity
+  classification: internal
+  owner: actor-repairs-service-owner
+  sourceOfTruth: Tenant Repairs Dataverse for mandatory human-review assignment and completion state.
+  residency: Canada Power Platform geography; confirm the selected environment before provisioning.
+  retention: Retain for seven years after the related repair closes as evidence that mandatory review occurred.
+  fields:
+  - id: reviewTaskId
+    type: guid
+    required: true
+    key: primary
+    logicalName: nsh_agentreviewtaskid
+    schemaName: nsh_AgentReviewTaskId
+    displayName: Agent Review Task
+  - id: taskReference
+    type: string
+    required: true
+    key: alternate
+    logicalName: nsh_taskreference
+    schemaName: nsh_TaskReference
+    displayName: Task Reference
+    maxLength: 50
+    format: autonumber:RT-{SEQNUM:6}
+  - id: repairRequestId
+    type: lookup
+    required: true
+    key: foreign
+    lookupTarget: schema-repair-request
+    logicalName: nsh_repairrequestid
+    schemaName: nsh_RepairRequestId
+    displayName: Repair Request
+  - id: triageProposalId
+    type: lookup
+    required: true
+    key: foreign
+    lookupTarget: schema-triage-proposal
+    logicalName: nsh_triageproposalid
+    schemaName: nsh_TriageProposalId
+    displayName: Triage Proposal
+  - id: assignedTo
+    type: owner
+    required: true
+    lookupTarget: systemuser-or-team
+    logicalName: ownerid
+    schemaName: OwnerId
+    displayName: Assigned To
+  - id: dueAt
+    type: datetime
+    required: true
+    logicalName: nsh_dueat
+    schemaName: nsh_DueAt
+    displayName: Due At
+    dateBehavior: user-local
+  - id: status
+    type: choice
+    required: true
+    choiceSet: choice-task-status
+    logicalName: nsh_status
+    schemaName: nsh_Status
+    displayName: Status
+    defaultValue: 100000000
+  component: table-agent-review-task
+  ownershipType: user
+  owningBusinessUnit: bu-repairs-operations
+  relationships:
+  - to: schema-repair-request
+    cardinality: many-to-one
+    label: reviews
+    id: rel-review-task-repair-request
+    sourceField: repairRequestId
+    targetField: repairRequestId
+    schemaName: nsh_RepairRequest_AgentReviewTask
+    cascade:
+      assign: no-cascade
+      delete: cascade
+      merge: no-cascade
+      reparent: no-cascade
+      share: no-cascade
+      unshare: no-cascade
+  - to: schema-triage-proposal
+    cardinality: many-to-one
+    label: governs review of
+    id: rel-review-task-proposal
+    sourceField: triageProposalId
+    targetField: triageProposalId
+    schemaName: nsh_TriageProposal_AgentReviewTask
+    cascade:
+      assign: no-cascade
+      delete: restrict
+      merge: no-cascade
+      reparent: no-cascade
+      share: no-cascade
+      unshare: no-cascade
+  dataverse:
+    logicalName: nsh_agentreviewtask
+    schemaName: nsh_AgentReviewTask
+    displayName: Agent Review Task
+    displayCollectionName: Agent Review Tasks
+    ownership: user-or-team
+    primaryNameField: taskReference
+    auditing: true
+    changeTracking: true
+    isActivity: false
+- id: schema-work-order
+  name: Work Order
+  kind: entity
+  classification: personal-sensitive
+  lifecycleRequired: true
+  owner: actor-repairs-service-owner
+  sourceOfTruth: Tenant Repairs Dataverse for approved scope, dispatch lifecycle, and authoritative contractor booking result.
+  residency: Canada Power Platform geography; confirm the selected environment and backup geography before provisioning.
+  retention: Retain for seven years after completion or cancellation, including approval and dispatch audit fields.
+  fields:
+  - id: workOrderId
+    type: guid
+    required: true
+    key: primary
+    logicalName: nsh_workorderid
+    schemaName: nsh_WorkOrderId
+    displayName: Work Order
+  - id: workOrderNumber
+    type: string
+    required: true
+    key: alternate
+    logicalName: nsh_workordernumber
+    schemaName: nsh_WorkOrderNumber
+    displayName: Work Order Number
+    maxLength: 50
+    format: autonumber:WO-{SEQNUM:6}
+  - id: repairRequestId
+    type: lookup
+    required: true
+    key: foreign
+    lookupTarget: schema-repair-request
+    logicalName: nsh_repairrequestid
+    schemaName: nsh_RepairRequestId
+    displayName: Repair Request
+  - id: trade
+    type: choice
+    required: true
+    choiceSet: choice-trade
+    logicalName: nsh_trade
+    schemaName: nsh_Trade
+    displayName: Trade
+  - id: priority
+    type: choice
+    required: true
+    choiceSet: choice-repair-priority
+    logicalName: nsh_priority
+    schemaName: nsh_Priority
+    displayName: Priority
+  - id: scope
+    type: multiline
+    required: true
+    logicalName: nsh_scope
+    schemaName: nsh_Scope
+    displayName: Scope
+    maxLength: 4000
+  - id: approvalStatus
+    type: choice
+    required: true
+    choiceSet: choice-approval-status
+    logicalName: nsh_approvalstatus
+    schemaName: nsh_ApprovalStatus
+    displayName: Approval Status
+    defaultValue: 100000000
+  - id: approvedBy
+    type: lookup
+    required: false
+    lookupTarget: systemuser
+    logicalName: nsh_approvedby
+    schemaName: nsh_ApprovedBy
+    displayName: Approved By
+  - id: approvedAt
+    type: datetime
+    required: false
+    logicalName: nsh_approvedat
+    schemaName: nsh_ApprovedAt
+    displayName: Approved At
+    dateBehavior: user-independent
+  - id: approvalRationale
+    type: multiline
+    required: false
+    logicalName: nsh_approvalrationale
+    schemaName: nsh_ApprovalRationale
+    displayName: Approval Rationale
+    maxLength: 4000
+  - id: correlationId
+    type: string
+    required: false
+    logicalName: nsh_correlationid
+    schemaName: nsh_CorrelationId
+    displayName: Correlation ID
+    maxLength: 100
+  - id: dispatchOperationId
+    type: string
+    required: false
+    logicalName: nsh_dispatchoperationid
+    schemaName: nsh_DispatchOperationId
+    displayName: Dispatch Operation ID
+    maxLength: 100
+  - id: contractorBookingId
+    type: string
+    required: false
+    logicalName: nsh_contractorbookingid
+    schemaName: nsh_ContractorBookingId
+    displayName: Contractor Booking ID
+    maxLength: 100
+  - id: appointmentStart
+    type: datetime
+    required: false
+    logicalName: nsh_appointmentstart
+    schemaName: nsh_AppointmentStart
+    displayName: Appointment Start
+    dateBehavior: user-local
+  - id: appointmentEnd
+    type: datetime
+    required: false
+    logicalName: nsh_appointmentend
+    schemaName: nsh_AppointmentEnd
+    displayName: Appointment End
+    dateBehavior: user-local
+  - id: status
+    type: choice
+    required: true
+    choiceSet: choice-work-order-status
+    logicalName: nsh_status
+    schemaName: nsh_Status
+    displayName: Status
+    defaultValue: 100000000
+  component: table-work-order
+  ownershipType: user
+  owningBusinessUnit: bu-repairs-operations
+  relationships:
+  - to: schema-repair-request
+    cardinality: many-to-one
+    label: fulfils
+    id: rel-work-order-repair-request
+    sourceField: repairRequestId
+    targetField: repairRequestId
+    schemaName: nsh_RepairRequest_WorkOrder
+    cascade:
+      assign: no-cascade
+      delete: restrict
+      merge: no-cascade
+      reparent: no-cascade
+      share: no-cascade
+      unshare: no-cascade
+  dataverse:
+    logicalName: nsh_workorder
+    schemaName: nsh_WorkOrder
+    displayName: Work Order
+    displayCollectionName: Work Orders
+    ownership: organization
+    primaryNameField: workOrderNumber
+    auditing: true
+    changeTracking: true
+    isActivity: false
+- id: schema-communication-log
+  name: Communication Log
+  kind: entity
+  classification: personal
+  owner: actor-repairs-service-owner
+  sourceOfTruth: Tenant Repairs Dataverse for outbound communication attempts and delivery state.
+  residency: Canada Power Platform geography; confirm Microsoft 365 and Dataverse residency before provisioning.
+  retention: Retain for seven years after the related repair closes, subject to the approved communications retention schedule.
+  fields:
+  - id: communicationId
+    type: guid
+    required: true
+    key: primary
+    logicalName: nsh_communicationlogid
+    schemaName: nsh_CommunicationLogId
+    displayName: Communication Log
+  - id: subject
+    type: string
+    required: true
+    logicalName: nsh_subject
+    schemaName: nsh_Subject
+    displayName: Subject
+    maxLength: 300
+  - id: repairRequestId
+    type: lookup
+    required: true
+    key: foreign
+    lookupTarget: schema-repair-request
+    logicalName: nsh_repairrequestid
+    schemaName: nsh_RepairRequestId
+    displayName: Repair Request
+  - id: channel
+    type: choice
+    required: true
+    choiceSet: choice-channel
+    logicalName: nsh_channel
+    schemaName: nsh_Channel
+    displayName: Channel
+  - id: messageType
+    type: choice
+    required: true
+    choiceSet: choice-message-type
+    logicalName: nsh_messagetype
+    schemaName: nsh_MessageType
+    displayName: Message Type
+  - id: recipient
+    type: string
+    required: true
+    classification: personal
+    logicalName: nsh_recipient
+    schemaName: nsh_Recipient
+    displayName: Recipient
+    maxLength: 320
+  - id: sentAt
+    type: datetime
+    required: true
+    logicalName: nsh_sentat
+    schemaName: nsh_SentAt
+    displayName: Sent At
+    dateBehavior: user-independent
+  - id: deliveryStatus
+    type: choice
+    required: true
+    choiceSet: choice-delivery-status
+    logicalName: nsh_deliverystatus
+    schemaName: nsh_DeliveryStatus
+    displayName: Delivery Status
+    defaultValue: 100000000
+  - id: correlationId
+    type: string
+    required: true
+    logicalName: nsh_correlationid
+    schemaName: nsh_CorrelationId
+    displayName: Correlation ID
+    maxLength: 100
+  component: table-communication-log
+  ownershipType: user
+  owningBusinessUnit: bu-repairs-operations
+  relationships:
+  - to: schema-repair-request
+    cardinality: many-to-one
+    label: communicates about
+    id: rel-communication-repair-request
+    sourceField: repairRequestId
+    targetField: repairRequestId
+    schemaName: nsh_RepairRequest_CommunicationLog
+    cascade:
+      assign: no-cascade
+      delete: restrict
+      merge: no-cascade
+      reparent: no-cascade
+      share: no-cascade
+      unshare: no-cascade
+  dataverse:
+    logicalName: nsh_communicationlog
+    schemaName: nsh_CommunicationLog
+    displayName: Communication Log
+    displayCollectionName: Communication Logs
+    ownership: organization
+    primaryNameField: subject
+    auditing: true
+    changeTracking: true
+    isActivity: false
+- id: schema-dispatch-attempt
+  name: Dispatch Attempt
+  kind: entity
+  classification: internal
+  owner: actor-repairs-service-owner
+  sourceOfTruth: Tenant Repairs Dataverse append-only audit of every contractor dispatch call, retry, reconciliation, and result.
+  residency: Canada Power Platform geography; confirm the selected environment and backup geography before provisioning.
+  retention: Retain with the related work order for seven years after repair closure, then dispose under the approved audit schedule.
+  fields:
+  - id: dispatchAttemptId
+    type: guid
+    required: true
+    key: primary
+    logicalName: nsh_dispatchattemptid
+    schemaName: nsh_DispatchAttemptId
+    displayName: Dispatch Attempt
+  - id: attemptReference
+    type: string
+    required: true
+    key: alternate
+    logicalName: nsh_attemptreference
+    schemaName: nsh_AttemptReference
+    displayName: Attempt Reference
+    maxLength: 50
+    format: autonumber:DA-{SEQNUM:8}
+  - id: workOrderId
+    type: lookup
+    required: true
+    key: foreign
+    lookupTarget: schema-work-order
+    logicalName: nsh_workorderid
+    schemaName: nsh_WorkOrderId
+    displayName: Work Order
+  - id: correlationId
+    type: string
+    required: true
+    logicalName: nsh_correlationid
+    schemaName: nsh_CorrelationId
+    displayName: Correlation ID
+    maxLength: 100
+  - id: operationId
+    type: string
+    required: true
+    logicalName: nsh_operationid
+    schemaName: nsh_OperationId
+    displayName: Operation ID
+    maxLength: 100
+  - id: attemptNumber
+    type: integer
+    required: true
+    logicalName: nsh_attemptnumber
+    schemaName: nsh_AttemptNumber
+    displayName: Attempt Number
+  - id: attemptedAt
+    type: datetime
+    required: true
+    logicalName: nsh_attemptedat
+    schemaName: nsh_AttemptedAt
+    displayName: Attempted At
+    dateBehavior: user-independent
+  - id: result
+    type: choice
+    required: true
+    choiceSet: choice-dispatch-attempt-result
+    logicalName: nsh_result
+    schemaName: nsh_Result
+    displayName: Result
+    defaultValue: 100000000
+  - id: bookingId
+    type: string
+    required: false
+    logicalName: nsh_bookingid
+    schemaName: nsh_BookingId
+    displayName: Booking ID
+    maxLength: 100
+  - id: externalStatusCode
+    type: string
+    required: false
+    logicalName: nsh_externalstatuscode
+    schemaName: nsh_ExternalStatusCode
+    displayName: External Status Code
+    maxLength: 50
+  - id: errorCode
+    type: string
+    required: false
+    logicalName: nsh_errorcode
+    schemaName: nsh_ErrorCode
+    displayName: Error Code
+    maxLength: 100
+  - id: errorMessage
+    type: multiline
+    required: false
+    logicalName: nsh_errormessage
+    schemaName: nsh_ErrorMessage
+    displayName: Error Message
+    maxLength: 2000
+  - id: reconciledAt
+    type: datetime
+    required: false
+    logicalName: nsh_reconciledat
+    schemaName: nsh_ReconciledAt
+    displayName: Reconciled At
+    dateBehavior: user-independent
+  component: table-dispatch-attempt
+  ownershipType: user
+  owningBusinessUnit: bu-repairs-operations
+  relationships:
+  - id: rel-dispatch-attempt-work-order
+    to: schema-work-order
+    cardinality: many-to-one
+    sourceField: workOrderId
+    targetField: workOrderId
+    label: records dispatch for
+    schemaName: nsh_WorkOrder_DispatchAttempt
+    cascade:
+      assign: no-cascade
+      delete: restrict
+      merge: no-cascade
+      reparent: no-cascade
+      share: no-cascade
+      unshare: no-cascade
+  dataverse:
+    logicalName: nsh_dispatchattempt
+    schemaName: nsh_DispatchAttempt
+    displayName: Dispatch Attempt
+    displayCollectionName: Dispatch Attempts
+    ownership: organization
+    primaryNameField: attemptReference
+    auditing: true
+    changeTracking: true
+    isActivity: false
+- id: schema-safeguarding-case
+  name: Safeguarding Case
+  kind: entity
+  classification: restricted-sensitive
+  owner: actor-safeguarding-lead
+  sourceOfTruth: Tenant Repairs Dataverse restricted record for safeguarding assessment, decision, actions, and disclosure controls.
+  residency: Canada Power Platform geography with restricted security role and field-level protection.
+  retention: Retain under the approved safeguarding retention schedule and legal-hold policy; do not inherit the general repair-note disposal rule.
+  fields:
+  - id: safeguardingCaseId
+    type: guid
+    required: true
+    key: primary
+    logicalName: nsh_safeguardingcaseid
+    schemaName: nsh_SafeguardingCaseId
+    displayName: Safeguarding Case
+  - id: caseReference
+    type: string
+    required: true
+    key: alternate
+    logicalName: nsh_casereference
+    schemaName: nsh_CaseReference
+    displayName: Case Reference
+    maxLength: 50
+    format: autonumber:SG-{SEQNUM:7}
+  - id: repairRequestId
+    type: lookup
+    required: true
+    key: foreign
+    lookupTarget: schema-repair-request
+    logicalName: nsh_repairrequestid
+    schemaName: nsh_RepairRequestId
+    displayName: Repair Request
+  - id: status
+    type: choice
+    required: true
+    choiceSet: choice-safeguarding-status
+    logicalName: nsh_status
+    schemaName: nsh_Status
+    displayName: Status
+    defaultValue: 100000000
+  - id: indicators
+    type: multiline
+    required: true
+    classification: restricted-sensitive
+    logicalName: nsh_indicators
+    schemaName: nsh_Indicators
+    displayName: Restricted Indicators
+    maxLength: 4000
+  - id: decision
+    type: multiline
+    required: false
+    classification: restricted-sensitive
+    logicalName: nsh_decision
+    schemaName: nsh_Decision
+    displayName: Safeguarding Decision
+    maxLength: 4000
+  - id: decidedBy
+    type: lookup
+    required: false
+    lookupTarget: systemuser
+    logicalName: nsh_decidedby
+    schemaName: nsh_DecidedBy
+    displayName: Decided By
+  - id: decidedAt
+    type: datetime
+    required: false
+    logicalName: nsh_decidedat
+    schemaName: nsh_DecidedAt
+    displayName: Decided At
+    dateBehavior: user-independent
+  - id: disclosureRestrictions
+    type: multiline
+    required: true
+    classification: restricted-sensitive
+    logicalName: nsh_disclosurerestrictions
+    schemaName: nsh_DisclosureRestrictions
+    displayName: Disclosure Restrictions
+    maxLength: 2000
+  component: table-safeguarding-case
+  ownershipType: team
+  owningBusinessUnit: bu-safeguarding
+  owningTeam: team-safeguarding-officers
+  relationships:
+  - id: rel-safeguarding-case-repair-request
+    to: schema-repair-request
+    cardinality: many-to-one
+    sourceField: repairRequestId
+    targetField: repairRequestId
+    label: safeguards tenant in
+    schemaName: nsh_RepairRequest_SafeguardingCase
+    cascade: {assign: no-cascade, delete: restrict, merge: no-cascade, reparent: no-cascade, share: no-cascade, unshare: no-cascade}
+  dataverse:
+    logicalName: nsh_safeguardingcase
+    schemaName: nsh_SafeguardingCase
+    displayName: Safeguarding Case
+    displayCollectionName: Safeguarding Cases
+    ownership: user-or-team
+    primaryNameField: caseReference
+    auditing: true
+    changeTracking: true
+    isActivity: false
+- id: schema-data-rights-request
+  name: Data Rights Request
+  kind: entity
+  classification: personal-sensitive
+  owner: actor-data-protection-officer
+  sourceOfTruth: Tenant Repairs Dataverse record of identity verification, scope, redaction, deletion decision, delivery, and exceptions.
+  residency: Canada Power Platform geography with access restricted to privacy and service-owner roles.
+  retention: Retain the request and response evidence under the approved privacy case schedule; linked repair records retain their own schedules.
+  fields:
+  - id: dataRightsRequestId
+    type: guid
+    required: true
+    key: primary
+    logicalName: nsh_datarightsrequestid
+    schemaName: nsh_DataRightsRequestId
+    displayName: Data Rights Request
+  - id: requestReference
+    type: string
+    required: true
+    key: alternate
+    logicalName: nsh_requestreference
+    schemaName: nsh_RequestReference
+    displayName: Request Reference
+    maxLength: 50
+    format: autonumber:DR-{SEQNUM:7}
+  - id: tenantId
+    type: lookup
+    required: true
+    key: foreign
+    lookupTarget: schema-tenant
+    logicalName: nsh_tenantid
+    schemaName: nsh_TenantId
+    displayName: Tenant
+  - id: requestType
+    type: choice
+    required: true
+    choiceSet: choice-data-rights-request-type
+    logicalName: nsh_requesttype
+    schemaName: nsh_RequestType
+    displayName: Request Type
+  - id: status
+    type: choice
+    required: true
+    choiceSet: choice-data-rights-status
+    logicalName: nsh_status
+    schemaName: nsh_Status
+    displayName: Status
+    defaultValue: 100000000
+  - id: requestedAt
+    type: datetime
+    required: true
+    logicalName: nsh_requestedat
+    schemaName: nsh_RequestedAt
+    displayName: Requested At
+    dateBehavior: user-independent
+  - id: dueAt
+    type: datetime
+    required: true
+    logicalName: nsh_dueat
+    schemaName: nsh_DueAt
+    displayName: Due At
+    dateBehavior: user-independent
+  - id: identityVerifiedAt
+    type: datetime
+    required: false
+    logicalName: nsh_identityverifiedat
+    schemaName: nsh_IdentityVerifiedAt
+    displayName: Identity Verified At
+    dateBehavior: user-independent
+  - id: responseSummary
+    type: multiline
+    required: false
+    classification: personal-sensitive
+    logicalName: nsh_responsesummary
+    schemaName: nsh_ResponseSummary
+    displayName: Response Summary
+    maxLength: 4000
+  - id: redactionAndExceptionRationale
+    type: multiline
+    required: false
+    classification: restricted-sensitive
+    logicalName: nsh_redactionrationale
+    schemaName: nsh_RedactionRationale
+    displayName: Redaction and Exception Rationale
+    maxLength: 4000
+  - id: approvedBy
+    type: lookup
+    required: false
+    lookupTarget: systemuser
+    logicalName: nsh_approvedby
+    schemaName: nsh_ApprovedBy
+    displayName: Approved By
+  - id: deliveredAt
+    type: datetime
+    required: false
+    logicalName: nsh_deliveredat
+    schemaName: nsh_DeliveredAt
+    displayName: Delivered At
+    dateBehavior: user-independent
+  component: table-data-rights-request
+  ownershipType: team
+  owningBusinessUnit: bu-data-governance
+  owningTeam: team-data-governance-officers
+  relationships:
+  - id: rel-data-rights-request-tenant
+    to: schema-tenant
+    cardinality: many-to-one
+    sourceField: tenantId
+    targetField: tenantId
+    label: requested by
+    schemaName: nsh_Tenant_DataRightsRequest
+    cascade: {assign: no-cascade, delete: restrict, merge: no-cascade, reparent: no-cascade, share: no-cascade, unshare: no-cascade}
+  dataverse:
+    logicalName: nsh_datarightsrequest
+    schemaName: nsh_DataRightsRequest
+    displayName: Data Rights Request
+    displayCollectionName: Data Rights Requests
+    ownership: user-or-team
+    primaryNameField: requestReference
+    auditing: true
+    changeTracking: true
+    isActivity: false
+- id: schema-repair-submission-command
+  name: Repair Submission Command
+  kind: message
+  classification: personal-sensitive
+  fields:
+  - id: propertyId
+    type: guid
+    required: true
+  - id: description
+    type: multiline
+    required: true
+    classification: personal-sensitive
+  - id: evidence
+    type: file[]
+    required: false
+    classification: personal-sensitive
+  - id: accessNeeds
+    type: multiline
+    required: false
+    classification: personal-sensitive
+  - id: preferredWindows
+    type: json
+    required: false
+  - id: consentConfirmed
+    type: boolean
+    required: true
+- id: schema-contractor-booking-command
+  name: Contractor Booking Command
+  kind: message
+  classification: personal-sensitive
+  fields:
+  - id: idempotencyKey
+    type: string
+    required: true
+  - id: workOrderReference
+    type: string
+    required: true
+  - id: propertyAddress
+    type: string
+    required: true
+    classification: personal
+  - id: trade
+    type: string
+    required: true
+  - id: priority
+    type: string
+    required: true
+  - id: scope
+    type: multiline
+    required: true
+  - id: accessInstructions
+    type: multiline
+    required: false
+    classification: personal-sensitive
+  - id: preferredWindows
+    type: json
+    required: false
+- id: schema-contractor-booking-result
+  name: Contractor Booking Result
+  kind: message
+  classification: internal
+  fields:
+  - id: bookingId
+    type: string
+    required: true
+  - id: appointmentStart
+    type: datetime
+    required: true
+  - id: appointmentEnd
+    type: datetime
+    required: true
+  - id: status
+    type: string
+    required: true
+- id: schema-tenant-notification
+  name: Tenant Notification
+  kind: message
+  classification: personal
+  fields:
+  - id: repairReference
+    type: string
+    required: true
+  - id: messageType
+    type: string
+    required: true
+  - id: appointmentStart
+    type: datetime
+    required: false
+  - id: appointmentEnd
+    type: datetime
+    required: false
+  - id: safetyInstructions
+    type: multiline
+    required: false
+  - id: recipient
+    type: string
+    required: true
+    classification: personal

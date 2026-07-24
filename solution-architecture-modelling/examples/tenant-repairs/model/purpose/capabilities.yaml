@@ -1,0 +1,28 @@
+capabilities:
+- id: cap-tenant-intake
+  name: Tenant repair intake
+  description: Capture a complete, validated repair request and evidence from a tenant.
+- id: cap-triage-safety
+  name: Repair triage and safety assessment
+  description: Prepare and review priority, category, emergency, and safeguarding indicators.
+- id: cap-repair-operations
+  name: Repair operations
+  description: Maintain the accountable repair record, decisions, tasks, and work orders.
+- id: cap-contractor-coordination
+  name: Contractor coordination
+  description: Create appointments for approved work and reconcile booking responses.
+- id: cap-communication-audit
+  name: Communication and audit
+  description: Notify tenants and retain a complete operational history.
+- id: cap-controlled-change
+  name: Controlled solution change
+  description: Validate and promote one versioned solution artifact through test and production without environment drift.
+- id: cap-safeguarding-response
+  name: Restricted safeguarding response
+  description: Restrict, assess, decide, escalate, and communicate safeguarding concerns with named human accountability.
+- id: cap-service-continuity
+  name: Repair service continuity
+  description: Detect systemic integration failure, prioritize affected repairs, authorize fallback, and reconcile recovery.
+- id: cap-tenant-data-rights
+  name: Tenant repair-data rights
+  description: Verify, assemble, redact, disclose, delete, and audit repair data in response to a tenant request.

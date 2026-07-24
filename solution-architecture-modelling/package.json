@@ -1,0 +1,41 @@
+{
+  "name": "solution-architecture-modelling-skill",
+  "version": "1.1.0",
+  "private": true,
+  "type": "module",
+  "dependencies": {
+    "ajv": "^8.17.1",
+    "ajv-formats": "^3.0.1",
+    "yaml": "^2.6.0"
+  },
+  "devDependencies": {
+    "@mermaid-js/mermaid-cli": "11.16.0",
+    "@types/node": "^22.7.5",
+    "esbuild": "^0.24.2",
+    "jsdom": "^29.1.1",
+    "jszip": "^3.10.1",
+    "typescript": "^5.6.3"
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.json && node ./bin/build-bundle.mjs",
+    "build:types": "tsc -p tsconfig.json",
+    "build:studio": "node ./bin/build-studio.mjs",
+    "build:viewer": "node ./bin/build-viewer.mjs",
+    "sync:skill": "node ./bin/sync-skill.mjs",
+    "build:skill": "npm run build && npm run build:viewer && npm run sync:skill",
+    "typecheck:browser": "tsc -p tsconfig.browser.json",
+    "prepare": "npm run build",
+    "test": "node ./bin/test.mjs",
+    "test:unit": "node --test tests/*.test.mjs",
+    "lint:example": "node ./bin/solution-architecture.mjs lint ./examples/tenant-repairs/model",
+    "lint:strict": "node ./bin/solution-architecture.mjs lint ./examples/tenant-repairs/model --strict",
+    "generate:example": "node ./bin/solution-architecture.mjs generate ./examples/tenant-repairs/model --out ./examples/tenant-repairs/generated",
+    "generate:grants": "node ./bin/solution-architecture.mjs generate ./examples/community-grants/model --out ./examples/community-grants/generated",
+    "generate:safety": "node ./bin/solution-architecture.mjs generate ./examples/pharmacovigilance/model --out ./examples/pharmacovigilance/generated",
+    "generate:trade": "node ./bin/solution-architecture.mjs generate ./examples/trade-finance/model --out ./examples/trade-finance/generated",
+    "generate:portfolio": "npm run generate:example && npm run generate:grants && npm run generate:safety && npm run generate:trade",
+    "assess:example": "node ./bin/solution-architecture.mjs assess ./examples/tenant-repairs/model",
+    "assess:portfolio": "node ./bin/solution-architecture.mjs assess ./examples/tenant-repairs/model --strict && node ./bin/solution-architecture.mjs assess ./examples/community-grants/model --strict && node ./bin/solution-architecture.mjs assess ./examples/pharmacovigilance/model --strict && node ./bin/solution-architecture.mjs assess ./examples/trade-finance/model --strict",
+    "impact:example": "node ./bin/solution-architecture.mjs impact ./examples/tenant-repairs/model system-contractor-scheduling --out ./examples/tenant-repairs/generated"
+  }
+}

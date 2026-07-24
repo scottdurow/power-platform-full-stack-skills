@@ -1,0 +1,852 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Community Grant Awards and Appeals</title>
+  <link rel="icon" href="data:,">
+  <script>
+    (() => {
+      const param = new URLSearchParams(window.location.search).get("clawpilotTheme");
+      const theme =
+        param || (window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
+      document.documentElement.setAttribute("data-theme", theme);
+    })();
+  </script>
+  <style>
+    :root {
+      color-scheme: light;
+      --cp-bg: #f7f4ef;
+      --cp-bg-elevated: #fcfbf8;
+      --cp-surface: #ffffff;
+      --cp-surface-soft: #f5f5f5;
+      --cp-border: #dedede;
+      --cp-border-strong: #919191;
+      --cp-text: #242424;
+      --cp-text-muted: #5c5c5c;
+      --cp-text-soft: #6f6f6f;
+      --cp-accent: #b11f4b;
+      --cp-accent-hover: #9a1a41;
+      --cp-accent-soft: rgba(177, 31, 75, 0.08);
+      --cp-accent-fg: #ffffff;
+      --cp-success: #16a34a;
+      --cp-danger: #dc2626;
+      --cp-warning: #f59e0b;
+      --cp-link: #0078d4;
+      --cp-shadow: 0 18px 48px rgba(0, 0, 0, 0.12);
+      --cp-overlay: rgba(255, 255, 255, 0.8);
+      --cp-panel: rgba(255, 255, 255, 0.86);
+      --cp-panel-strong: rgba(255, 255, 255, 0.96);
+      --cp-sheen: rgba(255, 255, 255, 0.55);
+      --cp-highlight: rgba(177, 31, 75, 0.12);
+    }
+    html[data-theme="dark"] {
+      color-scheme: dark;
+      --cp-bg: #3d3b3a;
+      --cp-bg-elevated: #343231;
+      --cp-surface: #292929;
+      --cp-surface-soft: #2e2e2e;
+      --cp-border: #474747;
+      --cp-border-strong: #5f5f5f;
+      --cp-text: #dedede;
+      --cp-text-muted: #919191;
+      --cp-text-soft: #b0b0b0;
+      --cp-accent: #fd8ea1;
+      --cp-accent-hover: #fb7b91;
+      --cp-accent-soft: rgba(253, 142, 161, 0.14);
+      --cp-accent-fg: #1a1a1a;
+      --cp-success: #4ade80;
+      --cp-danger: #f87171;
+      --cp-warning: #fbbf24;
+      --cp-link: #4da6ff;
+      --cp-shadow: 0 18px 48px rgba(0, 0, 0, 0.32);
+      --cp-overlay: rgba(41, 41, 41, 0.88);
+      --cp-panel: rgba(41, 41, 41, 0.72);
+      --cp-panel-strong: rgba(41, 41, 41, 0.96);
+      --cp-sheen: rgba(255, 255, 255, 0.04);
+      --cp-highlight: rgba(253, 142, 161, 0.12);
+    }
+
+    * { box-sizing: border-box; }
+    html { min-width: 320px; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background: var(--cp-bg);
+      color: var(--cp-text);
+      font-family: "Segoe UI", Aptos, Calibri, -apple-system, BlinkMacSystemFont, sans-serif;
+      letter-spacing: 0;
+    }
+    button, input, textarea, select { font: inherit; }
+    button { letter-spacing: 0; }
+    button:focus-visible, input:focus-visible, textarea:focus-visible, select:focus-visible, [tabindex]:focus-visible {
+      outline: 3px solid var(--cp-link);
+      outline-offset: 2px;
+    }
+    .skip-link {
+      position: fixed;
+      top: 8px;
+      left: 8px;
+      z-index: 100;
+      transform: translateY(-160%);
+      padding: 10px 14px;
+      border-radius: 0.625rem;
+      background: var(--cp-surface);
+      color: var(--cp-link);
+      border: 1px solid var(--cp-border);
+    }
+    .skip-link:focus { transform: translateY(0); }
+    .app-shell { min-height: 100vh; display: grid; grid-template-rows: 64px 1fr; }
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      min-width: 0;
+      padding: 0 22px;
+      border-bottom: 1px solid var(--cp-border);
+      background: var(--cp-panel-strong);
+    }
+    .brand-mark {
+      width: 34px;
+      height: 34px;
+      flex: 0 0 34px;
+      display: grid;
+      place-items: center;
+      border-radius: 0.625rem;
+      background: var(--cp-accent);
+      color: var(--cp-accent-fg);
+      font-weight: 700;
+    }
+    .brand-copy { min-width: 0; line-height: 1.15; }
+    .brand-name { font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .brand-subtitle { margin-top: 3px; color: var(--cp-text-muted); font-size: 12px; }
+    .topbar-spacer { flex: 1; }
+    .review-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 6px 10px;
+      border: 1px solid var(--cp-border);
+      border-radius: 999px;
+      color: var(--cp-text-muted);
+      background: var(--cp-surface-soft);
+      font-size: 12px;
+      font-weight: 600;
+      white-space: nowrap;
+    }
+    .review-badge::before {
+      content: "";
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--cp-warning);
+    }
+    .layout { min-width: 0; display: grid; grid-template-columns: 276px minmax(0, 1fr); }
+    .sidebar {
+      position: sticky;
+      top: 64px;
+      height: calc(100vh - 64px);
+      overflow-y: auto;
+      padding: 22px 16px;
+      border-right: 1px solid var(--cp-border);
+      background: var(--cp-bg-elevated);
+    }
+    .nav-label {
+      padding: 0 10px 8px;
+      color: var(--cp-text-soft);
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+    }
+    .scenario-nav { display: grid; gap: 6px; }
+    .scenario-button {
+      width: 100%;
+      display: grid;
+      grid-template-columns: 32px minmax(0, 1fr) auto;
+      align-items: center;
+      gap: 10px;
+      padding: 10px;
+      border: 1px solid transparent;
+      border-radius: 0.625rem;
+      background: transparent;
+      color: var(--cp-text);
+      text-align: left;
+      cursor: pointer;
+    }
+    .scenario-button:hover { background: var(--cp-accent-soft); }
+    .scenario-button[aria-current="true"] {
+      border-color: var(--cp-accent);
+      background: var(--cp-accent-soft);
+    }
+    .scenario-icon {
+      width: 32px;
+      height: 32px;
+      display: grid;
+      place-items: center;
+      border: 1px solid var(--cp-border);
+      border-radius: 0.625rem;
+      background: var(--cp-surface);
+      color: var(--cp-accent);
+      font-weight: 700;
+    }
+    .scenario-title { display: block; font-size: 13px; font-weight: 650; }
+    .scenario-meta { display: block; margin-top: 2px; color: var(--cp-text-muted); font-size: 11px; }
+    .scenario-count {
+      min-width: 23px;
+      height: 23px;
+      display: grid;
+      place-items: center;
+      border-radius: 999px;
+      background: var(--cp-surface-soft);
+      color: var(--cp-text-muted);
+      font-size: 11px;
+    }
+    .sidebar-note {
+      margin: 22px 8px 0;
+      padding: 14px;
+      border-top: 1px solid var(--cp-border);
+      color: var(--cp-text-muted);
+      font-size: 12px;
+      line-height: 1.5;
+    }
+    .sidebar-note strong { color: var(--cp-text); }
+    main { min-width: 0; }
+    .scenario-header {
+      padding: 22px clamp(18px, 4vw, 48px) 0;
+      background: var(--cp-bg);
+    }
+    .scenario-kicker { color: var(--cp-accent); font-size: 12px; font-weight: 700; text-transform: uppercase; }
+    .scenario-heading { margin: 5px 0 6px; font-size: 24px; line-height: 1.2; }
+    .scenario-outcome { max-width: 840px; margin: 0; color: var(--cp-text-muted); line-height: 1.5; }
+    .stage-scroll {
+      margin-top: 18px;
+      overflow-x: auto;
+      padding-bottom: 12px;
+    }
+    .stage-rail { display: flex; min-width: max-content; gap: 0; }
+    .stage-button {
+      position: relative;
+      width: 164px;
+      min-height: 82px;
+      padding: 40px 12px 8px 6px;
+      border: 0;
+      background: transparent;
+      color: var(--cp-text-muted);
+      text-align: left;
+      cursor: pointer;
+    }
+    .stage-button::before {
+      content: attr(data-sequence);
+      position: absolute;
+      top: 8px;
+      left: 6px;
+      width: 25px;
+      height: 25px;
+      display: grid;
+      place-items: center;
+      border: 2px solid var(--cp-border-strong);
+      border-radius: 50%;
+      background: var(--cp-bg);
+      color: var(--cp-text-muted);
+      font-size: 11px;
+      font-weight: 700;
+      z-index: 2;
+    }
+    .stage-button::after {
+      content: "";
+      position: absolute;
+      top: 20px;
+      left: 31px;
+      right: -6px;
+      height: 2px;
+      background: var(--cp-border);
+      z-index: 1;
+    }
+    .stage-button:last-child::after { display: none; }
+    .stage-button[aria-current="step"] { color: var(--cp-text); }
+    .stage-button[aria-current="step"]::before {
+      border-color: var(--cp-accent);
+      background: var(--cp-accent);
+      color: var(--cp-accent-fg);
+    }
+    .stage-name { display: block; font-size: 12px; font-weight: 650; line-height: 1.25; }
+    .stage-owner { display: block; margin-top: 4px; font-size: 10px; color: var(--cp-text-soft); }
+    .workspace { padding: 18px clamp(18px, 4vw, 48px) 48px; }
+    .screen {
+      display: none;
+      min-height: 520px;
+      border: 1px solid var(--cp-border);
+      border-radius: 16px;
+      background: var(--cp-surface);
+      box-shadow: var(--cp-shadow);
+      overflow: hidden;
+    }
+    .screen.is-active { display: block; animation: enter 180ms ease-out; }
+    @keyframes enter { from { opacity: 0; transform: translateY(5px); } to { opacity: 1; transform: none; } }
+    @media (prefers-reduced-motion: reduce) { * { scroll-behavior: auto !important; animation: none !important; transition: none !important; } }
+    .screen-header {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 18px;
+      padding: 22px 24px 18px;
+      border-bottom: 1px solid var(--cp-border);
+      background: var(--cp-bg-elevated);
+    }
+    .screen-title { margin: 0; font-size: 20px; line-height: 1.25; }
+    .screen-purpose { max-width: 720px; margin: 5px 0 0; color: var(--cp-text-muted); line-height: 1.45; font-size: 13px; }
+    .surface-tag {
+      flex: 0 0 auto;
+      padding: 5px 8px;
+      border: 1px solid var(--cp-border);
+      border-radius: 0.625rem;
+      color: var(--cp-text-muted);
+      background: var(--cp-surface-soft);
+      font-size: 11px;
+      font-weight: 600;
+    }
+    .state-bar {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 10px 24px;
+      overflow-x: auto;
+      border-bottom: 1px solid var(--cp-border);
+      background: var(--cp-surface-soft);
+    }
+    .state-bar-label { flex: 0 0 auto; color: var(--cp-text-soft); font-size: 11px; font-weight: 700; text-transform: uppercase; }
+    .state-tab {
+      flex: 0 0 auto;
+      padding: 6px 9px;
+      border: 1px solid var(--cp-border);
+      border-radius: 999px;
+      background: var(--cp-surface);
+      color: var(--cp-text-muted);
+      font-size: 11px;
+      cursor: pointer;
+    }
+    .state-tab[aria-pressed="true"] { border-color: var(--cp-accent); color: var(--cp-accent); background: var(--cp-accent-soft); }
+    .screen-body { padding: 24px; }
+    .state-panel { display: none; }
+    .state-panel.is-active { display: block; }
+    .content-grid { display: grid; grid-template-columns: minmax(0, 1.45fr) minmax(260px, 0.75fr); gap: 20px; align-items: start; }
+    .panel {
+      padding: 18px;
+      border: 1px solid var(--cp-border);
+      border-radius: 0.625rem;
+      background: var(--cp-surface);
+    }
+    .panel.soft { background: var(--cp-surface-soft); }
+    .panel-title { margin: 0 0 4px; font-size: 15px; }
+    .panel-copy { margin: 0; color: var(--cp-text-muted); font-size: 13px; line-height: 1.5; }
+    .field-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+    .field-grid.application-fields { grid-template-columns: minmax(0, 1.45fr) minmax(150px, 0.55fr); }
+    .single-column { grid-template-columns: 1fr; }
+    .mt-10 { margin-top: 10px; }
+    .mt-12 { margin-top: 12px; }
+    .mt-14 { margin-top: 14px; }
+    .mt-16 { margin-top: 16px; }
+    .field { display: grid; gap: 6px; min-width: 0; }
+    .field.wide { grid-column: 1 / -1; }
+    label, .field-label { color: var(--cp-text-muted); font-size: 12px; font-weight: 650; }
+    input, textarea, select {
+      width: 100%;
+      min-width: 0;
+      padding: 9px 11px;
+      border: 1px solid var(--cp-border-strong);
+      border-radius: 0.625rem;
+      background: var(--cp-surface);
+      color: var(--cp-text);
+    }
+    textarea { min-height: 90px; resize: vertical; }
+    input[readonly], textarea[readonly] { background: var(--cp-surface-soft); color: var(--cp-text-muted); }
+    .check-row { display: flex; gap: 9px; align-items: flex-start; color: var(--cp-text); font-size: 13px; line-height: 1.4; }
+    .check-row input { width: 18px; height: 18px; margin: 1px 0 0; flex: 0 0 auto; accent-color: var(--cp-accent); }
+    .button-row { display: flex; flex-wrap: wrap; gap: 9px; margin-top: 18px; }
+    .button {
+      min-height: 36px;
+      padding: 8px 13px;
+      border: 1px solid var(--cp-border-strong);
+      border-radius: 0.625rem;
+      background: var(--cp-surface);
+      color: var(--cp-text);
+      font-weight: 650;
+      cursor: pointer;
+    }
+    .button:hover { background: var(--cp-surface-soft); }
+    .button.primary { border-color: var(--cp-accent); background: var(--cp-accent); color: var(--cp-accent-fg); }
+    .button.primary:hover { background: var(--cp-accent-hover); }
+    .button.danger { border-color: var(--cp-danger); color: var(--cp-danger); }
+    .button:disabled { opacity: 0.55; cursor: not-allowed; }
+    .status-banner {
+      display: grid;
+      grid-template-columns: 34px minmax(0, 1fr);
+      gap: 12px;
+      align-items: start;
+      padding: 14px;
+      border: 1px solid var(--cp-border);
+      border-left: 4px solid var(--cp-accent);
+      border-radius: 0.625rem;
+      background: var(--cp-surface-soft);
+    }
+    .status-banner.success { border-left-color: var(--cp-success); }
+    .status-banner.warning { border-left-color: var(--cp-warning); }
+    .status-banner.danger { border-left-color: var(--cp-danger); }
+    .status-symbol {
+      width: 30px;
+      height: 30px;
+      display: grid;
+      place-items: center;
+      border: 1px solid var(--cp-border);
+      border-radius: 50%;
+      background: var(--cp-surface);
+      color: var(--cp-accent);
+      font-weight: 800;
+    }
+    .success .status-symbol { color: var(--cp-success); }
+    .warning .status-symbol { color: var(--cp-warning); }
+    .danger .status-symbol { color: var(--cp-danger); }
+    .status-title { margin: 0; font-size: 14px; }
+    .status-copy { margin: 4px 0 0; color: var(--cp-text-muted); font-size: 13px; line-height: 1.45; }
+    .error-list { margin: 12px 0 0 18px; padding: 0; color: var(--cp-danger); font-size: 13px; }
+    .error-text { color: var(--cp-danger); font-size: 12px; }
+    .metric-row { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin-top: 14px; }
+    .metric { padding: 12px; border: 1px solid var(--cp-border); border-radius: 0.625rem; background: var(--cp-surface-soft); }
+    .metric-label { color: var(--cp-text-muted); font-size: 11px; }
+    .metric-value { margin-top: 4px; font-size: 18px; font-weight: 700; }
+    .record-list { display: grid; gap: 9px; margin-top: 14px; }
+    .record-row {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      gap: 12px;
+      align-items: center;
+      padding: 11px 12px;
+      border: 1px solid var(--cp-border);
+      border-radius: 0.625rem;
+      background: var(--cp-surface);
+    }
+    .record-title { font-size: 13px; font-weight: 650; }
+    .record-meta { margin-top: 3px; color: var(--cp-text-muted); font-size: 11px; }
+    .badge { display: inline-flex; align-items: center; padding: 4px 7px; border: 1px solid var(--cp-border); border-radius: 999px; color: var(--cp-text-muted); background: var(--cp-surface-soft); font-size: 10px; font-weight: 700; white-space: nowrap; }
+    .badge.success { border-color: var(--cp-success); color: var(--cp-success); }
+    .badge.warning { border-color: var(--cp-warning); color: var(--cp-warning); }
+    .badge.danger { border-color: var(--cp-danger); color: var(--cp-danger); }
+    .timeline { display: grid; gap: 0; margin-top: 14px; }
+    .timeline-item { position: relative; padding: 0 0 18px 25px; color: var(--cp-text-muted); font-size: 12px; line-height: 1.4; }
+    .timeline-item::before { content: ""; position: absolute; left: 3px; top: 4px; width: 9px; height: 9px; border: 2px solid var(--cp-border-strong); border-radius: 50%; background: var(--cp-surface); }
+    .timeline-item::after { content: ""; position: absolute; left: 8px; top: 16px; bottom: 0; width: 1px; background: var(--cp-border); }
+    .timeline-item:last-child::after { display: none; }
+    .timeline-item.current::before { border-color: var(--cp-accent); background: var(--cp-accent); }
+    .timeline-item strong { display: block; color: var(--cp-text); font-size: 12px; }
+    .policy-answer { display: none; margin-top: 12px; padding: 12px; border-left: 3px solid var(--cp-link); background: var(--cp-surface-soft); color: var(--cp-text-muted); font-size: 12px; line-height: 1.5; }
+    .policy-answer.is-visible { display: block; }
+    .citation { display: inline-block; margin-top: 7px; color: var(--cp-link); font-weight: 650; }
+    .budget-track { height: 12px; margin: 14px 0 5px; display: flex; border: 1px solid var(--cp-border); border-radius: 999px; overflow: hidden; background: var(--cp-surface-soft); }
+    .budget-used { display: block; width: 68%; background: var(--cp-accent); }
+    .budget-pending { display: block; width: 18%; background: var(--cp-warning); }
+    .budget-key { display: flex; gap: 14px; flex-wrap: wrap; color: var(--cp-text-muted); font-size: 11px; }
+    .budget-key span::before { content: ""; display: inline-block; width: 8px; height: 8px; margin-right: 5px; border-radius: 2px; background: var(--cp-accent); }
+    .budget-key span:last-child::before { background: var(--cp-warning); }
+    .spinner { width: 28px; height: 28px; border: 3px solid var(--cp-border); border-top-color: var(--cp-accent); border-radius: 50%; animation: spin 800ms linear infinite; }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    .blind-label { display: inline-flex; gap: 7px; align-items: center; color: var(--cp-success); font-size: 11px; font-weight: 700; }
+    .blind-label::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: var(--cp-success); }
+    .identity-mask { display: flex; align-items: center; gap: 10px; padding: 12px; border: 1px dashed var(--cp-border-strong); border-radius: 0.625rem; color: var(--cp-text-muted); background: var(--cp-surface-soft); font-size: 12px; }
+    .identity-mask strong { color: var(--cp-text); }
+    .score-grid { display: grid; grid-template-columns: minmax(0, 1fr) 110px; gap: 9px; align-items: center; margin-top: 12px; }
+    .score-grid input { text-align: right; }
+    .readonly-note { margin-top: 14px; padding: 10px; border: 1px dashed var(--cp-border-strong); border-radius: 0.625rem; color: var(--cp-text-muted); font-size: 12px; }
+    .recovery-box { margin-top: 14px; padding: 14px; border: 1px solid var(--cp-accent); border-radius: 0.625rem; background: var(--cp-accent-soft); }
+    .recovery-box strong { display: block; margin-bottom: 4px; }
+    .recovery-box p { margin: 0; color: var(--cp-text-muted); font-size: 12px; line-height: 1.45; }
+    .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }
+
+    @media (max-width: 980px) {
+      .layout { grid-template-columns: 1fr; }
+      .sidebar { position: static; height: auto; padding: 10px 16px; border-right: 0; border-bottom: 1px solid var(--cp-border); overflow-x: auto; }
+      .nav-label, .sidebar-note { display: none; }
+      .scenario-nav { display: flex; min-width: max-content; }
+      .scenario-button { width: 230px; }
+      .scenario-header { padding-top: 18px; }
+    }
+    @media (max-width: 760px) {
+      .topbar { padding: 0 14px; }
+      .brand-subtitle, .review-badge { display: none; }
+      .scenario-heading { font-size: 20px; }
+      .workspace { padding-top: 10px; }
+      .screen { min-height: 0; border-radius: 0.625rem; }
+      .screen-header { padding: 18px; flex-direction: column; }
+      .state-bar { padding: 9px 18px; }
+      .screen-body { padding: 18px; }
+      .content-grid { grid-template-columns: 1fr; }
+      .field-grid { grid-template-columns: 1fr; }
+      .field-grid.application-fields { grid-template-columns: 1fr; }
+      .metric-row { grid-template-columns: 1fr; }
+      .stage-button { width: 145px; }
+      .surface-tag { align-self: flex-start; }
+    }
+  </style>
+</head>
+<body>
+  <a class="skip-link" href="#main-content">Skip to main content</a>
+  <div class="app-shell">
+    <header class="topbar">
+      <div class="brand-mark" aria-hidden="true">C</div>
+      <div class="brand-copy">
+        <div class="brand-name">Council Community Grants</div>
+        <div class="brand-subtitle">Awards and Appeals</div>
+      </div>
+      <div class="topbar-spacer"></div>
+      <div class="review-badge">Concept review</div>
+    </header>
+
+    <div class="layout">
+      <aside class="sidebar" aria-label="Scenario navigation">
+        <div class="nav-label">Review scenarios</div>
+        <nav class="scenario-nav">
+          <button class="scenario-button" type="button" data-scenario-id="scenario-submit-application" aria-current="true">
+            <span class="scenario-icon" aria-hidden="true">1</span>
+            <span><span class="scenario-title">Application</span><span class="scenario-meta">Submit and verify</span></span>
+            <span class="scenario-count">4</span>
+          </button>
+          <button class="scenario-button" type="button" data-scenario-id="scenario-assess-and-award" aria-current="false">
+            <span class="scenario-icon" aria-hidden="true">2</span>
+            <span><span class="scenario-title">Assessment</span><span class="scenario-meta">Conflict-safe award</span></span>
+            <span class="scenario-count">5</span>
+          </button>
+          <button class="scenario-button" type="button" data-scenario-id="scenario-appeal-and-recover" aria-current="false">
+            <span class="scenario-icon" aria-hidden="true">3</span>
+            <span><span class="scenario-title">Appeal</span><span class="scenario-meta">Independent recovery</span></span>
+            <span class="scenario-count">5</span>
+          </button>
+        </nav>
+        <div class="sidebar-note"><strong>Level 1 portfolio</strong><br>Three end-to-end scenarios with visible human accountability and safe exceptional states.</div>
+      </aside>
+
+      <main id="main-content" tabindex="-1">
+        <section class="scenario-header" aria-labelledby="scenario-heading">
+          <div class="scenario-kicker" id="scenario-kicker">Scenario 1 of 3</div>
+          <h1 class="scenario-heading" id="scenario-heading">Submit and verify a community grant application</h1>
+          <p class="scenario-outcome" id="scenario-outcome">A complete application has a reference, verified organisation status, and an explicit assessment-readiness state.</p>
+          <div class="stage-scroll" tabindex="0" aria-label="Scenario stages">
+            <div class="stage-rail" id="stage-rail"></div>
+          </div>
+        </section>
+
+        <div class="workspace" aria-live="polite">
+          <section class="screen is-active" data-screen-id="screen-my-applications" aria-labelledby="title-my-applications">
+            <header class="screen-header">
+              <div><h2 class="screen-title" id="title-my-applications">My Organisation's Grants</h2><p class="screen-purpose">Confirm the signed-in organisation and open only its applications, awards, and appeals.</p></div>
+              <span class="surface-tag">Applicant portal</span>
+            </header>
+            <div class="state-bar" aria-label="My organisation grant states">
+              <span class="state-bar-label">State</span>
+              <button class="state-tab" type="button" data-target-state="state-my-applications" aria-pressed="true">My grants</button>
+              <button class="state-tab" type="button" data-target-state="state-no-applications" aria-pressed="false">No grants</button>
+              <button class="state-tab" type="button" data-target-state="state-session-expired" aria-pressed="false">Session expired</button>
+            </div>
+            <div class="screen-body">
+              <div class="state-panel is-active" data-state-id="state-my-applications">
+                <div class="status-banner success"><span class="status-symbol">OK</span><div><h3 class="status-title">Signed in for Riverside Community Kitchen</h3><p class="status-copy">Only grants linked to this organisation are shown.</p></div></div>
+                <div class="content-grid mt-16"><div class="panel"><h3 class="panel-title">Applications and appeals</h3><div class="record-list"><div class="record-row"><div><div class="record-title">GA-2026-001847 - Neighbourhood Food Connections</div><div class="record-meta">Community Resilience Fund 2026 - organisation verification pending</div></div><span class="badge warning">In progress</span></div><div class="record-row"><div><div class="record-title">GA-2025-001102 - Pantry Equipment Renewal</div><div class="record-meta">Award complete - no open appeal</div></div><span class="badge success">Complete</span></div></div><div class="button-row"><button class="button" type="button" data-flow="open-owned-application">Open current application</button><button class="button primary" type="button" data-flow="start-application">Start a new application</button></div></div><aside class="panel soft"><h3 class="panel-title">Account scope</h3><p class="panel-copy">Signed in as alex@riverside.example for Riverside Community Kitchen. Another organisation's references cannot be opened from this account.</p><div class="readonly-note">If your organisation is wrong, sign out and use the account linked to the correct organisation.</div></aside></div>
+              </div>
+              <div class="state-panel" data-state-id="state-no-applications"><div class="status-banner"><span class="status-symbol">i</span><div><h3 class="status-title">No grant records yet</h3><p class="status-copy">Riverside Community Kitchen has no applications, awards, or appeals in this service.</p></div></div><div class="button-row"><button class="button primary" type="button" data-flow="start-application">Start an application</button></div></div>
+              <div class="state-panel" data-state-id="state-session-expired"><div class="status-banner warning"><span class="status-symbol">!</span><div><h3 class="status-title">Your session has expired</h3><p class="status-copy">Grant records are hidden until you sign in again. Your saved application has not been changed.</p></div></div><div class="recovery-box"><strong>Your action</strong><p>Sign in again with the account linked to your organisation. The service will restore the organisation scope after authentication.</p><div class="button-row"><button class="button primary" type="button" data-action-id="action-reauthenticate">Sign in again</button></div></div></div>
+            </div>
+          </section>
+
+          <section class="screen" data-screen-id="screen-application-form" aria-labelledby="title-application-form">
+            <header class="screen-header">
+              <div><h2 class="screen-title" id="title-application-form">Grant Application</h2><p class="screen-purpose">Prepare a complete application with evidence, declarations, and cited programme guidance.</p></div>
+              <span class="surface-tag">Applicant portal</span>
+            </header>
+            <div class="state-bar" aria-label="Application form states">
+              <span class="state-bar-label">State</span>
+              <button class="state-tab" type="button" data-target-state="state-application-default" aria-pressed="true">Normal</button>
+              <button class="state-tab" type="button" data-target-state="state-application-validation" aria-pressed="false">Validation</button>
+              <button class="state-tab" type="button" data-target-state="state-application-submitting" aria-pressed="false">Submitting</button>
+              <button class="state-tab" type="button" data-target-state="state-application-accepted" aria-pressed="false">Accepted</button>
+            </div>
+            <div class="screen-body">
+              <div class="state-panel is-active" data-state-id="state-application-default">
+                <div class="content-grid">
+                  <form class="panel" id="application-entry-form" novalidate>
+                    <h3 class="panel-title">Neighbourhood Food Connections</h3>
+                    <p class="panel-copy">Community Resilience Fund 2026</p>
+                    <div class="field-grid application-fields mt-16">
+                      <div class="field"><label for="project-title">Project title</label><input id="project-title" value="Neighbourhood Food Connections"></div>
+                      <div class="field"><label for="requested-amount">Amount requested</label><input id="requested-amount" value="GBP 24,500"></div>
+                      <div class="field wide"><label for="project-summary">Project summary</label><textarea id="project-summary">Weekly community meals, volunteer-led cooking sessions, and food-skills workshops for residents experiencing food insecurity.</textarea></div>
+                      <div class="field wide"><span class="field-label">Evidence</span><div class="record-row"><div><div class="record-title">Budget-and-outcomes.pdf</div><div class="record-meta">PDF - 1.8 MB - virus scan complete</div></div><span class="badge success">Ready</span></div></div>
+                      <div class="field wide"><label class="check-row"><input id="declarations" type="checkbox"><span>I confirm the information is accurate and conflicts or related-party interests have been declared.</span></label></div>
+                    </div>
+                    <div class="button-row">
+                      <button class="button" type="button" data-action-id="action-ask-policy">Ask policy assistant</button>
+                      <button class="button primary" type="button" data-action-id="action-submit-application">Submit application</button>
+                    </div>
+                  </form>
+                  <aside class="panel soft">
+                    <h3 class="panel-title">Programme guidance</h3>
+                    <p class="panel-copy">Approved policy source: Community Resilience Fund, version 3.2.</p>
+                    <div class="policy-answer" id="policy-answer">
+                      Volunteer time can be described as an in-kind contribution, but it cannot be claimed as cash expenditure. Confirm the valuation method in the project budget.
+                      <span class="citation">Policy 3.2, section 4.3</span>
+                      <div class="readonly-note">Advisory guidance only. A grants officer confirms assessment readiness.</div>
+                    </div>
+                    <div class="timeline">
+                      <div class="timeline-item current"><strong>Draft</strong>Answers and evidence remain editable.</div>
+                      <div class="timeline-item"><strong>Organisation verification</strong>Registry status is checked after submission.</div>
+                      <div class="timeline-item"><strong>Assessment readiness</strong>A named officer confirms the next step.</div>
+                    </div>
+                  </aside>
+                </div>
+              </div>
+              <div class="state-panel" data-state-id="state-application-validation">
+                <div class="status-banner danger"><span class="status-symbol">!</span><div><h3 class="status-title">One declaration needs attention</h3><p class="status-copy">Your answers and evidence have been kept.</p><ul class="error-list"><li>Confirm the accuracy and related-party declaration before submission.</li></ul></div></div>
+                <div class="panel mt-16"><div class="field"><span class="field-label">Project title</span><input value="Neighbourhood Food Connections" readonly></div><div class="field mt-12"><label class="check-row"><input type="checkbox"><span>I confirm the information is accurate and conflicts or related-party interests have been declared.</span></label><span class="error-text">Required before submission</span></div><div class="button-row"><button class="button primary" type="button" data-flow="correct-application">Correct and submit</button></div></div>
+              </div>
+              <div class="state-panel" data-state-id="state-application-submitting">
+                <div class="status-banner"><span class="spinner" aria-hidden="true"></span><div><h3 class="status-title">Submitting your application</h3><p class="status-copy">Please wait for confirmation. The submit button is disabled so the application cannot be sent twice.</p></div></div>
+                <div class="metric-row"><div class="metric"><div class="metric-label">Files</div><div class="metric-value">1</div></div><div class="metric"><div class="metric-label">Requested</div><div class="metric-value">GBP 24.5k</div></div><div class="metric"><div class="metric-label">Submission</div><div class="metric-value">In progress</div></div></div>
+              </div>
+              <div class="state-panel" data-state-id="state-application-accepted">
+                <div class="status-banner success"><span class="status-symbol">OK</span><div><h3 class="status-title">Application GA-2026-001847 accepted</h3><p class="status-copy">Submitted 13 July 2026 at 14:32. Organisation verification is the next step.</p></div></div>
+                <div class="button-row"><button class="button primary" type="button" data-flow="open-application-status">View verification status</button></div>
+              </div>
+            </div>
+          </section>
+
+          <section class="screen" data-screen-id="screen-application-status" aria-labelledby="title-application-status">
+            <header class="screen-header"><div><h2 class="screen-title" id="title-application-status">Application Verification and Readiness</h2><p class="screen-purpose">Separate accepted submission, authoritative registration evidence, and the named readiness decision.</p></div><span class="surface-tag">Portal and operations</span></header>
+            <div class="state-bar" aria-label="Application status states"><span class="state-bar-label">State</span><button class="state-tab" type="button" data-target-state="state-registry-checking" aria-pressed="true">Checking</button><button class="state-tab" type="button" data-target-state="state-registry-unavailable" aria-pressed="false">External failure</button><button class="state-tab" type="button" data-target-state="state-readiness-review" aria-pressed="false">Officer review</button><button class="state-tab" type="button" data-target-state="state-ready-for-assessment" aria-pressed="false">Ready</button></div>
+            <div class="screen-body">
+              <div class="state-panel is-active" data-state-id="state-registry-checking"><div class="status-banner"><span class="spinner" aria-hidden="true"></span><div><h3 class="status-title">Checking organisation registration</h3><p class="status-copy">Application GA-2026-001847 remains accepted while the organisation check is in progress.</p></div></div><div class="timeline"><div class="timeline-item"><strong>Application accepted</strong>Submission reference issued.</div><div class="timeline-item current"><strong>Registry verification</strong>One authoritative lookup is running.</div><div class="timeline-item"><strong>Officer readiness decision</strong>Not yet available.</div></div></div>
+              <div class="state-panel" data-state-id="state-registry-unavailable"><div class="status-banner danger"><span class="status-symbol">!</span><div><h3 class="status-title">Registry verification could not be confirmed</h3><p class="status-copy">The application is still accepted. Assessment cannot start until registration is confirmed.</p></div></div><div class="content-grid mt-16"><div class="panel"><h3 class="panel-title">What happens next</h3><p class="panel-copy">Grants Operations Support owns the recovery. Staff will retry the existing organisation check when the registry is available; the applicant does not need to resubmit.</p><div class="button-row"><button class="button primary" type="button" data-action-id="action-retry-registry">Retry organisation check</button></div></div><div class="panel soft"><div class="field-label">Last safe state</div><div class="mt-10"><strong>Submitted - registry pending</strong></div><p class="panel-copy mt-10">Support was notified at 14:34.</p></div></div></div>
+              <div class="state-panel" data-state-id="state-readiness-review"><div class="content-grid"><div class="panel"><h3 class="panel-title">Current evidence</h3><div class="record-list"><div class="record-row"><div><div class="record-title">Application validation</div><div class="record-meta">Complete for version 5</div></div><span class="badge success">Passed</span></div><div class="record-row"><div><div class="record-title">Organisation 1182049</div><div class="record-meta">Verified Active - checked 14:38 - Registry service</div></div><span class="badge success">Verified</span></div></div></div><div class="panel soft"><div class="field"><label for="readiness-rationale">Readiness rationale</label><textarea id="readiness-rationale">Application is complete and the organisation is active for the current programme window.</textarea></div><div class="button-row"><button class="button primary" type="button" data-action-id="action-confirm-readiness">Confirm assessment readiness</button></div></div></div></div>
+              <div class="state-panel" data-state-id="state-ready-for-assessment"><div class="status-banner success"><span class="status-symbol">OK</span><div><h3 class="status-title">Ready for impartial assessment</h3><p class="status-copy">Confirmed by Grants Officer Priya Shah at 14:42. The assessment assignment will exclude applicant identity.</p></div></div><div class="button-row"><button class="button primary" type="button" data-flow="open-assessment">Open assessment scenario</button></div></div>
+            </div>
+          </section>
+
+          <section class="screen" data-screen-id="screen-assessment-workbench" aria-labelledby="title-assessment-workbench">
+            <header class="screen-header"><div><h2 class="screen-title" id="title-assessment-workbench">Blind Assessment Workbench</h2><p class="screen-purpose">Declare conflicts before protected evidence access, then score the approved evidence and criteria version.</p></div><span class="surface-tag">PCF code component</span></header>
+            <div class="state-bar" aria-label="Assessment states"><span class="state-bar-label">State</span><button class="state-tab" type="button" data-target-state="state-assignment-blind" aria-pressed="true">Assignment</button><button class="state-tab" type="button" data-target-state="state-conflict-blocked" aria-pressed="false">Conflict denied</button><button class="state-tab" type="button" data-target-state="state-assessment-ready" aria-pressed="false">Scoring</button><button class="state-tab" type="button" data-target-state="state-score-submitted" aria-pressed="false">Recorded</button></div>
+            <div class="screen-body">
+              <div class="state-panel is-active" data-state-id="state-assignment-blind"><div class="content-grid"><div class="panel"><div class="blind-label">Applicant identity protected</div><h3 class="panel-title mt-10">Assignment ASG-2026-00812</h3><div class="identity-mask"><strong>Organisation:</strong> Hidden until assessment closes</div><div class="record-list"><div class="record-row"><div><div class="record-title">Project evidence</div><div class="record-meta">Locked pending conflict declaration</div></div><span class="badge warning">Restricted</span></div></div></div><aside class="panel soft"><h3 class="panel-title">Conflict declaration</h3><p class="panel-copy">Consider current or recent employment, trusteeship, close personal relationships, financial interests, and prior advisory work.</p><div class="button-row"><button class="button" type="button" data-action-id="action-declare-clear">Declare no conflict</button><button class="button danger" type="button" data-action-id="action-declare-conflict">Declare conflict</button></div></aside></div></div>
+              <div class="state-panel" data-state-id="state-conflict-blocked"><div class="status-banner danger"><span class="status-symbol">x</span><div><h3 class="status-title">Access blocked for this assignment</h3><p class="status-copy">Conflict CD-2026-00218 is recorded. Applicant identity, protected evidence, search, export, and score submission are unavailable.</p></div></div><div class="recovery-box"><strong>Reassignment required</strong><p>Grants Operations owns reassignment. The conflicted assessor can see only the assignment reference and declaration receipt.</p></div></div>
+              <div class="state-panel" data-state-id="state-assessment-ready"><div class="content-grid"><div class="panel"><div class="blind-label">Conflict clear - blind evidence version 5</div><h3 class="panel-title mt-10">Community benefit assessment</h3><div class="score-grid"><label for="score-need">Demonstrated community need</label><input id="score-need" value="18 / 20"><label for="score-impact">Expected outcomes and impact</label><input id="score-impact" value="31 / 40"><label for="score-delivery">Delivery confidence</label><input id="score-delivery" value="24 / 30"><label for="score-value">Value for money</label><input id="score-value" value="8 / 10"></div><div class="field mt-14"><label for="assessment-rationale">Assessment rationale</label><textarea id="assessment-rationale">Clear local demand and credible delivery partners. Outcome measures need a stronger baseline but the proposed reporting is proportionate.</textarea></div><div class="button-row"><button class="button primary" type="button" data-action-id="action-submit-score">Submit blind score</button></div></div><aside class="panel soft"><h3 class="panel-title">Scoring contract</h3><div class="record-list"><div class="record-row"><div><div class="record-title">Criteria</div><div class="record-meta">Version 3.2</div></div><span class="badge success">Current</span></div><div class="record-row"><div><div class="record-title">Assignment</div><div class="record-meta">Version 2</div></div><span class="badge success">Current</span></div><div class="record-row"><div><div class="record-title">Conflict</div><div class="record-meta">Clear for version 2</div></div><span class="badge success">Clear</span></div></div></aside></div></div>
+              <div class="state-panel" data-state-id="state-score-submitted"><div class="status-banner success"><span class="status-symbol">OK</span><div><h3 class="status-title">Assessment score 81.0 recorded</h3><p class="status-copy">Assessor A-1042 - criteria 3.2 - evidence 5 - assignment 2 - conflict clearance 2 - 14:58.</p></div></div><div class="readonly-note">The source score is immutable. Moderation records a separate value and rationale.</div></div>
+            </div>
+          </section>
+
+          <section class="screen" data-screen-id="screen-award-control" aria-labelledby="title-award-control">
+            <header class="screen-header"><div><h2 class="screen-title" id="title-award-control">Award and Finance Control</h2><p class="screen-purpose">Moderate source scores, reserve public budget atomically, and reconcile one authoritative finance commitment.</p></div><span class="surface-tag">Generative Page</span></header>
+            <div class="state-bar" aria-label="Award states"><span class="state-bar-label">State</span><button class="state-tab" type="button" data-target-state="state-moderation-ready" aria-pressed="true">Moderation</button><button class="state-tab" type="button" data-target-state="state-moderation-recorded" aria-pressed="false">Moderated</button><button class="state-tab" type="button" data-target-state="state-budget-race" aria-pressed="false">Budget race</button><button class="state-tab" type="button" data-target-state="state-finance-pending" aria-pressed="false">Finance pending</button><button class="state-tab" type="button" data-target-state="state-finance-unknown" aria-pressed="false">Unknown outcome</button><button class="state-tab" type="button" data-target-state="state-finance-recovered" aria-pressed="false">Recovered</button></div>
+            <div class="screen-body">
+              <div class="state-panel is-active" data-state-id="state-moderation-ready"><div class="content-grid"><div class="panel"><h3 class="panel-title">Moderation pack</h3><div class="record-list"><div class="record-row"><div><div class="record-title">Assessor 1</div><div class="record-meta">81.0 - evidence version 5</div></div><span class="badge">Source</span></div><div class="record-row"><div><div class="record-title">Assessor 2</div><div class="record-meta">76.0 - evidence version 5</div></div><span class="badge">Source</span></div></div><div class="field-grid mt-14"><div class="field"><label for="moderated-score">Moderated score</label><input id="moderated-score" value="79.0"></div><div class="field"><label for="award-amount">Recommended award</label><input id="award-amount" value="GBP 22,000"></div><div class="field wide"><label for="moderation-rationale">Moderation rationale</label><textarea id="moderation-rationale">Variance reflects different confidence in baseline measures. Panel accepted a moderated score of 79 with a reporting condition.</textarea></div></div><div class="button-row"><button class="button" type="button" data-action-id="action-record-moderation">Record moderation</button><button class="button primary" type="button" data-action-id="action-record-award">Decide and reserve award</button></div></div><aside class="panel soft"><h3 class="panel-title">Programme budget</h3><div class="metric-value">GBP 120,000</div><div class="budget-track" aria-label="Budget: 68 percent committed and 18 percent pending"><span class="budget-used"></span><span class="budget-pending"></span></div><div class="budget-key"><span>Committed GBP 81,600</span><span>Pending GBP 21,600</span></div><div class="metric-row single-column"><div class="metric"><div class="metric-label">Available before this decision</div><div class="metric-value">GBP 16,800</div></div></div></aside></div></div>
+              <div class="state-panel" data-state-id="state-moderation-recorded"><div class="status-banner success"><span class="status-symbol">OK</span><div><h3 class="status-title">Moderation recommendation recorded</h3><p class="status-copy">Moderated score 79.0 and rationale recorded by Grants Officer Priya Shah at 15:06 against source assessments AS-1041 v3 and AS-1042 v2.</p></div></div><div class="content-grid mt-16"><div class="panel"><h3 class="panel-title">Immutable source scores</h3><div class="record-list"><div class="record-row"><div><div class="record-title">Assessor 1</div><div class="record-meta">81.0 - evidence version 5</div></div><span class="badge">Unchanged</span></div><div class="record-row"><div><div class="record-title">Assessor 2</div><div class="record-meta">76.0 - evidence version 5</div></div><span class="badge">Unchanged</span></div></div></div><aside class="panel soft"><h3 class="panel-title">Decision handoff</h3><p class="panel-copy">The service owner can now review the separate recommendation and current programme budget before deciding or declining the award.</p></aside></div></div>
+              <div class="state-panel" data-state-id="state-budget-race"><div class="status-banner warning"><span class="status-symbol">!</span><div><h3 class="status-title">Available budget changed before reservation</h3><p class="status-copy">Another authorized award committed first. This stale GBP 22,000 decision was rejected with no award or partial reservation created.</p></div></div><div class="metric-row"><div class="metric"><div class="metric-label">Current available</div><div class="metric-value">GBP 16.8k</div></div><div class="metric"><div class="metric-label">Requested decision</div><div class="metric-value">GBP 22k</div></div><div class="metric"><div class="metric-label">Reserved by this operation</div><div class="metric-value">GBP 0</div></div></div><div class="recovery-box"><strong>Panel action required</strong><p>Refresh the programme position and record a new decision or decline. The original operation ID remains non-reserving.</p></div></div>
+              <div class="state-panel" data-state-id="state-finance-pending"><div class="status-banner"><span class="spinner" aria-hidden="true"></span><div><h3 class="status-title">Budget reserved; finance commitment pending</h3><p class="status-copy">Award AW-2026-00314 reserved GBP 16,500 atomically. Finance operation FIN-008193 is in progress; no commitment is yet claimed.</p></div></div></div>
+              <div class="state-panel" data-state-id="state-finance-unknown"><div class="status-banner danger"><span class="status-symbol">?</span><div><h3 class="status-title">Finance outcome is unknown</h3><p class="status-copy">The finance platform may have accepted FIN-008193 before the timeout. A second create is blocked.</p></div></div><div class="content-grid mt-16"><div class="panel"><h3 class="panel-title">Last safe state</h3><div class="record-list"><div class="record-row"><div><div class="record-title">Budget reservation</div><div class="record-meta">GBP 16,500 - operation RSV-00314</div></div><span class="badge success">Held</span></div><div class="record-row"><div><div class="record-title">Finance commitment</div><div class="record-meta">FIN-008193 - identifier not yet known</div></div><span class="badge danger">Unknown</span></div></div></div><aside class="panel soft"><h3 class="panel-title">Safe next action</h3><p class="panel-copy">Query status using FIN-008193. Do not submit another commitment create.</p><div class="button-row"><button class="button primary" type="button" data-action-id="action-reconcile-finance">Reconcile original operation</button></div></aside></div></div>
+              <div class="state-panel" data-state-id="state-finance-recovered"><div class="status-banner success"><span class="status-symbol">OK</span><div><h3 class="status-title">Finance commitment reconciled</h3><p class="status-copy">Operation FIN-008193 resolves to commitment FC-742991. No duplicate create was issued.</p></div></div><div class="metric-row"><div class="metric"><div class="metric-label">Award</div><div class="metric-value">GBP 16.5k</div></div><div class="metric"><div class="metric-label">Commitment</div><div class="metric-value">742991</div></div><div class="metric"><div class="metric-label">Available budget</div><div class="metric-value">GBP 300</div></div></div></div>
+            </div>
+          </section>
+
+          <section class="screen" data-screen-id="screen-appeal-portal" aria-labelledby="title-appeal-portal">
+            <header class="screen-header"><div><h2 class="screen-title" id="title-appeal-portal">Appeal and Outcome Status</h2><p class="screen-purpose">Lodge a separate appeal and distinguish the independent outcome from budget and finance recovery.</p></div><span class="surface-tag">Applicant portal</span></header>
+            <div class="state-bar" aria-label="Appeal portal states"><span class="state-bar-label">State</span><button class="state-tab" type="button" data-target-state="state-appeal-ready" aria-pressed="true">Appeal ready</button><button class="state-tab" type="button" data-target-state="state-appeal-submitted" aria-pressed="false">Submitted</button><button class="state-tab" type="button" data-target-state="state-appeal-recovery-pending" aria-pressed="false">Recovery pending</button><button class="state-tab" type="button" data-target-state="state-appeal-closed" aria-pressed="false">Closed</button></div>
+            <div class="screen-body">
+              <div class="state-panel is-active" data-state-id="state-appeal-ready"><div class="content-grid"><form class="panel"><h3 class="panel-title">Appeal award AW-2026-00314</h3><p class="panel-copy">Submit by 31 July 2026. Appeals can address process error, factual error, or relevant evidence that could not reasonably have been provided earlier.</p><div class="field mt-14"><label for="appeal-grounds">Appeal grounds</label><textarea id="appeal-grounds">The moderation record states that no baseline data was supplied, but the submitted outcomes document includes the 2025 baseline on page 6.</textarea></div><div class="button-row"><button class="button primary" type="button" data-action-id="action-submit-appeal">Submit appeal</button></div></form><aside class="panel soft"><h3 class="panel-title">Independent review</h3><p class="panel-copy">The reviewer cannot have assessed, moderated, or decided the original award. The original records remain unchanged.</p><div class="readonly-note">An appeal outcome may require a separate budget and finance recovery before the award becomes final.</div></aside></div></div>
+              <div class="state-panel" data-state-id="state-appeal-submitted"><div class="status-banner success"><span class="status-symbol">OK</span><div><h3 class="status-title">Appeal AP-2026-00041 submitted</h3><p class="status-copy">Received 13 July 2026 at 15:16. Admissibility review is next; the original award remains unchanged.</p></div></div></div>
+              <div class="state-panel" data-state-id="state-appeal-recovery-pending"><div class="status-banner warning"><span class="status-symbol">!</span><div><h3 class="status-title">Appeal varied; award recovery pending</h3><p class="status-copy">The independent outcome increases the effective award to GBP 19,500. The current finance commitment remains GBP 16,500 until guarded recovery completes.</p></div></div><div class="timeline"><div class="timeline-item"><strong>Appeal outcome</strong>Varied by Appeals Officer Morgan Lee.</div><div class="timeline-item current"><strong>Budget and finance recovery</strong>Original commitment amendment is being reconciled.</div><div class="timeline-item"><strong>Final notification</strong>Not yet available.</div></div></div>
+              <div class="state-panel" data-state-id="state-appeal-closed"><div class="status-banner success"><span class="status-symbol">OK</span><div><h3 class="status-title">Appeal and recovery complete</h3><p class="status-copy">Outcome: Varied. Effective award: GBP 19,500. Finance commitment FC-742991 amended once and confirmed.</p></div></div><div class="metric-row"><div class="metric"><div class="metric-label">Original award</div><div class="metric-value">GBP 16.5k</div></div><div class="metric"><div class="metric-label">Appeal award</div><div class="metric-value">GBP 19.5k</div></div><div class="metric"><div class="metric-label">Status</div><div class="metric-value">Final</div></div></div></div>
+            </div>
+          </section>
+
+          <section class="screen" data-screen-id="screen-appeal-review" aria-labelledby="title-appeal-review">
+            <header class="screen-header"><div><h2 class="screen-title" id="title-appeal-review">Independent Appeal Review</h2><p class="screen-purpose">Confirm admissibility and independence, review immutable original evidence, and record a separate outcome.</p></div><span class="surface-tag">Generative Page</span></header>
+            <div class="state-bar" aria-label="Appeal review states"><span class="state-bar-label">State</span><button class="state-tab" type="button" data-target-state="state-admissibility-review" aria-pressed="true">Admissibility</button><button class="state-tab" type="button" data-target-state="state-independent-review" aria-pressed="false">Independent review</button><button class="state-tab" type="button" data-target-state="state-appeal-outcome-ready" aria-pressed="false">Outcome</button><button class="state-tab" type="button" data-target-state="state-appeal-permission-denied" aria-pressed="false">Permission denied</button></div>
+            <div class="screen-body">
+              <div class="state-panel is-active" data-state-id="state-admissibility-review"><div class="content-grid"><div class="panel"><h3 class="panel-title">Admissibility checks</h3><div class="record-list"><div class="record-row"><div><div class="record-title">Submitted in time</div><div class="record-meta">18 days after decision - 20 day limit</div></div><span class="badge success">Pass</span></div><div class="record-row"><div><div class="record-title">Permitted grounds</div><div class="record-meta">Factual error in moderation evidence</div></div><span class="badge success">Pass</span></div><div class="record-row"><div><div class="record-title">Reviewer independence</div><div class="record-meta">No original assessment or decision involvement</div></div><span class="badge success">Pass</span></div></div></div><aside class="panel soft"><div class="field"><label for="admissibility-rationale">Admissibility rationale</label><textarea id="admissibility-rationale">The appeal is timely, identifies a specific factual issue, and is assigned to an independent reviewer.</textarea></div><div class="button-row"><button class="button primary" type="button" data-action-id="action-confirm-admissibility">Confirm admissibility</button></div></aside></div></div>
+              <div class="state-panel" data-state-id="state-independent-review"><div class="content-grid"><div class="panel"><h3 class="panel-title">Immutable original record</h3><div class="record-list"><div class="record-row"><div><div class="record-title">Original assessment</div><div class="record-meta">Scores 81 and 76 - evidence version 5</div></div><span class="badge">Read only</span></div><div class="record-row"><div><div class="record-title">Moderated score</div><div class="record-meta">79 - baseline evidence noted as absent</div></div><span class="badge warning">Challenged</span></div><div class="record-row"><div><div class="record-title">Submitted evidence</div><div class="record-meta">Budget-and-outcomes.pdf - baseline on page 6</div></div><span class="badge success">Located</span></div></div><div class="button-row"><button class="button" type="button" data-action-id="action-open-appeal-evidence">Open independent review</button></div></div><aside class="panel soft"><h3 class="panel-title">Reviewer</h3><p class="panel-copy">Morgan Lee - Appeals Officer<br>Original involvement: none<br>Conflict check: clear</p><div class="readonly-note">Original assessment, moderation, and award records cannot be edited from this review.</div></aside></div></div>
+              <div class="state-panel" data-state-id="state-appeal-outcome-ready"><div class="content-grid"><div class="panel"><h3 class="panel-title">Proposed independent outcome</h3><div class="field-grid"><div class="field"><label for="appeal-outcome">Outcome</label><select id="appeal-outcome"><option>Varied</option></select></div><div class="field"><label for="effective-amount">Effective award</label><input id="effective-amount" value="GBP 19,500"></div><div class="field wide"><label for="outcome-rationale">Outcome rationale</label><textarea id="outcome-rationale">The moderation rationale contained a material factual error. The baseline was supplied. The award is varied to reflect the corrected evidence while retaining the reporting condition.</textarea></div></div><div class="button-row"><button class="button primary" type="button" data-action-id="action-record-appeal-outcome">Record appeal outcome</button></div></div><aside class="panel soft"><h3 class="panel-title">Recovery consequence</h3><p class="panel-copy">Increase reservation and amend existing finance commitment by GBP 3,000. Recovery starts only after this outcome is committed.</p></aside></div></div>
+              <div class="state-panel" data-state-id="state-appeal-permission-denied"><div class="status-banner danger"><span class="status-symbol">x</span><div><h3 class="status-title">Independent review access denied</h3><p class="status-copy">This user participated in the original moderation. The appeal remains unchanged and must be reassigned to an independent appeals officer.</p></div></div><div class="recovery-box"><strong>Safe route</strong><p>Return the appeal to the Appeals Administration queue. No original evidence or appeal notes were disclosed.</p></div></div>
+            </div>
+          </section>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <script>
+    (() => {
+      const scenarios = {
+        "scenario-submit-application": {
+          kicker: "Scenario 1 of 3",
+          title: "Submit and verify a community grant application",
+          outcome: "A complete application has a reference, verified organisation status, and an explicit assessment-readiness state.",
+          stages: [
+            { id: "stage-prepare-application", name: "Prepare application", owner: "Applicant", screen: "screen-my-applications", state: "state-my-applications" },
+            { id: "stage-accept-application", name: "Accept submission", owner: "Service owner", screen: "screen-application-form", state: "state-application-validation" },
+            { id: "stage-verify-organisation", name: "Verify organisation", owner: "Service owner", screen: "screen-application-status", state: "state-registry-unavailable" },
+            { id: "stage-confirm-assessment-readiness", name: "Confirm readiness", owner: "Service owner", screen: "screen-application-status", state: "state-readiness-review" }
+          ]
+        },
+        "scenario-assess-and-award": {
+          kicker: "Scenario 2 of 3",
+          title: "Assess impartially and make a controlled award",
+          outcome: "A human-owned award has conflict-clear evidence, moderated scores, protected budget, and an authoritative or explicitly unresolved finance state.",
+          stages: [
+            { id: "stage-assign-blind-assessment", name: "Assign blind assessment", owner: "Service owner", screen: "screen-assessment-workbench", state: "state-assignment-blind" },
+            { id: "stage-clear-assessor-conflict", name: "Clear conflict", owner: "Service owner", screen: "screen-assessment-workbench", state: "state-conflict-blocked" },
+            { id: "stage-record-blind-score", name: "Record blind score", owner: "Service owner", screen: "screen-assessment-workbench", state: "state-assessment-ready" },
+            { id: "stage-moderate-recommendation", name: "Moderate recommendation", owner: "Service owner", screen: "screen-award-control", state: "state-moderation-ready" },
+            { id: "stage-decide-and-commit-award", name: "Decide and commit", owner: "Service owner", screen: "screen-award-control", state: "state-budget-race" }
+          ]
+        },
+        "scenario-appeal-and-recover": {
+          kicker: "Scenario 3 of 3",
+          title: "Review an appeal and recover the award outcome",
+          outcome: "The appeal outcome is independently recorded and any award change is reconciled safely across budget and finance.",
+          stages: [
+            { id: "stage-submit-appeal", name: "Submit appeal", owner: "Applicant", screen: "screen-appeal-portal", state: "state-appeal-ready" },
+            { id: "stage-check-appeal-admissibility", name: "Check admissibility", owner: "Appeals officer", screen: "screen-appeal-review", state: "state-admissibility-review" },
+            { id: "stage-review-appeal", name: "Review independently", owner: "Appeals officer", screen: "screen-appeal-review", state: "state-independent-review" },
+            { id: "stage-record-appeal-outcome", name: "Record outcome", owner: "Appeals officer", screen: "screen-appeal-review", state: "state-appeal-outcome-ready" },
+            { id: "stage-reconcile-award-recovery", name: "Reconcile recovery", owner: "Service owner", screen: "screen-appeal-portal", state: "state-appeal-recovery-pending" }
+          ]
+        }
+      };
+
+      const screenScenario = {
+        "screen-my-applications": "scenario-submit-application",
+        "screen-application-form": "scenario-submit-application",
+        "screen-application-status": "scenario-submit-application",
+        "screen-assessment-workbench": "scenario-assess-and-award",
+        "screen-award-control": "scenario-assess-and-award",
+        "screen-appeal-portal": "scenario-appeal-and-recover",
+        "screen-appeal-review": "scenario-appeal-and-recover"
+      };
+
+      let activeScenario = "scenario-submit-application";
+      let activeStage = "stage-prepare-application";
+      const rail = document.getElementById("stage-rail");
+
+      function setState(screen, stateId) {
+        screen.querySelectorAll(".state-panel").forEach(panel => panel.classList.toggle("is-active", panel.dataset.stateId === stateId));
+        screen.querySelectorAll(".state-tab").forEach(tab => tab.setAttribute("aria-pressed", String(tab.dataset.targetState === stateId)));
+      }
+
+      function showScreen(screenId, stateId, updateHash = true) {
+        const target = document.querySelector(`[data-screen-id="${screenId}"]`);
+        if (!target) return;
+        document.querySelectorAll(".screen").forEach(screen => screen.classList.toggle("is-active", screen === target));
+        if (stateId) setState(target, stateId);
+        if (updateHash && window === window.top) {
+          history.replaceState(null, "", `#${screenId.replace(/^screen-/, "")}`);
+        }
+        const matchingStage = scenarios[activeScenario].stages.find(stage => stage.screen === screenId && (!stateId || stage.state === stateId));
+        if (matchingStage) activeStage = matchingStage.id;
+        updateStageCurrent();
+        target.querySelector(".screen-title")?.focus?.({ preventScroll: true });
+      }
+
+      window.setPrototypeFrame = (screenId, stateId) => {
+        const scenarioId = screenScenario[screenId];
+        if (!scenarioId) return;
+        if (scenarioId !== activeScenario) renderScenario(scenarioId);
+        showScreen(screenId, stateId, false);
+      };
+
+      function updateStageCurrent() {
+        rail.querySelectorAll(".stage-button").forEach(button => button.setAttribute("aria-current", button.dataset.stageId === activeStage ? "step" : "false"));
+      }
+
+      function renderScenario(scenarioId, initialStageId) {
+        activeScenario = scenarioId;
+        const scenario = scenarios[scenarioId];
+        document.getElementById("scenario-kicker").textContent = scenario.kicker;
+        document.getElementById("scenario-heading").textContent = scenario.title;
+        document.getElementById("scenario-outcome").textContent = scenario.outcome;
+        document.querySelectorAll(".scenario-button").forEach(button => button.setAttribute("aria-current", String(button.dataset.scenarioId === scenarioId)));
+        rail.replaceChildren();
+        scenario.stages.forEach((stage, index) => {
+          const button = document.createElement("button");
+          button.type = "button";
+          button.className = "stage-button";
+          button.dataset.stageId = stage.id;
+          button.dataset.sequence = String(index + 1);
+          button.innerHTML = `<span class="stage-name">${stage.name}</span><span class="stage-owner">A: ${stage.owner}</span>`;
+          button.addEventListener("click", () => {
+            activeStage = stage.id;
+            showScreen(stage.screen, stage.state);
+          });
+          rail.append(button);
+        });
+        const stage = scenario.stages.find(item => item.id === initialStageId) || scenario.stages[0];
+        activeStage = stage.id;
+        showScreen(stage.screen, stage.state);
+      }
+
+      document.querySelectorAll(".scenario-button").forEach(button => button.addEventListener("click", () => renderScenario(button.dataset.scenarioId)));
+      document.querySelectorAll(".state-tab").forEach(button => button.addEventListener("click", () => {
+        const screen = button.closest(".screen");
+        setState(screen, button.dataset.targetState);
+      }));
+
+      document.querySelector('[data-action-id="action-ask-policy"]').addEventListener("click", () => {
+        document.getElementById("policy-answer").classList.toggle("is-visible");
+      });
+      document.querySelectorAll('[data-flow="start-application"]').forEach(button => button.addEventListener("click", () => showScreen("screen-application-form", "state-application-default")));
+      document.querySelector('[data-flow="open-owned-application"]').addEventListener("click", () => showScreen("screen-application-status", "state-registry-checking"));
+      document.querySelector('[data-action-id="action-reauthenticate"]').addEventListener("click", () => setState(document.querySelector('[data-screen-id="screen-my-applications"]'), "state-my-applications"));
+      document.querySelector('[data-action-id="action-submit-application"]').addEventListener("click", () => {
+        const screen = document.querySelector('[data-screen-id="screen-application-form"]');
+        setState(screen, document.getElementById("declarations").checked ? "state-application-submitting" : "state-application-validation");
+        if (document.getElementById("declarations").checked) setTimeout(() => setState(screen, "state-application-accepted"), 650);
+      });
+      document.querySelector('[data-flow="correct-application"]').addEventListener("click", () => {
+        document.getElementById("declarations").checked = true;
+        const screen = document.querySelector('[data-screen-id="screen-application-form"]');
+        setState(screen, "state-application-submitting");
+        setTimeout(() => setState(screen, "state-application-accepted"), 650);
+      });
+      document.querySelector('[data-flow="open-application-status"]').addEventListener("click", () => showScreen("screen-application-status", "state-registry-checking"));
+      document.querySelector('[data-action-id="action-retry-registry"]').addEventListener("click", () => {
+        const screen = document.querySelector('[data-screen-id="screen-application-status"]');
+        setState(screen, "state-registry-checking");
+        setTimeout(() => setState(screen, "state-readiness-review"), 650);
+      });
+      document.querySelector('[data-action-id="action-confirm-readiness"]').addEventListener("click", () => setState(document.querySelector('[data-screen-id="screen-application-status"]'), "state-ready-for-assessment"));
+      document.querySelector('[data-flow="open-assessment"]').addEventListener("click", () => renderScenario("scenario-assess-and-award"));
+      document.querySelector('[data-action-id="action-declare-conflict"]').addEventListener("click", () => setState(document.querySelector('[data-screen-id="screen-assessment-workbench"]'), "state-conflict-blocked"));
+      document.querySelector('[data-action-id="action-declare-clear"]').addEventListener("click", () => setState(document.querySelector('[data-screen-id="screen-assessment-workbench"]'), "state-assessment-ready"));
+      document.querySelector('[data-action-id="action-submit-score"]').addEventListener("click", () => setState(document.querySelector('[data-screen-id="screen-assessment-workbench"]'), "state-score-submitted"));
+      document.querySelector('[data-action-id="action-record-moderation"]').addEventListener("click", () => setState(document.querySelector('[data-screen-id="screen-award-control"]'), "state-moderation-recorded"));
+      document.querySelector('[data-action-id="action-record-award"]').addEventListener("click", () => setState(document.querySelector('[data-screen-id="screen-award-control"]'), "state-budget-race"));
+      document.querySelector('[data-action-id="action-reconcile-finance"]').addEventListener("click", () => setState(document.querySelector('[data-screen-id="screen-award-control"]'), "state-finance-recovered"));
+      document.querySelector('[data-action-id="action-submit-appeal"]').addEventListener("click", () => setState(document.querySelector('[data-screen-id="screen-appeal-portal"]'), "state-appeal-submitted"));
+      document.querySelector('[data-action-id="action-confirm-admissibility"]').addEventListener("click", () => setState(document.querySelector('[data-screen-id="screen-appeal-review"]'), "state-independent-review"));
+      document.querySelector('[data-action-id="action-open-appeal-evidence"]').addEventListener("click", () => setState(document.querySelector('[data-screen-id="screen-appeal-review"]'), "state-independent-review"));
+      document.querySelector('[data-action-id="action-record-appeal-outcome"]').addEventListener("click", () => {
+        renderScenario("scenario-appeal-and-recover", "stage-reconcile-award-recovery");
+      });
+
+      const hashScreen = `screen-${location.hash.replace(/^#/, "")}`;
+      if (screenScenario[hashScreen]) {
+        const scenarioId = screenScenario[hashScreen];
+        renderScenario(scenarioId);
+        showScreen(hashScreen, null, false);
+      } else {
+        renderScenario(activeScenario);
+      }
+      window.addEventListener("hashchange", () => {
+        const screenId = `screen-${location.hash.replace(/^#/, "")}`;
+        if (screenScenario[screenId]) window.setPrototypeFrame(screenId, null);
+      });
+    })();
+  </script>
+</body>
+</html>

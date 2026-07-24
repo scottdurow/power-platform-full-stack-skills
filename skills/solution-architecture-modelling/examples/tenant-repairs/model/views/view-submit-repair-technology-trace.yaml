@@ -1,0 +1,18 @@
+views:
+- id: view-submit-repair-technology-trace
+  type: technologyTraceability
+  name: Submit repair technology-to-purpose trace
+  purpose: Trace every submit-repair stage to the technology used, its role, and the decisions explaining why it exists.
+  audiences: [stakeholder-service-owner, stakeholder-delivery-team]
+  concerns: [concern-delivery-feasibility, concern-safety-accountability]
+  scenario: scenario-submit-repair
+  dynamic: true
+  triggerLineage:
+    required: true
+    rootTrigger: trigger-tenant-submits-repair
+    path:
+    - actor-tenant
+    - stage-capture-repair
+    - stage-accept-repair
+    - stage-prepare-triage
+    - stage-review-triage

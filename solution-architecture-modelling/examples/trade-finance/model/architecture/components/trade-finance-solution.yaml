@@ -1,0 +1,336 @@
+components:
+- id: solution-trade-finance
+  type: solution
+  name: Meridian Trade Finance
+  purpose: Orchestrate cross-border trade exceptions, accountable decisions, external instructions, and recovery evidence.
+  technology:
+    platform: Microsoft Power Platform
+    product: Power Platform solution
+  components:
+  - id: portal-corporate-trade
+    type: powerPagesSpaSite
+    name: Meridian Corporate Trade Portal
+    purpose: Provide an authenticated, account-scoped corporate experience for applications, documents, discrepancies, and status.
+    technology:
+      platform: Microsoft Power Platform
+      product: Power Pages
+      pattern: Code-first corporate portal
+    components:
+    - id: portal-corporate-client
+      type: powerPagesSpaClient
+      name: Corporate Trade Portal Client
+      purpose: Capture legal-entity-scoped instructions and versioned documentary uploads.
+      technology:
+        platform: Web
+        product: React SPA hosted by Power Pages
+    - id: server-api-corporate-trade
+      type: powerPagesServerLogicApi
+      name: Corporate Trade Server API
+      purpose: Enforce account scope, anti-forgery, version checks, and governed submission operations outside the browser.
+      technology:
+        platform: Microsoft Power Platform
+        product: Power Pages server logic
+      properties:
+        httpMethods: [POST, PUT]
+        webRoles: [CorporatePreparer, CorporateAuthorizer]
+  - id: app-trade-control-tower
+    type: codeApp
+    name: Meridian Trade Control Tower
+    purpose: Provide an information-dense operational workspace for examinations, approvals, timers, external outcomes, and recovery.
+    technology:
+      platform: Microsoft Power Platform
+      product: Power Apps Code App
+      pattern: React and Fluent UI v9
+    logic:
+      determinism: deterministic
+      mechanism: custom-code
+      description: Uses fixed code, role checks, and guarded operations to compare evidence and collect human decisions without prompt reasoning.
+      humanReview: required
+  - id: app-trade-compliance
+    type: modelDrivenApp
+    name: Meridian Restricted Compliance
+    purpose: Host restricted sanctions records under Dataverse role and record security.
+    technology:
+      platform: Microsoft Power Platform
+      product: Model-driven app
+    components:
+    - id: page-sanctions-review
+      type: generativePage
+      name: Restricted Sanctions Review
+      purpose: Present minimized evidence, provenance, conflicts, and a guarded compliance decision surface.
+      technology:
+        platform: Microsoft Power Platform
+        product: Generative Page
+        pattern: React and TypeScript with Fluent UI v9
+  - id: control-document-compare
+    type: pcfControl
+    name: Documentary Version and Discrepancy Compare
+    purpose: Compare immutable document versions and discrepancies within supported model-driven and operational record contexts.
+    technology:
+      platform: Microsoft Power Platform
+      product: Power Apps Component Framework
+      pattern: React virtual control
+  - id: widget-transaction-brief
+    type: mcpAppWidget
+    name: Role-filtered Transaction Brief
+    purpose: Render a compact transaction brief filtered to the invoking user's role and legal-entity scope.
+    technology:
+      platform: Microsoft 365 and Power Platform
+      product: MCP App widget
+      pattern: Self-contained HTML tool-result widget
+    logic:
+      determinism: deterministic
+      mechanism: custom-code
+      description: Renders a server-filtered structured tool result through fixed HTML and JavaScript; the widget itself performs no generation or classification.
+      humanReview: not-required
+  - id: agent-trade-document
+    type: copilotStudioAgent
+    name: Trade Document Explanation Agent
+    description: Extracts and explains documentary facts and discrepancies with citations. It cannot clear sanctions, approve credit, authorize issuance, or decide recovery.
+    purpose: Prepare grounded extraction and plain-language explanations for human review.
+    technology:
+      platform: Microsoft Power Platform
+      product: Copilot Studio
+    logic:
+      determinism: probabilistic
+      mechanism: extraction
+      description: Extracts and explains documentary facts with citations; proposed facts and wording may vary and remain advisory.
+      promptReference: prompts/trade-document-extraction-explanation/v1
+      modelReference: Copilot Studio configured generative model deployment
+      evaluationRefs: [test-security-agent-no-decision, test-acceptance-extraction-provenance]
+      guardComponents: [api-record-extraction-result]
+      humanReview: required
+      prohibitedUses: [Document discrepancy, Sanctions outcome, Credit decision, Issuance approval, Recovery decision]
+      outputContract: schema-extraction-result
+    components:
+    - id: workflow-extract-documents
+      type: copilotStudioWorkflow
+      name: Extract and Ground Documents
+      purpose: Invoke document extraction, persist provenance, and create a reviewable evidence pack.
+      technology:
+        platform: Microsoft Power Platform
+        product: Copilot Studio Workflow
+        pattern: New workflows experience with native AI actions and node-level tests
+      logic:
+        determinism: hybrid
+        mechanism: orchestration
+        description: Deterministic document-version selection, provenance capture, output validation, and examiner assignment wrap probabilistic extraction.
+        promptReference: prompts/trade-document-structured-extraction/v1
+        modelReference: Copilot Studio native AI action model deployment
+        evaluationRefs: [test-security-agent-no-decision, test-acceptance-extraction-provenance]
+        guardComponents: [api-record-extraction-result]
+        humanReview: required
+        prohibitedUses: [Document discrepancy, Sanctions outcome, Credit decision, Issuance approval, Recovery decision]
+        outputContract: schema-extraction-result
+    - id: workflow-document-timer-handoff
+      type: copilotStudioWorkflow
+      name: Documentary Timer and Handoff
+      purpose: Calculate review clocks, assign examination work, and escalate missed handoffs without owning the examination decision.
+      technology:
+        platform: Microsoft Power Platform
+        product: Copilot Studio Workflow
+        pattern: New workflows experience with timers, human handoffs, and node-level tests
+    - id: workflow-sanctions-handoff
+      type: copilotStudioWorkflow
+      name: Restricted Sanctions Handoff
+      purpose: Minimize screening facts, create restricted review work, and expose only approved status outside compliance.
+      technology:
+        platform: Microsoft Power Platform
+        product: Copilot Studio Workflow
+        pattern: New workflows experience with restricted handoffs and node-level tests
+    - id: workflow-credit-issuance
+      type: copilotStudioWorkflow
+      name: Credit and Issuance Handoff
+      purpose: Coordinate due-diligence, credit, maker, and checker tasks while preserving independent decisions.
+      technology:
+        platform: Microsoft Power Platform
+        product: Copilot Studio Workflow
+        pattern: New workflows experience with timers, human handoffs, and node-level tests
+    - id: workflow-external-dispatch
+      type: copilotStudioWorkflow
+      name: External Instruction Dispatch
+      purpose: Dispatch authorized core and SWIFT operations with one durable operation identity and explicit uncertain outcomes.
+      technology:
+        platform: Microsoft Power Platform
+        product: Copilot Studio Workflow
+        pattern: New workflows experience with connector actions and node-level tests
+    - id: workflow-recovery-amendment
+      type: copilotStudioWorkflow
+      name: Recovery and Amendment Orchestration
+      purpose: Contain regional failures, reconcile authoritative state, and coordinate maker-checker recovery or amendment work.
+      technology:
+        platform: Microsoft Power Platform
+        product: Copilot Studio Workflow
+        pattern: New workflows experience with timers, handoffs, and node-level recovery tests
+  - id: connector-kyc
+    type: customConnector
+    name: KYC Registry Connector
+    purpose: Isolate external due-diligence query and evidence contracts.
+    technology: {platform: Microsoft Power Platform, product: Custom connector}
+  - id: connector-sanctions
+    type: customConnector
+    name: Sanctions Screening Connector
+    purpose: Send minimized screening facts and retrieve attributable screening evidence.
+    technology: {platform: Microsoft Power Platform, product: Custom connector}
+  - id: connector-credit
+    type: customConnector
+    name: Credit Authority Connector
+    purpose: Query current facility, exposure, authority, conditions, and decision expiry.
+    technology: {platform: Microsoft Power Platform, product: Custom connector}
+  - id: connector-core-trade
+    type: customConnector
+    name: Core Trade Connector
+    purpose: Submit and enquire on versioned core trade operations using durable operation identities.
+    technology: {platform: Microsoft Power Platform, product: Custom connector}
+  - id: connector-swift
+    type: customConnector
+    name: SWIFT Gateway Connector
+    purpose: Submit validated network messages and enquire on authoritative gateway status without blind replay.
+    technology: {platform: Microsoft Power Platform, product: Custom connector}
+  - id: connector-document-intelligence
+    type: customConnector
+    name: Document Intelligence Connector
+    purpose: Submit immutable document versions for extraction and retain model/version provenance.
+    technology: {platform: Microsoft Power Platform, product: Custom connector}
+  - id: dataverse-trade
+    type: dataverse
+    name: Trade Finance Dataverse
+    purpose: Store scoped transaction, evidence, decision, operation, hold, and audit records.
+    technology: {platform: Microsoft Power Platform, product: Microsoft Dataverse}
+    components:
+    - id: api-record-extraction-result
+      type: customApi
+      name: Record Extraction Result
+      purpose: Validate cited extraction schema, document identity, content hash, producer identity, and proposal-only authority before persistence.
+      technology: {platform: Microsoft Dataverse, product: Custom API}
+      logic: {determinism: deterministic, mechanism: rule, description: "Validates extraction provenance and proposal-only authority without prompt reasoning.", humanReview: required}
+    - id: api-submit-trade-application
+      type: customApi
+      name: Submit Trade Application
+      purpose: Expose atomic legal-entity validation, version sealing, and submission.
+      technology: {platform: Microsoft Dataverse, product: Custom API}
+    - id: plugin-submit-trade-application
+      type: plugin
+      name: Submit Trade Application Plug-in
+      purpose: Verify account scope, seal current document hashes, and create the accepted application transactionally.
+      technology: {platform: Microsoft Dataverse, product: .NET plug-in}
+    - id: api-record-trade-decision
+      type: customApi
+      name: Record Trade Decision
+      purpose: Expose guarded sanctions, credit, issuance, amendment, and recovery decisions.
+      technology: {platform: Microsoft Dataverse, product: Custom API}
+    - id: plugin-record-trade-decision
+      type: plugin
+      name: Record Trade Decision Plug-in
+      purpose: Enforce maker-checker separation, current source version, authority, and immutable decision evidence atomically.
+      technology: {platform: Microsoft Dataverse, product: .NET plug-in}
+    - id: api-dispatch-trade-operation
+      type: customApi
+      name: Dispatch Trade Operation
+      purpose: Reserve one external operation identity and prevent concurrent duplicate dispatch.
+      technology: {platform: Microsoft Dataverse, product: Custom API}
+    - id: plugin-dispatch-trade-operation
+      type: plugin
+      name: Dispatch Trade Operation Plug-in
+      purpose: Apply update-as-lock integrity, persist the request hash, and move the operation into dispatch exactly once.
+      technology: {platform: Microsoft Dataverse, product: .NET plug-in}
+    - id: api-reconcile-trade-operation
+      type: customApi
+      name: Reconcile Trade Operation
+      purpose: Record authoritative external status and release or retain recovery locks.
+      technology: {platform: Microsoft Dataverse, product: Custom API}
+    - id: plugin-reconcile-trade-operation
+      type: plugin
+      name: Reconcile Trade Operation Plug-in
+      purpose: Compare authoritative enquiry evidence with the original request before any replay or amendment transition.
+      technology: {platform: Microsoft Dataverse, product: .NET plug-in}
+    - id: api-contain-route-incident
+      type: customApi
+      name: Contain Route Incident
+      purpose: Atomically disable one route and seal the immutable affected-operation population before recovery work starts.
+      technology: {platform: Microsoft Dataverse, product: Custom API}
+    - id: plugin-contain-route-incident
+      type: plugin
+      name: Contain Route Incident Plug-in
+      purpose: Verify resilience authority and route version, apply the route update as a lock, and create exactly one sealed incident snapshot transactionally.
+      technology: {platform: Microsoft Dataverse, product: .NET plug-in}
+    - id: api-reopen-route-incident
+      type: customApi
+      name: Reopen Route Incident
+      purpose: Expose guarded route reopening only after complete reconciliation, independent authority, and verified recovery evidence.
+      technology: {platform: Microsoft Dataverse, product: Custom API}
+    - id: plugin-reopen-route-incident
+      type: plugin
+      name: Reopen Route Incident Plug-in
+      purpose: Atomically reject unresolved snapshots, stale evidence, self-approval, or failed verification before changing the route and incident to reopened.
+      technology: {platform: Microsoft Dataverse, product: .NET plug-in}
+    - id: table-corporate-account
+      type: table
+      name: Corporate Account
+      purpose: Map an external organization identity to bank customer scope.
+    - id: table-legal-entity
+      type: table
+      name: Legal Entity
+      purpose: Store legal entities and account authorization boundaries.
+    - id: table-trade-application
+      type: table
+      name: Trade Application
+      purpose: Store the instrument instruction, value, current version, and lifecycle.
+    - id: table-document-version
+      type: table
+      name: Document Version
+      purpose: Store immutable upload versions, hashes, document type, and examination status.
+    - id: table-extraction-result
+      type: table
+      name: Extraction Result
+      purpose: Store cited extracted facts, confidence, model version, and provenance.
+    - id: table-discrepancy
+      type: table
+      name: Discrepancy
+      purpose: Store rule-based documentary discrepancies and cure outcomes.
+    - id: table-sanctions-case
+      type: table
+      name: Sanctions Case
+      purpose: Store restricted screening evidence and accountable compliance decisions.
+    - id: table-credit-decision
+      type: table
+      name: Credit Decision
+      purpose: Store authority, exposure, conditions, decision, and expiry evidence.
+    - id: table-approval-decision
+      type: table
+      name: Approval Decision
+      purpose: Store immutable maker-checker and consequential decision evidence.
+    - id: table-external-operation
+      type: table
+      name: External Operation
+      purpose: Store durable core and SWIFT operation identities, request hashes, attempts, and authoritative outcomes.
+    - id: table-route-control
+      type: table
+      name: Route Control
+      purpose: Own route dispatch enablement, current control version, control actor, and health evidence as the update-as-lock target for containment and reopening.
+    - id: table-route-incident
+      type: table
+      name: Route Incident
+      purpose: Seal affected-operation scope and govern route containment, partial reconciliation, recovery authority, verification, and reopening.
+    - id: table-amendment
+      type: table
+      name: Amendment
+      purpose: Store versioned amendment intent and maker-checker status.
+    - id: table-audit-evidence
+      type: table
+      name: Audit Evidence
+      purpose: Store append-only hash-linked evidence for nonrepudiation.
+    - id: table-legal-hold
+      type: table
+      name: Legal Hold
+      purpose: Suspend disposal for scoped records while preserving authority and release evidence.
+  - id: policy-trade-data
+    type: policy
+    name: Trade Finance Data Policy
+    purpose: Prevent prohibited connector combinations and unauthorized data egress.
+    technology: {platform: Microsoft Power Platform, product: Data loss prevention policy}
+  - id: telemetry-trade-service
+    type: telemetry
+    name: Trade Finance Application Insights
+    purpose: Correlate timers, decisions, external operations, unknown outcomes, and regional recovery without logging restricted content.
+    technology: {platform: Microsoft Azure, product: Application Insights}

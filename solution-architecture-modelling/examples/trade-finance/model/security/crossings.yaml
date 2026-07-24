@@ -1,0 +1,72 @@
+crossings:
+- id: crossing-corporate-portal
+  edge: rel-corporate-preparer-portal
+  boundary: boundary-corporate-channel
+  direction: inbound
+  authentication: {method: OpenID Connect, provider: Microsoft Entra External ID}
+  authorization: {model: Power Pages web roles plus organization and legal-entity claims, role: Corporate Preparer}
+  identity: {effectiveIdentity: authenticated corporate subject and immutable organization claim}
+  controls: [Conditional Access, anti-forgery, rate limiting, account-scope revalidation, non-disclosing denial]
+- id: crossing-portal-server
+  edge: rel-portal-client-server
+  boundary: boundary-trade-production
+  direction: inbound
+  authentication: {method: authenticated Power Pages session and anti-forgery token}
+  authorization: {model: server role plus account and legal-entity entitlement check, role: Corporate Preparer or Corporate Authorizer}
+  identity: {effectiveIdentity: authenticated corporate subject}
+  controls: [optimistic concurrency, immutable version hash, separation of preparer and authorizer]
+  dataFlows: [dataflow-corporate-submission, dataflow-cure-submission]
+- id: crossing-document-intelligence
+  edge: rel-document-connector-system
+  boundary: boundary-document-service
+  direction: bidirectional
+  authentication: {method: Microsoft Entra managed identity with private endpoint, provider: Microsoft Entra ID}
+  authorization: {model: regional document extraction role, role: Extract only}
+  identity: {effectiveIdentity: document intelligence workload identity}
+  controls: [approved processing region, content-hash verification, no training retention, correlated timeout]
+  dataFlows: [dataflow-document-extraction-request, dataflow-document-extraction-result]
+- id: crossing-sanctions-service
+  edge: rel-sanctions-connector-system
+  boundary: boundary-sanctions-service
+  direction: bidirectional
+  authentication: {method: mutual TLS and OAuth 2.0 client credentials}
+  authorization: {model: screening application scope, role: Trade screening}
+  identity: {effectiveIdentity: sanctions integration application}
+  controls: [field allowlist, minimized facts hash, restricted response storage, timeout means hold]
+  dataFlows: [dataflow-sanctions-screening-request, dataflow-sanctions-screening-result]
+- id: crossing-kyc-service
+  edge: rel-kyc-connector-system
+  boundary: boundary-kyc-service
+  direction: bidirectional
+  authentication: {method: OAuth 2.0 client credentials}
+  authorization: {model: KYC evidence read scope, role: Read current evidence}
+  identity: {effectiveIdentity: KYC integration application}
+  controls: [purpose limitation, legal-entity key only, no full customer-file replication, expiry enforcement]
+  dataFlows: [dataflow-kyc-query, dataflow-kyc-result]
+- id: crossing-credit-service
+  edge: rel-credit-connector-system
+  boundary: boundary-credit-service
+  direction: bidirectional
+  authentication: {method: OAuth 2.0 client credentials}
+  authorization: {model: current credit authority read scope, role: Read decision evidence}
+  identity: {effectiveIdentity: credit integration application}
+  controls: [current-terms hash, field allowlist, expiry enforcement, no cached approval substitution]
+  dataFlows: [dataflow-credit-query, dataflow-credit-result]
+- id: crossing-core-trade
+  edge: rel-core-connector-system
+  boundary: boundary-core-trade
+  direction: bidirectional
+  authentication: {method: mutual TLS and OAuth 2.0 client credentials}
+  authorization: {model: command and status-enquiry scopes, role: Trade operation service}
+  identity: {effectiveIdentity: core trade integration application}
+  controls: [durable operation identity, immutable request hash, recovery lock, authoritative status enquiry]
+  dataFlows: [dataflow-core-trade-submit, dataflow-core-trade-result, dataflow-core-status-enquiry]
+- id: crossing-swift
+  edge: rel-swift-connector-system
+  boundary: boundary-swift
+  direction: bidirectional
+  authentication: {method: mutual TLS with hardware-backed certificate}
+  authorization: {model: message submission and status-enquiry service profile, role: Approved financial messaging service}
+  identity: {effectiveIdentity: SWIFT gateway integration identity}
+  controls: [message validation, durable operation identity, immutable request hash, authoritative status enquiry, certificate monitoring]
+  dataFlows: [dataflow-swift-submit, dataflow-swift-result, dataflow-swift-status-enquiry]

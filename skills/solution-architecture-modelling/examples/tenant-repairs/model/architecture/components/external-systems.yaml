@@ -1,0 +1,22 @@
+components:
+- id: system-contractor-scheduling
+  type: externalSystem
+  name: Contractor Scheduling API
+  purpose: Create and update contractor appointments.
+  technology:
+    platform: Contractor hosted
+    product: Scheduling API v2
+- id: system-m365
+  type: externalSystem
+  name: Microsoft 365
+  purpose: Deliver approved email or Teams notifications.
+  technology:
+    platform: Microsoft 365
+    product: Exchange Online and Teams
+- id: system-property-master
+  type: externalSystem
+  name: Property Master System
+  purpose: Provide authoritative property and tenancy reference data.
+  technology:
+    platform: Existing housing platform
+    product: Property master

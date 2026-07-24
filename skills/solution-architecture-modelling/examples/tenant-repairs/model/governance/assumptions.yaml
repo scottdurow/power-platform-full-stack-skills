@@ -1,0 +1,48 @@
+assumptions:
+- id: ASM-001
+  statement: The contractor API supports an idempotency key or an equivalent duplicate-prevention mechanism.
+  status: unverified
+  owner: stakeholder-service-owner
+  dueBy: '2026-07-31'
+  validation: Obtain the versioned contractor OpenAPI and service guarantees, then run the timeout and replay contract test against an approved stub or sandbox.
+  fallback: Keep dispatch manual or add an agreed booking lookup and reconciliation operation before any automated retry.
+  affects:
+  - workflow-dispatch-contractor
+  - dataflow-contractor-booking
+- id: ASM-002
+  statement: Power Pages authenticated users can be deterministically mapped to a tenant and occupied property.
+  status: to-validate
+  owner: stakeholder-security-privacy
+  dueBy: '2026-07-31'
+  validation: Prove external-subject mapping, active tenancy, property scope, and non-disclosing denial using two isolated tenant identities in a production-like site.
+  fallback: Require a verified account-linking or assisted registration step before repair submission is enabled.
+  affects:
+  - plugin-submit-repair
+  - schema-tenant
+  - schema-property
+- id: ASM-003
+  statement: Dataverse file storage is sufficient for the expected repair-evidence volume during the first release.
+  status: to-validate
+  owner: stakeholder-service-owner
+  dueBy: '2026-07-31'
+  validation: Apply the first-release evidence forecast, retention period, file-size distribution, and licensing rates to a capacity test and cost review.
+  fallback: Store governed metadata in Dataverse and move file content to approved object storage with explicit lifecycle controls.
+  affects:
+  - table-repair-evidence
+  - schema-repair-evidence
+- id: ASM-004
+  statement: The property platform exposes versioned, idempotent tenant and property synchronization with an observable watermark and bounded outage behavior.
+  status: to-validate
+  owner: stakeholder-service-owner
+  dueBy: '2026-07-31'
+  validation: Obtain the versioned synchronization contract and prove restart, stale watermark, duplicate source identifier, deletion, and source outage behavior against an approved stub or sandbox.
+  fallback: Keep tenancy and property reference updates operator-assisted and block repair submission when an authoritative active tenancy cannot be established.
+  affects: [contract-property-reference-sync, system-property-master, dataflow-property-sync]
+- id: ASM-005
+  statement: The governed Microsoft 365 delivery channel provides attributable delivery evidence and supports same-operation retry without duplicate tenant messages.
+  status: to-validate
+  owner: stakeholder-service-owner
+  dueBy: '2026-07-31'
+  validation: Obtain channel guarantees and run accepted, throttled, timeout, duplicate replay, invalid recipient, and delayed delivery tests with an approved non-production identity.
+  fallback: Keep delivery state pending until reconciled and route urgent communication through the approved operator-assisted channel.
+  affects: [contract-m365-notification, system-m365, connector-m365]

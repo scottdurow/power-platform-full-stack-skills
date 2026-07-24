@@ -1,0 +1,125 @@
+requirements:
+- id: req-authenticated-reporting
+  type: functional
+  priority: must
+  statement: An authenticated reporter can submit a safety report, see only My Reports, receive validation guidance, and answer follow-up without seeing internal medical or regulatory content.
+  rationale: Reporter trust and data quality depend on secure, recoverable intake and a clear follow-up channel.
+  capabilities: [cap-report-intake-follow-up, cap-data-protection]
+  scenarios: [scenario-report-follow-up]
+  acceptanceCriteria:
+  - {id: AC-REPORT-001, statement: "Missing minimum information is identified before case acceptance while valid entries remain available for correction."}
+  - {id: AC-REPORT-002, statement: "The accepted report receives a reference and My Reports exposes only records linked to the authenticated reporter."}
+  - {id: AC-REPORT-003, statement: "Follow-up creates a new immutable case version and never overwrites the previously accepted source report."}
+  - {id: AC-REPORT-004, statement: "Session expiry hides My Reports and protected draft or follow-up content until reauthentication, then restores only reporter-owned records without losing entered values."}
+- id: req-reporting-clock
+  type: governance
+  priority: must
+  statement: Every accepted report records clock-start evidence, jurisdiction policy version, due-date calculation inputs, pauses if permitted, and accountable overrides.
+  rationale: Regulatory timeliness cannot depend on a hidden or mutable date calculation.
+  capabilities: [cap-report-intake-follow-up, cap-regulatory-submission]
+  scenarios: [scenario-report-follow-up, scenario-regulatory-submission]
+  acceptanceCriteria:
+  - {id: AC-CLOCK-001, statement: "Clock start and due date are derived from an approved jurisdiction policy version and retain the source evidence."}
+  - {id: AC-CLOCK-002, statement: "Unconfigured jurisdiction, calendar, product authorization, or clock rule blocks regulatory release rather than guessing."}
+- id: req-supervised-extraction
+  type: governance
+  priority: must
+  statement: Copilot Studio may propose extracted facts from approved case sources but cannot create final coded, duplicate, medical, reportability, signature, or submission decisions.
+  rationale: AI can reduce transcription effort without becoming the accountable safety decision-maker.
+  capabilities: [cap-report-intake-follow-up]
+  scenarios: [scenario-report-follow-up]
+  acceptanceCriteria:
+  - {id: AC-AI-001, statement: "Each proposal records source spans, model and prompt version, generated time, confidence, and explicit uncertainty."}
+  - {id: AC-AI-002, statement: "The agent application identity has no privilege to update accountable decision, signature, or submission-release fields."}
+- id: req-immutable-versioning
+  type: governance
+  priority: must
+  statement: Accepted source data, case versions, duplicate decisions, medical assessments, signatures, messages, attempts, and acknowledgements are immutable evidence linked by explicit lineage.
+  rationale: Safety case history must remain reconstructable after follow-up, correction, and resubmission.
+  capabilities: [cap-case-version-control, cap-medical-governance, cap-regulatory-submission]
+  scenarios: [scenario-report-follow-up, scenario-duplicate-version, scenario-medical-signoff, scenario-regulatory-submission]
+  acceptanceCriteria:
+  - {id: AC-VERSION-001, statement: "Every correction or follow-up creates a new numbered version with parent, reason, actor, time, and content hash."}
+  - {id: AC-VERSION-002, statement: "Signed or transmitted content cannot be edited; later changes invalidate currency and require a new assessment, signature, or message as applicable."}
+- id: req-duplicate-governance
+  type: functional
+  priority: must
+  statement: Candidate duplicates are compared by chronology and immutable version, and a named case processor rejects or defers each suggestion with rationale in the first-release scope; confirmed-duplicate linking remains disabled until reversible canonical-case and unmerge evidence are approved.
+  rationale: Incorrect merging can lose medically important history while missed duplicates can cause inconsistent regulatory reporting.
+  capabilities: [cap-case-version-control]
+  scenarios: [scenario-duplicate-version]
+  acceptanceCriteria:
+  - {id: AC-DUP-001, statement: "Comparison displays source, chronology, product, event, patient pseudonym, and version differences without broad access to direct identifiers."}
+  - {id: AC-DUP-002, statement: "Rejecting a duplicate suggestion preserves both cases and records rationale, reviewed versions, and reviewer identity."}
+  - {id: AC-DUP-003, statement: "No confirmed-duplicate, merge, or unmerge command is exposed until canonical-case selection, linked source ownership, version lineage, reversal authority, concurrency, downstream currency, and audit tests are approved."}
+- id: req-medical-signature
+  type: governance
+  priority: must
+  statement: Medical assessment and electronic signature are performed by an authorized medical reviewer and bound to the exact current case-version hash and approved terminology and product snapshots.
+  rationale: A signature is not valid evidence if the underlying medical content can change afterward.
+  capabilities: [cap-medical-governance, cap-case-version-control]
+  scenarios: [scenario-medical-signoff]
+  acceptanceCriteria:
+  - {id: AC-SIGN-001, statement: "Signature requires current version, complete medical rationale, approved terminology and product references, signer identity, intent, time, and version hash."}
+  - {id: AC-SIGN-002, statement: "A newer case version marks the prior signature stale and blocks submission until a new assessment and signature are completed."}
+- id: req-reference-integrity
+  type: quality
+  priority: must
+  statement: Terminology and product-master lookups are versioned, attributable, and fail closed for medical sign-off and submission when an authoritative result is unavailable.
+  rationale: Coding and destination rules must be reproducible and cannot silently rely on stale or guessed reference data.
+  capabilities: [cap-medical-governance, cap-regulatory-submission]
+  scenarios: [scenario-medical-signoff, scenario-regulatory-submission]
+  acceptanceCriteria:
+  - {id: AC-REF-001, statement: "Each coded term and product selection retains source system, identifier, version, effective date, and lookup time."}
+  - {id: AC-REF-002, statement: "Terminology outage exposes a controlled unresolved state, preserves entered work, alerts support, and prevents sign-off with invented coding."}
+- id: req-e2b-recovery
+  type: functional
+  priority: must
+  statement: Released E2B messages are transmitted once per operation identity, and rejection or unknown acknowledgement outcomes are visible, recoverable, and never represented as accepted.
+  rationale: Regulatory compliance depends on authoritative acknowledgement and safe correction without duplicate submissions.
+  capabilities: [cap-regulatory-submission]
+  scenarios: [scenario-regulatory-submission]
+  acceptanceCriteria:
+  - {id: AC-E2B-001, statement: "Each attempt records message hash, destination, contract profile, operation identity, transport result, and raw acknowledgement evidence."}
+  - {id: AC-E2B-002, statement: "Rejection creates an accountable correction route and resubmission references the rejected message and corrected case version."}
+  - {id: AC-E2B-003, statement: "Unknown acknowledgement triggers status reconciliation before any replay; pending, not-found, unavailable, and contradictory results remain unresolved, late rejection remains rejected, and Accepted requires authenticated evidence matching the current replacement, operation, attempt, hash, destination, and gateway profile."}
+- id: req-health-data-separation
+  type: quality
+  priority: must
+  statement: Direct reporter and patient identifiers are held in a restricted identity vault while case processing uses a pseudonymous subject key and minimized narratives.
+  rationale: Identifiable health data needs narrower access, disclosure, logging, and retention controls than operational case metadata.
+  capabilities: [cap-data-protection, cap-case-version-control]
+  scenarios: [scenario-report-follow-up, scenario-duplicate-version, scenario-medical-signoff, scenario-regulatory-submission]
+  acceptanceCriteria:
+  - {id: AC-PRIV-001, statement: "General case, AI, telemetry, and regulator-integration paths cannot read direct identifiers except through an approved purpose-bound re-identification operation."}
+  - {id: AC-PRIV-002, statement: "Every external crossing states authentication, authorization, effective identity, minimization, residency, retention, and logging controls."}
+- id: req-operational-readiness
+  type: quality
+  priority: must
+  statement: Architecture-significant reference, workflow, and gateway failures are correlated, alerted, owned, and recoverable from the last safe state.
+  rationale: Hidden failures can cause missed reporting deadlines, invalid signatures, duplicate submissions, or false compliance status.
+  capabilities: [cap-report-intake-follow-up, cap-medical-governance, cap-regulatory-submission]
+  scenarios: [scenario-report-follow-up, scenario-medical-signoff, scenario-regulatory-submission]
+  acceptanceCriteria:
+  - {id: AC-OPS-001, statement: "A named owner is alerted within five minutes of an architecture-significant failure without logging identifiable health content."}
+  - {id: AC-OPS-002, statement: "Authorized recovery preserves the last safe immutable evidence and cannot bypass required human decisions."}
+- id: req-controlled-deployment
+  type: quality
+  priority: must
+  statement: The solution is source-controlled and promoted as one validated managed artifact through development, test, validation, and production with environment variables and connection references applied separately.
+  rationale: Safety controls and external profiles must not drift between environments.
+  capabilities: [cap-controlled-change]
+  scenarios: []
+  acceptanceCriteria:
+  - {id: AC-DEPLOY-001, statement: "Test, validation, and production receive the same managed solution artifact hash and separately verified settings."}
+  - {id: AC-DEPLOY-002, statement: "Production promotion is blocked until jurisdiction, clock, terminology, product, gateway, signature, privacy, and retention stop conditions are resolved."}
+- id: req-prototype-traceability
+  type: design
+  priority: must
+  statement: Every scenario stage maps to stable prototype screen, action, and state IDs and every storyboard has one task-based usability test.
+  rationale: Reviewers need to inspect normal, validation, rejection, stale, outage, unknown, and recovery behavior before implementation.
+  capabilities: [cap-report-intake-follow-up, cap-case-version-control, cap-medical-governance, cap-regulatory-submission]
+  scenarios: [scenario-report-follow-up, scenario-duplicate-version, scenario-medical-signoff, scenario-regulatory-submission]
+  acceptanceCriteria:
+  - {id: AC-PROTO-001, statement: "Every stage appears in its scenario storyboard and every referenced physical prototype ID exists."}
+  - {id: AC-PROTO-002, statement: "Each storyboard has exactly one mapped usability test covering comprehension, error handling, and recovery."}

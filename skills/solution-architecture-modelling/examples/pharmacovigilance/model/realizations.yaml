@@ -1,0 +1,175 @@
+realizations:
+- id: realize-capture-safety-report
+  scenario: scenario-report-follow-up
+  stage: stage-capture-safety-report
+  purpose: Provide authenticated, accessible report capture with clear source provenance.
+  implementations:
+  - {component: portal-reporting-client, role: Reporter interaction, why: "The code-first client provides accessible source-controlled intake and My Reports behavior.", decisions: [ADR-PV-001, ADR-PV-002]}
+  dataFlows: [dataflow-report-submission]
+  uiScreens: [screen-report-and-follow-up]
+- id: realize-verify-minimum-information
+  scenario: scenario-report-follow-up
+  stage: stage-verify-minimum-information
+  purpose: Accept valid minimum information and reporting-clock evidence atomically.
+  implementations:
+  - {component: server-api-reporting, role: Authenticated boundary, why: "It preserves reporter identity scope and anti-forgery before domain execution.", decisions: [ADR-PV-001, ADR-PV-002]}
+  - {component: plugin-accept-safety-report, role: Atomic domain implementation, why: "It creates identity, pseudonym, source, case, clock, and first version consistently.", decisions: [ADR-PV-002, ADR-PV-003]}
+  dataFlows: [dataflow-report-submission, dataflow-report-acceptance]
+  uiScreens: [screen-report-and-follow-up]
+- id: realize-prepare-extraction-proposal
+  scenario: scenario-report-follow-up
+  stage: stage-prepare-extraction-proposal
+  purpose: Produce source-cited advice without creating final case decisions.
+  implementations:
+  - {component: agent-case-extraction, role: Proposal assistant, why: "It structures approved pseudonymized source content and exposes uncertainty.", decisions: [ADR-PV-004]}
+  - {component: workflow-extraction-proposal, role: Grounding and review orchestration, why: "It controls inputs, provenance, output shape, and mandatory review work.", decisions: [ADR-PV-004, ADR-PV-005]}
+  - {component: api-record-extraction-proposal, role: Deterministic proposal gate, why: "It rejects malformed, stale, over-privileged, or uncited output before proposal persistence.", decisions: [ADR-PV-004, ADR-PV-005]}
+  dataFlows: [dataflow-extraction-grounding, dataflow-extraction-proposal]
+  uiScreens: [screen-case-processing]
+- id: realize-plan-follow-up
+  scenario: scenario-report-follow-up
+  stage: stage-plan-follow-up
+  purpose: Let a processor review proposed facts and create a purpose-limited follow-up handoff.
+  implementations:
+  - {component: app-case-workbench, role: Accountable processing workspace, why: "It keeps source, proposal, accepted facts, and follow-up intent visually distinct.", decisions: [ADR-PV-001]}
+  - {component: workflow-follow-up-handoff, role: Human and reporter handoff, why: "It assigns, delivers, tracks, and returns approved questions.", decisions: [ADR-PV-005]}
+  dataFlows: [dataflow-follow-up-handoff]
+  uiScreens: [screen-case-processing, screen-report-and-follow-up]
+- id: realize-record-follow-up-version
+  scenario: scenario-report-follow-up
+  stage: stage-record-follow-up-version
+  purpose: Preserve follow-up source and create an immutable superseding case version.
+  implementations:
+  - {component: portal-reporting-client, role: Reporter response surface, why: "It collects requested follow-up within the reporter-owned case context.", decisions: [ADR-PV-001, ADR-PV-002]}
+  - {component: plugin-create-case-version, role: Version integrity implementation, why: "It freezes content and links parent, reason, actor, time, and hash.", decisions: [ADR-PV-003]}
+  dataFlows: [dataflow-follow-up-version]
+  uiScreens: [screen-report-and-follow-up, screen-case-processing]
+- id: realize-identify-duplicate-candidates
+  scenario: scenario-duplicate-version
+  stage: stage-identify-duplicate-candidates
+  purpose: Present pseudonymized duplicate candidates without automatic merge.
+  implementations:
+  - {component: app-case-workbench, role: Candidate queue, why: "It gives processors ranked evidence and keeps the final decision human-owned.", decisions: [ADR-PV-001, ADR-PV-002]}
+  dataFlows: [dataflow-duplicate-candidates]
+  uiScreens: [screen-case-processing]
+- id: realize-compare-chronology-versions
+  scenario: scenario-duplicate-version
+  stage: stage-compare-chronology-versions
+  purpose: Compare attributable chronology and immutable version differences.
+  implementations:
+  - {component: pcf-case-chronology, role: Attributable timeline, why: "It exposes when source, versions, decisions, and signatures occurred.", decisions: [ADR-PV-001]}
+  - {component: pcf-duplicate-version-compare, role: Side-by-side comparison, why: "It highlights medically relevant similarities and differences without default identifier disclosure.", decisions: [ADR-PV-001, ADR-PV-002]}
+  dataFlows: [dataflow-duplicate-candidates]
+  uiScreens: [screen-duplicate-version-review]
+- id: realize-decide-duplicate-linkage
+  scenario: scenario-duplicate-version
+  stage: stage-decide-duplicate-linkage
+  purpose: Record an accountable version-specific rejection or request for more evidence while confirmed linking remains disabled.
+  implementations:
+  - {component: plugin-record-duplicate-decision, role: Decision integrity implementation, why: "It verifies role, reviewed hashes, rationale, concurrency, enabled outcomes, and append-only evidence while rejecting reserved confirmed-link outcomes.", decisions: [ADR-PV-003]}
+  dataFlows: [dataflow-duplicate-decision]
+  uiScreens: [screen-duplicate-version-review]
+- id: realize-create-superseding-version
+  scenario: scenario-duplicate-version
+  stage: stage-create-superseding-version
+  purpose: Create an independent correction version without rewriting source history or consolidating the rejected candidate.
+  implementations:
+  - {component: plugin-create-case-version, role: Version integrity implementation, why: "It creates lineage and invalidates stale downstream evidence atomically.", decisions: [ADR-PV-003]}
+  dataFlows: [dataflow-superseding-version]
+  uiScreens: [screen-duplicate-version-review]
+- id: realize-prepare-medical-assessment
+  scenario: scenario-medical-signoff
+  stage: stage-prepare-medical-assessment
+  purpose: Present current facts, lineage, evidence, and unsigned fields for medical review.
+  implementations:
+  - {component: page-medical-signoff, role: Focused medical review surface, why: "It places current version and accountable judgement in one governed experience.", decisions: [ADR-PV-001]}
+  - {component: pcf-case-chronology, role: Version and evidence timeline, why: "It lets the reviewer reconstruct what changed before judgement.", decisions: [ADR-PV-001]}
+  dataFlows: []
+  uiScreens: [screen-medical-signoff]
+- id: realize-validate-reference-context
+  scenario: scenario-medical-signoff
+  stage: stage-validate-reference-context
+  purpose: Resolve attributable terminology and product context or fail closed.
+  implementations:
+  - {component: connector-terminology, role: Versioned terminology boundary, why: "It isolates licensed terminology operations and health behavior.", decisions: [ADR-PV-006]}
+  - {component: connector-product-master, role: Product authority boundary, why: "It isolates product, authorization, expectedness, and destination context.", decisions: [ADR-PV-006]}
+  dataFlows: [dataflow-terminology-query, dataflow-terminology-result, dataflow-product-query, dataflow-product-result, dataflow-reference-snapshot]
+  uiScreens: [screen-medical-signoff]
+- id: realize-record-medical-judgement
+  scenario: scenario-medical-signoff
+  stage: stage-record-medical-judgement
+  purpose: Record accountable medical judgement against the exact current version.
+  implementations:
+  - {component: page-medical-signoff, role: Medical decision interaction, why: "It distinguishes source facts, references, medical fields, and rationale before commit.", decisions: [ADR-PV-001]}
+  - {component: plugin-record-medical-assessment, role: Medical integrity implementation, why: "It enforces role, currency, completeness, and reference provenance.", decisions: [ADR-PV-003, ADR-PV-006]}
+  dataFlows: [dataflow-medical-assessment]
+  uiScreens: [screen-medical-signoff]
+- id: realize-verify-signature-currency
+  scenario: scenario-medical-signoff
+  stage: stage-verify-signature-currency
+  purpose: Block signature reuse when case or reference content has changed.
+  implementations:
+  - {component: plugin-sign-case-version, role: Currency verifier, why: "It compares current version and reference hashes inside the signing transaction.", decisions: [ADR-PV-003, ADR-PV-006]}
+  dataFlows: [dataflow-electronic-signature]
+  uiScreens: [screen-medical-signoff]
+- id: realize-sign-current-version
+  scenario: scenario-medical-signoff
+  stage: stage-sign-current-version
+  purpose: Create immutable electronic-signature evidence for the current version.
+  implementations:
+  - {component: api-sign-case-version, role: Governed signature contract, why: "It exposes one auditable operation for identity, intent, and signed hash.", decisions: [ADR-PV-003]}
+  - {component: plugin-sign-case-version, role: Atomic signature implementation, why: "It prevents stale or unauthorized signatures and records immutable evidence.", decisions: [ADR-PV-003]}
+  dataFlows: [dataflow-electronic-signature]
+  uiScreens: [screen-medical-signoff]
+- id: realize-prepare-e2b-message
+  scenario: scenario-regulatory-submission
+  stage: stage-prepare-e2b-message
+  purpose: Assemble minimized destination-specific content against current policy and signature.
+  implementations:
+  - {component: app-case-workbench, role: Regulatory preparation workspace, why: "It presents destination, clock, signature, validation, and message readiness together.", decisions: [ADR-PV-001, ADR-PV-007]}
+  dataFlows: []
+  uiScreens: [screen-regulatory-submission]
+- id: realize-release-e2b-message
+  scenario: scenario-regulatory-submission
+  stage: stage-release-e2b-message
+  purpose: Bind an authorized immutable message to the current signed version and destination profile.
+  implementations:
+  - {component: plugin-release-submission, role: Atomic release implementation, why: "It enforces signature, clock, destination, profile, and message hash before release.", decisions: [ADR-PV-003, ADR-PV-007]}
+  dataFlows: [dataflow-submission-release]
+  uiScreens: [screen-regulatory-submission]
+- id: realize-transmit-e2b-message
+  scenario: scenario-regulatory-submission
+  stage: stage-transmit-e2b-message
+  purpose: Transmit the released message once and append transport evidence.
+  implementations:
+  - {component: workflow-regulatory-submission, role: Durable transmission orchestration, why: "It carries the original operation identity and routes every result.", decisions: [ADR-PV-005, ADR-PV-007]}
+  - {component: connector-regulator-gateway, role: Gateway contract boundary, why: "It isolates destination profiles, certificates, status, and acknowledgement operations.", decisions: [ADR-PV-007]}
+  dataFlows: [dataflow-gateway-submission, dataflow-gateway-result, dataflow-submission-attempt-audit]
+  uiScreens: [screen-regulatory-submission]
+- id: realize-handle-submission-rejection
+  scenario: scenario-regulatory-submission
+  stage: stage-handle-submission-rejection
+  purpose: Preserve rejection evidence and assign accountable correction.
+  implementations:
+  - {component: workflow-regulatory-handoff, role: Correction handoff, why: "It assigns errors to the appropriate processor, medical reviewer, and regulatory owner without changing evidence.", decisions: [ADR-PV-005, ADR-PV-007]}
+  - {component: app-case-workbench, role: Rejection review surface, why: "It distinguishes gateway evidence, affected fields, owners, and required new version or signature.", decisions: [ADR-PV-001, ADR-PV-007]}
+  dataFlows: [dataflow-regulatory-correction-handoff]
+  uiScreens: [screen-regulatory-submission]
+- id: realize-reconcile-unknown-acknowledgement
+  scenario: scenario-regulatory-submission
+  stage: stage-reconcile-unknown-acknowledgement
+  purpose: Reconcile the exact current replacement and original gateway operation before any replay and route every authoritative or unresolved evidence branch.
+  implementations:
+  - {component: workflow-acknowledgement-recovery, role: Recovery orchestration, why: "It preserves replacement, operation, attempt, hash, destination, and profile identity; records every query; and keeps pending, not-found, unavailable, mismatched, or contradictory evidence unresolved.", decisions: [ADR-PV-005, ADR-PV-007]}
+  - {component: connector-regulator-gateway, role: Status and acknowledgement boundary, why: "It provides profile-specific authoritative reconciliation operations.", decisions: [ADR-PV-007]}
+  dataFlows: [dataflow-gateway-status-query, dataflow-gateway-status-result, dataflow-submission-attempt-audit]
+  uiScreens: [screen-regulatory-submission]
+- id: realize-correct-and-resubmit
+  scenario: scenario-regulatory-submission
+  stage: stage-correct-and-resubmit
+  purpose: Create corrected immutable evidence and resubmit only after renewed medical and regulatory authority, then wait for a verified matching acknowledgement before acceptance.
+  implementations:
+  - {component: plugin-create-case-version, role: Corrected version implementation, why: "It preserves rejected lineage and invalidates stale assessment and signature evidence.", decisions: [ADR-PV-003]}
+  - {component: workflow-regulatory-submission, role: Resubmission orchestration, why: "It sends the separately released corrected message with lineage to the prior attempt.", decisions: [ADR-PV-005, ADR-PV-007]}
+  dataFlows: [dataflow-superseding-version, dataflow-submission-release, dataflow-gateway-submission, dataflow-submission-attempt-audit]
+  uiScreens: [screen-regulatory-submission, screen-medical-signoff]

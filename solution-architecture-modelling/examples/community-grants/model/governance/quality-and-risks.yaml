@@ -1,0 +1,239 @@
+qualityScenarios:
+- id: quality-applicant-journey
+  name: Applicant completes and recovers grant tasks
+  attribute: usability-accessibility
+  source: A first-time applicant using a mobile device or keyboard navigation
+  stimulus: Completes an application, corrects validation, interprets registry failure, and later submits an appeal
+  environment: Authenticated production-like prototype at 390 px and 200 percent zoom
+  artifact: Applicant application, status, and appeal journeys
+  response: The applicant completes the task, understands advisory policy help, and distinguishes accepted, pending, failed, and final states
+  measure: At least 80 percent complete without facilitator help or critical error; median application task time is at most eight minutes; keyboard task has no blocker
+  priority: must
+  stakeholders: [stakeholder-applicant, stakeholder-service-owner]
+  concerns: [concern-applicant-usability, concern-service-transparency]
+  requirements: [req-application-intake, req-independent-appeal, req-reviewable-delivery]
+- id: quality-staff-decision-comprehension
+  name: Staff distinguish evidence and consequential state
+  attribute: usability-safety
+  source: An assessor, grants officer, service owner, or appeals officer
+  stimulus: Reviews conflict, scores, moderation, budget contention, finance uncertainty, or appeal evidence
+  environment: Production-like model-driven prototype with realistic records
+  artifact: Blind assessment, award control, and appeal review experiences
+  response: Source evidence, human decision, current state, authorization, and safe next action are correctly identified
+  measure: Every participant identifies the accountable decision and current external state; no participant proposes bypass or blind replay
+  priority: must
+  stakeholders: [stakeholder-grants-operations, stakeholder-assessor, stakeholder-service-owner, stakeholder-appeals]
+  concerns: [concern-operational-usability, concern-impartial-accountability]
+  requirements: [req-impartial-assessment, req-award-finance-integrity, req-independent-appeal]
+- id: quality-conflict-enforcement
+  name: Conflicted assessor cannot discover or score an application
+  attribute: security-governance
+  source: A conflicted, unassigned, or manipulated assessor client
+  stimulus: Attempts list, direct read, export, search, or score operations for protected application evidence
+  environment: Production-like Dataverse roles, ownership, field security, PCF control, and Custom API configuration
+  artifact: Conflict declaration, blind evidence, and assessment operations
+  response: Discovery and mutation are denied, the denial is non-disclosing where required, and reassignment remains possible
+  measure: Zero protected fields disclosed and zero scores created across every UI and direct-operation abuse case
+  priority: must
+  stakeholders: [stakeholder-assessor, stakeholder-delivery-security, stakeholder-service-owner]
+  concerns: [concern-impartial-accountability, concern-security-privacy]
+  requirements: [req-impartial-assessment, req-security-privacy]
+- id: quality-budget-concurrency
+  name: Concurrent awards cannot overcommit programme budget
+  attribute: integrity-reliability
+  source: Two authorized panel decisions
+  stimulus: Attempt to reserve awards concurrently when only one can fit the remaining budget
+  environment: Production-like Dataverse transaction and realistic lock contention
+  artifact: Reserve Award Custom API, plug-in, programme lock, and award table
+  response: One valid reservation commits and the competing stale or insufficient decision fails without partial mutation
+  measure: Across at least 100 paired concurrent attempts, reserved budget never exceeds total budget and each operation identity reserves at most once
+  priority: must
+  stakeholders: [stakeholder-service-owner, stakeholder-delivery-security]
+  concerns: [concern-public-fund-integrity]
+  requirements: [req-award-finance-integrity, req-operational-readiness]
+- id: quality-finance-recovery
+  name: Unknown finance outcome is visible and safely reconciled
+  attribute: operability-recoverability
+  source: Finance commitment orchestration
+  stimulus: Finance accepts an operation but the response times out, or an appeal requires an amendment during an outage
+  environment: Production-like contract stub with telemetry, alert, and recovery workflow
+  artifact: Award state, operation identity, integration attempt, connector, workflow, and runbook
+  response: Unknown Outcome is retained, another create is blocked, support is alerted, and status reconciliation yields one authoritative result or a named unresolved case
+  measure: Failure is visible within five minutes and repeated recovery creates no duplicate commitment or budget adjustment
+  priority: must
+  stakeholders: [stakeholder-service-owner, stakeholder-grants-operations, stakeholder-delivery-security]
+  concerns: [concern-public-fund-integrity, concern-integration-reliability, concern-service-transparency]
+  requirements: [req-award-finance-integrity, req-operational-readiness]
+- id: quality-repeatable-deployment
+  name: Tested solution is promoted without drift
+  attribute: deployability
+  source: The delivery pipeline
+  stimulus: Promotes an approved release from test to production
+  environment: Managed Power Platform targets with separate deployment settings
+  artifact: Managed solution, settings, connections, identities, and pipeline gates
+  response: The same artifact is imported, configured, smoke-tested, and recoverable
+  measure: Test and production artifact SHA-256 matches and all post-import smoke checks pass
+  priority: must
+  stakeholders: [stakeholder-delivery-security, stakeholder-service-owner]
+  concerns: [concern-delivery-feasibility]
+  requirements: [req-reviewable-delivery]
+
+fitnessChecks:
+- id: fitness-applicant-journey
+  name: Moderated applicant task study and accessibility check
+  qualityScenario: quality-applicant-journey
+  method: Run the generated application and appeal usability tasks plus keyboard and 200 percent zoom checks with representative applicants
+  threshold: At least 80 percent unassisted completion, no repeated critical error, median application time at most eight minutes, and no keyboard blocker
+  owner: stakeholder-service-owner
+  cadence: Before interaction approval and every material journey change
+  status: planned
+  evidence: []
+- id: fitness-staff-comprehension
+  name: Staff decision comprehension study
+  qualityScenario: quality-staff-decision-comprehension
+  method: Run conflict, award, finance recovery, and appeal tasks with representative staff
+  threshold: Every participant identifies evidence, accountability, current state, and safe next action correctly
+  owner: stakeholder-service-owner
+  cadence: Before design approval and after consequential workflow changes
+  status: planned
+  evidence: []
+- id: fitness-conflict-enforcement
+  name: Conflict access abuse test
+  qualityScenario: quality-conflict-enforcement
+  method: Exercise assigned, conflicted, unassigned, and manipulated requests through UI, search, export, and direct Custom API paths
+  threshold: Zero protected disclosure and zero unauthorized assessment mutations
+  owner: stakeholder-delivery-security
+  cadence: Before release and after role, PCF, or assessment-operation changes
+  status: planned
+  evidence: []
+- id: fitness-budget-concurrency
+  name: Atomic budget race test
+  qualityScenario: quality-budget-concurrency
+  method: Submit at least 100 paired concurrent reservation operations at the remaining-budget boundary
+  threshold: Reserved budget never exceeds total budget, no partial award exists, and each operation identity reserves at most once
+  owner: stakeholder-delivery-security
+  cadence: Before release and after plug-in or schema changes
+  status: planned
+  evidence: []
+- id: fitness-finance-recovery
+  name: Finance unknown-outcome recovery drill
+  qualityScenario: quality-finance-recovery
+  method: Inject accept-then-timeout and outage responses, observe alerting and state, then reconcile the original operation
+  threshold: Failure is visible within five minutes and recovery creates exactly one commitment and one budget adjustment
+  owner: stakeholder-delivery-security
+  cadence: Contract verification, before release, and twice yearly
+  status: planned
+  evidence: []
+- id: fitness-repeatable-deployment
+  name: Artifact hash and post-import smoke gate
+  qualityScenario: quality-repeatable-deployment
+  method: Compare signed artifact hashes and run identity, application, assessment, budget, finance, and appeal smoke checks
+  threshold: Identical artifact hash and all smoke checks pass before release completion
+  owner: stakeholder-delivery-security
+  cadence: Every deployment
+  status: planned
+  evidence: []
+
+risks:
+- id: risk-applicant-exclusion
+  name: Applicants cannot complete or recover grant tasks
+  category: usability-accessibility
+  statement: Complex evidence, validation, registry failure, or inaccessible controls may exclude smaller community organisations.
+  likelihood: medium
+  impact: high
+  status: mitigating
+  owner: stakeholder-service-owner
+  response: Prototype normal, validation, external-failure, status, appeal, and recovery states and test with representative applicants before implementation approval.
+  residualRisk: Additional support and language needs may emerge after wider service use.
+  affects: [prototype-community-grants, portal-grants-client, screen-my-applications, screen-application-form, screen-appeal-portal]
+  verification: [test-usability-application, test-usability-appeal, fitness-applicant-journey]
+- id: risk-applicant-isolation
+  name: Applicant accesses another organisation's grant record
+  category: security
+  threatType: authorization-bypass
+  asset: table-grant-application
+  statement: Manipulated identifiers or incorrect permissions could disclose or mutate another organisation's application, award, or appeal.
+  likelihood: medium
+  impact: critical
+  status: mitigating
+  owner: stakeholder-delivery-security
+  response: Enforce organization scope in server operations and table permissions and test UI plus direct endpoints with isolated identities.
+  residualRisk: Deployment misconfiguration remains possible and must be caught by smoke and abuse tests.
+  affects: [portal-grants-client, server-api-grants, table-grant-application, table-award, table-appeal]
+  verification: [test-security-applicant-isolation]
+- id: risk-conflict-bypass
+  name: Conflict control is bypassed
+  category: security-governance
+  threatType: workflow-bypass
+  asset: table-assessment
+  statement: A client, search surface, export, stale assignment, or direct write could expose protected evidence or create a score despite conflict.
+  likelihood: medium
+  impact: critical
+  status: mitigating
+  owner: stakeholder-service-owner
+  response: Combine ownership and field security with server-side assignment, clearance, evidence-version, criteria-version, and direct-write checks.
+  residualRisk: Administrator-level access requires separate governance and audit review.
+  affects: [control-blind-scoring, api-record-assessment, plugin-record-assessment, table-conflict-declaration, table-assessment]
+  verification: [test-security-conflict-block, fitness-conflict-enforcement]
+- id: risk-budget-race
+  name: Concurrent awards overcommit programme budget
+  category: financial-integrity
+  asset: table-grant-program
+  statement: Separate budget read and award writes can both succeed against the same available balance.
+  likelihood: medium
+  impact: critical
+  status: mitigating
+  owner: stakeholder-service-owner
+  response: Use a synchronous update-as-lock plug-in transaction with operation idempotency and concurrent integration tests.
+  residualRisk: High contention may require programme partitioning or queueing after measured load.
+  affects: [api-reserve-award, plugin-reserve-award, table-grant-program, table-award]
+  verification: [test-budget-concurrency, fitness-budget-concurrency]
+- id: risk-finance-unknown
+  name: Unknown finance result creates duplicate commitment or inconsistent budget
+  category: integration-financial-integrity
+  asset: table-award
+  statement: Finance may accept an operation but timeout before response, or an appeal amendment may become uncertain.
+  likelihood: medium
+  impact: critical
+  status: open
+  owner: stakeholder-service-owner
+  response: Keep ADR-009 conditional; require idempotency, status lookup, amendment, durable Unknown Outcome, alerting, and reconciliation tests before automation.
+  residualRisk: A prolonged finance outage can leave funds reserved and require manual two-person reconciliation.
+  affects: [contract-finance-commitment, workflow-finance-commitment, connector-finance, table-integration-attempt]
+  verification: [test-contract-finance-unknown-outcome, fitness-finance-recovery]
+- id: risk-appeal-independence
+  name: Original decision maker reviews the appeal
+  category: governance
+  statement: Incorrect assignment or broad permissions could undermine independent review.
+  likelihood: low
+  impact: high
+  status: mitigating
+  owner: stakeholder-appeals
+  response: Enforce reviewer independence in assignment and guarded transitions and retain an immutable original decision.
+  residualRisk: Small-team staffing constraints may require a documented external reviewer arrangement.
+  affects: [workflow-appeal-review, table-appeal, page-grants-command-centre]
+  verification: [test-security-appeal-independence, test-usability-appeal-reviewer]
+- id: risk-registry-contract
+  name: Registry contract cannot support dependable automated verification
+  category: integration
+  statement: Missing identifiers, weak availability, or unclear status semantics may create false or stale eligibility evidence.
+  likelihood: medium
+  impact: high
+  status: open
+  owner: stakeholder-service-owner
+  response: Keep ADR-005 conditional and retain human verification until the versioned contract and recovery tests pass.
+  residualRisk: Registry outages can delay assessment readiness.
+  affects: [contract-community-registry, connector-community-registry, workflow-registry-verification]
+  verification: [test-contract-registry-recovery]
+- id: risk-platform-cost
+  name: Platform capacity or licensing exceeds the approved envelope
+  category: delivery-cost
+  statement: Power Pages, Dataverse, Copilot Studio, connector, telemetry, or evidence capacity costs may exceed the first-release budget.
+  likelihood: medium
+  impact: medium
+  status: open
+  owner: stakeholder-service-owner
+  response: Validate users, volumes, storage, AI, connector, environment, and support assumptions before build commitment.
+  residualRisk: Growth can change the preferred architecture after launch.
+  affects: [solution-community-grants, ADR-001, ADR-004, ADR-011]
+  verification: [test-delivery-cost-review]

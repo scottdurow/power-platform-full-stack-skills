@@ -1,0 +1,90 @@
+contracts:
+- id: contract-submit-repair
+  name: Submit Repair domain contract
+  kind: domain-operation
+  status: provisional
+  version: 1.0-draft
+  provider: api-submit-repair
+  consumers: [server-api-repair]
+  dataFlows: [dataflow-repair-submission, dataflow-repair-persistence]
+  operations:
+  - id: operation-submit-repair
+    intent: Validate the authenticated tenant and property, create one repair with evidence, and return the accepted record and reference.
+    requestSchemas: [schema-repair-submission-command]
+    responseSchemas: [schema-repair-request]
+    errors:
+    - validation-error
+    - tenant-property-mismatch
+    - evidence-limit-exceeded
+    - concurrency-conflict
+    idempotency: Repeated submission with the same client operation identifier returns the original accepted repair.
+  authentication: Authenticated Power Pages server context with anti-forgery validation
+- id: contract-property-reference-sync
+  name: Property reference synchronization contract
+  kind: data-sync
+  status: provisional
+  version: 1.0-draft
+  provider: system-property-master
+  consumers: [table-property]
+  dataFlows: [dataflow-tenant-sync, dataflow-property-sync]
+  operations:
+  - id: operation-sync-property-reference
+    intent: Upsert the minimum property and tenancy reference required for repair validation and triage.
+    requestSchemas: []
+    responseSchemas: [schema-tenant, schema-property]
+    errors:
+    - source-unavailable
+    - invalid-reference
+    - stale-watermark
+    timeout: A missed synchronization window raises an observable stale-reference condition and never substitutes unverified tenancy data.
+    retry: Resume from the last successful watermark without duplicating records.
+    idempotency: Source identifier and source version upsert one authoritative property or tenancy reference without creating duplicates.
+  authentication: Workload identity agreed with the property platform owner
+  assumptions: [ASM-004]
+- id: contract-contractor-scheduling
+  name: Contractor scheduling contract
+  kind: connector
+  status: provisional
+  version: 2.0-unverified
+  provider: system-contractor-scheduling
+  consumers: [connector-contractor, workflow-dispatch-contractor]
+  dataFlows: [dataflow-contractor-booking, dataflow-contractor-booking-result]
+  operations:
+  - id: operation-create-contractor-booking
+    intent: Create one appointment for an approved work order and return the authoritative booking identifier and window.
+    requestSchemas: [schema-contractor-booking-command]
+    responseSchemas: [schema-contractor-booking-result]
+    errors:
+    - validation-error
+    - no-capacity
+    - authentication-failure
+    - rate-limited
+    - timeout-with-unknown-outcome
+    timeout: To be agreed with the contractor service owner before implementation.
+    retry: Retry only with the original operation identity and reconcile unknown outcomes before another create attempt.
+    idempotency: Requires a contractor-supported idempotency key or an agreed lookup-and-reconcile equivalent.
+  authentication: OAuth 2.0 client credentials with a contractor scheduling application scope
+  sourceReference: REF-003
+  assumptions: [ASM-001]
+- id: contract-m365-notification
+  name: Tenant notification delivery contract
+  kind: connector
+  status: provisional
+  version: 1.0-draft
+  provider: system-m365
+  consumers: [connector-m365, workflow-notify-tenant]
+  dataFlows: [dataflow-tenant-notification]
+  operations:
+  - id: operation-send-tenant-notification
+    intent: Send approved repair status, appointment, or safety information through an approved channel.
+    requestSchemas: [schema-tenant-notification]
+    responseSchemas: []
+    errors:
+    - invalid-recipient
+    - throttled
+    - service-unavailable
+    timeout: A timed-out delivery remains pending or unknown until delivery evidence is reconciled; it is never presented as delivered.
+    retry: Retry transient failures under the approved communication policy and record every attempt.
+    idempotency: Use a communication operation identifier to prevent repeated tenant messages during replay.
+  authentication: Dedicated governed Microsoft 365 connection identity
+  assumptions: [ASM-005]

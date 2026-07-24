@@ -1,0 +1,13 @@
+journeys:
+- id: journey-apply-for-grant
+  name: Apply for a community grant
+  capabilities: [cap-application-intake, cap-policy-assistance]
+  scenarios: [scenario-submit-application]
+- id: journey-assess-and-award
+  name: Assess applications and control awards
+  capabilities: [cap-impartial-assessment, cap-award-control]
+  scenarios: [scenario-assess-and-award]
+- id: journey-appeal-and-recover
+  name: Appeal and recover an award outcome
+  capabilities: [cap-appeal-recovery, cap-award-control]
+  scenarios: [scenario-appeal-and-recover]

@@ -1,0 +1,34 @@
+triggers:
+- id: trigger-corporate-authorizes-submission
+  type: externalActorAction
+  actor: actor-corporate-authorizer
+  name: Corporate authorizer submits the sealed instruction
+  description: The independent corporate authorizer confirms the legal entity, terms, and sealed document version set.
+- id: trigger-document-pack-ready
+  type: businessEvent
+  source: table-document-version
+  name: Current document pack is ready for examination
+  description: Extraction evidence and the immutable current document version set are available to the assigned examiner.
+- id: trigger-sanctions-review-required
+  type: businessEvent
+  source: workflow-sanctions-handoff
+  name: Screening evidence requires restricted review
+  description: Screening results cannot be auto-disposed under policy and require assigned analyst and officer action.
+- id: trigger-credit-issuance-ready
+  type: businessEvent
+  source: table-trade-application
+  name: Trade is ready for credit and issuance review
+  description: Documentary and compliance prerequisites are current and the instruction is ready for independent authority checks.
+- id: trigger-external-outcome-uncertain
+  type: businessEvent
+  source: telemetry-trade-service
+  name: External outcome is unknown or a regional route has failed
+  description: A core or SWIFT response is lost, contradictory, or unavailable and safe execution cannot be inferred.
+- id: trigger-corporate-submits-cure
+  type: externalActorAction
+  actor: actor-corporate-preparer
+  name: Corporate preparer submits a discrepancy cure version
+- id: trigger-checker-authorizes-recovery
+  type: externalActorAction
+  actor: actor-trade-operations-checker
+  name: Operations checker authorizes recovery or amendment

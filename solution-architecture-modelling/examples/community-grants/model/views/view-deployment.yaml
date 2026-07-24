@@ -1,0 +1,9 @@
+views:
+- id: view-deployment
+  type: deployment
+  name: Community Grants environment deployment
+  purpose: Show one managed artifact promoted through development, test, and production with separate settings.
+  audiences: [stakeholder-delivery-security, stakeholder-service-owner]
+  concerns: [concern-delivery-feasibility, concern-integration-reliability]
+  nodes: [tenant-council, env-group-community-services, env-grants-dev, env-grants-test, env-grants-prod, deployment-grants-unmanaged-dev, artifact-community-grants-managed, pipeline-community-grants, deployment-grants-managed-test, deployment-grants-managed-prod, solution-community-grants]
+  includeRelationships: [dev-exports-grants-artifact, pipeline-promotes-grants-artifact, pipeline-deploys-grants-test, pipeline-deploys-grants-prod, grants-test-realizes-solution, grants-prod-realizes-solution]

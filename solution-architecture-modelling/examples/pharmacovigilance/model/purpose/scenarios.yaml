@@ -1,0 +1,233 @@
+scenarios:
+- id: scenario-report-follow-up
+  name: Report a safety case and obtain follow-up
+  capability: cap-report-intake-follow-up
+  journey: journey-report-and-follow-up
+  rootTrigger: trigger-reporter-submits-report
+  lineageSummary: Reporter capture to minimum-information verification to grounded extraction to follow-up planning to immutable follow-up version
+  requirements: [req-authenticated-reporting, req-reporting-clock, req-supervised-extraction, req-immutable-versioning, req-health-data-separation, req-operational-readiness, req-prototype-traceability]
+  story:
+    asA: reporter
+    iWant: to submit and follow up a suspected adverse event securely
+    soThat: the safety organization can process a complete report and keep me informed without exposing internal decisions
+  outcome: An accepted pseudonymized safety case has evidenced clock data, a reviewed extraction proposal, and a traceable follow-up version where needed.
+  stages:
+  - id: stage-capture-safety-report
+    name: Capture safety report
+    responsible: [actor-reporter]
+    accountable: actor-reporter
+    consulted: []
+    informed: []
+    performedBy: [actor-reporter, portal-reporting-client]
+    outcome: Source facts, direct identifiers, product exposure, event narrative, reporter qualification, consent, and attachments are ready for validation; session expiry hides protected content and preserves entered values for reauthentication.
+    requirements: [req-authenticated-reporting, req-health-data-separation, req-prototype-traceability]
+  - id: stage-verify-minimum-information
+    name: Verify minimum information and clock evidence
+    responsible: [actor-intake-specialist]
+    accountable: actor-intake-specialist
+    consulted: [actor-safety-service-owner]
+    informed: [actor-reporter]
+    performedBy: [actor-intake-specialist, api-accept-safety-report, plugin-accept-safety-report]
+    outcome: A valid case is accepted with a pseudonymous subject key, clock-start evidence, jurisdiction policy version, due date, and reference; an incomplete report remains correctable.
+    requirements: [req-authenticated-reporting, req-reporting-clock, req-health-data-separation]
+  - id: stage-prepare-extraction-proposal
+    name: Prepare grounded extraction proposal
+    responsible: [actor-intake-specialist]
+    accountable: actor-intake-specialist
+    consulted: [actor-case-processor]
+    informed: []
+    performedBy: [agent-case-extraction, workflow-extraction-proposal]
+    outcome: A source-cited proposal with uncertainty and provenance is ready without creating accountable case decisions.
+    requirements: [req-supervised-extraction, req-health-data-separation]
+  - id: stage-plan-follow-up
+    name: Review proposal and plan follow-up
+    responsible: [actor-case-processor]
+    accountable: actor-case-processor
+    consulted: [actor-intake-specialist]
+    informed: [actor-reporter]
+    performedBy: [actor-case-processor, app-case-workbench, workflow-follow-up-handoff]
+    outcome: The processor accepts or corrects extracted facts and issues a purpose-limited follow-up request for missing medically relevant information.
+    requirements: [req-supervised-extraction, req-authenticated-reporting, req-immutable-versioning]
+  - id: stage-record-follow-up-version
+    name: Record follow-up as a new version
+    responsible: [actor-case-processor]
+    accountable: actor-case-processor
+    consulted: [actor-reporter]
+    informed: [actor-medical-reviewer]
+    performedBy: [actor-reporter, portal-reporting-client, plugin-create-case-version, workflow-follow-up-handoff]
+    outcome: After any required reauthentication, reporter-owned follow-up source evidence is accepted and a new immutable case version supersedes the prior version with explicit lineage.
+    requirements: [req-authenticated-reporting, req-immutable-versioning, req-health-data-separation]
+- id: scenario-duplicate-version
+  name: Resolve a duplicate suggestion and preserve version lineage
+  capability: cap-case-version-control
+  journey: journey-control-case-lineage
+  rootTrigger: trigger-case-needs-duplicate-review
+  lineageSummary: Candidate identification to chronology comparison to accountable rejection or deferral to an independent immutable correction version
+  requirements: [req-duplicate-governance, req-immutable-versioning, req-health-data-separation, req-prototype-traceability]
+  story:
+    asA: case processor
+    iWant: to compare candidate duplicates and versions before deciding linkage
+    soThat: medically important history is preserved without merging distinct reports
+  outcome: Every candidate has an accountable, version-specific decision and the current case lineage remains immutable and explainable.
+  stages:
+  - id: stage-identify-duplicate-candidates
+    name: Identify duplicate candidates
+    responsible: [actor-case-processor]
+    accountable: actor-case-processor
+    consulted: [actor-privacy-officer]
+    informed: []
+    performedBy: [actor-case-processor, app-case-workbench]
+    outcome: Candidate cases are ranked using pseudonymized matching features and no automatic merge occurs.
+    requirements: [req-duplicate-governance, req-health-data-separation]
+  - id: stage-compare-chronology-versions
+    name: Compare chronology and immutable versions
+    responsible: [actor-case-processor]
+    accountable: actor-case-processor
+    consulted: [actor-medical-reviewer]
+    informed: []
+    performedBy: [actor-case-processor, pcf-case-chronology, pcf-duplicate-version-compare]
+    outcome: Source chronology, product and event differences, version lineage, and prior decisions are visible side by side.
+    requirements: [req-duplicate-governance, req-immutable-versioning]
+  - id: stage-decide-duplicate-linkage
+    name: Reject or defer duplicate suggestion
+    responsible: [actor-case-processor]
+    accountable: actor-case-processor
+    consulted: [actor-medical-reviewer]
+    informed: [actor-intake-specialist]
+    performedBy: [actor-case-processor, api-record-duplicate-decision, plugin-record-duplicate-decision]
+    outcome: The candidate is rejected or deferred for more evidence with rationale, reviewed version hashes, and decision identity; confirmed linking, merge, and unmerge remain outside the enabled scope.
+    requirements: [req-duplicate-governance, req-immutable-versioning]
+  - id: stage-create-superseding-version
+    name: Create superseding case version
+    responsible: [actor-case-processor]
+    accountable: actor-case-processor
+    consulted: [actor-medical-reviewer]
+    informed: [actor-intake-specialist]
+    performedBy: [actor-case-processor, api-create-case-version, plugin-create-case-version]
+    outcome: An approved correction to the reviewed case creates a new immutable version with parent lineage and preserves all prior records; it does not consolidate the candidate case.
+    requirements: [req-immutable-versioning, req-duplicate-governance]
+- id: scenario-medical-signoff
+  name: Complete medical assessment and sign the current version
+  capability: cap-medical-governance
+  journey: journey-medical-sign-off
+  rootTrigger: trigger-case-ready-for-medical-review
+  lineageSummary: Assessment preparation to reference validation to medical judgement to signature currency check to electronic sign-off
+  requirements: [req-medical-signature, req-reference-integrity, req-immutable-versioning, req-health-data-separation, req-operational-readiness, req-prototype-traceability]
+  story:
+    asA: medical reviewer
+    iWant: to assess and sign the exact current case version with authoritative coding context
+    soThat: the medical decision remains attributable and cannot silently become stale
+  outcome: The current immutable case version has an authorized medical assessment and electronic signature bound to approved reference snapshots.
+  stages:
+  - id: stage-prepare-medical-assessment
+    name: Prepare medical assessment
+    responsible: [actor-medical-reviewer]
+    accountable: actor-medical-reviewer
+    consulted: [actor-case-processor]
+    informed: []
+    performedBy: [actor-medical-reviewer, page-medical-signoff]
+    outcome: Current case facts, chronology, prior versions, source provenance, and unsigned medical fields are ready for review.
+    requirements: [req-medical-signature, req-immutable-versioning]
+  - id: stage-validate-reference-context
+    name: Validate terminology and product context
+    responsible: [actor-case-processor]
+    accountable: actor-case-processor
+    consulted: [actor-medical-reviewer, actor-support-operator]
+    informed: []
+    performedBy: [actor-case-processor, connector-terminology, connector-product-master]
+    outcome: Coded terms and product details carry authoritative identifiers and versions, or the assessment and signature actions remain blocked with entered work and owned outage context preserved.
+    requirements: [req-reference-integrity, req-operational-readiness]
+  - id: stage-record-medical-judgement
+    name: Record medical judgement
+    responsible: [actor-medical-reviewer]
+    accountable: actor-medical-reviewer
+    consulted: [actor-case-processor]
+    informed: [actor-regulatory-specialist]
+    performedBy: [actor-medical-reviewer, page-medical-signoff, api-record-medical-assessment, plugin-record-medical-assessment]
+    outcome: Seriousness, causality, expectedness, listedness, reportability recommendation, and rationale are recorded against the current version.
+    requirements: [req-medical-signature, req-reference-integrity]
+  - id: stage-verify-signature-currency
+    name: Verify signature currency
+    responsible: [actor-medical-reviewer]
+    accountable: actor-medical-reviewer
+    consulted: [actor-case-processor]
+    informed: [actor-regulatory-specialist]
+    performedBy: [actor-medical-reviewer, page-medical-signoff, plugin-sign-case-version]
+    outcome: A version or reference change is surfaced as stale, disables signing, and requires recovered references plus a renewed assessment against the exact current hash.
+    requirements: [req-medical-signature, req-immutable-versioning]
+  - id: stage-sign-current-version
+    name: Electronically sign current version
+    responsible: [actor-medical-reviewer]
+    accountable: actor-medical-reviewer
+    consulted: []
+    informed: [actor-case-processor, actor-regulatory-specialist]
+    performedBy: [actor-medical-reviewer, api-sign-case-version, plugin-sign-case-version]
+    outcome: Signer identity, intent, time, assessment, version hash, and reference snapshots form immutable signature evidence.
+    requirements: [req-medical-signature, req-immutable-versioning]
+- id: scenario-regulatory-submission
+  name: Submit E2B and recover rejected or unknown acknowledgements
+  capability: cap-regulatory-submission
+  journey: journey-submit-and-recover
+  rootTrigger: trigger-case-ready-for-submission
+  lineageSummary: Destination preparation to accountable release to transmission to rejection handling to unknown acknowledgement reconciliation to corrected resubmission
+  requirements: [req-reporting-clock, req-immutable-versioning, req-medical-signature, req-reference-integrity, req-e2b-recovery, req-health-data-separation, req-operational-readiness, req-prototype-traceability]
+  story:
+    asA: regulatory submission specialist
+    iWant: to release and track an E2B message and recover rejection or uncertainty safely
+    soThat: the organization has authoritative submission evidence without duplicate or falsely accepted messages
+  outcome: The correct signed case version has an attributable accepted acknowledgement or an explicit, owned, recoverable unresolved state.
+  stages:
+  - id: stage-prepare-e2b-message
+    name: Prepare destination-specific E2B message
+    responsible: [actor-regulatory-specialist]
+    accountable: actor-regulatory-specialist
+    consulted: [actor-medical-reviewer, actor-safety-service-owner]
+    informed: []
+    performedBy: [actor-regulatory-specialist, app-case-workbench, connector-regulator-gateway]
+    outcome: Destination, jurisdiction policy, reporting due date, gateway profile, signed version, and minimized E2B content are ready for release.
+    requirements: [req-reporting-clock, req-e2b-recovery, req-health-data-separation]
+  - id: stage-release-e2b-message
+    name: Validate and release E2B message
+    responsible: [actor-regulatory-specialist]
+    accountable: actor-regulatory-specialist
+    consulted: [actor-medical-reviewer]
+    informed: [actor-safety-service-owner]
+    performedBy: [actor-regulatory-specialist, api-release-submission, plugin-release-submission]
+    outcome: An authorized release binds the destination profile and message hash to the current signed version and reporting-clock evidence.
+    requirements: [req-reporting-clock, req-medical-signature, req-e2b-recovery]
+  - id: stage-transmit-e2b-message
+    name: Transmit released message
+    responsible: [actor-regulatory-specialist]
+    accountable: actor-regulatory-specialist
+    consulted: [actor-support-operator]
+    informed: [actor-safety-service-owner]
+    performedBy: [workflow-regulatory-submission, connector-regulator-gateway, system-regulator-gateway]
+    outcome: One operation identity transmits the released message and records transport evidence without claiming acceptance.
+    requirements: [req-e2b-recovery, req-operational-readiness]
+  - id: stage-handle-submission-rejection
+    name: Interpret rejection and prepare correction
+    responsible: [actor-regulatory-specialist]
+    accountable: actor-regulatory-specialist
+    consulted: [actor-case-processor, actor-medical-reviewer]
+    informed: [actor-safety-service-owner]
+    performedBy: [actor-regulatory-specialist, app-case-workbench, workflow-regulatory-handoff]
+    outcome: Gateway rejection evidence is interpreted, correction ownership is assigned, and no accepted status is recorded.
+    requirements: [req-e2b-recovery, req-immutable-versioning]
+  - id: stage-reconcile-unknown-acknowledgement
+    name: Reconcile unknown acknowledgement
+    responsible: [actor-support-operator]
+    accountable: actor-regulatory-specialist
+    consulted: [actor-safety-service-owner]
+    informed: [actor-medical-reviewer]
+    performedBy: [actor-support-operator, workflow-acknowledgement-recovery, connector-regulator-gateway]
+    outcome: Gateway status and inbound evidence are reconciled against the current released replacement, original operation, attempt, message hash, destination, and profile; pending, not-found, unavailable, or contradictory evidence remains explicitly unresolved, verified late rejection remains rejected, and only verified matching positive evidence can establish acceptance.
+    requirements: [req-e2b-recovery, req-operational-readiness]
+  - id: stage-correct-and-resubmit
+    name: Approve correction and resubmit
+    responsible: [actor-regulatory-specialist]
+    accountable: actor-regulatory-specialist
+    consulted: [actor-case-processor, actor-medical-reviewer]
+    informed: [actor-safety-service-owner]
+    performedBy: [actor-regulatory-specialist, plugin-create-case-version, workflow-regulatory-submission]
+    outcome: The corrected immutable case version is medically current, separately released, and resubmitted with lineage to the rejected attempt; transport remains non-acceptance until a verified matching positive acknowledgement enters the accepted lifecycle state.
+    requirements: [req-immutable-versioning, req-medical-signature, req-e2b-recovery]

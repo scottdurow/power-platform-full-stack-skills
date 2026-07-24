@@ -1,0 +1,15 @@
+views:
+- id: view-solution-overview
+  type: solutionOverview
+  name: Community Grants whole-solution overview
+  purpose: Communicate principal experiences, supervised automation, Dataverse integrity controls, and external integrations.
+  audiences: [stakeholder-service-owner, stakeholder-grants-operations, stakeholder-assessor, stakeholder-delivery-security]
+  concerns: [concern-impartial-accountability, concern-public-fund-integrity, concern-security-privacy, concern-integration-reliability, concern-delivery-feasibility]
+  required: true
+  groups:
+  - {name: People, elements: [actor-applicant, actor-grants-officer, actor-independent-assessor, actor-grants-service-owner, actor-appeals-officer]}
+  - {name: Experiences, elements: [portal-community-grants, app-grants-operations, page-grants-command-centre, control-blind-scoring]}
+  - {name: Supervised automation, elements: [agent-policy-assistant, workflow-registry-verification, workflow-finance-commitment, workflow-appeal-review]}
+  - {name: Data and integration, elements: [dataverse-community-grants, system-community-registry, system-finance]}
+  presentation: {maximumPrimaryElements: 16, showRelationshipLabels: true, showTechnology: true}
+  includeRelationships: [applicant-invokes-portal, officer-invokes-operations, assessor-invokes-blind-control, owner-invokes-operations, appeals-officer-invokes-operations, portal-uses-grants-data, operations-uses-grants-data, registry-connector-calls-system, finance-connector-calls-system, policy-assistant-supports-operations, registry-workflow-integrates, finance-workflow-integrates, appeal-workflow-stores-grants]

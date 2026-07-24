@@ -1,0 +1,141 @@
+components:
+- id: solution-community-grants
+  type: solution
+  name: Council Community Grants
+  purpose: Provide application, impartial assessment, award, appeal, and recovery as one governed service.
+  technology: {platform: Microsoft Power Platform, product: Power Platform solution}
+  components:
+  - id: portal-community-grants
+    type: powerPagesSpaSite
+    name: Council Community Grants Portal
+    purpose: Provide the authenticated applicant experience.
+    technology: {platform: Microsoft Power Platform, product: Power Pages, pattern: Code-first site}
+    components:
+    - id: portal-grants-client
+      type: powerPagesSpaClient
+      name: Community Grants Portal Client
+      purpose: Capture applications and appeals and display verified status.
+      technology: {platform: Web, product: React SPA hosted by Power Pages}
+    - id: server-api-grants
+      type: powerPagesServerLogicApi
+      name: Grants Portal Server API
+      purpose: Enforce authenticated applicant scope, anti-forgery, validation, and idempotency.
+      technology: {platform: Microsoft Power Platform, product: Power Pages server logic}
+      logic: {determinism: deterministic, mechanism: custom-code, description: "Enforces authenticated organisation scope, input validation, anti-forgery, and guarded domain calls without prompt reasoning.", humanReview: not-required}
+      properties: {httpMethods: [POST, GET], webRoles: [Applicant]}
+  - id: app-grants-operations
+    type: modelDrivenApp
+    name: Council Community Grants Operations
+    purpose: Provide staff queues, application review, moderation, award, appeal, and recovery work.
+    technology: {platform: Microsoft Power Platform, product: Model-driven app}
+    components:
+    - id: page-grants-command-centre
+      type: generativePage
+      name: Grants Decision Centre
+      purpose: Present dense application, assessment, budget, finance, and appeal evidence for accountable review.
+      technology: {platform: Microsoft Power Platform, product: Generative Page}
+    - id: control-blind-scoring
+      type: pcfControl
+      name: Blind Scoring and Conflict Control
+      purpose: Show identity-minimized criteria, collect conflict declaration, and disable scoring when clearance is absent.
+      technology: {platform: Microsoft Power Platform, product: Power Apps Component Framework, pattern: React virtual control}
+  - id: agent-policy-assistant
+    type: copilotStudioAgent
+    name: Community Grants Policy Assistant
+    description: Answers from approved programme policy and explains evidence requirements. It cannot decide eligibility, scores, awards, or appeals.
+    purpose: Provide grounded policy assistance with visible citations and human escalation.
+    technology: {platform: Microsoft Power Platform, product: Copilot Studio}
+    logic:
+      determinism: probabilistic
+      mechanism: agent
+      description: Generates grounded policy explanations with citations; wording and selected explanatory emphasis may vary for identical questions.
+      promptReference: prompts/community-grants-policy-assistant/v1
+      modelReference: Copilot Studio configured generative model deployment
+      evaluationRefs: [test-policy-grounding]
+      guardComponents: [server-api-grants]
+      humanReview: conditional
+      prohibitedUses: [Eligibility decision, Assessment score, Award decision, Appeal decision]
+      outputContract: schema-policy-guidance-response
+    components:
+    - id: workflow-policy-guidance
+      type: copilotStudioWorkflow
+      name: Prepare Grounded Policy Guidance
+      purpose: Retrieve approved policy passages and return a cited advisory response.
+      technology: {platform: Microsoft Power Platform, product: Copilot Studio Workflow, pattern: New workflows experience with native AI actions and node-level tests}
+      logic:
+        determinism: hybrid
+        mechanism: orchestration
+        description: Deterministic policy retrieval and response-schema checks wrap a probabilistic explanation step.
+        promptReference: prompts/community-grants-policy-guidance/v1
+        modelReference: Copilot Studio native AI action model deployment
+        evaluationRefs: [test-policy-grounding]
+        guardComponents: [server-api-grants]
+        humanReview: conditional
+        prohibitedUses: [Eligibility decision, Assessment score, Award decision, Appeal decision]
+        outputContract: schema-policy-guidance-response
+  - id: workflow-registry-verification
+    type: copilotStudioWorkflow
+    name: Verify Organisation Registration
+    purpose: Invoke the registry contract, persist evidence, and create a recoverable pending state on failure.
+    technology: {platform: Microsoft Power Platform, product: Copilot Studio Workflow, pattern: New workflows experience with connector actions and node-level tests}
+  - id: workflow-assessment-assignment
+    type: copilotStudioWorkflow
+    name: Assign Conflict-Safe Assessment
+    purpose: Select an eligible assessor, request conflict declaration, and hand off only after clearance.
+    technology: {platform: Microsoft Power Platform, product: Copilot Studio Workflow, pattern: New workflows experience with human review and node-level tests}
+  - id: workflow-finance-commitment
+    type: copilotStudioWorkflow
+    name: Commit and Reconcile Grant Award
+    purpose: Send a budget-reserved award to finance and reconcile timeout or appeal-driven changes using the original operation identity.
+    technology: {platform: Microsoft Power Platform, product: Copilot Studio Workflow, pattern: "New workflows experience with connector actions, human handoff, and node-level tests"}
+  - id: workflow-appeal-review
+    type: copilotStudioWorkflow
+    name: Govern Independent Appeal Review
+    purpose: Track admissibility, independent review, outcome, and controlled recovery handoff.
+    technology: {platform: Microsoft Power Platform, product: Copilot Studio Workflow, pattern: New workflows experience with human review and node-level tests}
+  - id: connector-community-registry
+    type: customConnector
+    name: Community Registry Connector
+    purpose: Isolate registry authentication, operations, and version changes behind a governed contract.
+    technology: {platform: Microsoft Power Platform, product: Custom connector}
+  - id: connector-finance
+    type: customConnector
+    name: Council Finance Connector
+    purpose: Isolate commitment creation and status reconciliation behind a governed contract.
+    technology: {platform: Microsoft Power Platform, product: Custom connector}
+  - id: dataverse-community-grants
+    type: dataverse
+    name: Community Grants Dataverse
+    purpose: Store applications, conflicts, assessments, awards, appeals, and integration audit evidence.
+    technology: {platform: Microsoft Power Platform, product: Microsoft Dataverse}
+    components:
+    - {id: api-submit-application, type: customApi, name: Submit Grant Application, purpose: Expose validated and idempotent application submission., technology: {platform: Microsoft Dataverse, product: Custom API}}
+    - {id: plugin-submit-application, type: plugin, name: Submit Application Plug-in, purpose: Enforce applicant scope and create one application transactionally., technology: {platform: Microsoft Dataverse, product: .NET plug-in}}
+    - {id: api-confirm-assessment-readiness, type: customApi, name: Confirm Assessment Readiness, purpose: Expose an attributable guarded readiness transition., technology: {platform: Microsoft Dataverse, product: Custom API}}
+    - {id: plugin-confirm-assessment-readiness, type: plugin, name: Assessment Readiness Plug-in, purpose: "Authorize the officer, validate current registry evidence and row version, transition once, and append audit evidence transactionally.", technology: {platform: Microsoft Dataverse, product: .NET plug-in}}
+    - {id: api-record-assessment, type: customApi, name: Record Conflict-Safe Assessment, purpose: Expose guarded conflict and score operations., technology: {platform: Microsoft Dataverse, product: Custom API}}
+    - {id: plugin-record-assessment, type: plugin, name: Assessment Integrity Plug-in, purpose: "Enforce assignment, conflict clearance, blind evidence version, and score audit rules.", technology: {platform: Microsoft Dataverse, product: .NET plug-in}}
+    - {id: api-record-moderation, type: customApi, name: Record Assessment Moderation, purpose: Expose a guarded moderation transition without overwriting source scores., technology: {platform: Microsoft Dataverse, product: Custom API}}
+    - {id: plugin-record-moderation, type: plugin, name: Assessment Moderation Plug-in, purpose: "Authorize the moderator, validate completed source assessments and versions, preserve source scores, and append moderation audit evidence transactionally.", technology: {platform: Microsoft Dataverse, product: .NET plug-in}}
+    - {id: api-reserve-award, type: customApi, name: Reserve Grant Award, purpose: Expose the atomic budget reservation and award decision operation., technology: {platform: Microsoft Dataverse, product: Custom API}}
+    - {id: plugin-reserve-award, type: plugin, name: Award Reservation Plug-in, purpose: "Lock the programme budget row, validate availability, reserve once, and record the accountable decision.", technology: {platform: Microsoft Dataverse, product: .NET plug-in}}
+    - {id: api-reconcile-finance, type: customApi, name: Reconcile Finance Commitment, purpose: Expose guarded reconciliation for unknown or changed award outcomes., technology: {platform: Microsoft Dataverse, product: Custom API}}
+    - {id: plugin-reconcile-finance, type: plugin, name: Finance Reconciliation Plug-in, purpose: "Match the original operation, record authoritative status, and adjust reservation without double mutation.", technology: {platform: Microsoft Dataverse, product: .NET plug-in}}
+    - {id: table-organization, type: table, name: Community Organisation, purpose: Store applicant organization identity and registry verification.}
+    - {id: table-grant-program, type: table, name: Grant Programme, purpose: "Store programme policy version, budget totals, reservations, and concurrency lock."}
+    - {id: table-grant-application, type: table, name: Grant Application, purpose: Store the application and lifecycle state.}
+    - {id: table-conflict-declaration, type: table, name: Conflict Declaration, purpose: Store assessor conflict disclosure and clearance.}
+    - {id: table-assessment, type: table, name: Grant Assessment, purpose: "Store blind criteria scores, rationale, and moderation."}
+    - {id: table-award, type: table, name: Grant Award, purpose: "Store award decision, budget reservation, and finance commitment state."}
+    - {id: table-appeal, type: table, name: Grant Appeal, purpose: Store independent appeal review and outcome.}
+    - {id: table-integration-attempt, type: table, name: Integration Attempt, purpose: "Append registry and finance calls, unknown outcomes, and reconciliation evidence."}
+  - id: policy-dlp-grants
+    type: policy
+    name: Community Grants Data Policy
+    purpose: Restrict connector combinations and protected data egress.
+    technology: {platform: Microsoft Power Platform, product: Data loss prevention policy}
+  - id: telemetry-grants
+    type: telemetry
+    name: Community Grants Application Insights
+    purpose: Collect redacted correlated telemetry for application, registry, assessment, budget, finance, and appeal operations.
+    technology: {platform: Microsoft Azure, product: Application Insights}

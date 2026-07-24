@@ -1,0 +1,31 @@
+components:
+- id: identity-applicant-external
+  type: identity
+  name: Applicant External Identity
+  purpose: Authenticate organisation representatives and resolve their organization scope.
+  technology: {platform: Microsoft Entra, product: External ID}
+  properties: {provider: Microsoft Entra External ID}
+- id: identity-grants-workforce
+  type: identity
+  name: Grants Workforce Identity
+  purpose: Attribute officer, assessor, panel, and appeal actions to named workforce users.
+  technology: {platform: Microsoft Entra, product: Microsoft Entra ID}
+  properties: {provider: Microsoft Entra ID}
+- id: identity-policy-agent
+  type: identity
+  name: Policy Assistant Workload Identity
+  purpose: Read approved policy and minimum case facts without award or appeal privileges.
+  technology: {platform: Microsoft Entra, product: Workload identity}
+  properties: {credentialMode: federated credential or certificate}
+- id: identity-registry-integration
+  type: identity
+  name: Registry Integration Identity
+  purpose: Authenticate read-only organisation verification independently of a user.
+  technology: {platform: Microsoft Entra, product: Application registration}
+  properties: {credentialMode: OAuth client credentials}
+- id: identity-finance-integration
+  type: identity
+  name: Finance Integration Identity
+  purpose: Authenticate finance commitment and reconciliation operations with least privilege.
+  technology: {platform: Microsoft Entra, product: Application registration}
+  properties: {credentialMode: OAuth client credentials}

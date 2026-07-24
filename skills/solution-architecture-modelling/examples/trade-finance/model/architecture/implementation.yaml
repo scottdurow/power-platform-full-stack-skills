@@ -1,0 +1,221 @@
+implementationArtifacts:
+- id: artifact-prototype
+  name: Reviewable trade finance interaction prototype
+  artifactType: html-prototype
+  component: portal-corporate-client
+  sourceRoot: examples/trade-finance/prototype.html
+  dependsOn: []
+  contracts: []
+  testCases: [test-usability-corporate-submission, test-usability-document-examination, test-usability-sanctions-decision, test-usability-credit-issuance, test-usability-external-recovery, test-model-prototype-traceability, test-accessibility-prototype]
+  testCommand: node bin/solution-architecture.mjs validate examples/trade-finance/model
+  deploymentUnit: Review artifact only
+- id: artifact-dataverse-schema
+  name: Trade Finance Dataverse schema and security metadata
+  artifactType: power-platform-solution-schema
+  component: dataverse-trade
+  sourceRoot: src/solutions/MeridianTradeFinance
+  dependsOn: []
+  contracts: [contract-submit-trade, contract-record-trade-decision, contract-dispatch-trade-operation, contract-reconcile-trade-operation, contract-contain-route-incident, contract-reopen-route-incident]
+  testCases: [test-security-account-isolation, test-security-owner-session-isolation, test-security-stale-version, test-security-sanctions-restriction, test-security-self-approval, test-data-residency-legal-hold]
+  buildCommand: pac solution pack --zipfile out/MeridianTradeFinance.zip --folder src/solutions/MeridianTradeFinance --packagetype Both
+  testCommand: node bin/solution-architecture.mjs validate examples/trade-finance/model
+  deploymentUnit: Meridian Trade Finance solution
+  notes: Approve publisher, stable option values, ownership, relationships, residency, retention, and legal-hold semantics before production provisioning.
+- id: artifact-domain-plugins
+  name: Trade submission, decision, dispatch, reconciliation, containment, and reopening Custom APIs
+  artifactType: dataverse-plugin-project
+  component: plugin-record-trade-decision
+  sourceRoot: src/plugins/Meridian.Trade.Commands
+  dependsOn: [artifact-dataverse-schema]
+  contracts: [contract-submit-trade, contract-record-trade-decision, contract-dispatch-trade-operation, contract-reconcile-trade-operation, contract-contain-route-incident, contract-reopen-route-incident]
+  testCases: [test-security-account-isolation, test-security-stale-version, test-security-self-approval, test-contract-core-unknown-outcome, test-contract-swift-unknown-outcome, test-recovery-regional-failure]
+  buildCommand: dotnet build src/plugins/Meridian.Trade.Commands
+  testCommand: dotnet test tests/Meridian.Trade.Commands.Tests
+  deploymentUnit: Meridian Trade Finance solution
+- id: artifact-corporate-portal
+  name: Corporate Trade Power Pages code site
+  artifactType: power-pages-code-site
+  component: portal-corporate-client
+  sourceRoot: src/apps/corporate-trade-portal
+  dependsOn: [artifact-prototype, artifact-domain-plugins]
+  contracts: [contract-submit-trade]
+  testCases: [test-usability-corporate-submission, test-security-account-isolation, test-security-owner-session-isolation, test-security-stale-version, test-accessibility-prototype]
+  buildCommand: npm --prefix src/apps/corporate-trade-portal run build
+  testCommand: npm --prefix src/apps/corporate-trade-portal test
+  deploymentUnit: Meridian Corporate Trade Power Pages site
+- id: artifact-control-tower
+  name: Trade Finance Power Apps Code App control tower
+  artifactType: power-apps-code-app
+  component: app-trade-control-tower
+  sourceRoot: src/apps/trade-control-tower
+  dependsOn: [artifact-prototype, artifact-domain-plugins]
+  contracts: [contract-record-trade-decision, contract-kyc-registry, contract-credit-authority]
+  testCases: [test-usability-document-examination, test-usability-credit-issuance, test-usability-external-recovery, test-security-owner-session-isolation, test-security-self-approval, test-security-credit-authority, test-accessibility-prototype]
+  buildCommand: npm --prefix src/apps/trade-control-tower run build
+  testCommand: npm --prefix src/apps/trade-control-tower test
+  deploymentUnit: Meridian Trade Finance solution
+- id: artifact-document-compare-pcf
+  name: Documentary version and discrepancy comparison PCF
+  artifactType: pcf-code-component
+  component: control-document-compare
+  sourceRoot: src/components/document-compare
+  dependsOn: [artifact-prototype, artifact-dataverse-schema]
+  contracts: []
+  testCases: [test-usability-document-examination, test-security-stale-version, test-acceptance-document-examination, test-accessibility-prototype]
+  buildCommand: npm --prefix src/components/document-compare run build
+  testCommand: npm --prefix src/components/document-compare test
+  deploymentUnit: Meridian Trade Finance solution
+- id: artifact-compliance-page
+  name: Restricted compliance model-driven app and Generative Page
+  artifactType: model-driven-app-generative-page
+  component: page-sanctions-review
+  sourceRoot: src/pages/sanctions-review
+  dependsOn: [artifact-prototype, artifact-domain-plugins]
+  contracts: [contract-record-trade-decision, contract-sanctions-screening]
+  testCases: [test-usability-sanctions-decision, test-security-sanctions-restriction, test-acceptance-sanctions-decision, test-accessibility-prototype]
+  buildCommand: npm --prefix src/pages/sanctions-review run build
+  testCommand: npm --prefix src/pages/sanctions-review test
+  deploymentUnit: Meridian Trade Finance solution
+- id: artifact-transaction-brief-widget
+  name: Role-filtered MCP transaction brief
+  artifactType: mcp-app-widget
+  component: widget-transaction-brief
+  sourceRoot: src/widgets/transaction-brief
+  dependsOn: [artifact-dataverse-schema]
+  contracts: []
+  testCases: [test-security-transaction-brief, test-security-sanctions-restriction]
+  buildCommand: npm --prefix src/widgets/transaction-brief run build
+  testCommand: npm --prefix src/widgets/transaction-brief test
+  deploymentUnit: Meridian Trade Finance solution
+- id: artifact-document-agent-workflows
+  name: Supervised document agent and timer handoff workflows
+  artifactType: copilot-studio-agent-and-workflows
+  component: agent-trade-document
+  sourceRoot: src/agents/trade-document
+  dependsOn: [artifact-dataverse-schema]
+  contracts: [contract-document-intelligence]
+  testCases: [test-security-agent-no-decision, test-acceptance-extraction-provenance, test-acceptance-timers-handoffs]
+  deploymentUnit: Meridian Trade Finance solution
+  notes: Agent identity has no decision, discrepancy, approval, amendment, dispatch, or recovery privileges.
+- id: artifact-external-connectors
+  name: KYC, sanctions, credit, document, core, and SWIFT connectors
+  artifactType: power-platform-custom-connectors
+  component: connector-core-trade
+  sourceRoot: src/connectors
+  dependsOn: [artifact-dataverse-schema]
+  contracts: [contract-document-intelligence, contract-sanctions-screening, contract-kyc-registry, contract-credit-authority, contract-core-trade, contract-swift-gateway]
+  testCases: [test-security-sanctions-restriction, test-security-credit-authority, test-contract-core-unknown-outcome, test-contract-swift-unknown-outcome]
+  deploymentUnit: Meridian Trade Finance solution
+  notes: Do not implement guessed operations; all provider assumptions are hard gates for automated dispatch.
+- id: artifact-trade-orchestration-workflows
+  name: Sanctions, credit, dispatch, recovery, and amendment workflows
+  artifactType: copilot-studio-workflows
+  component: workflow-recovery-amendment
+  sourceRoot: src/workflows
+  dependsOn: [artifact-domain-plugins, artifact-external-connectors, artifact-document-agent-workflows]
+  contracts: [contract-record-trade-decision, contract-dispatch-trade-operation, contract-reconcile-trade-operation, contract-contain-route-incident, contract-reopen-route-incident, contract-sanctions-screening, contract-kyc-registry, contract-credit-authority, contract-core-trade, contract-swift-gateway]
+  testCases: [test-acceptance-timers-handoffs, test-security-sanctions-restriction, test-security-self-approval, test-contract-core-unknown-outcome, test-contract-swift-unknown-outcome, test-recovery-regional-failure]
+  deploymentUnit: Meridian Trade Finance solution
+- id: artifact-security-governance
+  name: Identities, roles, restricted teams, data policy, residency, retention, and legal hold
+  artifactType: power-platform-security-and-governance
+  component: policy-trade-data
+  sourceRoot: src/solutions/MeridianTradeFinance/security
+  dependsOn: [artifact-dataverse-schema, artifact-domain-plugins, artifact-external-connectors]
+  contracts: [contract-submit-trade, contract-record-trade-decision, contract-document-intelligence, contract-sanctions-screening, contract-kyc-registry, contract-credit-authority, contract-core-trade, contract-swift-gateway]
+  testCases: [test-security-account-isolation, test-security-owner-session-isolation, test-security-sanctions-restriction, test-security-transaction-brief, test-security-agent-no-decision, test-data-residency-legal-hold]
+  deploymentUnit: Meridian Trade Finance solution and environment governance
+- id: artifact-telemetry-runbooks
+  name: Redacted telemetry, alerts, reconciliation dashboards, and recovery runbooks
+  artifactType: operations-configuration
+  component: telemetry-trade-service
+  sourceRoot: ops/trade-finance
+  dependsOn: [artifact-domain-plugins, artifact-trade-orchestration-workflows, artifact-security-governance]
+  contracts: [contract-core-trade, contract-swift-gateway, contract-document-intelligence, contract-sanctions-screening]
+  testCases: [test-contract-core-unknown-outcome, test-contract-swift-unknown-outcome, test-recovery-regional-failure, test-data-residency-legal-hold]
+  deploymentUnit: Trade Finance monitoring and support configuration
+- id: artifact-deployment-package
+  name: Managed solution, code artifacts, migrations, and deployment settings
+  artifactType: power-platform-managed-release
+  component: artifact-trade-finance-managed
+  sourceRoot: src/solutions/MeridianTradeFinance
+  dependsOn: [artifact-corporate-portal, artifact-control-tower, artifact-document-compare-pcf, artifact-compliance-page, artifact-transaction-brief-widget, artifact-trade-orchestration-workflows, artifact-telemetry-runbooks]
+  contracts: [contract-submit-trade, contract-record-trade-decision, contract-dispatch-trade-operation, contract-reconcile-trade-operation, contract-contain-route-incident, contract-reopen-route-incident, contract-document-intelligence, contract-sanctions-screening, contract-kyc-registry, contract-credit-authority, contract-core-trade, contract-swift-gateway]
+  testCases: [test-deployment-managed-promotion]
+  buildCommand: pac solution pack --zipfile out/MeridianTradeFinance_managed.zip --folder src/solutions/MeridianTradeFinance --packagetype Managed
+  testCommand: node ./bin/solution-architecture.mjs lint ./examples/trade-finance/model --strict
+  deploymentUnit: Immutable Meridian Trade Finance managed release
+
+workItems:
+- id: work-review-prototype
+  name: Validate critical interactions and failure states
+  objective: Walk all five storyboards with representative roles and resolve unsafe comprehension, accessibility, and recovery findings before implementation structure is fixed.
+  owner: actor-trade-service-owner
+  dependsOn: []
+  artifacts: [artifact-prototype]
+  acceptanceTests: [test-usability-corporate-submission, test-usability-document-examination, test-usability-sanctions-decision, test-usability-credit-issuance, test-usability-external-recovery, test-model-prototype-traceability, test-accessibility-prototype]
+  exitCriteria: [Every critical state and next action is understood, No critical accessibility or unsafe-action finding remains]
+  parallelizable: true
+- id: work-resolve-hard-stops
+  name: Resolve identity, provider, minimization, and residency hard stops
+  objective: Replace provisional provider and regional assumptions with versioned evidence before implementing irreversible automation or enabling external dispatch.
+  owner: actor-trade-service-owner
+  dependsOn: []
+  artifacts: [artifact-external-connectors]
+  acceptanceTests: [test-security-account-isolation, test-security-sanctions-restriction, test-contract-core-unknown-outcome, test-contract-swift-unknown-outcome, test-data-residency-legal-hold]
+  exitCriteria: [ASM-001 through ASM-004 are confirmed or rejected with fallbacks selected, Core and SWIFT enquiry and replay semantics are agreed and testable, Country residency matrix is approved]
+  parallelizable: true
+- id: work-provision-data-core
+  name: Finalize and provision Dataverse schema and lifecycle controls
+  objective: Establish stable physical metadata, ownership, relationships, decisions, operation locks, retention, legal hold, and audit evidence.
+  owner: actor-trade-service-owner
+  dependsOn: [work-resolve-hard-stops]
+  artifacts: [artifact-dataverse-schema]
+  acceptanceTests: [test-security-stale-version, test-data-residency-legal-hold]
+  exitCriteria: [Irreversible names and stable values are approved, Lifecycle and hold tests pass in a provisioned development environment]
+  parallelizable: false
+- id: work-build-domain-integrity
+  name: Build all guarded server-side domain operations
+  objective: Implement account scope, version sealing, maker-checker, operation locking, reconciliation, legal hold, and immutable evidence before exposing client actions.
+  owner: actor-trade-service-owner
+  dependsOn: [work-provision-data-core]
+  artifacts: [artifact-domain-plugins, artifact-security-governance]
+  acceptanceTests: [test-security-account-isolation, test-security-owner-session-isolation, test-security-stale-version, test-security-self-approval, test-contract-core-unknown-outcome, test-contract-swift-unknown-outcome, test-data-residency-legal-hold]
+  exitCriteria: [Direct writes cannot bypass transitions or authority, Concurrency and abuse tests pass, Custom APIs and processing steps are registered in the solution]
+  parallelizable: false
+- id: work-build-user-experiences
+  name: Build portal, control tower, PCF, compliance page, and MCP brief
+  objective: Implement the reviewed stable-ID interaction contract against governed server operations and role-filtered data paths.
+  owner: actor-trade-service-owner
+  dependsOn: [work-review-prototype, work-build-domain-integrity]
+  artifacts: [artifact-corporate-portal, artifact-control-tower, artifact-document-compare-pcf, artifact-compliance-page, artifact-transaction-brief-widget]
+  acceptanceTests: [test-usability-corporate-submission, test-usability-document-examination, test-usability-sanctions-decision, test-usability-credit-issuance, test-usability-external-recovery, test-security-owner-session-isolation, test-security-transaction-brief, test-accessibility-prototype]
+  exitCriteria: [All critical tasks pass locally against realistic in-memory then real Dataverse data, Restricted fields are absent from unauthorized transport, Narrow and keyboard tests pass]
+  parallelizable: true
+- id: work-build-agent-and-workflows
+  name: Build supervised agent and deterministic timer and handoff workflows
+  objective: Implement cited extraction, assignments, timers, restricted handoffs, issuance, dispatch, recovery, and node tests without automated consequential decisions.
+  owner: actor-trade-service-owner
+  dependsOn: [work-build-domain-integrity, work-resolve-hard-stops]
+  artifacts: [artifact-document-agent-workflows, artifact-trade-orchestration-workflows]
+  acceptanceTests: [test-security-agent-no-decision, test-acceptance-extraction-provenance, test-acceptance-timers-handoffs, test-recovery-regional-failure]
+  exitCriteria: [Agent has proposal-only privileges, Every timer and handoff node test passes, Unknown outcomes always enter reconciliation]
+  parallelizable: true
+- id: work-operationalize
+  name: Add telemetry, alerts, reconciliation dashboards, and runbooks
+  objective: Make timeouts, restricted failures, stale decisions, unknown outcomes, route failures, and legal-hold errors visible and recoverable.
+  owner: actor-resilience-manager
+  dependsOn: [work-build-user-experiences, work-build-agent-and-workflows]
+  artifacts: [artifact-telemetry-runbooks]
+  acceptanceTests: [test-contract-core-unknown-outcome, test-contract-swift-unknown-outcome, test-recovery-regional-failure, test-data-residency-legal-hold]
+  exitCriteria: [Alerts route to named owners, Logs contain no restricted payloads, Recovery and legal-hold drills pass]
+  parallelizable: false
+- id: work-package-release
+  name: Package, verify, and promote one managed release
+  objective: Build once, import with separate settings, migrate, smoke-test, and promote the same artifact with a rehearsed recovery path.
+  owner: actor-trade-service-owner
+  dependsOn: [work-operationalize]
+  artifacts: [artifact-deployment-package]
+  acceptanceTests: [test-deployment-managed-promotion]
+  exitCriteria: [All hard stops are closed, Strict lint and all tests pass, Test and production hashes match, Production external dispatch enablement is explicitly approved]
+  parallelizable: false

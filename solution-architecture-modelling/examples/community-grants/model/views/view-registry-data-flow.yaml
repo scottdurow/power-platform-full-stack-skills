@@ -1,0 +1,14 @@
+views:
+- id: view-registry-data-flow
+  type: dataFlow
+  name: Application and registry verification data flow
+  purpose: Show applicant submission, minimal registry lookup, durable verification evidence, failure audit, and readiness decision.
+  audiences: [stakeholder-service-owner, stakeholder-grants-operations, stakeholder-delivery-security]
+  concerns: [concern-integration-reliability, concern-security-privacy, concern-service-transparency]
+  dynamic: true
+  scenario: scenario-submit-application
+  dataFlows: [dataflow-application-submission, dataflow-application-persistence, dataflow-registry-verification-request, dataflow-registry-verification-result, dataflow-integration-attempt, dataflow-readiness-decision]
+  triggerLineage:
+    required: true
+    rootTrigger: trigger-applicant-submits-application
+    path: [actor-applicant, portal-grants-client, server-api-grants, api-submit-application, plugin-submit-application, dataverse-community-grants, workflow-registry-verification, system-community-registry, actor-grants-officer]

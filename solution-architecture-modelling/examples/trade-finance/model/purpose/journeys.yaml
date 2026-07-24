@@ -1,0 +1,21 @@
+journeys:
+- id: journey-submit-corporate-trade
+  name: Submit a corporate trade instruction
+  capabilities: [cap-corporate-intake, cap-document-examination, cap-governed-evidence]
+  scenarios: [scenario-corporate-submission]
+- id: journey-examine-documents
+  name: Examine and cure documentary discrepancies
+  capabilities: [cap-document-examination, cap-governed-evidence]
+  scenarios: [scenario-document-examination]
+- id: journey-decide-sanctions
+  name: Decide a restricted sanctions exception
+  capabilities: [cap-sanctions-control, cap-governed-evidence]
+  scenarios: [scenario-sanctions-decision]
+- id: journey-authorize-issuance
+  name: Authorize credit and issuance
+  capabilities: [cap-credit-issuance, cap-external-messaging, cap-governed-evidence]
+  scenarios: [scenario-credit-issuance]
+- id: journey-recover-external-operation
+  name: Recover or amend an uncertain external operation
+  capabilities: [cap-service-continuity, cap-external-messaging, cap-governed-evidence]
+  scenarios: [scenario-external-recovery]

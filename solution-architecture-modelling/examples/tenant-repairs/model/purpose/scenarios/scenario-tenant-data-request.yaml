@@ -1,0 +1,86 @@
+scenarios:
+- id: scenario-tenant-data-request
+  name: Fulfil a tenant repair-data access or deletion request
+  capability: cap-tenant-data-rights
+  journey: journey-manage-tenant-data-rights
+  rootTrigger: trigger-tenant-data-request
+  lineageSummary: Tenant request -> Identity and scope verification -> Data assembly and redaction -> Secure delivery and outcome
+  requirements:
+  - req-tenant-data-rights
+  - req-security-privacy
+  - req-data-lifecycle
+  - req-human-accountability
+  - req-audit-communication
+  - req-prototype-traceability
+  outcome: A verified tenant receives an appropriately redacted response or justified deletion outcome with a complete audit trail.
+  stages:
+  - id: stage-capture-data-request
+    name: Capture tenant data request
+    responsible:
+    - actor-tenant
+    accountable: actor-tenant
+    consulted: []
+    informed:
+    - actor-data-protection-officer
+    performedBy:
+    - actor-tenant
+    - portal-spa-client
+    - server-api-repair
+    outcome: The tenant submits a clear access or deletion request and receives a trackable reference without exposing repair data.
+    requirements:
+    - req-tenant-data-rights
+    - req-security-privacy
+    - req-prototype-traceability
+  - id: stage-verify-data-request
+    name: Verify identity and scope
+    responsible:
+    - actor-data-protection-officer
+    accountable: actor-data-protection-officer
+    consulted:
+    - actor-tenant
+    informed: []
+    performedBy:
+    - actor-data-protection-officer
+    - workflow-data-rights
+    - identity-tenant-external
+    outcome: Identity, authority, request scope, and statutory timing are verified before repair data is assembled or changed.
+    requirements:
+    - req-tenant-data-rights
+    - req-security-privacy
+    - req-human-accountability
+  - id: stage-assemble-redact-data
+    name: Assemble and redact repair data
+    responsible:
+    - actor-data-protection-officer
+    accountable: actor-data-protection-officer
+    consulted:
+    - actor-safeguarding-lead
+    - actor-repair-coordinator
+    informed: []
+    performedBy:
+    - workflow-data-rights
+    - app-repair-operations
+    - dataverse-repairs
+    outcome: In-scope records are assembled, third-party and safeguarding information is protected, and deletion constraints are explained.
+    requirements:
+    - req-tenant-data-rights
+    - req-data-lifecycle
+    - req-security-privacy
+    - req-prototype-traceability
+  - id: stage-deliver-data-request-outcome
+    name: Deliver and record outcome
+    responsible:
+    - actor-data-protection-officer
+    accountable: actor-data-protection-officer
+    consulted: []
+    informed:
+    - actor-tenant
+    performedBy:
+    - workflow-data-rights
+    - portal-spa-client
+    - workflow-notify-tenant
+    outcome: The response is delivered through the verified tenant channel and the decision, disclosures, deletions, and retention exceptions are audited.
+    requirements:
+    - req-tenant-data-rights
+    - req-audit-communication
+    - req-security-privacy

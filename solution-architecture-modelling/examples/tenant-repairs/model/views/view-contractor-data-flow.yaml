@@ -1,0 +1,29 @@
+views:
+- id: view-contractor-data-flow
+  type: dataFlow
+  name: Work-order and contractor dispatch data flow
+  purpose: Show work-order drafting and approval, the minimal data sent to the contractor, the booking result, tenant notification,
+    and communication audit.
+  audiences: [stakeholder-service-owner, stakeholder-delivery-team, stakeholder-security-privacy, stakeholder-support-operations]
+  concerns: [concern-integration-reliability, concern-security-privacy, concern-operability, concern-service-transparency]
+  dynamic: true
+  scenario: scenario-dispatch-standard
+  dataFlows:
+  - dataflow-work-order-draft
+  - dataflow-work-order-approval
+  - dataflow-contractor-booking
+  - dataflow-contractor-booking-result
+  - dataflow-dispatch-attempt-audit
+  - dataflow-tenant-notification
+  - dataflow-communication-audit
+  triggerLineage:
+    required: true
+    rootTrigger: trigger-repair-ready-for-work-order
+    path:
+    - table-triage-decision
+    - agent-repair-triage
+    - app-repair-operations
+    - table-work-order
+    - workflow-dispatch-contractor
+    - system-contractor-scheduling
+    - workflow-notify-tenant

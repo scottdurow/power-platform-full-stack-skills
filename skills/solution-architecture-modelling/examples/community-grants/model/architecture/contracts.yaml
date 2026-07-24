@@ -1,0 +1,179 @@
+contracts:
+- id: contract-list-owned-grant-records
+  name: Applicant-owned grant record query contract
+  kind: domain-operation
+  status: provisional
+  version: 1.0-draft
+  provider: server-api-grants
+  consumers: [portal-grants-client]
+  dataFlows: [dataflow-owned-grant-records]
+  operations:
+  - id: operation-list-owned-grant-records
+    intent: Resolve the signed-in External ID subject to one community organisation server-side and return only that organisation's application, award, and appeal summaries.
+    requestSchemas: []
+    responseSchemas: [schema-organization, schema-grant-application, schema-award, schema-appeal]
+    errors: [authentication-required, session-expired, organization-scope-unresolved, organization-scope-ambiguous]
+    retry: After session expiry, reauthenticate through External ID and repeat the owner-scoped query; never accept an organisation identifier from the browser as authority.
+    idempotency: The read-only query returns the current summaries for the organisation resolved from the authenticated subject.
+  authentication: Microsoft Entra External ID OpenID Connect session with server-side subject-to-organisation resolution and anti-forgery controls
+- id: contract-submit-application
+  name: Submit Grant Application domain contract
+  kind: domain-operation
+  status: provisional
+  version: 1.0-draft
+  provider: api-submit-application
+  consumers: [server-api-grants]
+  dataFlows: [dataflow-application-submission, dataflow-application-persistence]
+  operations:
+  - id: operation-submit-application
+    intent: Validate applicant and programme scope, create one application, and return the accepted reference.
+    requestSchemas: [schema-application-submission-command]
+    responseSchemas: [schema-grant-application]
+    errors: [validation-error, applicant-scope-mismatch, programme-closed, evidence-limit-exceeded, concurrency-conflict]
+    idempotency: Repeated submission with the same operation identity returns the original application.
+  authentication: Authenticated Power Pages server context with anti-forgery validation
+- id: contract-confirm-assessment-readiness
+  name: Guarded assessment-readiness domain contract
+  kind: domain-operation
+  status: provisional
+  version: 1.0-draft
+  provider: api-confirm-assessment-readiness
+  consumers: [app-grants-operations, page-grants-command-centre]
+  dataFlows: [dataflow-readiness-decision]
+  operations:
+  - id: operation-confirm-assessment-readiness
+    intent: Atomically authorize the named grants officer, require an accepted application with current successful registry evidence, compare the supplied application row version, record rationale and attribution, transition once, and append audit evidence.
+    requestSchemas: [schema-assessment-readiness-command]
+    responseSchemas: [schema-grant-application]
+    errors: [unauthorized-officer, invalid-application-state, registry-evidence-missing, registry-evidence-stale, stale-version, rationale-required, duplicate-transition]
+    idempotency: The same application, target state, evidence version, and operation identity return the original attributable readiness decision.
+  authentication: Named Microsoft Entra workforce identity with the Confirm Assessment Readiness Custom API privilege and programme scope
+- id: contract-record-assessment
+  name: Conflict-safe assessment domain contract
+  kind: domain-operation
+  status: provisional
+  version: 1.0-draft
+  provider: api-record-assessment
+  consumers: [control-blind-scoring]
+  dataFlows: [dataflow-conflict-declaration, dataflow-assessment-score]
+  operations:
+  - id: operation-declare-conflict
+    intent: Record conflict status for the current assessor assignment before protected evidence access.
+    requestSchemas: [schema-conflict-declaration]
+    responseSchemas: [schema-conflict-declaration]
+    errors: [assignment-mismatch, stale-version, unauthorized-assessor]
+  - id: operation-submit-assessment
+    intent: Record a score only when assignment, conflict clearance, evidence, and criteria versions match.
+    requestSchemas: [schema-assessment]
+    responseSchemas: [schema-assessment]
+    errors: [conflict-not-clear, assignment-mismatch, stale-evidence, stale-criteria, duplicate-score]
+    idempotency: The same assessor, application, assignment version, and evidence version produce one assessment record.
+  authentication: Named Microsoft Entra workforce identity with assigned-assessor privilege
+- id: contract-record-moderation
+  name: Guarded assessment-moderation domain contract
+  kind: domain-operation
+  status: provisional
+  version: 1.0-draft
+  provider: api-record-moderation
+  consumers: [app-grants-operations, page-grants-command-centre]
+  dataFlows: [dataflow-moderation-decision]
+  operations:
+  - id: operation-record-moderation
+    intent: Atomically authorize the named moderator, require complete conflict-clear source assessments, compare assessment and criteria versions, preserve source scores, record a separate recommendation and rationale, transition once, and append audit evidence.
+    requestSchemas: [schema-assessment-moderation-command]
+    responseSchemas: [schema-assessment]
+    errors: [unauthorized-moderator, invalid-assessment-state, conflict-not-clear, source-assessment-incomplete, stale-assessment, stale-criteria, rationale-required, duplicate-moderation]
+    idempotency: The same application, source assessment versions, moderated recommendation, and operation identity return the original moderation decision without rewriting source scores.
+  authentication: Named Microsoft Entra workforce identity with the Record Assessment Moderation Custom API privilege and programme scope
+- id: contract-reserve-award
+  name: Atomic award reservation domain contract
+  kind: domain-operation
+  status: provisional
+  version: 1.0-draft
+  provider: api-reserve-award
+  consumers: [app-grants-operations]
+  dataFlows: [dataflow-award-reservation]
+  operations:
+  - id: operation-reserve-award
+    intent: Lock the programme row, validate available budget, update reserved budget, and record one accountable award.
+    requestSchemas: [schema-award]
+    responseSchemas: [schema-award, schema-grant-program]
+    errors: [insufficient-budget, stale-programme, moderation-incomplete, duplicate-operation, unauthorized-decision]
+    idempotency: The same reservation operation identity returns the original award and never reserves twice.
+  - id: operation-decline-award
+    intent: Authorize the named service owner, validate the moderated application and current version, and record one attributable decline with rationale without reserving budget or starting finance.
+    requestSchemas: [schema-award]
+    responseSchemas: [schema-award]
+    errors: [stale-application, moderation-incomplete, rationale-required, duplicate-operation, unauthorized-decision]
+    idempotency: The same application, decline decision, version, and operation identity return the original decline without a budget or finance mutation.
+  authentication: Named panel-chair identity with dedicated Custom API privilege
+- id: contract-reconcile-finance
+  name: Award recovery domain contract
+  kind: domain-operation
+  status: provisional
+  version: 1.0-draft
+  provider: api-reconcile-finance
+  consumers: [app-grants-operations, workflow-finance-commitment]
+  dataFlows: [dataflow-award-recovery]
+  operations:
+  - id: operation-reconcile-award
+    intent: Match the original award and appeal outcome and apply one guarded budget adjustment around an authoritative finance result.
+    requestSchemas: [schema-award, schema-appeal, schema-finance-commitment-result]
+    responseSchemas: [schema-award, schema-grant-program]
+    errors: [operation-mismatch, appeal-not-final, finance-still-unknown, insufficient-budget, duplicate-recovery]
+    idempotency: One appeal outcome and recovery operation identity can adjust the reservation at most once.
+  authentication: Named grants officer plus least-privilege finance workload identity
+- id: contract-community-registry
+  name: Community organisation registry contract
+  kind: connector
+  status: provisional
+  version: 1.0-unverified
+  provider: system-community-registry
+  consumers: [connector-community-registry, workflow-registry-verification]
+  dataFlows: [dataflow-registry-verification-request, dataflow-registry-verification-result]
+  operations:
+  - id: operation-verify-organization
+    intent: Return authoritative organisation registration status for one registry number.
+    requestSchemas: [schema-registry-verification-command]
+    responseSchemas: [schema-registry-verification-result]
+    errors: [not-found, invalid-reference, rate-limited, service-unavailable, timeout]
+    timeout: To be agreed with the registry owner before implementation.
+    retry: Reuse the original operation identity and do not create duplicate verification evidence.
+    idempotency: Lookup is read-only and repeated operation identities produce equivalent evidence.
+  authentication: OAuth 2.0 client credentials with a read-only organisation-verification scope
+  assumptions: [ASM-001]
+- id: contract-finance-commitment
+  name: Council finance commitment contract
+  kind: connector
+  status: provisional
+  version: 1.0-unverified
+  provider: system-finance
+  consumers: [connector-finance, workflow-finance-commitment]
+  dataFlows: [dataflow-finance-commitment-request, dataflow-finance-commitment-result, dataflow-finance-reconciliation]
+  operations:
+  - id: operation-create-finance-commitment
+    intent: Create one commitment for a budget-reserved award and return its authoritative identifier.
+    requestSchemas: [schema-finance-commitment-command]
+    responseSchemas: [schema-finance-commitment-result]
+    errors: [validation-error, authentication-failure, budget-code-invalid, rate-limited, timeout-with-unknown-outcome]
+    timeout: To be agreed with the finance service owner before implementation.
+    retry: Never issue another create after an unknown outcome until status lookup reconciles the original operation.
+    idempotency: Requires finance support for the supplied operation identity.
+  - id: operation-get-finance-commitment-status
+    intent: Return authoritative status and commitment identifier for the original operation identity.
+    requestSchemas: [schema-finance-commitment-command]
+    responseSchemas: [schema-finance-commitment-result]
+    errors: [not-found, authentication-failure, service-unavailable]
+    timeout: A timed-out status lookup leaves finance outcome unknown and retains the reconciliation task for an authorized officer.
+    retry: Read-only retries use the original operation identity.
+    idempotency: Read-only status lookup by the original operation identity has no financial side effect.
+  - id: operation-amend-finance-commitment
+    intent: Amend or cancel the existing commitment after a final appeal outcome.
+    requestSchemas: [schema-finance-commitment-command]
+    responseSchemas: [schema-finance-commitment-result]
+    errors: [commitment-not-found, invalid-state, authentication-failure, timeout-with-unknown-outcome]
+    timeout: A timeout is an unknown amendment outcome and requires status reconciliation before another mutation.
+    retry: Do not amend again until authoritative status proves no effect; any safe replay must reuse the original amendment identity.
+    idempotency: Requires one amendment operation identity linked to the original commitment.
+  authentication: OAuth 2.0 client credentials with commitment create, read, and amend scopes
+  assumptions: [ASM-002]

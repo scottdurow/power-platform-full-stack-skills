@@ -1,0 +1,175 @@
+stakeholders:
+- id: stakeholder-tenant
+  name: Tenant representative
+  role: Represents residents who report and track repairs, including people using assistive technology.
+  representedBy: actor-tenant
+  concerns:
+  - concern-intake-usability
+  - concern-security-privacy
+  - concern-service-transparency
+  reviewResponsibilities:
+  - Walk the intake and status prototype without implementation guidance.
+  - Confirm language, recovery paths, and accessibility meet tenant needs.
+- id: stakeholder-repair-coordinator
+  name: Repair coordinator representative
+  role: Represents staff who triage requests, record decisions, and coordinate dispatch.
+  representedBy: actor-repair-coordinator
+  concerns:
+  - concern-safety-accountability
+  - concern-operational-usability
+  - concern-integration-reliability
+  reviewResponsibilities:
+  - Walk normal, emergency, failed-booking, and recovery storyboards.
+  - Confirm the source facts, AI proposal, and human decision remain distinguishable.
+- id: stakeholder-duty-manager
+  name: Duty manager representative
+  role: Represents the role accountable for emergency and safeguarding approval.
+  representedBy: actor-duty-manager
+  concerns:
+  - concern-safety-accountability
+  - concern-security-privacy
+  reviewResponsibilities:
+  - Confirm emergency evidence and consequences are visible before approval.
+  - Confirm only an authorized duty manager can perform the transition.
+- id: stakeholder-service-owner
+  name: Repairs service owner
+  role: Owns service outcomes, operating risk, delivery scope, and acceptance of residual risk.
+  representedBy: actor-repairs-service-owner
+  concerns:
+  - concern-safety-accountability
+  - concern-integration-reliability
+  - concern-operability
+  - concern-delivery-feasibility
+  - concern-data-governance
+  reviewResponsibilities:
+  - Resolve blocking assumptions and approve trade-offs.
+  - Confirm operational ownership, cost boundaries, and release evidence.
+- id: stakeholder-delivery-team
+  name: Power Platform delivery team
+  role: Builds, tests, deploys, and supports the planned solution artifacts.
+  concerns:
+  - concern-delivery-feasibility
+  - concern-integration-reliability
+  - concern-data-governance
+  - concern-operability
+  reviewResponsibilities:
+  - Validate contract and artifact boundaries before implementation.
+  - Challenge irreversible Dataverse and ALM choices.
+- id: stakeholder-security-privacy
+  name: Security and privacy reviewer
+  role: Reviews identity, authorization, threats, minimisation, retention, and evidence handling.
+  concerns:
+  - concern-security-privacy
+  - concern-data-governance
+  reviewResponsibilities:
+  - Review every external flow, trust crossing, access rule, and abuse case.
+  - Confirm privacy lifecycle controls and residual risks.
+- id: stakeholder-support-operations
+  name: Service support and operations
+  role: Detects, diagnoses, recovers, and communicates service failures.
+  concerns:
+  - concern-operability
+  - concern-service-transparency
+  - concern-integration-reliability
+  reviewResponsibilities:
+  - Validate alerts, correlation, replay, runbooks, and support ownership.
+
+concerns:
+- id: concern-intake-usability
+  name: Inclusive and efficient tenant intake
+  category: usability-accessibility
+  priority: must
+  statement: Tenants must be able to understand, complete, correct, and recover the repair journey on mobile and with assistive technology.
+  addressedBy:
+    requirements: [req-accessible-intake, req-prototype-traceability]
+    qualityScenarios: [quality-intake-usability, quality-intake-accessibility]
+    risks: [risk-unusable-intake]
+    views: [view-scenario-storyboards]
+    decisions: [ADR-001]
+- id: concern-operational-usability
+  name: Safe and efficient staff decisions
+  category: usability-safety
+  priority: must
+  statement: Staff must distinguish source evidence, AI advice, human decisions, approval state, and integration state without ambiguity.
+  addressedBy:
+    requirements: [req-supervised-triage, req-human-accountability, req-prototype-traceability]
+    qualityScenarios: [quality-staff-decision-usability]
+    risks: [risk-ai-overreliance]
+    views: [view-capability-responsibility, view-scenario-storyboards]
+    decisions: [ADR-003]
+- id: concern-safety-accountability
+  name: Consequential decision accountability
+  category: safety-governance
+  priority: must
+  statement: Emergency, safeguarding, priority, and dispatch decisions must be attributable to an authorized person and enforce valid transitions.
+  addressedBy:
+    requirements: [req-human-accountability]
+    risks: [risk-ai-overreliance, risk-invalid-state-transition]
+    views: [view-capability-responsibility, view-submit-repair-runtime]
+    decisions: [ADR-003, ADR-006]
+- id: concern-security-privacy
+  name: Tenant privacy and least privilege
+  category: security-privacy
+  priority: must
+  statement: A user or workload must see and change only authorized repair data, and external parties receive only necessary data.
+  addressedBy:
+    requirements: [req-security-privacy, req-data-lifecycle]
+    qualityScenarios: [quality-tenant-isolation]
+    risks: [risk-cross-tenant-access]
+    views: [view-security-overview, view-contractor-data-flow]
+    decisions: [ADR-007, ADR-008]
+- id: concern-integration-reliability
+  name: Dependable external integration
+  category: reliability
+  priority: must
+  statement: Retried, delayed, or failed external calls must not create duplicate bookings or hide an uncertain outcome.
+  addressedBy:
+    requirements: [req-contractor-dispatch, req-operational-readiness]
+    qualityScenarios: [quality-dispatch-idempotency, quality-integration-recovery]
+    risks: [risk-contractor-contract, risk-operational-recovery]
+    views: [view-contractor-data-flow, view-submit-repair-runtime]
+    decisions: [ADR-004]
+- id: concern-operability
+  name: Diagnosable and recoverable service
+  category: operations
+  priority: must
+  statement: Support staff must detect failures, correlate activity, recover safely, and know who owns each response.
+  addressedBy:
+    requirements: [req-operational-readiness]
+    qualityScenarios: [quality-integration-recovery]
+    risks: [risk-operational-recovery]
+    views: [view-deployment]
+    decisions: [ADR-008, ADR-010]
+- id: concern-data-governance
+  name: Governed information lifecycle
+  category: data-governance
+  priority: must
+  statement: Repair evidence and personal data need an explicit source of truth, residency, retention, deletion, capacity, and audit policy.
+  addressedBy:
+    requirements: [req-data-lifecycle, req-security-privacy]
+    qualityScenarios: [quality-evidence-capacity]
+    risks: [risk-evidence-capacity]
+    views: [view-dataverse-erd, view-submit-repair-data-flow]
+    decisions: [ADR-006, ADR-009]
+- id: concern-delivery-feasibility
+  name: Feasible and reversible delivery
+  category: delivery-cost-changeability
+  priority: should
+  statement: The team needs provisionable artifacts, ordered dependencies, known licensing assumptions, repeatable deployment, and reversible choices.
+  addressedBy:
+    requirements: [req-controlled-deployment]
+    qualityScenarios: [quality-repeatable-deployment]
+    risks: [risk-delivery-cost]
+    views: [view-deployment, view-solution-overview]
+    decisions: [ADR-001, ADR-006, ADR-010]
+- id: concern-service-transparency
+  name: Clear service status and next action
+  category: service-experience
+  priority: must
+  statement: Tenants and support staff must see whether a request was accepted, what happens next, and when intervention is needed.
+  addressedBy:
+    requirements: [req-audit-communication, req-operational-readiness]
+    qualityScenarios: [quality-integration-recovery]
+    risks: [risk-operational-recovery]
+    views: [view-scenario-storyboards]
+    decisions: [ADR-005, ADR-008]

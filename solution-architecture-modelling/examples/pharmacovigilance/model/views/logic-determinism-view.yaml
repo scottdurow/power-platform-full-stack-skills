@@ -1,0 +1,9 @@
+views:
+- id: view-logic-determinism
+  type: logicDeterminism
+  name: Pharmacovigilance deterministic and probabilistic logic
+  purpose: Show source-cited probabilistic extraction, deterministic grounding and review controls, evaluations, prohibited uses, and stage RACI.
+  audiences: [stakeholder-intake-processing, stakeholder-medical, stakeholder-service-owner, stakeholder-security-privacy]
+  concerns: [concern-ai-accountability, concern-processing-usability, concern-health-data-privacy]
+  required: true
+  includeElements: [agent-case-extraction, workflow-extraction-proposal, api-record-extraction-proposal, app-case-workbench]

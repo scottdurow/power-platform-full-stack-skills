@@ -1,0 +1,32 @@
+name: Architecture model
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+jobs:
+  lint-and-generate:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      security-events: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+      - run: npm ci
+      - run: npm run build
+      - name: Validate model
+        run: node ./bin/solution-architecture.mjs validate ./examples/tenant-repairs/model
+      - name: Lint model as SARIF
+        run: node ./bin/solution-architecture.mjs lint ./examples/tenant-repairs/model --format sarif --out model-lint.sarif
+      - name: Upload lint findings
+        uses: github/codeql-action/upload-sarif@v3
+        with:
+          sarif_file: model-lint.sarif
+      - name: Regenerate artifacts
+        run: node ./bin/solution-architecture.mjs generate ./examples/tenant-repairs/model --out ./examples/tenant-repairs/generated
+      - name: Check generated artifacts are current
+        run: git diff --exit-code -- ./examples/tenant-repairs/generated

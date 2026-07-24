@@ -1,0 +1,74 @@
+model:
+  schemaVersion: 1.1-planning
+  profile:
+    id: power-platform-solution-architecture
+    version: 1.1-planning
+    path: profile.yaml
+  id: tenant-repairs-solution-architecture
+  name: Tenant Repairs Service Solution Architecture
+  description: A supervised Power Platform solution for tenant repair intake, triage, approval, dispatch, communication, and
+    audit.
+  provenance:
+    authorship: ai-assisted
+    humanOwner: actor-repairs-service-owner
+    reviewStatus: in-review
+    createdAt: '2026-07-13'
+    modelName: Architecture planning agent
+    promptReference: ../EXAMPLE-PROMPT.md
+  planningIntent:
+    problemStatement: Tenants need a simple way to report repairs, while the housing provider needs consistent triage, explicit
+      human accountability, dependable contractor dispatch, and a complete audit trail.
+    designObjectives:
+    - Make every planned responsibility, technology choice, data movement, and user interaction explicit.
+    - Allow an AI planning agent to produce a design that a human can inspect without guessing hidden assumptions.
+    - Keep human approval for emergency, safeguarding, prioritisation, and dispatch decisions.
+    - Trace each scenario stage to implementation components, architecture decisions, data flows, and prototype screens.
+    inScope:
+    - Tenant repair submission and evidence upload
+    - AI-assisted triage preparation with human review
+    - Emergency and standard dispatch approval
+    - Contractor appointment creation
+    - Tenant notifications and audit history
+    - Development, test, and production deployment
+    outOfScope:
+    - Contractor workforce management
+    - Invoice processing and payment
+    - Repair completion inspection
+    - Compensation claims
+    - Predictive maintenance
+    openQuestions:
+    - Which contractor scheduling API operations and service-level guarantees are available?
+    - Should repair evidence remain in Dataverse file columns or move to dedicated object storage at higher volume?
+    - Which communication channels are approved for emergency safety instructions?
+    constraints:
+    - Consequential housing decisions remain human-owned and cannot be delegated to AI or integration workloads.
+    - Existing Power Platform environments and managed-solution ALM are the delivery boundary for the first release.
+    - External contracts, capacity, licensing, and retention must be evidenced before irreversible implementation choices.
+    successMeasures:
+    - Representative tenants and staff complete the generated usability tasks within the declared quality thresholds.
+    - Every must-priority acceptance criterion maps to a planned or automated test with an observable result.
+    - Coding agents can order implementation artifacts without guessing contracts, authorization, lifecycle, or deployment dependencies.
+  designRules:
+  - Scenario stages state an accountable human or business role separately from the actors and systems that perform the work.
+  - Every scenario stage has exactly one realization record linking it to technology, rationale, data flows, and user-interface
+    screens where applicable.
+  - Technology choices must trace to a requirement or architecture decision that explains why they exist.
+  - Data movement is explicit and references named message or entity schemas.
+  - Every technology-bearing component states its purpose and has a generated trace to requirements, decisions, scenarios,
+    data, UI, security, or deployment context.
+  - Prototype screens use stable IDs so scenario storyboards can trace directly to a user-interface prototype.
+  - The YAML model is canonical; Mermaid, Markdown, traceability reports, and image exports are generated outputs.
+  - Every scenario stage appears in its storyboard; automated stages may be shown as observable system frames without inventing
+    a user action.
+  - Folders group multiple related files only; a folder must not exist solely to contain one YAML file.
+  - A Dataverse-backed solution must include a generated ERD containing every persistent Dataverse table schema.
+  - 'Model validation has three outcomes: errors for provable inconsistencies, warnings for likely omissions, and assumptions
+    for facts requiring human confirmation.'
+  - Every Dataverse relationship identifies its source and target fields so joins can be checked rather than inferred from
+    labels.
+  maintenanceModel:
+    approach: structural-impact-analysis
+    rules:
+    - Trace hierarchy, relationships, realizations, requirements, data schemas, data flows, UI screens, storyboards, crossings,
+      views, decisions, and references.
+    - Do not execute scenarios to infer impact.

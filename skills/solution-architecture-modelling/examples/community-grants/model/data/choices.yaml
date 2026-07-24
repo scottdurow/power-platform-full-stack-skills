@@ -1,0 +1,104 @@
+choiceSets:
+- id: choice-registry-status
+  name: Registry Verification Status
+  schemaName: cgr_RegistryVerificationStatus
+  values:
+  - {label: Pending, value: 100000000}
+  - {label: Verified Active, value: 100000001}
+  - {label: Not Active, value: 100000002}
+  - {label: Unavailable, value: 100000003}
+- id: choice-program-status
+  name: Grant Programme Status
+  schemaName: cgr_GrantProgrammeStatus
+  values:
+  - {label: Draft, value: 100000000}
+  - {label: Open, value: 100000001}
+  - {label: Assessment, value: 100000002}
+  - {label: Closed, value: 100000003}
+- id: choice-application-status
+  name: Grant Application Status
+  schemaName: cgr_GrantApplicationStatus
+  values:
+  - {label: Draft, value: 100000000}
+  - {label: Submitted, value: 100000001}
+  - {label: Registry Pending, value: 100000002}
+  - {label: Ready for Assessment, value: 100000003}
+  - {label: Under Assessment, value: 100000004}
+  - {label: Moderation, value: 100000005}
+  - {label: Decision Recorded, value: 100000006}
+- id: choice-conflict-status
+  name: Conflict Declaration Status
+  schemaName: cgr_ConflictDeclarationStatus
+  values:
+  - {label: Pending Declaration, value: 100000000}
+  - {label: Clear, value: 100000001}
+  - {label: Conflict Declared, value: 100000002}
+  - {label: Resolved and Reassigned, value: 100000003}
+- id: choice-moderation-status
+  name: Assessment Moderation Status
+  schemaName: cgr_AssessmentModerationStatus
+  values:
+  - {label: Awaiting Moderation, value: 100000000}
+  - {label: Moderated, value: 100000001}
+- id: choice-award-decision
+  name: Award Decision
+  schemaName: cgr_AwardDecision
+  values:
+  - {label: Awarded, value: 100000000}
+  - {label: Partially Awarded, value: 100000001}
+  - {label: Declined, value: 100000002}
+- id: choice-award-status
+  name: Grant Award Status
+  schemaName: cgr_GrantAwardStatus
+  values:
+  - {label: Pending Decision, value: 100000000}
+  - {label: Budget Reserved, value: 100000001}
+  - {label: Finance Pending, value: 100000002}
+  - {label: Finance Unknown Outcome, value: 100000003}
+  - {label: Committed, value: 100000004}
+  - {label: Recovery Required, value: 100000005}
+  - {label: Declined, value: 100000006}
+- id: choice-finance-status
+  name: Finance Commitment Status
+  schemaName: cgr_FinanceCommitmentStatus
+  values:
+  - {label: Not Sent, value: 100000000}
+  - {label: Pending, value: 100000001}
+  - {label: Unknown Outcome, value: 100000002}
+  - {label: Committed, value: 100000003}
+  - {label: Reconciled, value: 100000005}
+- id: choice-appeal-status
+  name: Grant Appeal Status
+  schemaName: cgr_GrantAppealStatus
+  values:
+  - {label: Received, value: 100000000}
+  - {label: Admissibility Review, value: 100000001}
+  - {label: Admissible, value: 100000002}
+  - {label: Under Review, value: 100000003}
+  - {label: Outcome Recorded, value: 100000004}
+  - {label: Recovery Pending, value: 100000005}
+  - {label: Closed, value: 100000006}
+- id: choice-appeal-outcome
+  name: Grant Appeal Outcome
+  schemaName: cgr_GrantAppealOutcome
+  values:
+  - {label: Upheld, value: 100000000}
+  - {label: Varied, value: 100000001}
+  - {label: Rejected, value: 100000002}
+- id: choice-integration-operation
+  name: Integration Operation
+  schemaName: cgr_IntegrationOperation
+  values:
+  - {label: Registry Verification, value: 100000000}
+  - {label: Finance Commitment Create, value: 100000001}
+  - {label: Finance Commitment Amend, value: 100000002}
+  - {label: Finance Commitment Status, value: 100000003}
+- id: choice-integration-result
+  name: Integration Attempt Result
+  schemaName: cgr_IntegrationAttemptResult
+  values:
+  - {label: Started, value: 100000000}
+  - {label: Succeeded, value: 100000001}
+  - {label: Failed, value: 100000002}
+  - {label: Unknown Outcome, value: 100000003}
+  - {label: Reconciled, value: 100000004}

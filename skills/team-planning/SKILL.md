@@ -55,6 +55,7 @@ risks, security gaps, edge cases, UX gaps, and testing strategy are challenged a
    `../dataverse-solution-web-api/resources/ops-parallelization.md` for the dependency graph.
    Multiple tables can be built simultaneously by separate agents.
 10. **Persist planning state to disk.** Use the shared `workflow-state` skill (`../workflow-state/SKILL.md`) and keep state synchronized with `manage_todo_list` and phase transitions.
+11. **Produce ONE canonical semantic model (by default).** The consolidated plan is turned into a single, validated architecture model via the [`solution-architecture-modelling`](../solution-architecture-modelling/SKILL.md) skill (Phase 5b). Every specialist contributes its slice to the **same** model — the Data Modeler owns `model/data/**`, the UX Designer owns `model/ui/**` + `prototype.html`, the Solution Architect/ALM Engineer own `model/architecture/**`, the Tester owns `model/governance/test-cases.yaml`, and The Critic challenges `model/governance/**`. The model is the build contract handed to implementation, and the user reviews it in the **model explorer** before any code is written. Do this by default; **skip architecture modelling only when the user explicitly asks not to** (e.g. "skip the model", "no architecture model", "just a quick plan").
 
 ## The Team
 
@@ -97,11 +98,11 @@ the same data core — a full reference app might use all of them.
 > | Actor / need | Best-fit experience | Skill |
 > |---|---|---|
 > | Internal staff, rich metadata-driven CRUD over a relational model | **Model-driven app** (forms, views, sitemap) | `dataverse-solution-web-api` (`ui-forms.md`, `ui-views-queries.md`, `ui-app-modules.md`) |
-> | Internal, bespoke React UX that exceeds MDA layout limits | **Power Apps Code App** | `power-apps-code-apps`, `ioc-development-pattern`, `vite-react` |
+> | Internal, bespoke React UX that exceeds MDA layout limits | **Power Apps Code App** | `power-apps-code-apps`, `ioc-development-pattern`, `ui-vite-react` |
 > | Embedded full-page analytics / custom pages **inside** an MDA | **Generative pages** | `power-apps-genpage` |
 > | Grid/field visual behaviour the platform grid can't express | **PCF component** | `power-apps-pcf` |
 > | Conversational / hands-free tasks in Microsoft 365 Copilot | **Declarative agent + in-Copilot widgets** | `power-apps-declarative-agent` |
-> | External / anonymous self-service | **Power Pages code site** | `power-pages`, `ioc-development-pattern`, `vite-react` |
+> | External / anonymous self-service | **Power Pages code site** | `power-pages`, `ioc-development-pattern`, `ui-vite-react` |
 > | Reusable, governed, cross-channel server-side write | **Custom API plugin** | `dataverse-solution-web-api` (`logic-custom-api-plugins.md`) |
 >
 > **Code Apps ≠ PCF components** — they are different tools, not competing choices. A **Code App**
@@ -113,8 +114,8 @@ the same data core — a full reference app might use all of them.
 
 | Build Path | Key Skills | UX Designer Focus |
 |---|---|---|
-| **Power Apps Code App** | `power-apps-code-apps`, `ioc-development-pattern`, `vite-react` | React routes, feature modules, service interfaces, query strategy |
-| **Power Pages code site** | `power-pages`, `ioc-development-pattern`, `vite-react` | Site navigation, public/authenticated routes, web roles, Web API boundaries |
+| **Power Apps Code App** | `power-apps-code-apps`, `ioc-development-pattern`, `ui-vite-react` | React routes, feature modules, service interfaces, query strategy |
+| **Power Pages code site** | `power-pages`, `ioc-development-pattern`, `ui-vite-react` | Site navigation, public/authenticated routes, web roles, Web API boundaries |
 | **Model-driven app** | `dataverse-solution-web-api` (`ui-forms.md`, `ui-views-queries.md`, `ui-app-modules.md`) | Sitemap IA, form tabs/sections/subgrids/quick-view forms, views, table icons |
 | **Generative pages (in an MDA)** | `power-apps-genpage` | Full-page React surfaces embedded in the model-driven app |
 | **PCF component** | `power-apps-pcf` | Field/dataset controls and grid customizers (cell renderers) |
@@ -370,13 +371,58 @@ objects the solution requires. Match each need to the best-fit technology:
 The user can replace, remove, or add technologies before confirming.
 Existing apps can be attached to the plan rather than creating new ones.
 
-Present the consolidated plan to the user for approval.
+Before presenting to the user, build the canonical model (Phase 5b) — it is the plan's verifiable projection and part of the same deliverable.
+
+### Phase 5b — Canonical Semantic Model (part of consolidation, before you present)
+
+Unless the user explicitly asked to skip architecture modelling, **as part of consolidation — before you
+present the plan for approval** — turn it into
+**one canonical, validated architecture model** using the
+[`solution-architecture-modelling`](../solution-architecture-modelling/SKILL.md) skill (load its SKILL.md).
+This is the machine-checkable contract the build team implements against — the plan prose and diagrams are
+the human narrative; the semantic model is its verifiable projection. The model is part of the plan
+deliverable, **not** a post-approval step. (If the user asked for a quick plan with no model, note that the
+model was skipped at their request and present the plan alone.)
+
+1. **Collaborate on one model.** Create a single `model/` folder rooted at `model.yaml` and fold each
+   specialist's output into its slice (see Critical Rule 11). Do not let any agent keep a private
+   design — there is exactly one model per solution.
+2. **Validate continuously.** After each slice, run the skill's CLI from
+   `skills/solution-architecture-modelling/`:
+
+   ```bash
+   node ./bin/solution-architecture.mjs validate <model-dir>
+   node ./bin/solution-architecture.mjs lint     <model-dir>
+   node ./bin/solution-architecture.mjs assess   <model-dir>
+   ```
+
+3. **Generate the review pack and hand the user a model-explorer link.** Generate `model.json` and the
+   review artifacts, then serve the prebuilt viewer and give the user the URL so they can review the
+   diagrams, RACI, prototype storyboards, security, and AI-governance before implementation:
+
+   ```bash
+   node ./bin/solution-architecture.mjs generate <model-dir> --out <pack-dir>
+   unzip ./skills/solution-architecture-modelling/viewer-dist.zip -d /tmp/model-explorer
+   npx serve /tmp/model-explorer
+   # then share: http://localhost:3000/?model=<path-to <pack-dir>/model.json>
+   ```
+
+**Present the consolidated plan together with the model-explorer link for approval.** Do not present a
+plan as prose alone — the model explorer is the review surface. The consolidated `plan.md` and the
+canonical model must agree; do not proceed to Handoff until validation is clean and the user has the
+explorer link.
 
 ### Phase 6 — Handoff
 
 Once approved, the plan document serves as the implementation spec.
 Each section maps directly to implementation workstreams across selected skills
 (`power-apps-code-apps`, `power-pages`, `dataverse-solution-web-api`, and Azure SQL integration choices).
+
+The **canonical semantic model** (Phase 5b) is the build contract: coding agents build only what the
+model declares, and every incremental change updates the model first (run exact-ID `impact`, edit the
+YAML, re-`generate`) and then re-points the user at the model explorer to review what changed. See the
+[`solution-architecture-modelling`](../solution-architecture-modelling/SKILL.md) skill's *Incremental
+changes* section.
 
 **Parallelization:** Consider which implementation steps can run in parallel vs must be
 sequential. Multiple table/domain agents can create schema + contracts in parallel.
@@ -415,6 +461,7 @@ For persistence and resume behavior, read `../workflow-state/SKILL.md`.
 - Mermaid flowcharts for user, process, and integration flows (see `ui-wireframes` skill)
 - Test plan covering unit, integration, browser, usability, and large-dataset tests (Tester output)
 - Build/deploy handoff plan across selected implementation skills
+- **Canonical semantic model** built with `solution-architecture-modelling` (Phase 5b), validated, and reviewed by the user in the model explorer
 
 ## Fallback Planning Mode
 

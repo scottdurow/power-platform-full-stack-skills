@@ -1,0 +1,19 @@
+views:
+- id: view-plan-traceability
+  type: planTraceability
+  name: Plan intent and scope traceability
+  purpose: Show how requirements lead to capabilities and scenarios.
+  audiences: [stakeholder-service-owner, stakeholder-delivery-team, stakeholder-tenant, stakeholder-repair-coordinator]
+  concerns: [concern-delivery-feasibility, concern-intake-usability, concern-safety-accountability, concern-operational-usability]
+  required: true
+  requirements:
+  - req-accessible-intake
+  - req-supervised-triage
+  - req-human-accountability
+  - req-contractor-dispatch
+  - req-audit-communication
+  - req-security-privacy
+  - req-controlled-deployment
+  - req-prototype-traceability
+  - req-data-lifecycle
+  - req-operational-readiness

@@ -1,0 +1,56 @@
+scenarios:
+- id: scenario-credit-issuance
+  name: Complete maker-checker credit and issuance authorization
+  capability: cap-credit-issuance
+  journey: journey-authorize-issuance
+  rootTrigger: trigger-credit-issuance-ready
+  lineageSummary: Due diligence -> Credit authority -> Maker instruction -> Checker approval -> External dispatch
+  requirements: [req-maker-checker-authority, req-external-operation-integrity, req-data-governance-nonrepudiation, req-timers-handoffs, req-prototype-traceability]
+  story: {asA: trade operations checker, iWant: "to verify current independent credit, compliance, and maker evidence", soThat: issuance is authorized once by the right people}
+  outcome: One independently checked issuance instruction is ready for or has entered operation-keyed external dispatch.
+  stages:
+  - id: stage-verify-due-diligence-and-credit
+    name: Verify due diligence and credit authority
+    responsible: [actor-credit-officer]
+    accountable: actor-credit-officer
+    consulted: []
+    informed: [actor-trade-operations-maker]
+    performedBy: [actor-credit-officer, app-trade-control-tower, connector-kyc, system-kyc-registry, connector-credit, system-credit-engine]
+    outcome: Current due-diligence status, facility, exposure, conditions, authority, and expiry are attributable and ready for decision.
+    requirements: [req-maker-checker-authority, req-data-governance-nonrepudiation, req-timers-handoffs, req-prototype-traceability]
+  - id: stage-approve-credit-decision
+    name: Approve credit decision
+    responsible: [actor-credit-officer]
+    accountable: actor-credit-officer
+    consulted: []
+    informed: [actor-trade-operations-maker, actor-trade-operations-checker]
+    performedBy: [actor-credit-officer, app-trade-control-tower, api-record-trade-decision, plugin-record-trade-decision]
+    outcome: A named credit officer records the decision, authority, conditions, expiry, source evidence, and rationale.
+    requirements: [req-maker-checker-authority, req-data-governance-nonrepudiation, req-prototype-traceability]
+  - id: stage-prepare-issuance-instruction
+    name: Prepare issuance instruction
+    responsible: [actor-trade-operations-maker]
+    accountable: actor-trade-operations-maker
+    consulted: [actor-credit-officer]
+    informed: [actor-trade-operations-checker]
+    performedBy: [actor-trade-operations-maker, app-trade-control-tower, workflow-credit-issuance]
+    outcome: The maker prepares material terms and linked evidence without gaining approval authority.
+    requirements: [req-maker-checker-authority, req-timers-handoffs, req-prototype-traceability]
+  - id: stage-check-and-authorize-issuance
+    name: Independently check and authorize issuance
+    responsible: [actor-trade-operations-checker]
+    accountable: actor-trade-operations-checker
+    consulted: []
+    informed: [actor-trade-operations-maker, actor-trade-service-owner]
+    performedBy: [actor-trade-operations-checker, app-trade-control-tower, api-record-trade-decision, plugin-record-trade-decision]
+    outcome: An independent checker authorizes the current instruction or refuses it with an attributable reason.
+    requirements: [req-maker-checker-authority, req-data-governance-nonrepudiation, req-prototype-traceability]
+  - id: stage-dispatch-authorized-issuance
+    name: Dispatch authorized issuance
+    responsible: [actor-trade-operations-checker]
+    accountable: actor-trade-operations-checker
+    consulted: []
+    informed: [actor-resilience-manager, actor-trade-service-owner]
+    performedBy: [workflow-external-dispatch, api-dispatch-trade-operation, plugin-dispatch-trade-operation, connector-core-trade, system-core-trade, connector-swift, system-swift-gateway]
+    outcome: The authorized instruction enters external processing once under a durable identity, or enters explicit uncertain outcome without a false success.
+    requirements: [req-external-operation-integrity, req-data-governance-nonrepudiation, req-prototype-traceability]

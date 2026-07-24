@@ -1,0 +1,56 @@
+scenarios:
+- id: scenario-corporate-submission
+  name: Submit a legal-entity-scoped trade application and versioned document pack
+  capability: cap-corporate-intake
+  journey: journey-submit-corporate-trade
+  rootTrigger: trigger-corporate-authorizes-submission
+  lineageSummary: Corporate preparation -> Versioned upload -> Scope validation -> Independent authorization -> Examination handoff
+  requirements: [req-account-legal-entity-scope, req-versioned-document-submission, req-data-governance-nonrepudiation, req-supervised-extraction-explanation, req-timers-handoffs, req-prototype-traceability]
+  story: {asA: corporate trade team, iWant: "to prepare and independently authorize one sealed instruction and document pack", soThat: the bank can examine the exact legal-entity-scoped version I submitted}
+  outcome: One validated, sealed, attributable application version is accepted and assigned for examination.
+  stages:
+  - id: stage-prepare-corporate-application
+    name: Prepare corporate application
+    responsible: [actor-corporate-preparer]
+    accountable: actor-corporate-preparer
+    consulted: []
+    informed: [actor-corporate-authorizer]
+    performedBy: [actor-corporate-preparer, portal-corporate-client]
+    outcome: Required instrument terms are complete for one entitled legal entity without yet becoming an authorized instruction.
+    requirements: [req-account-legal-entity-scope, req-prototype-traceability]
+  - id: stage-upload-document-versions
+    name: Upload documentary versions
+    responsible: [actor-corporate-preparer]
+    accountable: actor-corporate-preparer
+    consulted: []
+    informed: [actor-corporate-authorizer]
+    performedBy: [actor-corporate-preparer, portal-corporate-client]
+    outcome: Each document is retained as an immutable attributed version with its own integrity evidence.
+    requirements: [req-versioned-document-submission, req-data-governance-nonrepudiation, req-prototype-traceability]
+  - id: stage-validate-and-seal-submission
+    name: Validate scope and seal submission
+    responsible: [actor-trade-service-owner]
+    accountable: actor-trade-service-owner
+    consulted: []
+    informed: [actor-corporate-preparer, actor-corporate-authorizer]
+    performedBy: [server-api-corporate-trade, api-submit-trade-application, plugin-submit-trade-application]
+    outcome: Account scope, legal-entity entitlement, required terms, and the current version set are validated and sealed.
+    requirements: [req-account-legal-entity-scope, req-versioned-document-submission, req-data-governance-nonrepudiation]
+  - id: stage-authorize-corporate-submission
+    name: Independently authorize corporate submission
+    responsible: [actor-corporate-authorizer]
+    accountable: actor-corporate-authorizer
+    consulted: []
+    informed: [actor-corporate-preparer]
+    performedBy: [actor-corporate-authorizer, portal-corporate-client, server-api-corporate-trade]
+    outcome: An independently authorized corporate instruction is accepted against the sealed current version.
+    requirements: [req-account-legal-entity-scope, req-versioned-document-submission, req-data-governance-nonrepudiation, req-prototype-traceability]
+  - id: stage-extract-and-assign-examination
+    name: Prepare evidence and assign examination
+    responsible: [actor-trade-service-owner]
+    accountable: actor-trade-service-owner
+    consulted: [actor-document-examiner]
+    informed: [actor-corporate-authorizer]
+    performedBy: [agent-trade-document, workflow-extract-documents, workflow-document-timer-handoff]
+    outcome: A cited extraction pack and timed human examination task are available without creating an examination decision.
+    requirements: [req-supervised-extraction-explanation, req-timers-handoffs, req-data-governance-nonrepudiation, req-prototype-traceability]

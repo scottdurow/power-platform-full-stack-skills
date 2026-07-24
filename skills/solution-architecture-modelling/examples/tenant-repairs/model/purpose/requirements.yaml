@@ -1,0 +1,202 @@
+requirements:
+- id: req-accessible-intake
+  type: functional
+  priority: must
+  statement: A tenant can submit a repair, evidence, access needs, and preferred appointment windows from a mobile-friendly
+    interface.
+  rationale: Incomplete or inaccessible intake creates avoidable contact-centre work and delays.
+  capabilities:
+  - cap-tenant-intake
+  scenarios:
+  - scenario-submit-repair
+  acceptanceCriteria:
+  - id: AC-INTAKE-001
+    statement: The tenant receives a reference number after successful submission.
+  - id: AC-INTAKE-002
+    statement: Required information is validated before the request is accepted, and entered values remain available for correction.
+  - id: AC-INTAKE-003
+    statement: The interface captures consent and preferred appointment windows as defined by the submission contract.
+- id: req-supervised-triage
+  type: functional
+  priority: must
+  statement: The solution prepares a repair category, priority, safety indicators, and summary for human review.
+  rationale: Automation should reduce preparation time without owning consequential housing decisions.
+  capabilities:
+  - cap-triage-safety
+  scenarios:
+  - scenario-submit-repair
+  - scenario-approve-emergency
+  acceptanceCriteria:
+  - id: AC-TRIAGE-001
+    statement: The recommendation records its source as AI-generated and identifies the generating model or configuration.
+  - id: AC-TRIAGE-002
+    statement: A named coordinator reviews source evidence and accepts, changes, or rejects the recommendation with a rationale.
+- id: req-human-accountability
+  type: governance
+  priority: must
+  statement: Emergency, safeguarding, priority, and dispatch decisions are owned by named human roles.
+  rationale: Consequential decisions require identifiable accountability and an auditable reason.
+  capabilities:
+  - cap-triage-safety
+  - cap-repair-operations
+  - cap-contractor-coordination
+  scenarios:
+  - scenario-submit-repair
+  - scenario-approve-emergency
+  - scenario-dispatch-standard
+  acceptanceCriteria:
+  - id: AC-ACCOUNT-001
+    statement: Every consequential decision stage names one accountable human or business role separately from the performers.
+  - id: AC-ACCOUNT-002
+    statement: The final decision, person, time, rationale, prior state, and resulting state are recorded by an authorized server operation.
+- id: req-contractor-dispatch
+  type: functional
+  priority: must
+  statement: Approved work orders are sent to the contractor scheduling service and the resulting appointment is recorded.
+  rationale: Dispatch must be dependable and visible to both the repairs team and tenant.
+  capabilities:
+  - cap-contractor-coordination
+  scenarios:
+  - scenario-approve-emergency
+  - scenario-dispatch-standard
+  acceptanceCriteria:
+  - id: AC-DISPATCH-001
+    statement: Retries and uncertain responses do not create duplicate contractor bookings.
+  - id: AC-DISPATCH-002
+    statement: The authoritative contractor booking identifier and appointment window are stored against the work order.
+- id: req-audit-communication
+  type: functional
+  priority: must
+  statement: The service records significant decisions, dispatch events, and tenant communications.
+  rationale: The repairs team needs evidence of what happened, who decided it, and what the tenant was told.
+  capabilities:
+  - cap-communication-audit
+  scenarios:
+  - scenario-approve-emergency
+  - scenario-dispatch-standard
+  acceptanceCriteria:
+  - id: AC-AUDIT-001
+    statement: Every consequential decision records the named actor, time, outcome, rationale, and correlation identifier.
+  - id: AC-AUDIT-002
+    statement: Every contractor dispatch attempt records correlation, operation identity, booking identifier when known, and result.
+  - id: AC-AUDIT-003
+    statement: Each outbound communication records timestamp, channel, recipient, delivery status, and related repair.
+- id: req-security-privacy
+  type: quality
+  priority: must
+  statement: Personal and property data is protected by least-privilege access and explicit identity boundaries.
+  rationale: Repair reports may contain sensitive circumstances, access instructions, and images of a tenant home.
+  capabilities:
+  - cap-tenant-intake
+  - cap-repair-operations
+  scenarios:
+  - scenario-submit-repair
+  - scenario-approve-emergency
+  - scenario-dispatch-standard
+  acceptanceCriteria:
+  - id: AC-SECURITY-001
+    statement: Every external or trust-boundary data flow records authentication, authorization, effective identity, and applicable controls.
+  - id: AC-SECURITY-002
+    statement: Only the approved minimum contractor booking fields leave the housing-provider boundary.
+  - id: AC-SECURITY-003
+    statement: A tenant cannot discover, read, or change another tenant's repair through the UI or direct server requests.
+- id: req-controlled-deployment
+  type: quality
+  priority: must
+  statement: The solution is promoted through development, test, and production using a repeatable managed-solution pipeline.
+  rationale: Environment drift would make the planned architecture unreliable.
+  capabilities:
+  - cap-controlled-change
+  scenarios: []
+  acceptanceCriteria:
+  - id: AC-DEPLOY-001
+    statement: The same managed solution artifact hash is validated in test and promoted to production with environment-specific settings applied separately.
+  - id: AC-DEPLOY-002
+    statement: Deployment verifies dependencies and health and retains a tested rollback or forward-fix procedure.
+- id: req-prototype-traceability
+  type: design
+  priority: must
+  statement: Scenario stages trace to stable screen IDs in a user-interface prototype so storyboards can be generated.
+  rationale: A plan is easier to assess when people can see the intended interaction rather than infer it from component names.
+  capabilities:
+  - cap-tenant-intake
+  - cap-triage-safety
+  - cap-repair-operations
+  scenarios:
+  - scenario-submit-repair
+  - scenario-approve-emergency
+  - scenario-dispatch-standard
+  acceptanceCriteria:
+  - id: AC-PROTOTYPE-001
+    statement: Every scenario has a complete storyboard, and every user-facing stage references at least one prototype screen.
+  - id: AC-PROTOTYPE-002
+    statement: Storyboard frames use the same screen, action, and state IDs as the physical prototype.
+  - id: AC-PROTOTYPE-003
+    statement: Every storyboard has a task-based usability test with observable completion, comprehension, error, and recovery measures.
+- id: req-data-lifecycle
+  type: quality
+  priority: must
+  statement: Personal data and repair evidence have explicit ownership, source-of-truth, residency, retention, deletion, capacity, and audit rules.
+  rationale: Security at the interaction boundary is insufficient if data accumulates indefinitely, becomes unaffordable, or cannot be deleted and recovered predictably.
+  capabilities:
+  - cap-repair-operations
+  - cap-controlled-change
+  scenarios:
+  - scenario-submit-repair
+  acceptanceCriteria:
+  - id: AC-DATA-001
+    statement: Every personal or personal-sensitive persistent schema states an owner, source of truth, residency, and approved retention or disposal rule.
+  - id: AC-DATA-002
+    statement: The evidence volume, file limits, retention period, capacity headroom, and licensing cost are validated before the storage decision is accepted.
+- id: req-operational-readiness
+  type: quality
+  priority: must
+  statement: Architecture-significant failures are observable, owned, recoverable, and communicated without unsafe replay or hidden state.
+  rationale: A structurally correct solution is not production-ready when support staff cannot detect or safely recover external and workflow failures.
+  capabilities:
+  - cap-contractor-coordination
+  - cap-communication-audit
+  - cap-controlled-change
+  scenarios:
+  - scenario-approve-emergency
+  - scenario-dispatch-standard
+  acceptanceCriteria:
+  - id: AC-OPS-001
+    statement: Every architecture-significant external operation emits correlated telemetry with an alert condition, response owner, and runbook.
+  - id: AC-OPS-002
+    statement: Authorized recovery preserves the last safe state and does not duplicate external effects or bypass workflow transitions.
+  - id: AC-OPS-003
+    statement: Repair submission meets the agreed response-time and error-rate target under expected first-release peak load.
+- id: req-safeguarding-response
+  type: governance
+  priority: must
+  statement: Potential safeguarding concerns are restricted to authorized roles, reviewed by a named safeguarding lead, and communicated without unsafe disclosure.
+  rationale: Repair evidence and access information can reveal immediate risk or vulnerable circumstances that require a different confidentiality and accountability path.
+  capabilities:
+  - cap-safeguarding-response
+  - cap-triage-safety
+  scenarios:
+  - scenario-safeguarding-escalation
+  acceptanceCriteria:
+  - id: AC-SAFE-001
+    statement: General repair roles cannot discover or read restricted safeguarding case content.
+  - id: AC-SAFE-002
+    statement: The safeguarding lead records the decision, rationale, actions, disclosure restrictions, and review time.
+  - id: AC-SAFE-003
+    statement: Tenant and external communications contain only content approved for the recipient and channel.
+- id: req-tenant-data-rights
+  type: governance
+  priority: must
+  statement: A verified tenant can request access to or deletion of repair-related personal data and receive a timely, redacted, auditable outcome.
+  rationale: Personal-data lifecycle controls must be usable as an accountable service process rather than existing only as retention metadata.
+  capabilities:
+  - cap-tenant-data-rights
+  scenarios:
+  - scenario-tenant-data-request
+  acceptanceCriteria:
+  - id: AC-RIGHTS-001
+    statement: Identity, authority, scope, and statutory due date are verified before any repair data is disclosed or deleted.
+  - id: AC-RIGHTS-002
+    statement: Third-party and restricted safeguarding information is redacted and every included, excluded, or deleted record has a reason.
+  - id: AC-RIGHTS-003
+    statement: The verified tenant receives the response through an approved channel and the complete outcome is audited.

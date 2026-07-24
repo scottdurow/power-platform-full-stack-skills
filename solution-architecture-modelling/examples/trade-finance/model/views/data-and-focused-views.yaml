@@ -1,0 +1,63 @@
+views:
+- id: view-dataverse-erd
+  type: dataverseErd
+  name: Trade Finance Dataverse ERD
+  purpose: Show every persistent table, significant provisionable field, and checked relationship while excluding transient messages.
+  audiences: [stakeholder-delivery, stakeholder-security-legal, stakeholder-service-owner]
+  concerns: [concern-document-integrity, concern-data-governance]
+  required: true
+  schemas: [schema-corporate-account, schema-legal-entity, schema-trade-application, schema-document-version, schema-extraction-result, schema-discrepancy, schema-sanctions-case, schema-credit-decision, schema-approval-decision, schema-route-control, schema-external-operation, schema-route-incident, schema-amendment, schema-audit-evidence, schema-legal-hold]
+  presentation: {showFields: true, showClassifications: true, showOwnership: true}
+  notation: mermaid
+  renderer: mermaid
+- id: view-document-examination-detail
+  type: focusedComponentDetail
+  name: Documentary Version, Extraction, Discrepancy, and Cure Detail
+  purpose: Show how immutable versions, cited proposals, human discrepancies, corporate cure, and stale-version protection remain distinct.
+  audiences: [stakeholder-document-examination, stakeholder-corporate-client, stakeholder-delivery]
+  concerns: [concern-document-integrity, concern-interaction-safety]
+  dynamic: true
+  focus: control-document-compare
+  includeElements: [actor-document-examiner, app-trade-control-tower, control-document-compare, agent-trade-document, table-document-version, table-extraction-result, table-discrepancy, portal-corporate-client]
+  includeRelationships: [rel-examiner-control-tower, rel-agent-dataverse, rel-control-tower-dataverse, rel-corporate-preparer-portal]
+  triggerLineage:
+    required: true
+    rootTrigger: trigger-document-pack-ready
+    path: [trigger-document-pack-ready, stage-review-current-document-pack, stage-record-document-discrepancies, stage-issue-discrepancy-cure-request, stage-submit-discrepancy-cure, stage-reexamine-cure-version]
+    summary: Every judgment stays bound to an exact immutable source and current cure version.
+  notation: mermaid
+  renderer: mermaid
+- id: view-sanctions-detail
+  type: focusedComponentDetail
+  name: Restricted Sanctions Minimization and Decision Detail
+  purpose: Show minimized screening, restricted ownership, analyst-officer separation, and bounded downstream disclosure.
+  audiences: [stakeholder-compliance, stakeholder-security-legal, stakeholder-delivery]
+  concerns: [concern-sanctions-confidentiality, concern-segregation-of-duties]
+  dynamic: true
+  focus: page-sanctions-review
+  includeElements: [actor-sanctions-analyst, actor-sanctions-officer, workflow-sanctions-handoff, connector-sanctions, system-sanctions-screening, table-sanctions-case, app-trade-compliance, page-sanctions-review, widget-transaction-brief, plugin-record-trade-decision]
+  includeRelationships: [rel-sanctions-analyst-page, rel-sanctions-officer-page, rel-sanctions-connector-system, rel-compliance-dataverse, rel-widget-dataverse]
+  triggerLineage:
+    required: true
+    rootTrigger: trigger-sanctions-review-required
+    path: [trigger-sanctions-review-required, stage-minimize-and-screen-trade, stage-restrict-and-assign-sanctions-case, stage-investigate-sanctions-evidence, stage-decide-sanctions-outcome]
+    summary: Restricted evidence remains inside compliance while only the approved status leaves.
+  notation: mermaid
+  renderer: mermaid
+- id: view-unknown-outcome-detail
+  type: focusedComponentDetail
+  name: External Operation Identity, Lock, and Recovery Detail
+  purpose: Show atomic operation reservation, route-level containment with a sealed affected-operation snapshot, partial reconciliation, independent strategy approval, guarded reopening, and final evidence.
+  audiences: [stakeholder-resilience, stakeholder-credit-operations, stakeholder-security-legal, stakeholder-delivery]
+  concerns: [concern-external-integrity, concern-service-continuity, concern-segregation-of-duties]
+  dynamic: true
+  focus: table-external-operation
+  includeElements: [actor-trade-operations-maker, actor-trade-operations-checker, actor-resilience-manager, actor-trade-service-owner, workflow-external-dispatch, workflow-recovery-amendment, api-dispatch-trade-operation, plugin-dispatch-trade-operation, api-reconcile-trade-operation, plugin-reconcile-trade-operation, api-contain-route-incident, plugin-contain-route-incident, api-reopen-route-incident, plugin-reopen-route-incident, table-route-control, table-external-operation, table-route-incident, table-amendment, table-audit-evidence, connector-core-trade, system-core-trade, connector-swift, system-swift-gateway]
+  includeRelationships: [rel-operations-control-tower, rel-checker-control-tower, rel-core-connector-system, rel-swift-connector-system]
+  triggerLineage:
+    required: true
+    rootTrigger: trigger-external-outcome-uncertain
+    path: [trigger-external-outcome-uncertain, dataflow-route-containment, table-route-incident, workflow-recovery-amendment, stage-reconcile-authoritative-outcome, stage-authorize-recovery-strategy, stage-execute-and-verify-recovery, dataflow-route-reopening]
+    summary: The sealed incident population cannot change; no new external identity or route reopen is permitted until authoritative evidence, independent authorization, verification, and zero unresolved operations permit it.
+  notation: mermaid
+  renderer: mermaid

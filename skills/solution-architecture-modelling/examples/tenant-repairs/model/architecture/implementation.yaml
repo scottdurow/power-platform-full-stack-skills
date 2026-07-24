@@ -1,0 +1,222 @@
+implementationArtifacts:
+- id: artifact-prototype
+  name: Reviewable interaction prototype
+  artifactType: html-prototype
+  component: portal-spa-client
+  sourceRoot: examples/tenant-repairs/prototype.html
+  dependsOn: []
+  contracts: []
+  testCases: [test-usability-submit-repair, test-usability-emergency-review, test-usability-standard-dispatch, test-accessibility-intake, test-model-prototype-traceability]
+  testCommand: node ./bin/solution-architecture.mjs validate ./examples/tenant-repairs/model
+  deploymentUnit: Review artifact only
+  notes: Iterate this artifact with stakeholders before treating screen structure as an implementation commitment.
+- id: artifact-dataverse-schema
+  name: Tenant Repairs Dataverse schema
+  artifactType: power-platform-solution-schema
+  component: dataverse-repairs
+  sourceRoot: src/solutions/TenantRepairs
+  dependsOn: []
+  contracts: [contract-submit-repair]
+  testCases: [test-data-evidence-lifecycle, test-security-workflow-transitions, test-audit-records]
+  buildCommand: pac solution pack --zipfile out/TenantRepairs.zip --folder src/solutions/TenantRepairs --packagetype Both
+  testCommand: node ./bin/solution-architecture.mjs validate ./examples/tenant-repairs/model
+  deploymentUnit: Tenant Repairs solution
+  notes: Finalize publisher, prefix, stable choice values, column metadata, retention, cascade, and capacity decisions before provisioning production schema.
+- id: artifact-submit-repair-plugin
+  name: Submit Repair Custom API and plug-in
+  artifactType: dataverse-plugin-project
+  component: plugin-submit-repair
+  sourceRoot: src/plugins/Repair.Commands
+  dependsOn: [artifact-dataverse-schema]
+  contracts: [contract-submit-repair]
+  testCases: [test-security-tenant-isolation, test-security-workflow-transitions, test-audit-records, test-performance-submission]
+  buildCommand: dotnet build src/plugins/Repair.Commands
+  testCommand: dotnet test tests/Repair.Commands.Tests
+  deploymentUnit: Tenant Repairs solution
+- id: artifact-portal-client
+  name: Tenant repair portal client
+  artifactType: power-pages-code-site
+  component: portal-spa-client
+  sourceRoot: src/apps/tenant-portal
+  dependsOn: [artifact-prototype, artifact-submit-repair-plugin]
+  contracts: [contract-submit-repair]
+  testCases: [test-usability-submit-repair, test-accessibility-intake, test-security-tenant-isolation, test-performance-submission]
+  buildCommand: npm --prefix src/apps/tenant-portal run build
+  testCommand: npm --prefix src/apps/tenant-portal test
+  deploymentUnit: Tenant Repairs Power Pages site
+- id: artifact-triage-agent
+  name: Supervised repair triage agent
+  artifactType: copilot-studio-agent
+  component: agent-repair-triage
+  sourceRoot: src/agents/repair-triage
+  dependsOn: [artifact-dataverse-schema]
+  contracts: []
+  testCases: [test-usability-emergency-review, test-security-workflow-transitions, test-audit-records, test-agent-triage-proposal-boundary]
+  deploymentUnit: Tenant Repairs solution
+  notes: The agent application identity must have no permission to create human decisions or approve work orders.
+- id: artifact-operations-app
+  name: Repair Operations app and command page
+  artifactType: model-driven-app
+  component: app-repair-operations
+  sourceRoot: src/solutions/TenantRepairs
+  dependsOn: [artifact-prototype, artifact-dataverse-schema, artifact-triage-agent]
+  contracts: []
+  testCases: [test-usability-emergency-review, test-usability-standard-dispatch, test-security-workflow-transitions]
+  deploymentUnit: Tenant Repairs solution
+- id: artifact-security-configuration
+  name: Identities, roles, privileges, and data policy
+  artifactType: power-platform-security-configuration
+  component: policy-dlp-repairs
+  sourceRoot: src/solutions/TenantRepairs/security
+  dependsOn: [artifact-dataverse-schema, artifact-submit-repair-plugin]
+  contracts: [contract-submit-repair, contract-property-reference-sync, contract-contractor-scheduling, contract-m365-notification]
+  testCases: [test-security-tenant-isolation, test-security-boundary-coverage, test-security-workflow-transitions, test-data-minimisation]
+  deploymentUnit: Tenant Repairs solution and environment governance
+- id: artifact-property-sync
+  name: Property reference synchronization
+  artifactType: integration-flow
+  component: table-property
+  sourceRoot: src/integrations/property-reference
+  dependsOn: [artifact-dataverse-schema, artifact-security-configuration]
+  contracts: [contract-property-reference-sync]
+  testCases: [test-security-boundary-coverage, test-recovery-contractor-failure]
+  deploymentUnit: Tenant Repairs solution
+  notes: Replace the generic recovery test with a source-specific replay test when the property platform contract is agreed.
+- id: artifact-contractor-connector
+  name: Contractor scheduling custom connector
+  artifactType: power-platform-custom-connector
+  component: connector-contractor
+  sourceRoot: src/connectors/contractor-scheduling
+  dependsOn: [artifact-dataverse-schema, artifact-security-configuration]
+  contracts: [contract-contractor-scheduling]
+  testCases: [test-contract-contractor-idempotency, test-contract-booking-persistence, test-data-minimisation]
+  deploymentUnit: Tenant Repairs solution
+  notes: Do not implement against guessed operations; the provisional contract and ASM-001 are blocking inputs.
+- id: artifact-dispatch-workflow
+  name: Approved work-order dispatch workflow
+  artifactType: copilot-studio-workflow
+  component: workflow-dispatch-contractor
+  sourceRoot: src/workflows/dispatch-approved-work-order
+  dependsOn: [artifact-contractor-connector, artifact-dataverse-schema, artifact-security-configuration]
+  contracts: [contract-contractor-scheduling]
+  testCases: [test-contract-contractor-idempotency, test-contract-booking-persistence, test-security-workflow-transitions, test-recovery-contractor-failure, test-audit-records]
+  deploymentUnit: Tenant Repairs solution
+- id: artifact-notification-workflow
+  name: Tenant notification and communication audit workflow
+  artifactType: copilot-studio-workflow
+  component: workflow-notify-tenant
+  sourceRoot: src/workflows/notify-tenant
+  dependsOn: [artifact-dataverse-schema, artifact-security-configuration]
+  contracts: [contract-m365-notification]
+  testCases: [test-audit-records, test-security-boundary-coverage]
+  deploymentUnit: Tenant Repairs solution
+- id: artifact-telemetry-runbooks
+  name: Correlated telemetry, alerts, and recovery runbooks
+  artifactType: operations-configuration
+  component: telemetry-repair-service
+  sourceRoot: ops/tenant-repairs
+  dependsOn: [artifact-submit-repair-plugin, artifact-property-sync, artifact-dispatch-workflow, artifact-notification-workflow]
+  contracts: [contract-submit-repair, contract-property-reference-sync, contract-contractor-scheduling, contract-m365-notification]
+  testCases: [test-recovery-contractor-failure, test-audit-records, test-performance-submission]
+  deploymentUnit: Tenant Repairs monitoring and support configuration
+- id: artifact-deployment-package
+  name: Managed solution and deployment settings
+  artifactType: power-platform-managed-solution
+  component: artifact-repairs-managed
+  sourceRoot: src/solutions/TenantRepairs
+  dependsOn: [artifact-portal-client, artifact-operations-app, artifact-property-sync, artifact-dispatch-workflow, artifact-notification-workflow, artifact-telemetry-runbooks]
+  contracts: [contract-submit-repair, contract-property-reference-sync, contract-contractor-scheduling, contract-m365-notification]
+  testCases: [test-deployment-promotion, test-delivery-cost-review]
+  buildCommand: pac solution pack --zipfile out/TenantRepairs_managed.zip --folder src/solutions/TenantRepairs --packagetype Managed
+  testCommand: node ./bin/solution-architecture.mjs lint ./examples/tenant-repairs/model --strict
+  deploymentUnit: Immutable managed solution artifact
+
+workItems:
+- id: work-review-prototype
+  name: Validate journeys and interaction states
+  objective: Walk the happy, validation, permission, failure, and recovery storyboards with representative tenants and staff before implementation structure is fixed.
+  owner: stakeholder-service-owner
+  dependsOn: []
+  artifacts: [artifact-prototype]
+  acceptanceTests: [test-usability-submit-repair, test-usability-emergency-review, test-usability-standard-dispatch, test-accessibility-intake, test-model-prototype-traceability]
+  exitCriteria:
+  - Critical usability and accessibility findings are resolved in the prototype and canonical model.
+  - Stakeholders can distinguish evidence, advice, decisions, state, and next actions.
+  parallelizable: true
+- id: work-resolve-blocking-contracts
+  name: Resolve external contracts, capacity, and platform constraints
+  objective: Replace provisional operations and storage assumptions with evidence-backed contracts and decisions before building irreversible integration or schema details.
+  owner: stakeholder-service-owner
+  dependsOn: []
+  artifacts: [artifact-contractor-connector, artifact-property-sync]
+  acceptanceTests: [test-contract-contractor-idempotency, test-data-evidence-lifecycle, test-delivery-cost-review]
+  exitCriteria:
+  - ASM-001, ASM-002, and ASM-003 are confirmed or rejected with a fallback selected.
+  - Contractor and property contracts are at least agreed, versioned, and testable.
+  parallelizable: true
+- id: work-provision-data-core
+  name: Finalize and provision the Dataverse data core
+  objective: Establish stable physical metadata, relationships, lifecycle fields, retention, auditing, and capacity controls needed by all features.
+  owner: stakeholder-delivery-team
+  dependsOn: [work-resolve-blocking-contracts]
+  artifacts: [artifact-dataverse-schema]
+  acceptanceTests: [test-data-evidence-lifecycle, test-security-workflow-transitions, test-audit-records]
+  exitCriteria:
+  - Irreversible names, ownership, choice values, relationship behavior, retention, and file limits are approved.
+  - The schema passes model and provisioned-environment checks.
+  parallelizable: false
+- id: work-build-domain-boundaries
+  name: Build governed submission and transition operations
+  objective: Implement server-side identity, validation, idempotency, authorization, concurrency, and audit rules before exposing client writes.
+  owner: stakeholder-delivery-team
+  dependsOn: [work-provision-data-core]
+  artifacts: [artifact-submit-repair-plugin, artifact-security-configuration]
+  acceptanceTests: [test-security-tenant-isolation, test-security-workflow-transitions, test-audit-records, test-performance-submission]
+  exitCriteria:
+  - Direct clients cannot bypass owner scope or consequential transitions.
+  - Domain contract and abuse tests pass.
+  parallelizable: false
+- id: work-build-experiences
+  name: Build tenant and staff experiences from the reviewed prototype
+  objective: Implement the accepted screen, action, state, accessibility, and accountability contracts against governed server operations.
+  owner: stakeholder-delivery-team
+  dependsOn: [work-review-prototype, work-build-domain-boundaries]
+  artifacts: [artifact-portal-client, artifact-triage-agent, artifact-operations-app]
+  acceptanceTests: [test-usability-submit-repair, test-usability-emergency-review, test-usability-standard-dispatch, test-accessibility-intake, test-security-tenant-isolation]
+  exitCriteria:
+  - Reviewed tasks work with representative data and identities.
+  - AI proposal and human decision remain separate in data, permissions, and presentation.
+  parallelizable: true
+- id: work-build-integrations
+  name: Build property, contractor, and notification integrations
+  objective: Implement agreed contracts with minimisation, durable state, idempotency, correlation, and safe replay.
+  owner: stakeholder-delivery-team
+  dependsOn: [work-resolve-blocking-contracts, work-build-domain-boundaries]
+  artifacts: [artifact-property-sync, artifact-contractor-connector, artifact-dispatch-workflow, artifact-notification-workflow]
+  acceptanceTests: [test-contract-contractor-idempotency, test-contract-booking-persistence, test-data-minimisation, test-recovery-contractor-failure]
+  exitCriteria:
+  - Contract, uncertain-outcome, minimisation, and replay tests pass.
+  - External failures never produce a false success state.
+  parallelizable: true
+- id: work-operationalize-service
+  name: Add telemetry, alerts, runbooks, and service ownership
+  objective: Make architecture-significant failures visible and recoverable before release rehearsal.
+  owner: stakeholder-support-operations
+  dependsOn: [work-build-experiences, work-build-integrations]
+  artifacts: [artifact-telemetry-runbooks]
+  acceptanceTests: [test-recovery-contractor-failure, test-audit-records, test-performance-submission]
+  exitCriteria:
+  - Alerts route to a named owner and recovery drills pass.
+  - Logs use correlation without copying sensitive payloads.
+  parallelizable: false
+- id: work-package-and-release
+  name: Package, verify, and promote one release artifact
+  objective: Promote the same validated artifact with separate environment configuration and a rehearsed recovery path.
+  owner: stakeholder-delivery-team
+  dependsOn: [work-operationalize-service]
+  artifacts: [artifact-deployment-package]
+  acceptanceTests: [test-deployment-promotion, test-delivery-cost-review]
+  exitCriteria:
+  - Strict model lint, implementation tests, deployment smoke tests, and cost review pass.
+  - Test and production artifact hashes match.
+  parallelizable: false

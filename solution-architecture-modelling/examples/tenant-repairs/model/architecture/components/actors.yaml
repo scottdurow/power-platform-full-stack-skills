@@ -1,0 +1,33 @@
+components:
+- id: actor-tenant
+  type: actor
+  name: Tenant
+  description: Resident reporting and tracking a repair.
+- id: actor-repair-coordinator
+  type: actor
+  name: Repair Coordinator
+  description: Owns triage, standard dispatch, and operational follow-through.
+- id: actor-duty-manager
+  type: actor
+  name: Duty Manager
+  description: Owns emergency and safeguarding approval.
+- id: actor-repairs-service-owner
+  type: actor
+  name: Repairs Service Owner
+  description: Accountable for the automated intake and triage service design and controls.
+- id: actor-contractor-dispatcher
+  type: actor
+  name: Contractor Dispatcher
+  description: Manages appointments in the contractor scheduling service.
+- id: actor-safeguarding-lead
+  type: actor
+  name: Safeguarding Lead
+  description: Owns restricted safeguarding decisions, disclosure controls, and external escalation.
+- id: actor-support-operator
+  type: actor
+  name: Service Support Operator
+  description: Detects, contains, diagnoses, and coordinates recovery from architecture-significant service failures.
+- id: actor-data-protection-officer
+  type: actor
+  name: Data Protection Officer
+  description: Owns identity verification, redaction, disclosure, deletion, retention-exception, and data-rights decisions.

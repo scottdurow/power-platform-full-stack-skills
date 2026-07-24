@@ -1,0 +1,384 @@
+qualityScenarios:
+- id: quality-account-isolation
+  name: Cross-account and legal-entity access is denied
+  attribute: security
+  source: An authenticated corporate user or manipulated direct request
+  stimulus: Attempts to discover, read, upload to, or submit another account or unentitled legal entity
+  environment: Production-like External ID, portal role, table permission, and server-operation configuration
+  artifact: Corporate portal, server boundary, Dataverse records, and identity claims
+  response: Deny without disclosing record existence and correlate the attempt without restricted content
+  measure: Every cross-account and unentitled-entity read and write test produces zero disclosure and zero mutation
+  priority: must
+  stakeholders: [stakeholder-corporate-client, stakeholder-security-legal]
+  concerns: [concern-account-isolation]
+  requirements: [req-account-legal-entity-scope]
+- id: quality-document-version-safety
+  name: Stale documentary decisions are impossible
+  attribute: integrity-usability
+  source: Corporate upload or examiner action during concurrent cure activity
+  stimulus: A newer document version arrives after a seal or review starts
+  environment: Production-like portal and control tower with optimistic concurrency
+  artifact: Application seal, document versions, discrepancies, and comparison experience
+  response: Reject stale authorization or disposition, preserve entered rationale, and load the current version and differences
+  measure: All stale-version tests reject the write; no source evidence is overwritten and the current version is identified within one interaction
+  priority: must
+  stakeholders: [stakeholder-corporate-client, stakeholder-document-examination]
+  concerns: [concern-document-integrity, concern-interaction-safety]
+  requirements: [req-versioned-document-submission, req-document-examination-cure]
+- id: quality-sanctions-isolation
+  name: Restricted sanctions evidence remains undiscoverable
+  attribute: confidentiality
+  source: A corporate, operations, agent, widget, search, export, or direct-request path
+  stimulus: Attempts to discover a restricted case or retrieve match evidence without assigned compliance authority
+  environment: Production-like Dataverse roles, team ownership, column security, Generative Page, and MCP projection
+  artifact: Sanctions case, restricted app, page, server projection, telemetry, and exports
+  response: Deny without revealing case existence or match detail; expose only approved bounded status where permitted
+  measure: Zero restricted fields appear in unauthorized responses, client transport, search, export, telemetry, or corporate disclosure
+  priority: must
+  stakeholders: [stakeholder-compliance, stakeholder-security-legal]
+  concerns: [concern-sanctions-confidentiality]
+  requirements: [req-restricted-sanctions-decision]
+- id: quality-maker-checker-integrity
+  name: Self-approval and stale authority are rejected
+  attribute: governance-integrity
+  source: A maker, analyst, checker, or manipulated client
+  stimulus: Attempts to approve the same prepared instruction or decide with stale authority, evidence, or source version
+  environment: Production-like Dataverse roles and guarded Custom API plug-ins under concurrent requests
+  artifact: Credit, sanctions, approval, amendment, and recovery decisions
+  response: Reject atomically with a precise non-destructive reason and preserve the prior state
+  measure: Zero self-approved or stale consequential decisions across concurrent and direct-request abuse tests
+  priority: must
+  stakeholders: [stakeholder-compliance, stakeholder-credit-operations, stakeholder-security-legal]
+  concerns: [concern-segregation-of-duties]
+  requirements: [req-maker-checker-authority, req-restricted-sanctions-decision]
+- id: quality-unknown-outcome-integrity
+  name: Lost responses never cause duplicate financial effects
+  attribute: reliability-nonrepudiation
+  source: Core Trade or SWIFT gateway after accepting an instruction
+  stimulus: Loses the response, times out, returns a contradiction, or becomes regionally unavailable
+  environment: Production-like provider sandbox with fault injection and status enquiry
+  artifact: External operation identity, request hash, recovery lock, connector contracts, and evidence ledger
+  response: Enter Unknown Outcome, prohibit blind replay, reconcile authoritative status, and record one final effect
+  measure: At least five repeated fault/recovery cycles produce exactly one core effect and one SWIFT message effect per authorized operation
+  priority: must
+  stakeholders: [stakeholder-credit-operations, stakeholder-resilience, stakeholder-service-owner]
+  concerns: [concern-external-integrity]
+  requirements: [req-external-operation-integrity, req-data-governance-nonrepudiation]
+- id: quality-regional-recovery
+  name: Regional failure is safely contained and recovered
+  attribute: resilience-recoverability
+  source: A monitored external route or regional service
+  stimulus: Fails while accepted applications include confirmed, failed, and unknown external operations
+  environment: Production-like routing, telemetry, recovery workflow, and provider sandboxes
+  artifact: Route controls, operation records, recovery console, amendment records, and runbook
+  response: Stop unsafe dispatch, preserve accepted work, reconcile, obtain independent authority, execute the approved path, and reopen only when verified
+  measure: Detection and containment within five minutes; priority operations reconciled within thirty minutes; zero duplicate effects or unauthorized transitions
+  priority: must
+  stakeholders: [stakeholder-resilience, stakeholder-service-owner, stakeholder-credit-operations]
+  concerns: [concern-service-continuity, concern-external-integrity]
+  requirements: [req-regional-recovery-amendment]
+- id: quality-residency-legal-hold
+  name: Residency and legal hold remain enforceable
+  attribute: compliance-data-governance
+  source: A new country, retention job, legal hold, backup, extraction route, or support export
+  stimulus: Processes or disposes restricted trade evidence
+  environment: Production-like environment inventory, regional services, retention policies, and legal-hold test data
+  artifact: Persistent schemas, environment settings, document routes, hold records, audit evidence, and disposal jobs
+  response: Keep data in approved locations, minimize copies, suspend only scoped disposal, retain authority, and resume only after recorded release
+  measure: Every classified schema maps to approved residency and retention; active holds prevent all scoped deletion while unrelated eligible records continue disposal
+  priority: must
+  stakeholders: [stakeholder-security-legal, stakeholder-service-owner]
+  concerns: [concern-data-governance]
+  requirements: [req-data-governance-nonrepudiation]
+- id: quality-critical-task-usability
+  name: Users complete critical tasks and recognize safe states
+  attribute: usability-safety
+  source: Representative corporate, examination, compliance, credit, and resilience users
+  stimulus: Completes the storyboard task including one validation, denial, stale, restricted, or recovery state
+  environment: Production-like prototype on desktop and 800 by 600 viewport using keyboard navigation
+  artifact: Corporate portal, control tower, compliance page, and recovery console interactions
+  response: Complete the task, identify current state and authority, and select the safe next action without facilitator explanation
+  measure: At least 90 percent unassisted completion; every participant correctly identifies denial, uncertainty, and safe recovery; no critical unsafe action
+  priority: must
+  stakeholders: [stakeholder-corporate-client, stakeholder-document-examination, stakeholder-compliance, stakeholder-credit-operations, stakeholder-resilience]
+  concerns: [concern-interaction-safety]
+  requirements: [req-prototype-traceability]
+- id: quality-timer-handoff
+  name: Timers and handoffs remain attributable and bounded
+  attribute: operability
+  source: A documentary, compliance, credit, issuance, or recovery work item
+  stimulus: Approaches or exceeds its due time or crosses a follow-the-sun handoff
+  environment: Production-like Copilot Studio Workflows and workforce assignments
+  artifact: Timer configuration, assignment history, escalation policy, and completion evidence
+  response: Alert and hand off to a named role without creating or changing the underlying business decision
+  measure: Every timer test records due timezone, owner, handoff, escalation, and completion; zero timer paths write consequential outcomes
+  priority: must
+  stakeholders: [stakeholder-document-examination, stakeholder-compliance, stakeholder-credit-operations, stakeholder-resilience]
+  concerns: [concern-timers-handoffs]
+  requirements: [req-timers-handoffs]
+- id: quality-repeatable-deployment
+  name: Tested managed artifact is promoted without drift
+  attribute: deployability
+  source: The trade finance release pipeline
+  stimulus: Promotes an approved release from test to production
+  environment: Managed target environments with deployment settings and connection references
+  artifact: Managed solution, code artifacts, settings, migrations, and release evidence
+  response: Build, check, import, migrate, smoke-test, and record the same artifact hash with a rehearsed recovery path
+  measure: Test and production artifact hashes match and every quality gate passes before release completion
+  priority: must
+  stakeholders: [stakeholder-delivery, stakeholder-service-owner]
+  concerns: [concern-delivery-feasibility]
+  requirements: [req-controlled-deployment]
+
+fitnessChecks:
+- id: fitness-account-isolation
+  name: Cross-account abuse suite
+  qualityScenario: quality-account-isolation
+  method: Execute portal and direct requests across two accounts and four legal entities including revoked entitlement.
+  threshold: Zero unauthorized disclosure or mutation and every denial is non-disclosing.
+  owner: actor-trade-service-owner
+  cadence: Every identity or authorization change and before release
+  status: planned
+  evidence: []
+- id: fitness-document-version-safety
+  name: Concurrent version and stale-decision test
+  qualityScenario: quality-document-version-safety
+  method: Inject uploads between seal, examination, cure, and approval operations and verify optimistic concurrency and retained input.
+  threshold: Every stale write is rejected and current version and differences are shown.
+  owner: actor-document-examiner
+  cadence: Every document or decision-path change
+  status: planned
+  evidence: []
+- id: fitness-sanctions-isolation
+  name: Restricted evidence transport audit
+  qualityScenario: quality-sanctions-isolation
+  method: Exercise every unauthorized role, widget, query, search, export, telemetry, and browser transport path.
+  threshold: Zero restricted fields or case-existence disclosures outside assigned compliance roles.
+  owner: actor-sanctions-officer
+  cadence: Every compliance schema or role change and before release
+  status: planned
+  evidence: []
+- id: fitness-maker-checker
+  name: Concurrent segregation-of-duties abuse test
+  qualityScenario: quality-maker-checker-integrity
+  method: Attempt self-approval, role manipulation, stale evidence, duplicate approval, and concurrent checker writes through UI and direct operations.
+  threshold: Zero invalid decisions and every refusal preserves prior state and audit integrity.
+  owner: actor-trade-service-owner
+  cadence: Every decision plug-in change and before release
+  status: planned
+  evidence: []
+- id: fitness-unknown-outcome
+  name: External fault and duplicate-effect test
+  qualityScenario: quality-unknown-outcome-integrity
+  method: Inject accepted-but-lost response, timeout, contradiction, not-found, and same-key replay into core and SWIFT sandboxes.
+  threshold: Exactly one authoritative effect per authorized operation after at least five repeated recovery cycles.
+  owner: actor-resilience-manager
+  cadence: Contract verification and every connector or recovery change
+  status: planned
+  evidence: []
+- id: fitness-regional-recovery
+  name: Regional outage game day
+  qualityScenario: quality-regional-recovery
+  method: Disable an active route with mixed operation states and execute containment, reconciliation, authority, recovery, and reopening.
+  threshold: Containment within five minutes, priority reconciliation within thirty minutes, and zero duplicate or unauthorized effects.
+  owner: actor-resilience-manager
+  cadence: Before release and twice yearly
+  status: planned
+  evidence: []
+- id: fitness-residency-legal-hold
+  name: Residency and hold control drill
+  qualityScenario: quality-residency-legal-hold
+  method: Trace classified fields through storage, backup, extraction, telemetry, export, retention, active hold, and release.
+  threshold: All locations approved; active scoped records are never disposed; unrelated eligible records continue disposal.
+  owner: actor-trade-service-owner
+  cadence: Before production and after region, schema, provider, or retention changes
+  status: planned
+  evidence: []
+- id: fitness-critical-task-usability
+  name: Moderated critical-task study
+  qualityScenario: quality-critical-task-usability
+  method: Run all five storyboard tasks with representative users using desktop, 800 by 600, and keyboard navigation.
+  threshold: At least 90 percent unassisted completion, correct state comprehension for every participant, and no critical unsafe action.
+  owner: actor-trade-service-owner
+  cadence: Before interaction approval and after material journey changes
+  status: planned
+  evidence: []
+- id: fitness-timer-handoff
+  name: Timer and handoff node test suite
+  qualityScenario: quality-timer-handoff
+  method: Exercise due, overdue, reassignment, escalation, timezone, cancellation, and completion paths in each workflow.
+  threshold: Every path records ownership and timing while zero paths write consequential outcomes.
+  owner: actor-trade-service-owner
+  cadence: Every workflow change and before release
+  status: planned
+  evidence: []
+- id: fitness-repeatable-deployment
+  name: Managed artifact hash and smoke gate
+  qualityScenario: quality-repeatable-deployment
+  method: Build once, import to test and production with target settings, compare hashes, run migrations and smoke tests, and rehearse rollback in test.
+  threshold: Identical artifact hash and all gates pass before production release completes.
+  owner: actor-trade-service-owner
+  cadence: Every deployment
+  status: planned
+  evidence: []
+
+risks:
+- id: risk-cross-account-access
+  name: Corporate user crosses account or legal-entity boundary
+  statement: A manipulated identifier or stale entitlement could expose or mutate another customer's financial instruction or documents.
+  likelihood: medium
+  impact: critical
+  status: mitigating
+  owner: actor-trade-service-owner
+  response: Enforce scope in portal permissions and every server operation, use non-disclosing denial, and test direct endpoints across isolated organizations.
+  category: security
+  threatType: authorization-bypass
+  asset: table-trade-application
+  residualRisk: Identity or entitlement configuration errors remain possible and require deployment and continuous abuse testing.
+  affects: [identity-corporate-external, server-api-corporate-trade, plugin-submit-trade-application]
+  verification: [test-security-account-isolation, test-security-owner-session-isolation, fitness-account-isolation]
+- id: risk-stale-document-decision
+  name: Decision uses superseded document evidence
+  statement: Concurrent upload or cure activity may leave an examiner or approver acting on a version that is no longer current.
+  likelihood: medium
+  impact: high
+  status: mitigating
+  owner: actor-document-examiner
+  response: Use immutable versions, sealed hashes, optimistic concurrency, current-version checks, and explicit stale-state recovery.
+  category: information-integrity
+  asset: table-document-version
+  residualRisk: Human reviewers can still misunderstand differences and need comparison usability testing.
+  affects: [schema-document-version, control-document-compare, plugin-record-trade-decision]
+  verification: [test-security-stale-version, fitness-document-version-safety]
+- id: risk-sanctions-disclosure
+  name: Restricted sanctions evidence reaches an unauthorized role or channel
+  statement: Search, widget transport, logs, exports, corporate messages, or general operations could reveal match evidence or case existence.
+  likelihood: medium
+  impact: critical
+  status: mitigating
+  owner: actor-sanctions-officer
+  response: Use restricted ownership and roles, field allowlists, server-filtered projections, bounded status, and transport-level negative tests.
+  category: regulatory-security
+  threatType: sensitive-data-disclosure
+  asset: table-sanctions-case
+  residualRisk: Privileged administrators retain exceptional access governed by platform administration and audit.
+  affects: [table-sanctions-case, page-sanctions-review, widget-transaction-brief, telemetry-trade-service]
+  verification: [test-security-sanctions-restriction, test-security-owner-session-isolation, test-security-transaction-brief, fitness-sanctions-isolation]
+- id: risk-self-approval
+  name: Maker or analyst approves own consequential decision
+  statement: Role overlap, direct writes, or concurrent requests could bypass maker-checker and analyst-officer separation.
+  likelihood: medium
+  impact: critical
+  status: mitigating
+  owner: actor-trade-service-owner
+  response: Deny direct writes and enforce distinct subjects, roles, source version, prerequisites, and evidence hash in atomic plug-ins.
+  category: fraud-domain-integrity
+  threatType: segregation-bypass
+  asset: table-approval-decision
+  residualRisk: Emergency privileged access must be separately governed, time-bounded, and audited.
+  affects: [plugin-record-trade-decision, schema-approval-decision, schema-amendment]
+  verification: [test-security-self-approval, fitness-maker-checker]
+- id: risk-duplicate-external-effect
+  name: Lost response causes duplicate core or SWIFT effect
+  statement: The provider may accept an operation and lose the response, making a new identity or blind retry financially unsafe.
+  likelihood: medium
+  impact: critical
+  status: open
+  owner: actor-resilience-manager
+  response: Keep ADR-006 conditional, reserve durable identities and locks, require authoritative status enquiry, and block automated replay until sandbox evidence proves safety.
+  category: integration-financial-integrity
+  asset: table-external-operation
+  residualRisk: Extended provider ambiguity can require manual confirmation and delay customer service.
+  affects: [contract-core-trade, contract-swift-gateway, workflow-recovery-amendment, schema-external-operation]
+  verification: [test-contract-core-unknown-outcome, test-contract-swift-unknown-outcome, fitness-unknown-outcome]
+- id: risk-regional-recovery-error
+  name: Regional recovery contradicts authoritative state
+  statement: Pressure to restore service may cause unsafe route reopening, replay, or amendment before core and SWIFT state is consistent.
+  likelihood: medium
+  impact: critical
+  status: mitigating
+  owner: actor-resilience-manager
+  response: Contain routes, preserve accepted work, keep recovery locks, require maker-checker strategy authorization, and verify final state before reopening.
+  category: resilience
+  asset: table-external-operation
+  residualRisk: Recovery time can exceed target while providers remain unavailable or contradictory.
+  affects: [workflow-recovery-amendment, app-trade-control-tower, schema-amendment]
+  verification: [test-recovery-regional-failure, fitness-regional-recovery]
+- id: risk-residency-breach
+  name: Restricted evidence is processed or backed up in an unapproved region
+  statement: Country rules, backup geography, extraction route, support export, or provider processing location may violate residency obligations.
+  likelihood: medium
+  impact: critical
+  status: open
+  owner: actor-trade-service-owner
+  response: Keep regional decisions conditional, complete the country inventory, use environment routing and deployment settings, and block affected entities until approved capacity exists.
+  category: regulatory-data
+  asset: table-document-version
+  residualRisk: Provider subprocessor or platform geography changes require ongoing review.
+  affects: [env-trade-prod, system-document-intelligence, schema-document-version, schema-sanctions-case]
+  verification: [test-data-residency-legal-hold, fitness-residency-legal-hold]
+- id: risk-legal-hold-disposal
+  name: Retention job disposes evidence under active legal hold
+  statement: A broad or stale disposal process could delete held evidence or stop all unrelated disposal indefinitely.
+  likelihood: low
+  impact: critical
+  status: mitigating
+  owner: actor-trade-service-owner
+  response: Model scoped hold records, enforce hold checks in disposal jobs, retain release authority, and test held and unheld records together.
+  category: legal-records
+  asset: table-legal-hold
+  residualRisk: Incorrect hold scope remains a human governance risk requiring review and sampling.
+  affects: [schema-legal-hold, schema-audit-evidence, schema-document-version]
+  verification: [test-data-residency-legal-hold, fitness-residency-legal-hold]
+- id: risk-ai-extraction-error
+  name: Extraction or explanation obscures source evidence
+  statement: Incorrect or uncited generated facts could bias examination or sanctions preparation.
+  likelihood: medium
+  impact: high
+  status: mitigating
+  owner: actor-document-examiner
+  response: Store citations, confidence, model version, and source hash; separate proposals from decisions; deny agent decision privileges; test representative document variation.
+  category: ai-human-factors
+  asset: table-extraction-result
+  residualRisk: Human reviewers may still over-trust plausible output and need training and usability evaluation.
+  affects: [agent-trade-document, schema-extraction-result, control-document-compare]
+  verification: [test-security-agent-no-decision, test-acceptance-extraction-provenance, fitness-document-version-safety]
+- id: risk-unsafe-user-action
+  name: User misunderstands denial, stale state, uncertainty, or recovery
+  statement: Ambiguous status or action design could prompt repeated submission, unsafe replay expectation, or mistaken belief that a financial effect completed.
+  likelihood: medium
+  impact: high
+  status: mitigating
+  owner: actor-trade-service-owner
+  response: Prototype all critical states, disable unsafe actions, explain authoritative state and next step, and test each storyboard with representative users.
+  category: usability-safety
+  asset: app-trade-control-tower
+  residualRisk: Rare operational combinations may still require support guidance and ongoing research.
+  affects: [prototype-trade-finance, app-trade-control-tower, portal-corporate-client, page-sanctions-review]
+  verification: [test-usability-corporate-submission, test-usability-document-examination, test-usability-sanctions-decision, test-usability-credit-issuance, test-usability-external-recovery, fitness-critical-task-usability]
+- id: risk-missed-regulatory-timer
+  name: Review or handoff timer is missed or changes a decision
+  statement: Timezone, reassignment, outage, or workflow error may miss a documentary or compliance deadline or incorrectly automate the outcome.
+  likelihood: medium
+  impact: high
+  status: mitigating
+  owner: actor-trade-service-owner
+  response: Use explicit timezone-aware timers, named handoff history, escalation-only behavior, node tests, and monitored overdue queues.
+  category: operations-regulatory
+  asset: workflow-document-timer-handoff
+  residualRisk: Extended staffing or platform outage may still breach a deadline and require incident handling.
+  affects: [workflow-document-timer-handoff, workflow-sanctions-handoff, workflow-credit-issuance, workflow-recovery-amendment]
+  verification: [test-acceptance-timers-handoffs, fitness-timer-handoff]
+- id: risk-delivery-complexity
+  name: Multi-artifact release cannot be reproduced or recovered
+  statement: Portal, Code App, Generative Page, PCF, widget, workflows, plug-ins, connectors, and schema may drift across environments.
+  likelihood: medium
+  impact: high
+  status: mitigating
+  owner: actor-trade-service-owner
+  response: Use one source-controlled solution boundary, explicit artifact dependencies, managed promotion, settings files, versioned migrations, and hash-based gates.
+  category: delivery
+  asset: artifact-trade-finance-managed
+  residualRisk: Platform packaging limitations may require approved sequencing inside one release.
+  affects: [pipeline-trade-finance, artifact-trade-finance-managed, deployment-trade-managed-prod]
+  verification: [test-deployment-managed-promotion, fitness-repeatable-deployment]

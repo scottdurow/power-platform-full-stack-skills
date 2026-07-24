@@ -1,0 +1,25 @@
+views:
+- id: view-dataverse-erd
+  type: dataverseErd
+  name: Tenant Repairs Dataverse ERD
+  purpose: Show every persistent Dataverse table, key field, lookup join, cardinality, and physical table mapping.
+  audiences: [stakeholder-delivery-team, stakeholder-security-privacy, stakeholder-service-owner]
+  concerns: [concern-data-governance, concern-security-privacy, concern-delivery-feasibility]
+  required: true
+  schemas:
+  - schema-tenant
+  - schema-property
+  - schema-repair-request
+  - schema-repair-evidence
+  - schema-triage-proposal
+  - schema-triage-decision
+  - schema-agent-review-task
+  - schema-work-order
+  - schema-dispatch-attempt
+  - schema-safeguarding-case
+  - schema-data-rights-request
+  - schema-communication-log
+  presentation:
+    showLogicalNames: true
+    showRequiredFields: true
+    showChoiceSets: false

@@ -1,0 +1,42 @@
+journeys:
+- id: journey-report-repair
+  name: Report a repair
+  capabilities:
+  - cap-tenant-intake
+  - cap-triage-safety
+  scenarios:
+  - scenario-submit-repair
+- id: journey-resolve-repair
+  name: Assess and dispatch a repair
+  capabilities:
+  - cap-triage-safety
+  - cap-repair-operations
+  - cap-contractor-coordination
+  - cap-communication-audit
+  scenarios:
+  - scenario-approve-emergency
+  - scenario-dispatch-standard
+- id: journey-protect-tenant
+  name: Protect a tenant where safeguarding may be involved
+  capabilities:
+  - cap-triage-safety
+  - cap-safeguarding-response
+  - cap-communication-audit
+  scenarios:
+  - scenario-safeguarding-escalation
+- id: journey-recover-repair-service
+  name: Recover the repairs service from integration outage
+  capabilities:
+  - cap-service-continuity
+  - cap-contractor-coordination
+  - cap-communication-audit
+  scenarios:
+  - scenario-contractor-outage
+- id: journey-manage-tenant-data-rights
+  name: Respond to a tenant repair-data request
+  capabilities:
+  - cap-tenant-data-rights
+  - cap-repair-operations
+  - cap-communication-audit
+  scenarios:
+  - scenario-tenant-data-request

@@ -1,0 +1,88 @@
+requirements:
+- id: req-application-intake
+  type: functional
+  priority: must
+  statement: An authenticated community organisation can prepare, validate, and submit one complete grant application with supporting evidence.
+  rationale: Accessible, recoverable intake reduces exclusion and incomplete applications.
+  capabilities: [cap-application-intake]
+  scenarios: [scenario-submit-application]
+  acceptanceCriteria:
+  - {id: AC-APP-001, statement: "A valid submission receives a stable application reference and submitted timestamp."}
+  - {id: AC-APP-002, statement: "Validation identifies each missing or invalid field while preserving valid entered values."}
+  - {id: AC-APP-003, statement: "A repeated submission with the same operation identity returns the original application rather than creating a duplicate."}
+- id: req-registry-policy-check
+  type: functional
+  priority: must
+  statement: Organisation registration and published programme policy are verified before an application becomes eligible for assessment.
+  rationale: Assessment should not start from stale organisation identity or unsupported policy interpretation.
+  capabilities: [cap-application-intake, cap-policy-assistance]
+  scenarios: [scenario-submit-application]
+  acceptanceCriteria:
+  - {id: AC-REG-001, statement: "Registry verification records the source, checked time, registration status, and authoritative organisation identifier."}
+  - {id: AC-REG-002, statement: "Registry failure leaves the application submitted but not verified and exposes a safe, non-duplicating recovery action."}
+  - {id: AC-POLICY-001, statement: "Policy assistance cites the approved programme material and is visibly advisory rather than a decision."}
+- id: req-impartial-assessment
+  type: governance
+  priority: must
+  statement: Applications are assessed blind, and unresolved conflicts prevent discovery of protected application content and submission of a score.
+  rationale: Grant recommendations must be demonstrably impartial and attributable to authorized assessors.
+  capabilities: [cap-impartial-assessment]
+  scenarios: [scenario-assess-and-award]
+  acceptanceCriteria:
+  - {id: AC-ASSESS-001, statement: "The assessment surface hides applicant identity fields and shows only approved scoring evidence."}
+  - {id: AC-ASSESS-002, statement: "A declared or detected conflict blocks assignment, record discovery, score submission, and moderation until resolved by an authorized role."}
+  - {id: AC-ASSESS-003, statement: "Each score records assessor, criteria version, score, rationale, timestamp, and conflict-clearance version."}
+- id: req-award-finance-integrity
+  type: functional
+  priority: must
+  statement: Awards reserve available programme budget atomically and create at most one authoritative finance commitment.
+  rationale: Concurrent decisions and uncertain external outcomes must not overcommit public funds or duplicate commitments.
+  capabilities: [cap-award-control]
+  scenarios: [scenario-assess-and-award, scenario-appeal-and-recover]
+  acceptanceCriteria:
+  - {id: AC-AWARD-001, statement: "Concurrent award decisions cannot reserve more than the programme budget available at the time of the transaction."}
+  - {id: AC-AWARD-002, statement: "A finance timeout preserves an Unknown Outcome state and prevents blind creation of another commitment."}
+  - {id: AC-AWARD-003, statement: "Reconciliation records one authoritative finance commitment identifier or a named unresolved case with owner and next action."}
+- id: req-independent-appeal
+  type: governance
+  priority: must
+  statement: An applicant can lodge a timely appeal that is reviewed by a role independent of the original assessment and award decision.
+  rationale: Review rights need a visible, accountable route that does not silently overwrite the original decision.
+  capabilities: [cap-appeal-recovery]
+  scenarios: [scenario-appeal-and-recover]
+  acceptanceCriteria:
+  - {id: AC-APPEAL-001, statement: "The appeal retains the original decision and records admissibility, grounds, reviewer, outcome, rationale, and timestamps separately."}
+  - {id: AC-APPEAL-002, statement: "A changed award outcome invokes the same guarded budget and finance recovery controls as an original award."}
+- id: req-security-privacy
+  type: quality
+  priority: must
+  statement: Applicant, assessment, conflict, award, and appeal data is protected by least privilege and explicit trust boundaries.
+  rationale: Applications contain personal, financial, and commercially sensitive information.
+  capabilities: [cap-application-intake, cap-impartial-assessment, cap-award-control]
+  scenarios: [scenario-submit-application, scenario-assess-and-award, scenario-appeal-and-recover]
+  acceptanceCriteria:
+  - {id: AC-SEC-001, statement: "Every external crossing records authentication, authorization, effective identity, controls, and applicable data flows."}
+  - {id: AC-SEC-002, statement: "An applicant cannot discover or change another organisation's application, award, or appeal."}
+  - {id: AC-SEC-003, statement: "Registry and finance exchanges contain only contract-approved minimum fields and telemetry excludes protected content."}
+- id: req-operational-readiness
+  type: quality
+  priority: must
+  statement: Registry, finance, conflict, and budget failures are observable, owned, recoverable, and never represented as success prematurely.
+  rationale: Support staff need a safe state and an evidence-based recovery route for consequential operations.
+  capabilities: [cap-award-control, cap-appeal-recovery]
+  scenarios: [scenario-submit-application, scenario-assess-and-award, scenario-appeal-and-recover]
+  acceptanceCriteria:
+  - {id: AC-OPS-001, statement: "Architecture-significant operations emit correlated telemetry with alert threshold, owner, and runbook."}
+  - {id: AC-OPS-002, statement: "Authorized recovery preserves the last safe state and reuses or reconciles the original operation identity."}
+- id: req-reviewable-delivery
+  type: design
+  priority: must
+  statement: The solution is reviewable through stable prototype identities and promoted as one versioned managed solution artifact.
+  rationale: Human review and repeatable delivery must apply to the same explicit plan.
+  capabilities: [cap-application-intake, cap-impartial-assessment, cap-award-control, cap-appeal-recovery]
+  scenarios: [scenario-submit-application, scenario-assess-and-award, scenario-appeal-and-recover]
+  acceptanceCriteria:
+  - {id: AC-UX-001, statement: "Every scenario stage appears in a storyboard using modeled screen, action, and state identifiers present in the physical prototype."}
+  - {id: AC-UX-002, statement: "Every storyboard has a task-based usability test covering comprehension, errors, permission or conflict handling, and safe recovery."}
+  - {id: AC-DEP-001, statement: "Test and production receive the same managed solution artifact hash with target-specific settings applied separately."}
+  - {id: AC-DEP-002, statement: "Deployment verifies dependencies, smoke tests, and a rehearsed rollback or forward-fix procedure."}

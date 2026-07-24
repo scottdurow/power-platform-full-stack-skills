@@ -1,0 +1,73 @@
+profile:
+  id: power-platform-solution-architecture
+  version: 1.1-planning
+  semanticLabels:
+    actor: {label: Actor, shape: actor}
+    solution: {label: Power Platform Solution, shape: component}
+    powerPagesSpaSite: {label: Power Pages Site, shape: component}
+    powerPagesSpaClient: {label: SPA Client, shape: component}
+    powerPagesServerLogicApi: {label: Power Pages Server API, shape: interface}
+    modelDrivenApp: {label: Model-driven App, shape: component}
+    generativePage: {label: Generative Page, shape: component}
+    codeApp: {label: Power Apps Code App, shape: component}
+    pcfControl: {label: PCF Code Component, shape: component}
+    mcpAppWidget: {label: MCP App Widget, shape: component}
+    aiBuilderPrompt: {label: AI Builder Prompt, shape: component}
+    aiClassifier: {label: AI Classifier, shape: component}
+    foundryAgent: {label: Microsoft Foundry Agent, shape: component}
+    foundryModel: {label: Microsoft Foundry Model, shape: component}
+    foundryPromptFlow: {label: Microsoft Foundry Prompt Flow, shape: component}
+    copilotStudioAgent: {label: Copilot Studio Agent, shape: component}
+    copilotStudioWorkflow: {label: Copilot Studio Workflow, shape: component}
+    agentFlow: {label: Legacy Agent Flow, shape: component}
+    cloudFlow: {label: Legacy Power Automate Cloud Flow, shape: component}
+    canvasApp: {label: Legacy Canvas App, shape: component}
+    customPage: {label: Legacy Custom Page, shape: component}
+    dataverse: {label: Dataverse, shape: database}
+    table: {label: Dataverse Table, shape: database}
+    customApi: {label: Dataverse Custom API, shape: interface}
+    plugin: {label: Dataverse Plug-in, shape: component}
+    customConnector: {label: Custom Connector, shape: component}
+    standardConnector: {label: Standard Connector, shape: component}
+    externalSystem: {label: External System, shape: component}
+    identity: {label: Identity, shape: component}
+    telemetry: {label: Application Insights, shape: component}
+    tenant: {label: Microsoft Entra Tenant, shape: node}
+    environmentGroup: {label: Environment Group, shape: node}
+    environment: {label: Power Platform Environment, shape: node}
+    solutionArtifact: {label: Managed Solution Artifact, shape: artifact}
+    solutionDeployment: {label: Solution Deployment, shape: artifact}
+    deploymentPipeline: {label: Deployment Pipeline, shape: node}
+    policy: {label: Data Policy, shape: component}
+  forbiddenScenarioTerms: [api, connector, plug-in, plugin, payload, oauth, dataverse table, flow action]
+  technologyPolicy:
+    preferredComponentTypes: [generativePage, mcpAppWidget, pcfControl, codeApp, powerPagesSpaSite, powerPagesSpaClient, copilotStudioAgent, copilotStudioWorkflow]
+    prohibitedComponentTypes: [canvasApp, customPage, agentFlow, cloudFlow]
+    prohibitedTechnologyTerms: [power fx, canvas app, custom page, agent flow, power automate]
+    legacyExceptionPolicy: Prohibited technologies are valid only for an existing legacy dependency with a named owner, replacement, retirement plan, target date, and approved or temporary status.
+  validation:
+    scenarioStageMinimum: 3
+    scenarioStageMaximum: 6
+    overviewMaximumPrimaryElements: 16
+    requireRealizationPerStage: true
+    forbidSingleItemLeafFolders: true
+  planningReadiness:
+    requiredCollections: [stakeholders, concerns, risks, qualityScenarios, fitnessChecks, contracts, accessRules, testCases, implementationArtifacts, workItems]
+    requireProvenance: true
+    requireStructuredAcceptanceCriteria: true
+    requireAcceptanceTestCoverage: true
+    requireFitnessCoverage: true
+    requireUsabilityCoverage: true
+    requireImplementationCoverage: true
+    requireProvisionableDataverse: true
+    requireDeploymentSettings: true
+    requireExternalContracts: true
+    requireExternalCrossingCoverage: true
+    requireLifecycleStateModels: true
+    requireViewAudiences: true
+    requireUiStates: true
+    requireRaciPerStage: true
+    requireDecisionLifecycle: true
+    requireAssumptionLifecycle: true
+    blockAcceptedDecisionsOnAssumptions: true
+    requiredViewTypes: [planTraceability, solutionContext, solutionOverview, capabilityResponsibility, logicDeterminism, runtimeSequence, dataFlow, scenarioStoryboard, deployment, securityBoundary]

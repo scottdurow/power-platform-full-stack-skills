@@ -1,0 +1,53 @@
+references:
+- id: REF-001
+  target: portal-tenant-repairs
+  type: source
+  uri: repo://tenant-repairs/apps/tenant-portal
+- id: REF-002
+  target: plugin-submit-repair
+  type: source
+  uri: repo://tenant-repairs/src/Repair.Commands
+- id: REF-003
+  target: connector-contractor
+  type: contract
+  uri: docs://tenant-repairs/contracts/contractor-scheduling-openapi
+- id: REF-004
+  target: agent-repair-triage
+  type: monitoring
+  uri: monitor://tenant-repairs/agents/triage
+- id: REF-005
+  target: workflow-dispatch-contractor
+  type: runbook
+  uri: docs://tenant-repairs/runbooks/contractor-dispatch
+- id: REF-006
+  target: prototype-tenant-repairs
+  type: prototype
+  uri: file://prototype.html
+- id: REF-007
+  target: system-contractor-scheduling
+  type: external-documentation
+  uri: external://contractor/scheduling-api-v2
+- id: REF-008
+  target: workflow-dispatch-contractor
+  type: external-documentation
+  uri: https://learn.microsoft.com/microsoft-copilot-studio/workflows-experience/flows-overview
+  title: Copilot Studio Workflows overview
+  status: available
+  claims:
+  - Workflows are the new Copilot Studio automation experience with native AI actions, agent handoffs, and node-level testing.
+- id: REF-009
+  target: agent-repair-triage
+  type: external-documentation
+  uri: https://learn.microsoft.com/microsoft-copilot-studio/agents-experience/classic-vs-new
+  title: Classic vs. new Copilot Studio agent experience
+  status: available
+  claims:
+  - New agents use the enhanced orchestration runtime and a unified Build, Preview, Evaluate, and Monitor experience.
+- id: REF-010
+  target: page-repair-command-centre
+  type: external-documentation
+  uri: https://learn.microsoft.com/power-apps/maker/model-driven-apps/generative-page-external-tools
+  title: Generative Pages with AI code generation tools
+  status: available
+  claims:
+  - Generative Pages use TypeScript and React and support local code-first development and PAC CLI deployment.

@@ -1,0 +1,25 @@
+assumptions:
+- id: ASM-001
+  statement: The Community Organisation Registry provides a versioned read-only lookup by registry number with an authoritative status and stable organisation identifier.
+  status: unverified
+  owner: stakeholder-service-owner
+  dueBy: '2026-08-14'
+  validation: Obtain the versioned registry contract and service guarantees, then run success, not-found, timeout, rate-limit, and replay tests against an approved sandbox or stub.
+  fallback: Keep verification human-owned with recorded registry evidence and no automated Ready for Assessment transition.
+  affects: [contract-community-registry, workflow-registry-verification, connector-community-registry]
+- id: ASM-002
+  statement: The Council Finance Platform supports idempotent commitment creation, authoritative status lookup by operation identity, and amendment or cancellation of an existing commitment.
+  status: unverified
+  owner: stakeholder-service-owner
+  dueBy: '2026-08-14'
+  validation: Obtain the versioned finance contract and prove accept-then-timeout, status lookup, duplicate replay, amendment, rejection, and outage behavior in an approved sandbox or stub.
+  fallback: Keep commitment creation and appeal adjustments manual while retaining atomic Dataverse reservation and two-person reconciliation evidence.
+  affects: [contract-finance-commitment, workflow-finance-commitment, connector-finance, ADR-009]
+- id: ASM-003
+  statement: An authenticated external subject can be deterministically mapped to exactly one active community organisation authority record.
+  status: to-validate
+  owner: stakeholder-delivery-security
+  dueBy: '2026-08-14'
+  validation: Prove organisation mapping and non-disclosing denial with two applicant organisations and delegated representatives in a production-like Power Pages site.
+  fallback: Require verified account linking and grants-officer approval before application or appeal submission is enabled.
+  affects: [identity-applicant-external, server-api-grants, table-organization]

@@ -1,0 +1,56 @@
+scenarios:
+- id: scenario-external-recovery
+  name: Recover or amend an unknown external outcome or regional failure
+  capability: cap-service-continuity
+  journey: journey-recover-external-operation
+  rootTrigger: trigger-external-outcome-uncertain
+  lineageSummary: Detect and contain -> Reconcile -> Prepare strategy -> Checker authorization -> Execute and verify
+  requirements: [req-maker-checker-authority, req-external-operation-integrity, req-regional-recovery-amendment, req-data-governance-nonrepudiation, req-timers-handoffs, req-prototype-traceability]
+  story: {asA: resilience and trade operations team, iWant: "to reconcile authoritative state before independently authorizing replay or amendment", soThat: recovery never duplicates or contradicts a financial instruction}
+  outcome: The service reaches a verified authoritative state through no action, safe replay, or versioned amendment with complete evidence.
+  stages:
+  - id: stage-detect-and-contain-external-failure
+    name: Detect and contain external failure
+    responsible: [actor-resilience-manager]
+    accountable: actor-resilience-manager
+    consulted: []
+    informed: [actor-trade-service-owner, actor-trade-operations-checker]
+    performedBy: [telemetry-trade-service, workflow-recovery-amendment, app-trade-control-tower, api-contain-route-incident, plugin-contain-route-incident]
+    outcome: Affected routing is atomically contained, the operation population is sealed at the detection watermark, accepted work is preserved, and no uncertain instruction is automatically repeated.
+    requirements: [req-external-operation-integrity, req-regional-recovery-amendment, req-timers-handoffs, req-prototype-traceability]
+  - id: stage-reconcile-authoritative-outcome
+    name: Reconcile authoritative external outcome
+    responsible: [actor-resilience-manager]
+    accountable: actor-trade-service-owner
+    consulted: [actor-trade-operations-checker]
+    informed: [actor-trade-operations-maker]
+    performedBy: [workflow-recovery-amendment, connector-core-trade, system-core-trade, connector-swift, system-swift-gateway, api-reconcile-trade-operation, plugin-reconcile-trade-operation]
+    outcome: Core and financial-message evidence is correlated to every operation in the sealed route incident snapshot; partial progress remains explicit without guessing state or enabling reopen.
+    requirements: [req-external-operation-integrity, req-regional-recovery-amendment, req-data-governance-nonrepudiation, req-prototype-traceability]
+  - id: stage-prepare-safe-recovery-strategy
+    name: Prepare safe recovery or amendment strategy
+    responsible: [actor-trade-operations-maker]
+    accountable: actor-trade-operations-maker
+    consulted: [actor-resilience-manager]
+    informed: [actor-trade-operations-checker]
+    performedBy: [actor-trade-operations-maker, app-trade-control-tower, workflow-recovery-amendment]
+    outcome: The maker proposes no action, contract-safe replay, or a new linked amendment version based on reconciled evidence.
+    requirements: [req-maker-checker-authority, req-regional-recovery-amendment, req-timers-handoffs, req-prototype-traceability]
+  - id: stage-authorize-recovery-strategy
+    name: Independently authorize recovery strategy
+    responsible: [actor-trade-operations-checker]
+    accountable: actor-trade-operations-checker
+    consulted: []
+    informed: [actor-trade-operations-maker, actor-resilience-manager]
+    performedBy: [actor-trade-operations-checker, app-trade-control-tower, api-record-trade-decision, plugin-record-trade-decision]
+    outcome: A checker authorizes the current evidence-bound strategy and self-approval remains impossible.
+    requirements: [req-maker-checker-authority, req-regional-recovery-amendment, req-data-governance-nonrepudiation, req-prototype-traceability]
+  - id: stage-execute-and-verify-recovery
+    name: Execute and verify safe recovery
+    responsible: [actor-resilience-manager]
+    accountable: actor-trade-service-owner
+    consulted: [actor-trade-operations-checker]
+    informed: [actor-trade-operations-maker, actor-corporate-authorizer]
+    performedBy: [workflow-recovery-amendment, api-dispatch-trade-operation, plugin-dispatch-trade-operation, api-reconcile-trade-operation, plugin-reconcile-trade-operation, api-reopen-route-incident, plugin-reopen-route-incident, connector-core-trade, system-core-trade, connector-swift, system-swift-gateway]
+    outcome: The authorized path reaches verified authoritative state for the complete sealed snapshot, records all evidence, and reopens routing only under distinct service-owner authority when zero operations remain unresolved.
+    requirements: [req-external-operation-integrity, req-regional-recovery-amendment, req-data-governance-nonrepudiation, req-prototype-traceability]

@@ -1,0 +1,19 @@
+views:
+- id: view-capability-responsibility
+  type: capabilityResponsibility
+  name: Tenant Repairs capability, RACI, and execution
+  purpose: Show the responsible, accountable, consulted, and informed actors, the actors or systems performing each stage, and the promised outcome.
+  audiences: [stakeholder-service-owner, stakeholder-repair-coordinator, stakeholder-duty-manager, stakeholder-delivery-team]
+  concerns: [concern-safety-accountability, concern-operational-usability, concern-delivery-feasibility]
+  dynamic: true
+  scenarios:
+  - scenario-submit-repair
+  - scenario-approve-emergency
+  - scenario-dispatch-standard
+  - scenario-safeguarding-escalation
+  - scenario-contractor-outage
+  - scenario-tenant-data-request
+  triggerLineage:
+    required: true
+    source: scenario.rootTrigger
+    display: compact

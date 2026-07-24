@@ -1,0 +1,136 @@
+views:
+- id: view-plan-traceability
+  type: planTraceability
+  name: Trade Finance Plan Traceability
+  purpose: Show how every requirement maps to capabilities and the five review scenarios.
+  audiences: [stakeholder-service-owner, stakeholder-delivery, stakeholder-security-legal]
+  concerns: [concern-account-isolation, concern-document-integrity, concern-sanctions-confidentiality, concern-segregation-of-duties, concern-external-integrity, concern-service-continuity, concern-data-governance, concern-interaction-safety, concern-timers-handoffs, concern-delivery-feasibility]
+  required: true
+  requirements: [req-account-legal-entity-scope, req-versioned-document-submission, req-document-examination-cure, req-restricted-sanctions-decision, req-maker-checker-authority, req-external-operation-integrity, req-regional-recovery-amendment, req-data-governance-nonrepudiation, req-supervised-extraction-explanation, req-timers-handoffs, req-controlled-deployment, req-prototype-traceability]
+  notation: mermaid
+  renderer: mermaid
+- id: view-solution-context
+  type: solutionContext
+  name: Cross-Border Trade Finance Context
+  purpose: Show human roles, the complete solution boundary, and all six external providers.
+  audiences: [stakeholder-corporate-client, stakeholder-compliance, stakeholder-credit-operations, stakeholder-service-owner, stakeholder-security-legal]
+  concerns: [concern-account-isolation, concern-sanctions-confidentiality, concern-external-integrity]
+  actors: [actor-corporate-preparer, actor-corporate-authorizer, actor-document-examiner, actor-trade-operations-maker, actor-trade-operations-checker, actor-sanctions-analyst, actor-sanctions-officer, actor-credit-officer, actor-trade-service-owner, actor-resilience-manager, actor-usability-facilitator]
+  system: solution-trade-finance
+  externalSystems: [system-kyc-registry, system-sanctions-screening, system-credit-engine, system-core-trade, system-swift-gateway, system-document-intelligence]
+  notation: mermaid
+  renderer: mermaid
+- id: view-solution-overview
+  type: solutionOverview
+  name: Meridian Trade Finance Solution Overview
+  purpose: Show the primary modern Power Platform experiences, automation, data core, and external providers without component overload.
+  audiences: [stakeholder-service-owner, stakeholder-delivery, stakeholder-security-legal]
+  concerns: [concern-delivery-feasibility, concern-data-governance, concern-external-integrity]
+  required: true
+  groups:
+  - name: Experiences
+    elements: [portal-corporate-trade, app-trade-control-tower, app-trade-compliance, control-document-compare, widget-transaction-brief]
+  - name: Supervised automation
+    elements: [agent-trade-document, workflow-document-timer-handoff, workflow-sanctions-handoff, workflow-recovery-amendment]
+  - name: Governed data
+    elements: [dataverse-trade]
+  - name: External providers
+    elements: [system-kyc-registry, system-sanctions-screening, system-credit-engine, system-core-trade, system-swift-gateway, system-document-intelligence]
+  presentation: {maximumPrimaryElements: 16, showTechnology: true}
+  notation: mermaid
+  renderer: mermaid
+- id: view-capability-responsibility
+  type: capabilityResponsibility
+  name: Scenario Responsibility and Handoff Lanes
+  purpose: Show actor-only responsibility and accountability for all 24 stages while preserving automated performers separately.
+  audiences: [stakeholder-corporate-client, stakeholder-document-examination, stakeholder-compliance, stakeholder-credit-operations, stakeholder-resilience, stakeholder-service-owner]
+  concerns: [concern-segregation-of-duties, concern-timers-handoffs]
+  dynamic: true
+  scenarios: [scenario-corporate-submission, scenario-document-examination, scenario-sanctions-decision, scenario-credit-issuance, scenario-external-recovery]
+  triggerLineage:
+    required: true
+    source: five root triggers
+    display: Scenario lanes
+    summary: Each lane starts from its root trigger and shows complete RACI and performed-by stages.
+  notation: mermaid
+  renderer: mermaid
+- id: view-external-recovery-runtime
+  type: runtimeSequence
+  name: Unknown Outcome and Regional Recovery Runtime
+  purpose: Show containment, authoritative core and SWIFT enquiry, independent authorization, and verified safe recovery.
+  audiences: [stakeholder-resilience, stakeholder-credit-operations, stakeholder-service-owner, stakeholder-security-legal]
+  concerns: [concern-external-integrity, concern-service-continuity, concern-timers-handoffs]
+  dynamic: true
+  scenario: scenario-external-recovery
+  triggerLineage:
+    required: true
+    rootTrigger: trigger-external-outcome-uncertain
+    path: [trigger-external-outcome-uncertain, stage-detect-and-contain-external-failure, stage-reconcile-authoritative-outcome, stage-prepare-safe-recovery-strategy, stage-authorize-recovery-strategy, stage-execute-and-verify-recovery]
+    summary: Uncertain external outcome enters containment and reconciliation before any independently authorized action.
+  sequence:
+    participants: [telemetry-trade-service, workflow-recovery-amendment, app-trade-control-tower, plugin-contain-route-incident, table-route-control, table-route-incident, connector-core-trade, system-core-trade, connector-swift, system-swift-gateway, plugin-record-trade-decision, plugin-reconcile-trade-operation, plugin-reopen-route-incident]
+    messages:
+    - {from: telemetry-trade-service, to: workflow-recovery-amendment, label: Correlated unknown outcome or regional threshold}
+    - {from: workflow-recovery-amendment, to: plugin-contain-route-incident, label: Atomically disable route and seal affected-operation snapshot}
+    - {from: plugin-contain-route-incident, to: table-route-control, label: Update-lock dispatch enablement at current control version}
+    - {from: plugin-contain-route-incident, to: table-route-incident, label: Persist contained incident and immutable snapshot hash in the same transaction}
+    - {from: table-route-incident, to: app-trade-control-tower, label: Show fixed population and reconciliation counts}
+    - {from: workflow-recovery-amendment, to: connector-core-trade, label: Query original operation identity and request hash}
+    - {from: connector-core-trade, to: system-core-trade, label: Authoritative status enquiry}
+    - {from: workflow-recovery-amendment, to: connector-swift, label: Query original message identity and request hash}
+    - {from: connector-swift, to: system-swift-gateway, label: Authoritative gateway enquiry}
+    - {from: app-trade-control-tower, to: plugin-record-trade-decision, label: Independent recovery or amendment decision}
+    - {from: workflow-recovery-amendment, to: plugin-reconcile-trade-operation, label: Execute approved path and record final evidence}
+    - {from: app-trade-control-tower, to: plugin-reopen-route-incident, label: Distinct service-owner reopen after zero unresolved and passing health gates}
+  notation: mermaid
+  renderer: mermaid
+- id: view-external-integrations-data-flow
+  type: dataFlow
+  name: External Contracts, Minimization, and Reconciliation
+  purpose: Show explicit messages crossing KYC, sanctions, credit, document, core, and SWIFT boundaries, including unknown-outcome enquiry.
+  audiences: [stakeholder-compliance, stakeholder-credit-operations, stakeholder-resilience, stakeholder-security-legal, stakeholder-delivery]
+  concerns: [concern-sanctions-confidentiality, concern-external-integrity, concern-data-governance]
+  dynamic: true
+  dataFlows: [dataflow-document-extraction-request, dataflow-document-extraction-result, dataflow-sanctions-screening-request, dataflow-sanctions-screening-result, dataflow-kyc-query, dataflow-kyc-result, dataflow-credit-query, dataflow-credit-result, dataflow-core-trade-submit, dataflow-core-trade-result, dataflow-swift-submit, dataflow-swift-result, dataflow-core-status-enquiry, dataflow-swift-status-enquiry, dataflow-route-containment, dataflow-route-reopening]
+  triggerLineage:
+    required: true
+    rootTrigger: trigger-external-outcome-uncertain
+    path: [trigger-external-outcome-uncertain, workflow-recovery-amendment, dataflow-core-status-enquiry, dataflow-swift-status-enquiry, stage-reconcile-authoritative-outcome]
+    summary: Each external exchange has a contract, crossing, minimization rule, and explicit failure behavior.
+  notation: mermaid
+  renderer: mermaid
+- id: view-scenario-storyboards
+  type: scenarioStoryboard
+  name: Critical Interaction Storyboards
+  purpose: Review every scenario stage and the validation, denial, stale, restricted, uncertain, failure, and recovery states before implementation.
+  audiences: [stakeholder-corporate-client, stakeholder-document-examination, stakeholder-compliance, stakeholder-credit-operations, stakeholder-resilience, stakeholder-service-owner]
+  concerns: [concern-interaction-safety]
+  dynamic: true
+  storyboards: [storyboard-corporate-submission, storyboard-document-examination, storyboard-sanctions-decision, storyboard-credit-issuance, storyboard-external-recovery]
+  triggerLineage:
+    required: true
+    source: five storyboard root triggers
+    display: Complete storyboard lanes
+    summary: Every scenario stage appears and each storyboard maps to one task-based usability test.
+  notation: mermaid
+  renderer: mermaid
+- id: view-deployment
+  type: deployment
+  name: Managed Trade Finance Deployment
+  purpose: Show one source-controlled artifact promoted from unmanaged development to managed test and production environments.
+  audiences: [stakeholder-delivery, stakeholder-service-owner, stakeholder-security-legal]
+  concerns: [concern-delivery-feasibility]
+  nodes: [pipeline-trade-finance, artifact-trade-finance-managed, tenant-meridian-bank, env-group-trade-finance, env-trade-dev, deployment-trade-unmanaged-dev, env-trade-test, deployment-trade-managed-test, env-trade-prod, deployment-trade-managed-prod, identity-deployment]
+  includeRelationships: [rel-pipeline-artifact, rel-artifact-test, rel-artifact-prod, rel-pipeline-uses-identity]
+  notation: mermaid
+  renderer: mermaid
+- id: view-security-overview
+  type: securityBoundary
+  name: Identity, Data, Compliance, and Provider Boundaries
+  purpose: Show external identity, restricted sanctions, trade data, workload, and provider crossings with effective identities and controls.
+  audiences: [stakeholder-security-legal, stakeholder-compliance, stakeholder-resilience, stakeholder-delivery]
+  concerns: [concern-account-isolation, concern-sanctions-confidentiality, concern-data-governance]
+  boundaries: [boundary-corporate-channel, boundary-trade-production, boundary-restricted-compliance, boundary-trade-data, boundary-document-service, boundary-sanctions-service, boundary-kyc-service, boundary-credit-service, boundary-core-trade, boundary-swift]
+  crossings: [crossing-corporate-portal, crossing-portal-server, crossing-document-intelligence, crossing-sanctions-service, crossing-kyc-service, crossing-credit-service, crossing-core-trade, crossing-swift]
+  notation: mermaid
+  renderer: mermaid

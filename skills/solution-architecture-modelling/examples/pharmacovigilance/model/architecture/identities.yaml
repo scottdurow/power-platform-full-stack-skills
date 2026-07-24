@@ -1,0 +1,26 @@
+components:
+- id: identity-reporter-external
+  type: identity
+  name: External Reporter Identity
+  purpose: Authenticate reporter access to submission and reporter-owned My Reports records.
+  technology: {platform: Microsoft Entra, product: Microsoft Entra External ID}
+- id: identity-workforce
+  type: identity
+  name: Safety Workforce Identity
+  purpose: Authenticate intake, processing, medical, regulatory, privacy, support, and service-owner roles.
+  technology: {platform: Microsoft Entra, product: Microsoft Entra ID}
+- id: identity-agent-app
+  type: identity
+  name: Extraction Agent Application Identity
+  purpose: Read approved pseudonymized grounding and create proposals and review work only.
+  technology: {platform: Microsoft Entra, product: Application identity}
+- id: identity-reference-integration
+  type: identity
+  name: Reference Integration Identity
+  purpose: Query approved terminology and product scopes without access to direct identifiers.
+  technology: {platform: Microsoft Entra, product: Workload identity}
+- id: identity-regulator-integration
+  type: identity
+  name: Regulatory Integration Identity
+  purpose: Transmit released messages and retrieve status and acknowledgements under destination-specific scope.
+  technology: {platform: Microsoft Entra, product: Workload identity}

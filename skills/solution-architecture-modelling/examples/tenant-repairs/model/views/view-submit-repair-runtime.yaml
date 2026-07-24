@@ -1,0 +1,58 @@
+views:
+- id: view-submit-repair-runtime
+  type: runtimeSequence
+  name: Submit repair runtime interaction
+  purpose: Show architecture-significant runtime interactions from tenant submission to human triage review.
+  audiences: [stakeholder-delivery-team, stakeholder-support-operations, stakeholder-service-owner]
+  concerns: [concern-operability, concern-safety-accountability, concern-integration-reliability]
+  scenario: scenario-submit-repair
+  dynamic: true
+  triggerLineage:
+    required: true
+    rootTrigger: trigger-tenant-submits-repair
+    path:
+    - actor-tenant
+    - portal-spa-client
+    - server-api-repair
+    - api-submit-repair
+    - plugin-submit-repair
+    - dataverse-repairs
+    - agent-repair-triage
+    - actor-repair-coordinator
+    summary: Tenant submission is accepted transactionally, triggers proposal preparation, and ends with a named human decision.
+  sequence:
+    participants:
+    - actor-tenant
+    - portal-spa-client
+    - server-api-repair
+    - api-submit-repair
+    - plugin-submit-repair
+    - dataverse-repairs
+    - agent-repair-triage
+    - actor-repair-coordinator
+    messages:
+    - from: actor-tenant
+      to: portal-spa-client
+      label: Submit repair details and evidence
+    - from: portal-spa-client
+      to: server-api-repair
+      label: Send repair command
+    - from: server-api-repair
+      to: api-submit-repair
+      label: Invoke governed operation
+    - from: api-submit-repair
+      to: plugin-submit-repair
+      label: Execute domain rules
+    - from: plugin-submit-repair
+      to: dataverse-repairs
+      label: Create repair and evidence records
+    - from: dataverse-repairs
+      to: agent-repair-triage
+      label: New repair event
+      async: true
+    - from: agent-repair-triage
+      to: dataverse-repairs
+      label: Write proposal and review task
+    - from: actor-repair-coordinator
+      to: dataverse-repairs
+      label: Record accountable decision

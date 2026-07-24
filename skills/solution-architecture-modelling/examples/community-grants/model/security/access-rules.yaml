@@ -1,0 +1,91 @@
+accessRules:
+- id: access-applicant-submit-own-application
+  name: Applicant submits for own organisation
+  subject: actor-applicant
+  resource: api-submit-application
+  operations: [create]
+  scope: The authenticated external subject resolves to the organisation and the programme is open.
+  enforcement: Power Pages web role and table permissions plus server-side organisation scope, anti-forgery, validation, and idempotency checks.
+  deniedBehavior: Return a non-disclosing denial and persist no application data.
+  testCases: [test-security-applicant-isolation, test-usability-application]
+- id: access-applicant-read-own-records
+  name: Applicant reads only owned applications awards and appeals
+  subject: actor-applicant
+  resource: server-api-grants
+  operations: [list-owned-records, read-owned-record]
+  scope: The server resolves exactly one organisation from the authenticated External ID subject; client record or organisation identifiers never widen that scope.
+  enforcement: External ID session validation, Power Pages web role and table permissions, anti-forgery controls, server-side subject-to-organisation resolution, allowlisted summary fields, and non-disclosing record checks on every request.
+  deniedBehavior: Hide all protected records after session expiry, require reauthentication, and never reveal whether another organisation or record exists.
+  testCases: [test-security-applicant-isolation]
+- id: access-officer-confirm-readiness
+  name: Grants officer confirms assessment readiness
+  subject: actor-grants-officer
+  resource: api-confirm-assessment-readiness
+  operations: [confirm-readiness]
+  scope: Accepted applications in the officer's programme with current successful registry evidence and the supplied application row version.
+  enforcement: Dedicated Custom API privilege and synchronous plug-in checks for workforce identity, programme scope, allowed state, evidence version, optimistic concurrency, rationale, attribution, and audit append; direct application readiness updates are denied.
+  deniedBehavior: Reject unauthorized, stale, unverified, duplicate, or invalid-state decisions without changing application readiness or registry evidence.
+  testCases: [test-security-workflow-transitions, test-contract-registry-recovery, test-contract-readiness-guard, test-usability-readiness-officer]
+- id: access-assessor-blind-assignment
+  name: Assessor sees only conflict-clear blind assignment
+  subject: actor-independent-assessor
+  resource: table-assessment
+  operations: [read-blind-evidence, create-score]
+  scope: Current assignment version for the assessor with a Clear conflict declaration and approved evidence version.
+  enforcement: User-or-team ownership, field security, PCF presentation, and server-side Custom API validation; direct assessment creates are denied.
+  deniedBehavior: Hide applicant identity and protected evidence, reject score submission, and route conflicted work for reassignment.
+  testCases: [test-security-conflict-block, test-usability-assessment]
+- id: access-officer-moderate
+  name: Grants officer moderates completed assessments
+  subject: actor-grants-officer
+  resource: api-record-moderation
+  operations: [record-moderation]
+  scope: Completed assessments in the officer's programme after conflict clearance.
+  enforcement: Dedicated Custom API privilege and synchronous plug-in checks for workforce identity, programme scope, allowed state, conflict clearance, source and criteria versions, rationale, attribution, and audit append; direct moderation updates are denied.
+  deniedBehavior: Reject incomplete, conflicted, stale, or out-of-programme records and preserve source scores.
+  testCases: [test-security-workflow-transitions, test-contract-moderation-guard, test-usability-moderation]
+- id: access-owner-decide-award
+  name: Service owner decides and reserves award
+  subject: actor-grants-service-owner
+  resource: api-reserve-award
+  operations: [decide, reserve]
+  scope: Moderated application in the current programme with a complete rationale and requested amount boundary.
+  enforcement: Dedicated Custom API privilege and synchronous plug-in transaction using the programme update-as-lock field.
+  deniedBehavior: Reject stale, insufficient-budget, duplicate, incomplete, or unauthorized decisions without changing reserved budget.
+  testCases: [test-budget-concurrency, test-security-workflow-transitions, test-usability-award-decision]
+- id: access-appeals-officer-review
+  name: Independent appeals officer reviews appeal
+  subject: actor-appeals-officer
+  resource: table-appeal
+  operations: [admit, read-evidence, decide]
+  scope: Appeals assigned to a reviewer who did not assess, moderate, or decide the original award.
+  enforcement: Dedicated Dataverse role, assignment check, and guarded workflow transitions.
+  deniedBehavior: Reject conflicted reviewer access and preserve the original appeal state.
+  testCases: [test-security-appeal-independence, test-usability-appeal-reviewer]
+- id: access-registry-workload
+  name: Registry workload writes verification evidence only
+  subject: identity-registry-integration
+  resource: table-organization
+  operations: [read-registry-number, update-verification, create-attempt]
+  scope: Organisation referenced by the active registry operation identity.
+  enforcement: Least-privilege application user role with no application, score, award, or appeal decision privileges.
+  deniedBehavior: Reject unrelated writes and alert support with redacted correlation.
+  testCases: [test-contract-registry-recovery]
+- id: access-finance-workload
+  name: Finance workload updates commitment state only
+  subject: identity-finance-integration
+  resource: table-award
+  operations: [start-finance, record-result, reconcile]
+  scope: Budget-reserved or recovery-required award carrying the active finance operation identity.
+  enforcement: Least-privilege application user role plus guarded server operations enforcing operation lineage and allowed transitions.
+  deniedBehavior: Reject mismatched or invalid transitions, preserve the last safe state, and alert support.
+  testCases: [test-contract-finance-unknown-outcome, test-security-workflow-transitions]
+- id: access-policy-agent-advice-only
+  name: Policy assistant reads approved policy only
+  subject: identity-policy-agent
+  resource: agent-policy-assistant
+  operations: [read-approved-policy, answer-with-citations]
+  scope: Published policy and minimum programme context; no protected application evidence is required.
+  enforcement: Agent tool allowlist and workload identity with no write privileges on assessment, award, or appeal tables.
+  deniedBehavior: Refuse unsupported decisions and hand off to a grants officer.
+  testCases: [test-policy-grounding]

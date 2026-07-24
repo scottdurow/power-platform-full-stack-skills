@@ -1,0 +1,9 @@
+views:
+- id: view-logic-determinism
+  type: logicDeterminism
+  name: Community Grants deterministic and probabilistic logic
+  purpose: Distinguish prompt-based policy guidance from deterministic organisation scope, grounding, and response guards, and trace the advice to stage RACI.
+  audiences: [stakeholder-service-owner, stakeholder-grants-operations, stakeholder-delivery-security]
+  concerns: [concern-impartial-accountability, concern-service-transparency, concern-security-privacy]
+  required: true
+  includeElements: [agent-policy-assistant, workflow-policy-guidance, server-api-grants]

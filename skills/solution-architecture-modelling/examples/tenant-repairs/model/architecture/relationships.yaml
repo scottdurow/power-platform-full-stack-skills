@@ -1,0 +1,446 @@
+relationships:
+- id: tenant-uses-service
+  type: uses
+  from: actor-tenant
+  to: solution-tenant-repairs
+  label: Report and track repairs
+- id: coordinator-uses-service
+  type: uses
+  from: actor-repair-coordinator
+  to: solution-tenant-repairs
+  label: Assess and manage repairs
+- id: duty-manager-uses-service
+  type: uses
+  from: actor-duty-manager
+  to: solution-tenant-repairs
+  label: Approve emergency response
+- id: service-integrates-contractor
+  type: integratesWith
+  from: solution-tenant-repairs
+  to: system-contractor-scheduling
+  label: Create contractor appointments
+- id: service-integrates-m365
+  type: integratesWith
+  from: solution-tenant-repairs
+  to: system-m365
+  label: Send tenant communications
+- id: property-master-supplies-service
+  type: suppliesData
+  from: system-property-master
+  to: solution-tenant-repairs
+  label: Property and tenancy reference data
+- id: contractor-dispatcher-uses-system
+  type: uses
+  from: actor-contractor-dispatcher
+  to: system-contractor-scheduling
+  label: Manage contractor schedule
+- id: tenant-invokes-portal
+  type: invokes
+  from: actor-tenant
+  to: portal-spa-client
+  label: Enter and submit repair
+- id: portal-calls-server
+  type: callsApi
+  from: portal-spa-client
+  to: server-api-repair
+  label: Submit repair command
+- id: server-invokes-submit-api
+  type: invokes
+  from: server-api-repair
+  to: api-submit-repair
+  label: Invoke governed domain operation
+- id: submit-api-implemented-by-plugin
+  type: implementedBy
+  from: api-submit-repair
+  to: plugin-submit-repair
+  label: Implemented by
+- id: plugin-reads-tenant
+  type: reads
+  from: plugin-submit-repair
+  to: table-tenant
+  label: Resolve authenticated tenant
+- id: plugin-reads-property
+  type: reads
+  from: plugin-submit-repair
+  to: table-property
+  label: Validate property and occupancy
+- id: plugin-writes-repair-request
+  type: writes
+  from: plugin-submit-repair
+  to: table-repair-request
+  label: Create repair request
+- id: plugin-writes-repair-evidence
+  type: writes
+  from: plugin-submit-repair
+  to: table-repair-evidence
+  label: Attach evidence
+- id: repair-request-triggers-agent
+  type: triggers
+  from: table-repair-request
+  to: agent-repair-triage
+  label: New repair requires triage preparation
+- id: agent-uses-triage-flow
+  type: usesTool
+  from: agent-repair-triage
+  to: workflow-build-triage-pack
+  label: Build proposal
+- id: agent-uses-review-flow
+  type: usesTool
+  from: agent-repair-triage
+  to: workflow-request-review
+  label: Request human review
+- id: agent-uses-knowledge-mcp
+  type: usesTool
+  from: agent-repair-triage
+  to: mcp-repair-knowledge
+  label: Ground triage in repair knowledge
+- id: review-workflow-guards-triage-agent
+  type: guards
+  from: workflow-request-review
+  to: agent-repair-triage
+  label: Validate and assign every triage proposal for accountable review
+  guard:
+    outputContract: schema-triage-proposal
+    enforcementPoint: dataflow-agent-triage-output
+    controlObjective: Enforce proposal schema provenance and mandatory named human review before any consequential repair decision.
+    failureAction: Reject the proposal persist no decision and create an observable support failure.
+- id: review-workflow-guards-triage-pack
+  type: guards
+  from: workflow-request-review
+  to: workflow-build-triage-pack
+  label: Validate hybrid triage-pack output before persistence
+  guard:
+    outputContract: schema-triage-proposal
+    enforcementPoint: dataflow-agent-triage-output
+    controlObjective: Enforce proposal schema provenance and mandatory named human review after hybrid grounding and generation.
+    failureAction: Reject the proposal persist no decision and create an observable support failure.
+- id: agent-reads-repair
+  type: reads
+  from: agent-repair-triage
+  to: table-repair-request
+  label: Read repair facts
+- id: agent-reads-property
+  type: reads
+  from: agent-repair-triage
+  to: table-property
+  label: Read property facts
+- id: agent-writes-triage-proposal
+  type: writes
+  from: agent-repair-triage
+  to: table-triage-proposal
+  label: Create AI proposal
+- id: agent-writes-review-task
+  type: writes
+  from: agent-repair-triage
+  to: table-agent-review-task
+  label: Create review task
+- id: coordinator-invokes-app
+  type: invokes
+  from: actor-repair-coordinator
+  to: app-repair-operations
+  label: Review and decide
+- id: duty-manager-invokes-app
+  type: invokes
+  from: actor-duty-manager
+  to: app-repair-operations
+  label: Approve emergency response
+- id: app-contains-command-centre
+  type: contains
+  from: app-repair-operations
+  to: page-repair-command-centre
+  label: Contains focused review page
+- id: app-accesses-repair-request
+  type: accesses
+  from: app-repair-operations
+  to: table-repair-request
+  label: Read repair
+- id: app-reads-triage-proposal
+  type: reads
+  from: app-repair-operations
+  to: table-triage-proposal
+  label: Compare AI proposal
+- id: app-accesses-triage-decision
+  type: writes
+  from: app-repair-operations
+  to: table-triage-decision
+  label: Record accountable decision
+- id: app-accesses-agent-review-task
+  type: accesses
+  from: app-repair-operations
+  to: table-agent-review-task
+  label: Complete review task
+- id: app-accesses-work-order
+  type: accesses
+  from: app-repair-operations
+  to: table-work-order
+  label: Create and approve work order
+- id: app-accesses-communication-log
+  type: accesses
+  from: app-repair-operations
+  to: table-communication-log
+  label: Read communication history
+- id: work-order-triggers-dispatch
+  type: triggers
+  from: table-work-order
+  to: workflow-dispatch-contractor
+  label: Approved work order
+- id: dispatch-uses-contractor-connector
+  type: usesConnector
+  from: workflow-dispatch-contractor
+  to: connector-contractor
+  label: Create or update booking
+- id: contractor-connector-calls-api
+  type: callsApi
+  from: connector-contractor
+  to: system-contractor-scheduling
+  label: Create appointment idempotently
+- id: dispatch-updates-work-order
+  type: writes
+  from: workflow-dispatch-contractor
+  to: table-work-order
+  label: Record booking result
+- id: dispatch-writes-attempt
+  type: writes
+  from: workflow-dispatch-contractor
+  to: table-dispatch-attempt
+  label: Record every dispatch attempt and reconciliation result
+- id: notify-uses-m365
+  type: usesConnector
+  from: workflow-notify-tenant
+  to: connector-m365
+  label: Send approved notification
+- id: m365-connector-calls-m365
+  type: callsApi
+  from: connector-m365
+  to: system-m365
+  label: Send email or Teams message
+- id: notify-writes-log
+  type: writes
+  from: workflow-notify-tenant
+  to: table-communication-log
+  label: Record delivery outcome
+- id: triage-starts-safeguarding-workflow
+  type: triggers
+  from: table-triage-decision
+  to: workflow-safeguarding-escalation
+  label: Safeguarding concern requires restricted review
+- id: safeguarding-workflow-writes-case
+  type: writes
+  from: workflow-safeguarding-escalation
+  to: table-safeguarding-case
+  label: Create and update restricted safeguarding case
+- id: safeguarding-lead-uses-operations
+  type: invokes
+  from: actor-safeguarding-lead
+  to: app-repair-operations
+  label: Review restricted safeguarding work
+- id: data-rights-workflow-writes-request
+  type: writes
+  from: workflow-data-rights
+  to: table-data-rights-request
+  label: Record verification, scope, and outcome
+- id: dpo-uses-operations
+  type: invokes
+  from: actor-data-protection-officer
+  to: app-repair-operations
+  label: Review and authorize data-rights outcome
+- id: outage-triggers-recovery-workflow
+  type: triggers
+  from: telemetry-repair-service
+  to: workflow-service-recovery
+  label: Outage threshold exceeded
+- id: recovery-workflow-reads-attempts
+  type: reads
+  from: workflow-service-recovery
+  to: table-dispatch-attempt
+  label: Assemble affected dispatch operations
+- id: recovery-workflow-coordinates-dispatch
+  type: invokes
+  from: workflow-service-recovery
+  to: workflow-dispatch-contractor
+  label: Reconcile or replay approved operations
+- id: property-master-syncs-property
+  type: synchronizes
+  from: system-property-master
+  to: table-property
+  label: Nightly reference synchronization
+- id: property-master-syncs-tenant
+  type: synchronizes
+  from: system-property-master
+  to: table-tenant
+  label: Nightly tenant identity reference synchronization
+- id: portal-authenticated-by-external-id
+  type: authenticatedBy
+  from: portal-tenant-repairs
+  to: identity-tenant-external
+  label: OpenID Connect
+- id: app-authenticated-by-workforce
+  type: authenticatedBy
+  from: app-repair-operations
+  to: identity-workforce
+  label: Microsoft Entra ID
+- id: agent-runs-as-app
+  type: runsAs
+  from: agent-repair-triage
+  to: identity-agent-app
+  label: Application identity
+- id: contractor-connector-runs-as-app
+  type: runsAs
+  from: connector-contractor
+  to: identity-contractor-app
+  label: Client credentials
+- id: m365-connector-runs-as-service
+  type: runsAs
+  from: connector-m365
+  to: identity-communication-service
+  label: Service identity
+- id: solution-constrained-by-dlp
+  type: constrainedBy
+  from: solution-tenant-repairs
+  to: policy-dlp-repairs
+  label: Data policy
+- id: portal-tenant-repairs-monitored
+  type: monitoredBy
+  from: portal-tenant-repairs
+  to: telemetry-repair-service
+  label: Correlated telemetry
+- id: agent-repair-triage-monitored
+  type: monitoredBy
+  from: agent-repair-triage
+  to: telemetry-repair-service
+  label: Correlated telemetry
+- id: workflow-dispatch-contractor-monitored
+  type: monitoredBy
+  from: workflow-dispatch-contractor
+  to: telemetry-repair-service
+  label: Correlated telemetry
+- id: workflow-notify-tenant-monitored
+  type: monitoredBy
+  from: workflow-notify-tenant
+  to: telemetry-repair-service
+  label: Correlated telemetry
+- id: workflow-safeguarding-monitored
+  type: monitoredBy
+  from: workflow-safeguarding-escalation
+  to: telemetry-repair-service
+  label: Restricted correlated telemetry
+- id: workflow-data-rights-monitored
+  type: monitoredBy
+  from: workflow-data-rights
+  to: telemetry-repair-service
+  label: Correlated telemetry
+- id: workflow-service-recovery-monitored
+  type: monitoredBy
+  from: workflow-service-recovery
+  to: telemetry-repair-service
+  label: Recovery telemetry
+- id: dev-exports-managed-artifact
+  type: produces
+  from: deployment-repairs-unmanaged-dev
+  to: artifact-repairs-managed
+  label: Export managed solution
+- id: pipeline-promotes-artifact
+  type: promotes
+  from: pipeline-repairs
+  to: artifact-repairs-managed
+  label: Validate and promote
+- id: pipeline-deploys-test
+  type: deploys
+  from: pipeline-repairs
+  to: deployment-repairs-managed-test
+  label: Deploy managed artifact
+- id: pipeline-deploys-prod
+  type: deploys
+  from: pipeline-repairs
+  to: deployment-repairs-managed-prod
+  label: Deploy approved artifact
+- id: test-deployment-realizes-solution
+  type: deploys
+  from: deployment-repairs-managed-test
+  to: solution-tenant-repairs
+  label: Test deployment
+- id: prod-deployment-realizes-solution
+  type: deploys
+  from: deployment-repairs-managed-prod
+  to: solution-tenant-repairs
+  label: Production deployment
+- id: tenant-uses-portal
+  type: uses
+  from: actor-tenant
+  to: portal-tenant-repairs
+  label: Report and track repairs
+- id: portal-stores-repairs
+  type: usesDataPlatform
+  from: portal-tenant-repairs
+  to: dataverse-repairs
+  label: Store repair records
+- id: dataverse-starts-triage
+  type: triggers
+  from: dataverse-repairs
+  to: agent-repair-triage
+  label: Accepted repair requires proposal
+- id: agent-supports-operations
+  type: supports
+  from: agent-repair-triage
+  to: app-repair-operations
+  label: Prepare reviewable proposal
+- id: operations-uses-dataverse
+  type: usesDataPlatform
+  from: app-repair-operations
+  to: dataverse-repairs
+  label: Review and update operational records
+- id: dataverse-starts-dispatch
+  type: triggers
+  from: dataverse-repairs
+  to: workflow-dispatch-contractor
+  label: Approved work order
+- id: dispatch-integrates-contractor
+  type: integratesWith
+  from: workflow-dispatch-contractor
+  to: system-contractor-scheduling
+  label: Create and reconcile appointment
+- id: dataverse-starts-notification
+  type: triggers
+  from: dataverse-repairs
+  to: workflow-notify-tenant
+  label: Approved communication required
+- id: notification-integrates-m365
+  type: integratesWith
+  from: workflow-notify-tenant
+  to: system-m365
+  label: Send approved communication
+- id: agent-drafts-work-order
+  type: writesDraft
+  from: agent-repair-triage
+  to: table-work-order
+  label: Prepare draft scope for human review
+- id: app-presents-triage-form
+  type: presents
+  from: app-repair-operations
+  to: form-triage-proposal-main
+  label: Surface the triage proposal form
+- id: app-presents-work-order-form
+  type: presents
+  from: app-repair-operations
+  to: form-work-order-main
+  label: Surface the work order form
+- id: app-presents-repair-queue
+  type: presents
+  from: app-repair-operations
+  to: grid-repair-queue
+  label: Surface the active repair queue view
+- id: safety-badge-binds-proposal
+  type: binds
+  from: pcf-safety-badge
+  to: table-triage-proposal
+  label: Render the Safety Indicators column
+- id: sla-countdown-binds-work-order
+  type: binds
+  from: pcf-sla-countdown
+  to: table-work-order
+  label: Render the Appointment Start column
+- id: repair-kanban-binds-repair-request
+  type: binds
+  from: pcf-repair-kanban
+  to: table-repair-request
+  label: Render the active repair queue

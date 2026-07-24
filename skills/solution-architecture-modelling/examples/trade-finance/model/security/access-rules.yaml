@@ -1,0 +1,127 @@
+accessRules:
+- id: access-corporate-prepare-own-entity
+  name: Corporate preparer manages drafts for entitled legal entities
+  subject: actor-corporate-preparer
+  resource: table-trade-application
+  operations: [create-draft, read, update-draft, upload-version, submit-cure]
+  scope: Records belong to the authenticated corporate account and a legal entity present in the subject's current entitlement claims.
+  enforcement: Power Pages web role and table permissions plus server-side organization, legal-entity, state, and version checks.
+  deniedBehavior: Return a non-disclosing denial and persist no data for another account or legal entity.
+  testCases: [test-security-account-isolation]
+- id: access-corporate-authorize-submission
+  name: Corporate authorizer independently submits sealed version
+  subject: actor-corporate-authorizer
+  resource: api-submit-trade-application
+  operations: [authorize-submit]
+  scope: Current sealed application for an entitled legal entity where the authorizer is not the preparer.
+  enforcement: Server-side subject, account, legal-entity, preparer, authorizer, current-version, and evidence-hash checks.
+  deniedBehavior: Show self-approval or stale-version denial and preserve the sealed draft.
+  testCases: [test-security-account-isolation, test-security-self-approval]
+- id: access-document-examiner
+  name: Assigned examiner records discrepancies
+  subject: actor-document-examiner
+  resource: table-discrepancy
+  operations: [read-current-version, create, request-cure, reexamine]
+  scope: Applications assigned to the examiner and document versions in the current sealed pack.
+  enforcement: Dataverse user-or-team ownership plus guarded version transitions and immutable source evidence.
+  deniedBehavior: Reject unassigned or stale-version decisions and show the current pack.
+  testCases: [test-security-stale-version, test-usability-document-examination]
+- id: access-sanctions-analyst-restricted
+  name: Assigned analyst investigates restricted sanctions evidence
+  subject: actor-sanctions-analyst
+  resource: table-sanctions-case
+  operations: [read-restricted, record-findings, recommend]
+  scope: User-or-team owned cases explicitly assigned to the analyst's restricted compliance team.
+  enforcement: Dedicated model-driven app, Dataverse restricted role, team ownership, column security, and no general search exposure.
+  deniedBehavior: Do not reveal that a case or match exists to unauthorized users.
+  testCases: [test-security-sanctions-restriction]
+- id: access-sanctions-officer-decision
+  name: Sanctions officer records accountable outcome
+  subject: actor-sanctions-officer
+  resource: api-record-trade-decision
+  operations: [release, reject, escalate]
+  scope: Restricted cases with current screening evidence and completed analyst investigation.
+  enforcement: Dedicated privilege and server-side role, source-version, evidence-hash, prerequisite, and immutable-decision checks.
+  deniedBehavior: Preserve compliance hold and restricted evidence; disclose no details outside the boundary.
+  testCases: [test-security-sanctions-restriction, test-acceptance-sanctions-decision]
+- id: access-credit-officer-decision
+  name: Credit officer records current authority decision
+  subject: actor-credit-officer
+  resource: table-credit-decision
+  operations: [read-current-evidence, decide-credit]
+  scope: Assigned applications with current KYC, facility, exposure, authority, conditions, and expiry evidence.
+  enforcement: Dataverse role plus guarded decision operation that rejects stale or expired evidence.
+  deniedBehavior: Preserve Credit Review and display the missing or expired prerequisite.
+  testCases: [test-security-credit-authority]
+- id: access-maker-prepare-only
+  name: Operations maker prepares but cannot approve instruction
+  subject: actor-trade-operations-maker
+  resource: table-amendment
+  operations: [create-draft, update-draft, submit-for-check]
+  scope: Assigned applications with current prerequisite decisions; approval and dispatch fields are excluded.
+  enforcement: Dataverse role has no checker privilege and guarded operations bind maker subject to the draft.
+  deniedBehavior: Reject approval or execution attempts and show an explicit self-approval denial.
+  testCases: [test-security-self-approval]
+- id: access-checker-independent-approval
+  name: Operations checker independently authorizes issuance or recovery
+  subject: actor-trade-operations-checker
+  resource: api-record-trade-decision
+  operations: [approve-issuance, reject-issuance, approve-amendment, approve-recovery]
+  scope: Current instruction or strategy prepared by another subject with current sanctions, credit, version, and reconciliation evidence.
+  enforcement: Custom API plug-in atomically verifies checker role, distinct subjects, evidence hash, source version, prerequisites, and concurrency.
+  deniedBehavior: Reject with a precise non-destructive reason and preserve the prior lifecycle state.
+  testCases: [test-security-self-approval, test-security-stale-version]
+- id: access-workflow-external-operation
+  name: External dispatch workload updates only reserved operations
+  subject: identity-core-integration
+  resource: table-external-operation
+  operations: [dispatch, record-acknowledgement, enquire, reconcile]
+  scope: One reserved operation identity, request hash, route, and recovery lock created by an authorized server operation.
+  enforcement: Least-privilege application user and private Custom APIs; direct lifecycle and decision writes are denied.
+  deniedBehavior: Reject mismatched identity, hash, state, or lock and alert support without changing the last safe state.
+  testCases: [test-contract-core-unknown-outcome, test-recovery-regional-failure]
+- id: access-resilience-contain-route
+  name: Resilience manager atomically contains a failed route
+  subject: actor-resilience-manager
+  resource: api-contain-route-incident
+  operations: [contain-route, seal-affected-operation-snapshot, reconcile-progress]
+  scope: One currently enabled route at a current route version and the complete operation population selected by the incident detection watermark.
+  enforcement: Private Custom API plug-in validates named resilience authority, detection evidence, route version, unique open incident, snapshot membership and hash, and update-as-lock concurrency before route disablement and incident creation commit together.
+  deniedBehavior: Leave the route and incident store unchanged, return a bounded control error, and alert the service owner without exposing financial payload content.
+  testCases: [test-recovery-regional-failure]
+- id: access-service-owner-reopen-route
+  name: Distinct service owner reopens only a verified route
+  subject: actor-trade-service-owner
+  resource: api-reopen-route-incident
+  operations: [reopen-route]
+  scope: One contained incident whose immutable snapshot has zero unresolved operations, current recovery decision and verification hashes, current row version, and passing route-health evidence.
+  enforcement: Private Custom API plug-in verifies service-owner authority, distinct subjects, snapshot and row versions, complete reconciliation, authorized effects, verification evidence, provider health, and update-as-lock concurrency in one transaction.
+  deniedBehavior: Keep the route contained and disclose the failed control category without changing the incident, operation, or route state.
+  testCases: [test-recovery-regional-failure]
+- id: access-agent-proposals-only
+  name: Agent extracts and explains but cannot decide
+  subject: identity-agent-app
+  resource: table-extraction-result
+  operations: [read-minimum-grounding, create-extraction-proposal]
+  scope: Assigned current document versions and policy-approved fields only.
+  enforcement: Application role has no privileges on discrepancies, sanctions outcomes, credit decisions, approvals, amendments, or external operations.
+  deniedBehavior: Reject and correlate any attempted consequential write.
+  testCases: [test-security-agent-no-decision]
+- id: access-role-filtered-brief
+  name: Transaction brief filters fields by role and legal-entity scope
+  subject: identity-workforce
+  resource: widget-transaction-brief
+  operations: [read-brief]
+  scope: The invoking user's Dataverse role, assigned records, legal-entity access, and restriction flags determine the returned fields.
+  enforcement: Server tool queries an allowlisted projection per role; the widget receives no hidden restricted fields.
+  deniedBehavior: Render a bounded permission state with no record-existence or restricted-match disclosure.
+  testCases: [test-security-transaction-brief]
+- id: access-owner-scoped-transaction-queue
+  name: Workforce transaction queues are owner and team scoped
+  subject: identity-workforce
+  resource: app-trade-control-tower
+  operations: [list-assigned-transactions, read-assigned-transaction, open-deep-link]
+  scope: The invoking subject can receive only records owned by the subject or an authorized team and permitted by current legal-entity and restriction policy.
+  enforcement: Dataverse security roles and user-or-team ownership plus server-side filtered Code App queries; list counts, lookups, direct links, and action preloads use the same effective identity and never rely on client-only filtering.
+  deniedBehavior: Return generic unavailable state, clear prior rendered transaction data, and provide the owning operational queue or access-request path without revealing record existence or content.
+  testCases: [test-security-owner-session-isolation]

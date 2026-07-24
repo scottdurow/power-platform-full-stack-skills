@@ -362,12 +362,12 @@ flowchart LR
 | Dataverse schema work | `dataverse-solution-web-api` | `dataverse-prerequisites` |
 | Model-driven app (forms, views, sitemap) | `dataverse-solution-web-api` (`ui-forms.md`, `ui-views-queries.md`, `ui-app-modules.md`) | `dataverse-prerequisites` |
 | Server-side logic (Custom API plugins) | `dataverse-solution-web-api` (`logic-custom-api-plugins.md`) | `dataverse-prerequisites` |
-| Code App implementation | `power-apps-code-apps` | `ioc-development-pattern`, `vite-react` |
+| Code App implementation | `power-apps-code-apps` | `ioc-development-pattern`, `ui-vite-react` |
 | Business-app UI (Fluent UI v9) | `ui-fluentui-react` | `power-apps-code-apps` |
 | Generative pages (in an MDA) | `power-apps-genpage` | `dataverse-solution-web-api` |
 | PCF components (grid/field) | `power-apps-pcf` | `dataverse-prerequisites` |
 | Declarative agent + in-Copilot widgets | `power-apps-declarative-agent` | `dataverse-solution-web-api` |
-| Power Pages implementation | `power-pages` | `ioc-development-pattern`, `vite-react` |
+| Power Pages implementation | `power-pages` | `ioc-development-pattern`, `ui-vite-react` |
 | UX verification | `browser-automation` | - |
 
 ### 13. Build, Deploy, and Validation
