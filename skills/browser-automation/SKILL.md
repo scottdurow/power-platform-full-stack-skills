@@ -1,22 +1,40 @@
 ---
 name: browser-automation
-description: Interactive browser automation and visual validation using Playwright MCP server and GitHub Copilot Agent Mode. Creates a bridge between the agent and a live browser session (including authenticated user context), with optional scripted Playwright test generation for repeatable checks. Triggers on "browser automation", "interactive browser", "playwright mcp", "test the ui", "ui test", "visual test", "visual regression", "check interface", "deployment smoke test", "post-deploy validation", "config validation".
+description: Interactive browser automation and visual validation. PREFERS the host's built-in GitHub Copilot browser tool; falls back to the Playwright MCP server only when the built-in tool lacks a needed capability. Creates a bridge between the agent and a live browser session (including authenticated user context), with optional scripted Playwright test generation for repeatable checks. Triggers on "browser automation", "interactive browser", "playwright mcp", "test the ui", "ui test", "visual test", "visual regression", "check interface", "deployment smoke test", "post-deploy validation", "config validation".
 user-invocable: true
 ---
 # Browser Automation — Interactive Bridge + Visual Validation Skill
 
-You perform interactive browser automation using **Playwright MCP tools** in GitHub Copilot Agent Mode.
-This skill focuses on creating a live bridge between the agent and a running browser session so you can
-test authenticated flows with the current signed-in user, inspect UI behavior in context, and capture evidence.
-When needed, you then convert validated interactive flows into repeatable Playwright test scripts.
+You perform interactive browser automation to test authenticated flows with the current signed-in user,
+inspect UI behavior in context, and capture evidence. When needed, you then convert validated interactive
+flows into repeatable Playwright test scripts.
+
+## Tool selection — built-in first, MCP as fallback (READ THIS FIRST)
+
+Use the **best browser tool your host actually exposes**, in this order:
+
+1. **The built-in GitHub Copilot browser tool (PREFERRED).** If your host surfaces a native/built-in
+   browser-automation tool (navigate / click / type / snapshot / screenshot), **use it** — it needs no MCP
+   setup, starts faster, and is the default for VS Code Copilot and the Copilot CLI. Reach for it first for
+   every navigate → interact → screenshot loop.
+2. **The Playwright MCP server (FALLBACK).** Only drop to the `microsoft.playwright` / `playwright` MCP
+   server when the built-in tool **can't** do what you need — e.g. driving a specific cross-origin iframe
+   (the Power Apps player), `browser_drag` across origins, multi-tab orchestration, or a capability the
+   built-in tool doesn't expose. If you use the MCP server, it must be configured in the host first (see
+   *MCP fallback setup* below).
+
+Everything below (auth phase, screenshot discipline, visual inspection, spec generation) applies
+**regardless of which tool you use** — the tool is just the transport. Prefer the built-in tool; the tool
+names in the examples (`mcp_..._browser_*`) are the MCP fallback form.
 
 ## Prerequisites
 
-1. **Microsoft Edge Playwright MCP Server** configured in VS Code:
-   - The `microsoft.playwright` MCP server provides `mcp_microsoft_pla_browser_*` tools
-   - Enable GitHub Copilot Agent Mode (`Ctrl+Alt+I`)
-   - MCP tools will be available for live browser interaction
-   - Tool names follow the pattern `mcp_microsoft_pla_browser_<action>` (e.g., `mcp_microsoft_pla_browser_navigate`, `mcp_microsoft_pla_browser_click`, `mcp_microsoft_pla_browser_snapshot`)
+1. **A browser automation tool available to the agent** (see *Tool selection* above):
+   - **Built-in (preferred):** the host's native GitHub Copilot browser tool — no setup required.
+   - **MCP fallback setup:** the `microsoft.playwright` / `playwright` MCP server configured in the host
+     (VS Code `mcp.json` or the Copilot CLI MCP config). It provides `browser_*` tools
+     (e.g. `browser_navigate`, `browser_click`, `browser_snapshot`). Only needed when the built-in tool
+     can't do the job.
 
 2. **Interactive browser session available**:
    - The Playwright MCP browser starts as a fresh session with no cookies or stored credentials

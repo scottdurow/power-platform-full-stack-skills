@@ -365,8 +365,7 @@ Rules:
 Written/updated as each resource is applied — after **every**
 resource, so an interrupted run leaves a truthful partial state to resume from.
 It records the outputs (IDs, URLs) needed by later resources and by
-**deprovision**. It generalizes `realrun-config.json` (the real-environment run's teardown
-handshake).
+**deprovision** — a durable teardown handshake.
 
 ```yaml
 schema: provision-state/v1
@@ -553,19 +552,17 @@ When a skill provisions anything:
 
 ## 8. Test coverage (provisioning is deterministic — so test it)
 
-Provisioning is scriptable, which means it is *gradable*. The evals harness
-enforces this standard deterministically:
+Provisioning is scriptable, which means it is *gradable* — the manifest and state
+are validated against their JSON Schemas before anything is applied:
 
-- **Static graders** (`evals/graders/lib/provisioning.js`, run offline) validate
-  the shape of `provision.manifest.yaml` (inline params, canonical `type`, unique
-  ids) and `provision.state.yaml` (recorded outputs, statuses, manual steps), and
-  encode the hard-won lessons (Power Pages: never pre-create the website record;
-  verify ≥ 1 site language). See `evals/graders/check.js` rule ids prefixed
-  `provision-`.
-- **A live provisioning eval** (`evals/scenarios/provision-e2e/`) actually
-  provisions against a real environment (it deliberately does **not** carry the
-  no-deploy `tool_constraint` the app-build scenarios use), then verifies each
-  resource and deprovisions.
+- **`provision.manifest.yaml`** — inline params, canonical `type`, unique ids.
+- **`provision.state.yaml`** — recorded outputs, statuses, and manual steps.
+
+Encode the hard-won lessons directly in the manifest (Power Pages: never pre-create
+the website record; verify ≥ 1 site language), and validate both files against
+[`schemas/provision-manifest.schema.json`](./schemas/provision-manifest.schema.json)
+before a run. Apply top-to-bottom; on a real environment, verify each resource and
+deprovision bottom-to-top.
 
 ---
 

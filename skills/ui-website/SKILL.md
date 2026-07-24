@@ -93,4 +93,4 @@ Every website should define these CSS variables in a global stylesheet:
 |---|---|
 | Fluent UI v9 components for business apps | `../ui-fluentui-react/SKILL.md` |
 | Power Pages site creation & deployment | `../power-pages/SKILL.md` |
-| Vite + React project structure | `../vite-react/SKILL.md` |
+| Vite + React project structure | `../ui-vite-react/SKILL.md` |

@@ -20,7 +20,7 @@ When reviewing or auditing **Microsoft Power Platform** projects, consider:
 - **IoC pattern** — Load `ioc-development-pattern` skill. Build against in-memory services first, swap to real backend later.
 - **Service registry** — Centralized implementation switching (in-memory → Dataverse/SQL).
 - **React Query** — TanStack Query for server state management with hierarchical query keys.
-- **Feature-first structure** — Load `vite-react` skill. Organize by feature, not by file type.
+- **Feature-first structure** — Load `ui-vite-react` skill. Organize by feature, not by file type.
 
 ## Key Constraints
 

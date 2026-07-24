@@ -177,7 +177,7 @@ For detailed per-connector code examples, parameter signatures, known issues, an
 
 ## Step 4: Service Layer Wrapper
 
-Always wrap generated connector services. See the `vite-react` skill for the general service layer pattern.
+Always wrap generated connector services. See the `ui-vite-react` skill for the general service layer pattern.
 
 ### Nontabular Connector Example (Office 365 Users)
 

@@ -262,7 +262,7 @@ Follow the canonical project structure from `resources/project-structure.md`.
    npm install react-router-dom
    ```
 
-6. **Set up project structure.** Load skill: `vite-react` — follow its feature-first layout. Add a `generated/` directory at the `src/` level (populated by `pac code add-data-source` in Phase 5 — do NOT edit it).
+6. **Set up project structure.** Load skill: `ui-vite-react` — follow its feature-first layout. Add a `generated/` directory at the `src/` level (populated by `pac code add-data-source` in Phase 5 — do NOT edit it).
 
 7. **Set up providers in App.tsx.** Load skill: `ui-fluentui-react` for `FluentProvider` setup. Load skill: `ioc-development-pattern` for `QueryClientProvider` configuration.
 
@@ -314,7 +314,7 @@ Follow the canonical project structure from `resources/project-structure.md`.
 4. **Service registry** — in `src/shared/services/`. Register all in-memory services at startup.
 5. **React Query hooks** — per entity in `src/features/[entity]/hooks/`. Query key factory, list/detail queries, mutation hooks with cache invalidation.
 6. **Feature components.** Load skill: `ui-fluentui-react`. Build list view, detail view, create/edit form, delete confirmation per entity. Build shared components (StatusBadge, EmptyState, ConfirmDialog, ErrorBanner).
-7. **Routing.** Load skill: `vite-react` — for `react-router-dom` patterns.
+7. **Routing.** Load skill: `ui-vite-react` — for `react-router-dom` patterns.
 8. **Test all CRUD flows** — list, create, read, update, delete, error handling, navigation, loading states.
 
 **Entity order:** Implement entities with no lookups first, then entities with lookups, then junction entities. Complete steps 1–6 fully per entity before moving to the next.

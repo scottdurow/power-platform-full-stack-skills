@@ -71,6 +71,16 @@ Invoke-RestMethod -Uri "$base/powerpagecomponents" -Method Post -Headers $header
 
 ## Step 3: Fix mspp_entitylogicalname (CRITICAL)
 
+> **Enhanced-model / SPA code sites: the `powerpagecomponent` is the source of truth; `mspp_*`
+> is a READ-ONLY projection.** On a code site (`dataModel: Enhanced`) you cannot `PATCH`
+> `mspp_entitypermission` directly — it fails `0x80040224` *"The given key was not present in the
+> dictionary."* Instead, put `entitylogicalname` **and** `adx_entitypermission_webrole` (the role
+> GUID array) **inside the type-18 `powerpagecomponent.content`** and let the projection follow
+> (it lags a few seconds). So on Enhanced sites, do Step 3 by editing the **component content**
+> (add `entitylogicalname`), and Step 4's web-role links by `POST`ing the M2M `$ref` — but treat the
+> component content, not the `mspp_` row, as authoritative. The `mspp_`-write recipe below applies to
+> legacy/`adx_`-model sites.
+
 After creating powerpagecomponents, the corresponding `mspp_entitypermissions` records are
 auto-created BUT `mspp_entitylogicalname` is left NULL. Patch it:
 
