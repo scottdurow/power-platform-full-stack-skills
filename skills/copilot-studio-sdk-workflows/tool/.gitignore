@@ -1,0 +1,4 @@
+# Machine-local — not part of the tool
+config.json
+traces/
+.playwright-mcp/

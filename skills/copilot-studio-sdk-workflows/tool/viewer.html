@@ -1,0 +1,2133 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Workflow Debug Visualizer</title>
+<style>
+  :root {
+    --bg-deep:   #0d1117;
+    --bg-elev:   #161b22;
+    --bg-elev2:  #21262d;
+    --bg-elev3:  #2d333b;
+    --border:    #30363d;
+    --text-pri:  #e6edf3;
+    --text-sec:  #8d96a0;
+    --text-dim:  #656d76;
+    --accent:    #58a6ff;
+    --accent-2:  #d2a8ff;
+    --success:   #7ee787;
+    --warning:   #ffa657;
+    --danger:    #ff7b72;
+    --orange:    #f0883e;
+    --teal:      #39c5cf;
+    --pink:      #ff7eb6;
+
+    --json-key:    #79c0ff;
+    --json-string: #a5d6ff;
+    --json-num:    #79c0ff;
+    --json-bool:   #ff7b72;
+    --json-null:   #8d96a0;
+    --json-punc:   #c9d1d9;
+
+    --font-ui: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Inter', system-ui, sans-serif;
+    --font-mono: 'Cascadia Code', 'Cascadia Mono', 'JetBrains Mono', 'SF Mono', Consolas, 'Liberation Mono', monospace;
+  }
+  [data-theme="light"] {
+    --bg-deep:   #f6f8fa;
+    --bg-elev:   #ffffff;
+    --bg-elev2:  #f3f4f6;
+    --bg-elev3:  #e6e9ef;
+    --border:    #d0d7de;
+    --text-pri:  #1f2328;
+    --text-sec:  #59636e;
+    --text-dim:  #818b98;
+    --accent:    #0969da;
+    --accent-2:  #8250df;
+    --success:   #1a7f37;
+    --warning:   #9a6700;
+    --danger:    #cf222e;
+    --json-key:    #0550ae;
+    --json-string: #0a3069;
+    --json-num:    #0550ae;
+    --json-bool:   #cf222e;
+    --json-null:   #818b98;
+    --json-punc:   #1f2328;
+  }
+
+  * { box-sizing: border-box; }
+  html, body { height: 100%; margin: 0; }
+  body {
+    background: var(--bg-deep);
+    color: var(--text-pri);
+    font-family: var(--font-ui);
+    font-size: 14px;
+    line-height: 1.5;
+    display: grid;
+    grid-template-rows: 56px 1fr;
+    grid-template-columns: 220px 1fr;
+    grid-template-areas:
+      "header header"
+      "sidebar main";
+  }
+
+  /* Header */
+  header {
+    grid-area: header;
+    background: var(--bg-elev);
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    padding: 0 16px;
+    gap: 12px;
+  }
+  .brand { font-weight: 600; font-size: 15px; display: flex; align-items: center; gap: 8px; }
+  .brand .dot { width: 10px; height: 10px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 8px var(--accent); }
+  .spacer { flex: 1; }
+  select, button {
+    background: var(--bg-elev2);
+    color: var(--text-pri);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 6px 10px;
+    font: inherit;
+    cursor: pointer;
+  }
+  select { padding: 5px 8px; max-width: 360px; }
+  button:hover { background: var(--bg-elev3); }
+  button.primary { background: var(--accent); color: white; border-color: transparent; }
+  button.primary:hover { filter: brightness(1.1); }
+  .icon-btn { padding: 6px 8px; }
+
+  /* Sidebar */
+  aside {
+    grid-area: sidebar;
+    background: var(--bg-elev);
+    border-right: 1px solid var(--border);
+    padding: 16px 8px;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+  .tab {
+    background: transparent;
+    border: none;
+    color: var(--text-sec);
+    text-align: left;
+    padding: 10px 14px;
+    border-radius: 6px;
+    cursor: pointer;
+    font: inherit;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .tab:hover { background: var(--bg-elev2); color: var(--text-pri); }
+  .tab.active { background: var(--bg-elev3); color: var(--text-pri); font-weight: 500; }
+  .tab .badge {
+    margin-left: auto;
+    background: var(--bg-elev3);
+    color: var(--text-sec);
+    border-radius: 10px;
+    padding: 1px 8px;
+    font-size: 11px;
+  }
+  .tab.active .badge { background: var(--accent); color: white; }
+  .tab-sep { height: 1px; background: var(--border); margin: 8px 4px; }
+
+  /* Main */
+  main {
+    grid-area: main;
+    overflow: auto;
+    padding: 20px 28px 60px;
+  }
+  .panel { display: none; }
+  .panel.active { display: block; }
+  .panel h2 {
+    margin: 0 0 16px;
+    font-size: 20px;
+    font-weight: 600;
+  }
+  .panel-controls {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 16px;
+    flex-wrap: wrap;
+  }
+  .panel-controls input[type=text] {
+    background: var(--bg-elev2);
+    color: var(--text-pri);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 6px 10px;
+    font: inherit;
+    min-width: 240px;
+  }
+  .panel-controls label { color: var(--text-sec); display: flex; align-items: center; gap: 6px; cursor: pointer; }
+
+  /* Empty state */
+  .empty {
+    color: var(--text-sec);
+    text-align: center;
+    padding: 60px 20px;
+  }
+  .empty h3 { margin: 0 0 8px; color: var(--text-pri); }
+  .empty code {
+    display: inline-block;
+    background: var(--bg-elev2);
+    padding: 2px 8px;
+    border-radius: 4px;
+    border: 1px solid var(--border);
+    font-family: var(--font-mono);
+    font-size: 13px;
+  }
+
+  /* Overview cards */
+  .grid-cards {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 16px;
+    margin-bottom: 20px;
+  }
+  .card {
+    background: var(--bg-elev);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 16px 20px;
+  }
+  .card h3 {
+    margin: 0 0 8px;
+    font-size: 12px;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    color: var(--text-sec);
+    font-weight: 600;
+  }
+  .card .big {
+    font-size: 24px;
+    font-weight: 600;
+    color: var(--text-pri);
+  }
+  .card .sub {
+    color: var(--text-sec);
+    font-size: 12px;
+    margin-top: 4px;
+  }
+  .pill {
+    display: inline-block;
+    padding: 2px 10px;
+    border-radius: 12px;
+    font-size: 11px;
+    font-weight: 500;
+    text-transform: uppercase;
+    letter-spacing: 0.3px;
+  }
+  .pill.success { background: rgba(126, 231, 135, 0.15); color: var(--success); }
+  .pill.danger  { background: rgba(255, 123, 114, 0.15); color: var(--danger); }
+  .pill.warning { background: rgba(255, 166, 87, 0.15);  color: var(--warning); }
+  .pill.info    { background: rgba(88, 166, 255, 0.15);  color: var(--accent); }
+  .pill.muted   { background: var(--bg-elev2); color: var(--text-sec); }
+
+  /* KV list */
+  .kv {
+    background: var(--bg-elev);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 16px 20px;
+    margin-bottom: 16px;
+  }
+  .kv-row {
+    display: grid;
+    grid-template-columns: 160px 1fr;
+    padding: 6px 0;
+    border-bottom: 1px solid var(--bg-elev2);
+    gap: 12px;
+    align-items: baseline;
+  }
+  .kv-row:last-child { border-bottom: none; }
+  .kv-row .k { color: var(--text-sec); font-size: 12px; text-transform: uppercase; letter-spacing: 0.3px; }
+  .kv-row .v { color: var(--text-pri); font-family: var(--font-mono); font-size: 13px; word-break: break-all; }
+
+  /* Timeline */
+  .timeline { display: flex; flex-direction: column; gap: 12px; }
+  .step {
+    background: var(--bg-elev);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 12px 16px;
+    position: relative;
+  }
+  .step .step-num {
+    position: absolute;
+    left: -36px;
+    top: 14px;
+    width: 28px;
+    height: 28px;
+    border-radius: 14px;
+    background: var(--bg-elev2);
+    border: 1px solid var(--border);
+    color: var(--text-sec);
+    font-size: 11px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: var(--font-mono);
+  }
+  .timeline { padding-left: 40px; }
+  .step.thought {
+    border-left: 3px solid var(--accent-2);
+    background: linear-gradient(to right, rgba(210, 168, 255, 0.05), transparent 40%), var(--bg-elev);
+  }
+  .step.thought .label {
+    color: var(--accent-2);
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    font-weight: 600;
+    margin-bottom: 6px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .step.thought .text { color: var(--text-pri); font-style: italic; white-space: pre-wrap; }
+
+  .step.tool { border-left: 3px solid var(--accent); }
+  .step.tool .head {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 8px;
+    flex-wrap: wrap;
+  }
+  .step.tool .tool-name {
+    font-family: var(--font-mono);
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--accent);
+  }
+  .step.tool .tool-meta {
+    margin-left: auto;
+    display: flex;
+    gap: 8px;
+    align-items: center;
+  }
+  .step.tool.failed { border-left-color: var(--danger); }
+  .step.tool.failed .tool-name { color: var(--danger); }
+  .step.tool.pending { border-left-color: var(--warning); }
+  .step.tool.pending .tool-name { color: var(--warning); }
+
+  .step.message {
+    border-left: 3px solid var(--success);
+    background: linear-gradient(to right, rgba(126, 231, 135, 0.05), transparent 40%), var(--bg-elev);
+  }
+  .step.message .label { color: var(--success); }
+
+  .tool-cat {
+    background: var(--bg-elev2);
+    color: var(--text-sec);
+    border-radius: 4px;
+    padding: 1px 6px;
+    font-size: 10px;
+    text-transform: uppercase;
+    letter-spacing: 0.3px;
+    font-family: var(--font-mono);
+  }
+  .duration {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    color: var(--text-sec);
+  }
+
+  details.section {
+    margin-top: 8px;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    background: var(--bg-deep);
+    overflow: hidden;
+  }
+  details.section summary {
+    padding: 6px 10px;
+    cursor: pointer;
+    font-size: 12px;
+    color: var(--text-sec);
+    user-select: none;
+    background: var(--bg-elev2);
+    list-style: none;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  details.section summary::-webkit-details-marker { display: none; }
+  details.section summary::before {
+    content: '\25B6';
+    font-size: 9px;
+    transition: transform .15s;
+  }
+  details.section[open] summary::before { transform: rotate(90deg); }
+  details.section summary .label {
+    color: var(--text-sec);
+    text-transform: uppercase;
+    letter-spacing: 0.3px;
+    font-weight: 600;
+  }
+  details.section .copy-btn {
+    margin-left: auto;
+    background: transparent;
+    border: 1px solid var(--border);
+    color: var(--text-sec);
+    padding: 2px 8px;
+    border-radius: 4px;
+    font-size: 11px;
+  }
+  details.section .copy-btn:hover { color: var(--text-pri); border-color: var(--text-sec); }
+  details.section .json-block {
+    margin: 0;
+    padding: 12px 14px;
+    overflow-x: auto;
+    font-family: var(--font-mono);
+    font-size: 12.5px;
+    line-height: 1.55;
+    white-space: pre;
+    color: var(--json-punc);
+  }
+  details.section .json-block.wrap { white-space: pre-wrap; word-break: break-all; }
+
+  /* JSON colors */
+  .j-k { color: var(--json-key); }
+  .j-s { color: var(--json-string); }
+  .j-n { color: var(--json-num); }
+  .j-b { color: var(--json-bool); }
+  .j-u { color: var(--json-null); }
+  .j-p { color: var(--json-punc); }
+  .j-c { color: var(--text-dim); font-style: italic; }
+
+  /* Prompt panel */
+  .prompt-box {
+    background: var(--bg-elev);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 16px 20px;
+    font-family: var(--font-mono);
+    font-size: 13px;
+    white-space: pre-wrap;
+    word-break: break-word;
+    line-height: 1.55;
+    max-height: 70vh;
+    overflow: auto;
+  }
+  .prompt-box mark {
+    background: rgba(255, 166, 87, 0.25);
+    color: var(--text-pri);
+    border-radius: 2px;
+    padding: 0 2px;
+  }
+  .prompt-box .truncate-base64 {
+    background: var(--bg-elev2);
+    color: var(--text-dim);
+    border-radius: 3px;
+    padding: 1px 6px;
+    font-size: 11px;
+    display: inline-block;
+  }
+
+  /* Raw panel */
+  .raw-controls { display: flex; gap: 8px; margin-bottom: 12px; flex-wrap: wrap; }
+  .raw-controls button { background: var(--bg-elev2); }
+  .raw-controls button.active { background: var(--accent); color: white; border-color: transparent; }
+
+  /* Toast */
+  #toast {
+    position: fixed;
+    bottom: 24px;
+    left: 50%;
+    transform: translateX(-50%);
+    background: var(--bg-elev3);
+    border: 1px solid var(--border);
+    color: var(--text-pri);
+    padding: 10px 18px;
+    border-radius: 6px;
+    opacity: 0;
+    transition: opacity .2s;
+    pointer-events: none;
+    z-index: 100;
+  }
+  #toast.show { opacity: 1; }
+
+  /* Misc */
+  a { color: var(--accent); }
+  hr { border: none; border-top: 1px solid var(--border); margin: 24px 0; }
+  .muted { color: var(--text-sec); }
+  .mono { font-family: var(--font-mono); font-size: 13px; }
+
+  /* ===================== Flow visualizer ===================== */
+  .flow-body { display: grid; grid-template-columns: minmax(0, 1fr) minmax(380px, 480px); gap: 16px; align-items: start; }
+  .flow-left  { min-width: 0; }
+  .flow-right { min-width: 0; border-left: 1px solid var(--border); padding-left: 16px; overflow: hidden; position: sticky; top: 8px; max-height: calc(100vh - 120px); overflow-y: auto; }
+
+  .flow-legend { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
+  .flow-legend .pill { font-size: 10px; padding: 1px 8px; }
+  .flow-status-counts { color: var(--text-sec); font-size: 12px; margin-left: auto; }
+
+  .flow-tree { display: flex; flex-direction: column; gap: 4px; padding: 4px 0; }
+  .flow-tree, .flow-children { list-style: none; padding: 0; margin: 0; }
+  .flow-children { padding-left: 18px; border-left: 1px dashed var(--border); margin: 4px 0 4px 16px; display: flex; flex-direction: column; gap: 4px; }
+
+  .flow-node {
+    background: var(--bg-elev);
+    border: 1px solid var(--border);
+    border-left: 3px solid var(--border);
+    border-radius: 6px;
+    padding: 6px 10px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    cursor: pointer;
+    transition: background .12s, border-color .12s;
+    min-height: 36px;
+    box-sizing: border-box;
+  }
+  .flow-node:hover { background: var(--bg-elev2); }
+  .flow-node.selected { border-color: var(--accent); background: var(--bg-elev2); box-shadow: 0 0 0 1px var(--accent) inset; }
+  .flow-node.skipped { opacity: 0.45; }
+  .flow-node.skipped:hover { opacity: 0.7; }
+
+  .flow-node.status-succeeded { border-left-color: var(--success); }
+  .flow-node.status-failed    { border-left-color: var(--danger); }
+  .flow-node.status-running   { border-left-color: var(--warning); }
+  .flow-node.status-skipped   { border-left-color: var(--text-dim); }
+  .flow-node.status-timedout  { border-left-color: var(--orange); }
+  .flow-node.status-cancelled { border-left-color: var(--text-dim); }
+  .flow-node.status-none      { border-left-color: var(--border); }
+
+  .flow-node .twist {
+    width: 14px; flex: 0 0 14px;
+    color: var(--text-sec);
+    font-family: var(--font-mono);
+    font-size: 10px;
+    text-align: center;
+    user-select: none;
+  }
+  .flow-node .twist.no-toggle { visibility: hidden; }
+  .flow-icon {
+    width: 22px; height: 22px; flex: 0 0 22px;
+    border-radius: 5px;
+    background: var(--bg-elev2);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 12px;
+    color: var(--text-sec);
+    font-weight: 600;
+    font-family: var(--font-mono);
+  }
+  .flow-icon.container { background: rgba(88,166,255,0.15); color: var(--accent); }
+  .flow-icon.agent     { background: rgba(210,168,255,0.18); color: var(--accent-2); }
+  .flow-icon.connector { background: rgba(57,197,207,0.15); color: var(--teal); }
+  .flow-icon.variable  { background: rgba(255,166,87,0.15); color: var(--warning); }
+  .flow-icon.compose   { background: rgba(255,126,182,0.15); color: var(--pink); }
+  .flow-icon.terminate { background: rgba(255,123,114,0.15); color: var(--danger); }
+  .flow-icon.parse     { background: rgba(126,231,135,0.15); color: var(--success); }
+
+  .flow-node .meta {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+  .flow-node .name {
+    font-weight: 500;
+    color: var(--text-pri);
+    overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+  }
+  .flow-node .sub  {
+    font-size: 11px;
+    color: var(--text-sec);
+    font-family: var(--font-mono);
+    display: flex; align-items: center; gap: 8px;
+    overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+  }
+  .flow-node .right {
+    display: flex; flex-direction: column; align-items: flex-end; gap: 3px;
+    flex: 0 0 auto;
+  }
+  .flow-node .right .duration { font-size: 10.5px; }
+
+  .branch-header {
+    display: flex; align-items: center; gap: 8px;
+    font-size: 11px; text-transform: uppercase; letter-spacing: 0.3px;
+    color: var(--text-sec); font-weight: 600;
+    margin: 4px 0 0 10px;
+  }
+  .branch-header .branch-tag {
+    background: var(--bg-elev2);
+    padding: 1px 8px; border-radius: 10px;
+  }
+  .branch-header.taken .branch-tag { background: rgba(126,231,135,0.18); color: var(--success); }
+  .branch-header.skipped .branch-tag { background: var(--bg-elev2); color: var(--text-dim); }
+  .branch-children.skipped { opacity: 0.45; }
+
+  .iter-tabs {
+    display: flex; gap: 4px; flex-wrap: wrap;
+    margin: 6px 0 0 10px;
+    align-items: center;
+  }
+  .iter-tabs .iter-label {
+    font-size: 11px; text-transform: uppercase; letter-spacing: 0.3px;
+    color: var(--text-sec); font-weight: 600;
+    margin-right: 4px;
+  }
+  .iter-tabs button {
+    padding: 2px 10px;
+    font-size: 11px;
+    background: var(--bg-elev2);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    color: var(--text-sec);
+    font-family: var(--font-mono);
+  }
+  .iter-tabs button:hover { color: var(--text-pri); }
+  .iter-tabs button.active { background: var(--accent); color: white; border-color: transparent; }
+
+  .case-header {
+    display: inline-flex; align-items: center; gap: 6px;
+    font-size: 11px; color: var(--text-sec);
+    margin: 4px 0 0 10px;
+  }
+  .case-header .case-value {
+    font-family: var(--font-mono);
+    background: var(--bg-elev2);
+    padding: 1px 8px; border-radius: 10px;
+    color: var(--text-pri);
+  }
+  .case-header.taken .case-value { background: rgba(126,231,135,0.18); color: var(--success); }
+
+  /* Right detail pane */
+  .flow-detail-empty { color: var(--text-sec); padding: 20px 4px; }
+  .flow-detail h3 {
+    margin: 0 0 6px; font-size: 15px; display: flex; align-items: center; gap: 8px; flex-wrap: wrap;
+  }
+  .flow-detail .path { font-family: var(--font-mono); color: var(--text-sec); font-size: 11px; margin-bottom: 12px; word-break: break-all; }
+  .flow-detail .detail-kv {
+    background: var(--bg-elev);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 10px 12px;
+    margin-bottom: 12px;
+  }
+  .flow-detail .detail-kv .kv-row { grid-template-columns: 110px 1fr; padding: 4px 0; }
+  .flow-detail .detail-actions { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 12px; }
+  .flow-detail .detail-actions .pill-btn {
+    background: var(--bg-elev2);
+    border: 1px solid var(--border);
+    color: var(--text-pri);
+    padding: 4px 10px;
+    border-radius: 12px;
+    font-size: 12px;
+    cursor: pointer;
+  }
+  .flow-detail .detail-actions .pill-btn.primary { background: var(--accent); color: white; border-color: transparent; }
+  .flow-detail .detail-actions .pill-btn:hover { filter: brightness(1.1); }
+  .flow-detail .iter-tabs { margin-left: 0; }
+
+  .flow-detail .json-block {
+    background: var(--bg-deep);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 10px 12px;
+    font-family: var(--font-mono);
+    font-size: 12px;
+    line-height: 1.5;
+    color: var(--json-punc);
+    max-height: 320px;
+    overflow: auto;
+    white-space: pre;
+    margin: 0;
+  }
+  .flow-detail .detail-section {
+    margin-bottom: 12px;
+  }
+  .flow-detail .detail-section .section-head {
+    display: flex; align-items: center; gap: 8px;
+    font-size: 11px; text-transform: uppercase; letter-spacing: 0.3px;
+    color: var(--text-sec); font-weight: 600;
+    margin-bottom: 6px;
+  }
+  .flow-detail .detail-section .section-head .copy-btn {
+    margin-left: auto;
+    background: transparent;
+    border: 1px solid var(--border);
+    color: var(--text-sec);
+    padding: 1px 8px; border-radius: 4px; font-size: 11px; cursor: pointer;
+  }
+  .flow-detail .err-box {
+    background: rgba(255,123,114,0.10);
+    border: 1px solid var(--danger);
+    color: var(--text-pri);
+    border-radius: 6px;
+    padding: 10px 12px;
+    font-family: var(--font-mono);
+    font-size: 12px;
+    margin-bottom: 12px;
+    white-space: pre-wrap;
+  }
+  .flow-detail .err-box .err-code {
+    color: var(--danger); font-weight: 600; margin-right: 6px;
+  }
+
+  /* Mini status summary at top of flow panel */
+  .flow-summary {
+    display: flex; gap: 14px; flex-wrap: wrap;
+    background: var(--bg-elev);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 10px 14px;
+    margin-bottom: 12px;
+    align-items: center;
+  }
+  .flow-summary .summary-item {
+    display: flex; flex-direction: column; gap: 1px;
+  }
+  .flow-summary .summary-label {
+    font-size: 10px; text-transform: uppercase; letter-spacing: 0.3px; color: var(--text-sec); font-weight: 600;
+  }
+  .flow-summary .summary-value {
+    font-family: var(--font-mono); font-size: 13px; color: var(--text-pri);
+  }
+
+  @media (max-width: 980px) {
+    .flow-body { grid-template-columns: 1fr; }
+    .flow-right { border-left: none; border-top: 1px solid var(--border); padding-left: 0; padding-top: 16px; position: static; max-height: none; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="brand"><span class="dot"></span>Workflow Debug Visualizer</div>
+  <select id="trace-select" title="Run"><option>Loading…</option></select>
+  <select id="agent-select" title="Agent step in this run" style="display:none"></select>
+  <button class="icon-btn" id="refresh-btn" title="Reload index">&#x21bb;</button>
+  <div class="spacer"></div>
+  <span id="run-pill" class="pill muted">no trace</span>
+  <button class="icon-btn" id="theme-btn" title="Toggle theme">&#x263d;</button>
+</header>
+
+<aside>
+  <button class="tab active" data-tab="overview">Overview</button>
+  <button class="tab" data-tab="flow">Flow <span class="badge" id="badge-flow">0</span></button>
+  <button class="tab" data-tab="timeline">Timeline <span class="badge" id="badge-timeline">0</span></button>
+  <button class="tab" data-tab="prompt">Prompt</button>
+  <button class="tab" data-tab="output">Output</button>
+  <div class="tab-sep"></div>
+  <button class="tab" data-tab="raw">Raw JSON</button>
+</aside>
+
+<main>
+  <div id="panel-overview" class="panel active">
+    <h2>Overview</h2>
+    <div id="overview-content"><div class="empty"><h3>No trace loaded</h3>
+      <p>Run <code>pwsh ./Fetch-WorkflowRun.ps1 -Latest</code> from this folder, then click &#x21bb;.</p></div></div>
+  </div>
+
+  <div id="panel-flow" class="panel">
+    <h2 style="display:flex;align-items:center;gap:12px;flex-wrap:wrap;">
+      Flow Run
+      <span class="flow-legend">
+        <span class="pill success">Succeeded</span>
+        <span class="pill danger">Failed</span>
+        <span class="pill warning">Running</span>
+        <span class="pill muted">Skipped</span>
+      </span>
+      <span class="flow-status-counts" id="flow-status-counts"></span>
+    </h2>
+    <div class="flow-summary" id="flow-summary" style="display:none"></div>
+    <div class="panel-controls">
+      <input type="text" id="flow-filter" placeholder="Filter actions…">
+      <label><input type="checkbox" id="flow-hide-skipped"> Hide skipped</label>
+      <label><input type="checkbox" id="flow-expand-all" checked> Expand all</label>
+      <button id="flow-collapse-skipped">Collapse skipped branches</button>
+      <span class="muted" id="flow-action-count"></span>
+    </div>
+    <div class="flow-body">
+      <div class="flow-left">
+        <div id="flow-tree" class="flow-tree">
+          <div class="empty"><h3>No flow data</h3>
+            <p>Run <code>pwsh ./Fetch-WorkflowRun.ps1 -RunId &lt;id&gt;</code> (or <code>-Latest</code>) to download the full action graph for this run.</p></div>
+        </div>
+      </div>
+      <div class="flow-right">
+        <div id="flow-detail">
+          <div class="flow-detail-empty">Select an action on the left to see its inputs, outputs, and timing.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="panel-timeline" class="panel">
+    <h2>Agent Timeline</h2>
+    <div class="panel-controls">
+      <input type="text" id="timeline-filter" placeholder="Filter by tool name or thought text…">
+      <label><input type="checkbox" id="show-thoughts" checked> Thoughts</label>
+      <label><input type="checkbox" id="show-tools" checked> Tools</label>
+      <label><input type="checkbox" id="expand-all"> Expand all</label>
+      <span class="muted" id="timeline-count"></span>
+    </div>
+    <div id="timeline-content" class="timeline"></div>
+  </div>
+
+  <div id="panel-prompt" class="panel">
+    <h2>Agent Prompt (input message)</h2>
+    <div class="panel-controls">
+      <button id="copy-prompt">Copy</button>
+      <label><input type="checkbox" id="prompt-wrap" checked> Word wrap</label>
+      <label><input type="checkbox" id="prompt-truncate" checked> Truncate base64</label>
+      <input type="text" id="prompt-search" placeholder="Search in prompt…">
+      <span class="muted" id="prompt-stats"></span>
+    </div>
+    <pre class="prompt-box" id="prompt-content"></pre>
+  </div>
+
+  <div id="panel-output" class="panel">
+    <h2>Structured Output</h2>
+    <div class="panel-controls">
+      <button id="copy-output">Copy JSON</button>
+    </div>
+    <pre class="prompt-box" id="output-content"></pre>
+  </div>
+
+  <div id="panel-raw" class="panel">
+    <h2>Raw JSON</h2>
+    <div class="raw-controls">
+      <button data-raw="run.json"     class="active">run.json</button>
+      <button data-raw="action.json">action.json</button>
+      <button data-raw="inputs.json">inputs.json</button>
+      <button data-raw="outputs.json">outputs.json</button>
+      <button data-raw="meta.json">meta.json</button>
+      <button id="copy-raw">Copy</button>
+    </div>
+    <pre class="prompt-box" id="raw-content"></pre>
+  </div>
+</main>
+
+<div id="toast"></div>
+
+<script>
+'use strict';
+
+// ---------------- State ----------------
+const state = {
+  index: [],
+  currentRunId: null,
+  current: null,   // { meta, run, action, inputs, outputs }
+  rawFile: 'run.json',
+
+  // Flow visualizer state
+  flowDef: null,        // { displayName, definition: {actions,triggers,...} }
+  flowActions: null,    // { actionCount, actions: [...] }  per-run
+  flowMap: {},          // name -> action runtime entry (status, timing, error)
+  flowRepCount: {},     // name -> repetition count (Foreach/Until containers)
+  flowSelected: null,   // { name, iter? }
+  flowSelectedIters: {},// containerName -> currently selected iteration index
+  flowBodyCache: {},    // file path -> parsed json (lazy)
+
+  // Multi-agent state
+  agents: [],           // [{name, status, statusCode, start, end}] for this run
+  selectedAgent: null   // name of the agent currently shown in Timeline/Prompt/Output
+};
+
+// ---------------- Utilities ----------------
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+function fmtDate(iso) {
+  if (!iso) return '';
+  try {
+    const d = new Date(iso);
+    return d.toLocaleString();
+  } catch { return iso; }
+}
+function fmtDur(start, end) {
+  if (!start || !end) return '—';
+  const ms = new Date(end) - new Date(start);
+  if (ms < 1000) return ms + 'ms';
+  if (ms < 60000) return (ms/1000).toFixed(1) + 's';
+  const mins = Math.floor(ms/60000), secs = Math.floor((ms%60000)/1000);
+  return mins + 'm ' + secs + 's';
+}
+function fmtMs(ms) {
+  if (ms == null) return '—';
+  if (ms < 1000) return ms + 'ms';
+  if (ms < 60000) return (ms/1000).toFixed(2) + 's';
+  return (ms/60000).toFixed(2) + 'm';
+}
+
+function toast(msg) {
+  const t = $('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  clearTimeout(toast._t);
+  toast._t = setTimeout(() => t.classList.remove('show'), 1800);
+}
+
+function copyText(text) {
+  navigator.clipboard.writeText(text).then(
+    () => toast('Copied to clipboard'),
+    () => toast('Copy failed')
+  );
+}
+
+// JSON syntax highlighter (returns HTML)
+function highlightJson(value) {
+  if (value === undefined) return '<span class="j-u">undefined</span>';
+  let json;
+  try {
+    json = (typeof value === 'string') ? value : JSON.stringify(value, null, 2);
+  } catch (e) {
+    return esc(String(value));
+  }
+  // Re-format if it's a JSON string
+  if (typeof value === 'string') {
+    try {
+      json = JSON.stringify(JSON.parse(value), null, 2);
+    } catch { /* leave as-is */ }
+  }
+  return esc(json).replace(
+    /("(?:\\.|[^"\\])*"\s*:)|("(?:\\.|[^"\\])*")|\b(true|false)\b|\b(null)\b|(-?\b\d+(?:\.\d+)?(?:[eE][+-]?\d+)?\b)/g,
+    (m, key, str, bool, nul, num) => {
+      if (key)  return '<span class="j-k">' + key + '</span>';
+      if (str)  return '<span class="j-s">' + str + '</span>';
+      if (bool) return '<span class="j-b">' + bool + '</span>';
+      if (nul)  return '<span class="j-u">' + nul + '</span>';
+      if (num)  return '<span class="j-n">' + num + '</span>';
+      return m;
+    }
+  );
+}
+
+// Try to parse a value as nested JSON; return [parsed, true] or [original, false]
+function tryParseNestedJson(value) {
+  if (typeof value !== 'string') return [value, false];
+  const trimmed = value.trim();
+  if (!(trimmed.startsWith('{') || trimmed.startsWith('['))) return [value, false];
+  try {
+    return [JSON.parse(value), true];
+  } catch {
+    return [value, false];
+  }
+}
+
+// ---------------- Trace loading ----------------
+async function loadIndex() {
+  try {
+    const r = await fetch('traces/index.json?_=' + Date.now());
+    if (!r.ok) throw new Error('index.json ' + r.status);
+    state.index = await r.json();
+    if (!Array.isArray(state.index)) state.index = [state.index];
+  } catch (e) {
+    state.index = [];
+  }
+  renderTraceSelect();
+}
+
+function renderTraceSelect() {
+  const sel = $('trace-select');
+  sel.innerHTML = '';
+  if (state.index.length === 0) {
+    sel.innerHTML = '<option value="">(no traces — run fetch-trace.ps1)</option>';
+    return;
+  }
+  for (const e of state.index) {
+    const opt = document.createElement('option');
+    opt.value = e.runId;
+    const t = e.actionStart ? new Date(e.actionStart).toLocaleString() : '';
+    const status = e.actionStatus || e.runStatus || '';
+    opt.textContent = t + ' · ' + status + ' · ' + e.runId.substring(0, 20) + '…';
+    sel.appendChild(opt);
+  }
+  // Auto-select latest or hash
+  const wanted = location.hash.replace('#', '') || state.index[0].runId;
+  sel.value = wanted;
+  loadTrace(wanted);
+}
+
+async function loadTrace(runId) {
+  if (!runId) return;
+  state.currentRunId = runId;
+  location.hash = runId;
+  $('run-pill').className = 'pill info';
+  $('run-pill').textContent = 'loading…';
+
+  const base = 'traces/' + encodeURIComponent(runId) + '/';
+  const fetchJson = async (name) => {
+    try {
+      const r = await fetch(base + name + '?_=' + Date.now());
+      if (!r.ok) return null;
+      return await r.json();
+    } catch { return null; }
+  };
+  const [meta, run, action, inputs, outputs] = await Promise.all([
+    fetchJson('meta.json'),
+    fetchJson('run.json'),
+    fetchJson('action.json'),
+    fetchJson('inputs.json'),
+    fetchJson('outputs.json')
+  ]);
+  state.current = { meta, run, action, inputs, outputs };
+
+  // Flow data (best-effort — pages render fine without it)
+  state.flowActions = null;
+  state.flowMap = {};
+  state.flowRepCount = {};
+  state.flowSelected = null;
+  state.flowSelectedIters = {};
+  state.flowBodyCache = {};
+  await loadFlowDefIfNeeded();
+  const fa = await fetchJson('flow/actions.json');
+  const fm = await fetchJson('flow/meta.json');
+  if (fa && Array.isArray(fa.actions)) {
+    state.flowActions = fa;
+    for (const a of fa.actions) {
+      state.flowMap[a.name] = a;
+      const rc = a.properties && (a.properties.repetitionCount || a.properties.iterationCount);
+      if (rc && rc > 0) state.flowRepCount[a.name] = rc;
+    }
+  }
+  // The /actions API doesn't surface repetitionCount, so fall back to the
+  // counts the fetch script accumulated by paging /repetitions per action.
+  if (fm && fm.repetitionCounts) {
+    for (const n of Object.keys(fm.repetitionCounts)) {
+      const v = fm.repetitionCounts[n];
+      if (v > 0) state.flowRepCount[n] = v;
+    }
+  }
+
+  // Agent steps in this run (any number, incl. ones still in progress).
+  state.agents = [];
+  state.selectedAgent = null;
+  const aidx = await fetchJson('agents/index.json');
+  if (aidx && Array.isArray(aidx.agents) && aidx.agents.length) {
+    state.agents = aidx.agents;
+    const primary = aidx.primary || aidx.agents[0].name;
+    await loadAgent(primary, /*skipRender*/ true);
+  }
+  renderAgentSelect();
+
+  renderAll();
+}
+
+// Load one agent step's data (action/inputs/outputs) into state.current so the
+// Overview / Timeline / Prompt / Output tabs reflect that specific agent.
+async function loadAgent(name, skipRender) {
+  if (!name || !state.currentRunId) return;
+  state.selectedAgent = name;
+  const base = 'traces/' + encodeURIComponent(state.currentRunId) + '/agents/' + encodeURIComponent(name);
+  const get = async (suffix) => {
+    try {
+      const r = await fetch(base + suffix + '?_=' + Date.now());
+      if (!r.ok) return null;
+      return await r.json();
+    } catch { return null; }
+  };
+  const [action, inputs, outputs] = await Promise.all([
+    get('.action.json'), get('.inputs.json'), get('.outputs.json')
+  ]);
+  if (state.current) {
+    state.current.action    = action  || null;
+    state.current.inputs    = inputs  || null;
+    state.current.outputs   = outputs || null;
+    state.current.agentName = name;
+  }
+  const sel = $('agent-select');
+  if (sel && sel.value !== name) sel.value = name;
+  if (!skipRender) {
+    renderOverview(); renderTimeline(); renderPrompt(); renderOutput(); renderRaw();
+  }
+}
+
+// Populate the header agent dropdown (hidden when the run has no agent steps).
+function renderAgentSelect() {
+  const sel = $('agent-select');
+  if (!sel) return;
+  sel.innerHTML = '';
+  if (!state.agents || state.agents.length === 0) { sel.style.display = 'none'; return; }
+  for (const a of state.agents) {
+    const opt = document.createElement('option');
+    opt.value = a.name;
+    opt.textContent = '\uD83E\uDD16 ' + a.name + (a.status ? ' · ' + a.status : '');
+    sel.appendChild(opt);
+  }
+  sel.value = state.selectedAgent || state.agents[0].name;
+  sel.style.display = '';
+}
+
+async function loadFlowDefIfNeeded() {
+  if (state.flowDef) return;
+  try {
+    const r = await fetch('traces/flow-definition.json?_=' + Date.now());
+    if (r.ok) state.flowDef = await r.json();
+  } catch { /* ignore */ }
+}
+
+// ---------------- Renderers ----------------
+
+function renderAll() {
+  // Each renderer is isolated so one failure (e.g. 20MB prompt blowing the
+  // regex stack) doesn't prevent later tabs (Flow, Timeline) from rendering.
+  const safe = (name, fn) => { try { fn(); } catch (e) { console.error('[render] ' + name + ' failed:', e); } };
+  safe('runPill',   renderRunPill);
+  safe('overview',  renderOverview);
+  safe('timeline',  renderTimeline);
+  safe('prompt',    renderPrompt);
+  safe('output',    renderOutput);
+  safe('raw',       renderRaw);
+  safe('flow',      renderFlow);
+}
+
+function renderRunPill() {
+  const m = state.current && state.current.meta;
+  const pill = $('run-pill');
+  if (!m) { pill.className = 'pill muted'; pill.textContent = 'no trace'; return; }
+  const status = (m.runStatus || m.actionStatus || '').toLowerCase();
+  let cls = 'muted';
+  if (status === 'succeeded') cls = 'success';
+  else if (status === 'failed') cls = 'danger';
+  else if (status === 'running') cls = 'warning';
+  pill.className = 'pill ' + cls;
+  pill.textContent = (m.runStatus || m.actionStatus || 'unknown') + ' · ' + fmtDur(m.runStart, m.runEnd);
+}
+
+function renderOverview() {
+  const c = state.current;
+  if (!c || !c.meta) {
+    $('overview-content').innerHTML = '<div class="empty"><h3>No trace loaded</h3><p>Run <code>pwsh ./Fetch-WorkflowRun.ps1 -Latest</code> and then refresh.</p></div>';
+    return;
+  }
+  const m = c.meta;
+  const ob = c.outputs && c.outputs.body;
+  const so = ob && ob.structuredOutput;
+  const acts = (ob && ob.activities) || [];
+  // Per-agent timing/status (the selected agent), falling back to run meta.
+  const ap = (c.action && c.action.properties) || null;
+  const agName   = c.agentName || m.actionName;
+  const agStatus = (ap && ap.status)    || m.actionStatus;
+  const agStart  = (ap && ap.startTime) || m.actionStart;
+  const agEnd    = (ap && ap.endTime)   || m.actionEnd;
+  const agCode   = (ap && ap.code)      || m.actionStatusCode;
+
+  // Tally
+  let nThoughts = 0, nTools = 0, nFailed = 0;
+  const toolNames = new Map();
+  const seenToolIds = new Set();
+  const lastThoughtSeen = new Set();
+  for (const a of acts) {
+    if (!a.entities) continue;
+    for (const e of a.entities) {
+      if (e.type === 'thought' && e.text && e.status === 'complete') {
+        if (!lastThoughtSeen.has(e.text)) { lastThoughtSeen.add(e.text); nThoughts++; }
+      } else if (e.type === 'toolCall' && e.status === 'completed') {
+        if (!seenToolIds.has(e.toolCallId)) {
+          seenToolIds.add(e.toolCallId);
+          nTools++;
+          toolNames.set(e.toolName, (toolNames.get(e.toolName)||0) + 1);
+          if (e.result && /\"isError\"\s*:\s*true|\"OperationId\"/i.test(e.result) && /\"Message\"/.test(e.result)) {
+            nFailed++;
+          }
+        }
+      }
+    }
+  }
+  $('badge-timeline').textContent = nThoughts + nTools;
+
+  const cards = [
+    {h: 'Agent Status', big: '<span class="pill ' + statusClass(agStatus) + '">' + (agStatus || 'unknown') + '</span>', sub: 'Run: ' + (m.runStatus || 'unknown')},
+    {h: 'Agent Duration', big: fmtDur(agStart, agEnd), sub: fmtDate(agStart)},
+    {h: 'Tool Calls', big: nTools, sub: (nFailed ? '<span class="pill danger">' + nFailed + ' failed</span>' : '') + (nThoughts + ' thoughts')},
+    {h: 'Tools used', big: toolNames.size, sub: [...toolNames.entries()].map(([n,c]) => n + '×' + c).join(', ') || '—'}
+  ];
+
+  let html = '<div class="grid-cards">';
+  for (const c of cards) html += '<div class="card"><h3>' + c.h + '</h3><div class="big">' + c.big + '</div><div class="sub">' + c.sub + '</div></div>';
+  html += '</div>';
+
+  html += '<h2 style="margin-top:24px;font-size:16px">Run details</h2><div class="kv">';
+  const rows = [
+    ['Run ID', m.runId],
+    ['Flow', m.flowId],
+    ['Environment', m.envId],
+    ['Agent step', agName],
+    ['Run started', fmtDate(m.runStart)],
+    ['Run ended', fmtDate(m.runEnd)],
+    ['Agent started', fmtDate(agStart)],
+    ['Agent ended', fmtDate(agEnd)],
+    ['Agent status', (agStatus || '') + (agCode ? ' (' + agCode + ')' : '')],
+    ['Fetched at', fmtDate(m.fetchedAt)]
+  ];
+  for (const [k, v] of rows) html += '<div class="kv-row"><div class="k">' + esc(k) + '</div><div class="v">' + esc(v || '—') + '</div></div>';
+  html += '</div>';
+
+  // Structured output preview
+  if (so) {
+    html += '<h2 style="margin-top:24px;font-size:16px">Final structured output</h2>';
+    html += '<pre class="prompt-box">' + highlightJson(so) + '</pre>';
+  }
+
+  $('overview-content').innerHTML = html;
+}
+
+function statusClass(s) {
+  s = (s || '').toLowerCase();
+  if (s === 'succeeded') return 'success';
+  if (s === 'failed') return 'danger';
+  if (s === 'running') return 'warning';
+  return 'muted';
+}
+
+// Build flat timeline from activities, pairing toolCall started+completed by toolCallId
+function buildTimeline(activities) {
+  const items = [];
+  const toolByCallId = new Map();
+  let lastThought = '';
+  for (const a of activities) {
+    if (!a.entities) {
+      if (a.type === 'message' && a.text) {
+        items.push({ kind: 'message', text: a.text });
+      }
+      continue;
+    }
+    for (const e of a.entities) {
+      if (e.type === 'thought' && e.text && e.status === 'complete') {
+        if (e.text !== lastThought) {
+          items.push({ kind: 'thought', text: e.text });
+          lastThought = e.text;
+        }
+      } else if (e.type === 'toolCall' && e.status === 'started') {
+        if (toolByCallId.has(e.toolCallId)) continue;
+        const item = {
+          kind: 'tool',
+          toolCallId: e.toolCallId,
+          name: e.toolName,
+          category: e.toolCategory,
+          schema: e.componentSchemaName,
+          description: e.description,
+          args: e.filledParameters || {},
+          status: 'pending'
+        };
+        toolByCallId.set(e.toolCallId, item);
+        items.push(item);
+      } else if (e.type === 'toolCall' && e.status === 'completed') {
+        const item = toolByCallId.get(e.toolCallId);
+        if (item) {
+          item.status = 'completed';
+          item.result = e.result;
+          item.durationMs = e.durationMs;
+          // detect failure
+          if (typeof e.result === 'string' && /"isError"\s*:\s*true|"OperationId"\s*:|"Message"\s*:\s*"[^"]*[Ee]rror/i.test(e.result) && /failed|error|invalid|null provided/i.test(e.result)) {
+            item.failed = true;
+          }
+        } else {
+          items.push({
+            kind: 'tool',
+            toolCallId: e.toolCallId,
+            name: e.toolName,
+            category: e.toolCategory,
+            status: 'completed',
+            result: e.result,
+            durationMs: e.durationMs
+          });
+        }
+      }
+    }
+    if (a.type === 'message' && a.text) {
+      items.push({ kind: 'message', text: a.text });
+    }
+  }
+  return items;
+}
+
+function renderTimeline() {
+  const c = state.current;
+  const acts = (c && c.outputs && c.outputs.body && c.outputs.body.activities) || [];
+  const items = buildTimeline(acts);
+
+  const filter = $('timeline-filter').value.toLowerCase().trim();
+  const showThoughts = $('show-thoughts').checked;
+  const showTools = $('show-tools').checked;
+  const expandAll = $('expand-all').checked;
+
+  const filtered = items.filter(it => {
+    if (it.kind === 'thought' && !showThoughts) return false;
+    if (it.kind === 'tool' && !showTools) return false;
+    if (!filter) return true;
+    if (it.kind === 'thought') return it.text.toLowerCase().includes(filter);
+    if (it.kind === 'tool') return (it.name || '').toLowerCase().includes(filter)
+      || JSON.stringify(it.args || {}).toLowerCase().includes(filter)
+      || String(it.result || '').toLowerCase().includes(filter);
+    if (it.kind === 'message') return it.text.toLowerCase().includes(filter);
+    return true;
+  });
+
+  $('timeline-count').textContent = filtered.length + ' of ' + items.length + ' items';
+
+  const container = $('timeline-content');
+  let html = '';
+  let n = 0;
+  for (const it of filtered) {
+    n++;
+    if (it.kind === 'thought') {
+      html += '<div class="step thought"><div class="step-num">' + n + '</div>';
+      html += '<div class="label">&#x1F4AD; Thought</div>';
+      html += '<div class="text">' + esc(it.text) + '</div></div>';
+    } else if (it.kind === 'tool') {
+      const cls = 'tool' + (it.failed ? ' failed' : (it.status === 'pending' ? ' pending' : ''));
+      html += '<div class="step ' + cls + '"><div class="step-num">' + n + '</div>';
+      html += '<div class="head">';
+      html += '<span class="tool-name">' + esc(it.name || 'unknown') + '</span>';
+      if (it.category) html += '<span class="tool-cat">' + esc(it.category) + '</span>';
+      if (it.failed) html += '<span class="pill danger">failed</span>';
+      else if (it.status === 'pending') html += '<span class="pill warning">no response</span>';
+      html += '<div class="tool-meta">';
+      if (it.durationMs != null) html += '<span class="duration">' + fmtMs(it.durationMs) + '</span>';
+      html += '</div></div>';
+
+      if (it.description) {
+        const shortDesc = it.description.split('\n')[0].slice(0, 200);
+        html += '<div class="muted mono" style="font-size:11px;margin-bottom:6px">' + esc(shortDesc) + '</div>';
+      }
+
+      // Arguments
+      const openA = expandAll ? ' open' : '';
+      html += '<details class="section"' + openA + '>';
+      html += '<summary><span class="label">Arguments</span>';
+      html += '<button class="copy-btn" data-copy="' + n + '-args">Copy</button></summary>';
+      html += '<pre class="json-block" id="copy-' + n + '-args">' + highlightJson(it.args || {}) + '</pre>';
+      html += '</details>';
+
+      // Result
+      if (it.result !== undefined) {
+        const openR = (expandAll || it.failed) ? ' open' : '';
+        html += '<details class="section"' + openR + '>';
+        html += '<summary><span class="label">Result</span>';
+        html += '<button class="copy-btn" data-copy="' + n + '-res">Copy</button></summary>';
+        // try parse nested
+        const [parsed, ok] = tryParseNestedJson(it.result);
+        html += '<pre class="json-block" id="copy-' + n + '-res">' + highlightJson(ok ? parsed : it.result) + '</pre>';
+        html += '</details>';
+      }
+
+      html += '</div>';
+    } else if (it.kind === 'message') {
+      html += '<div class="step message"><div class="step-num">' + n + '</div>';
+      html += '<div class="label">Agent reply</div>';
+      // try parse JSON
+      const [parsed, ok] = tryParseNestedJson(it.text);
+      if (ok) {
+        html += '<pre class="json-block" style="background:transparent;padding:0">' + highlightJson(parsed) + '</pre>';
+      } else {
+        html += '<div class="text" style="white-space:pre-wrap">' + esc(it.text) + '</div>';
+      }
+      html += '</div>';
+    }
+  }
+  if (!html) {
+    const ap = c && c.action && c.action.properties;
+    const ast = (ap && ap.status || '').toLowerCase();
+    const who = (state.selectedAgent || (c && c.agentName) || 'agent');
+    if (!state.agents || state.agents.length === 0) {
+      html = '<div class="empty"><h3>No agent steps</h3><p>This run has no AI-agent steps. Use the <b>Flow</b> tab to inspect the connector and control actions.</p></div>';
+    } else if (ast === 'running' || ast === '' ) {
+      html = '<div class="empty"><h3>Agent still in progress</h3><p><b>' + esc(who) + '</b> is ' + esc(ast || 'pending') + '. Its prompt is in the <b>Prompt</b> tab; the full thought / tool-call timeline appears once the step finishes.<br>Re-run <code>pwsh ./Fetch-WorkflowRun.ps1 -RunId &lt;id&gt; -Watch</code> to refresh live.</p></div>';
+    } else {
+      html = '<div class="empty"><h3>No activities</h3><p>This agent step recorded no thoughts or tool calls.</p></div>';
+    }
+  }
+  container.innerHTML = html;
+
+  // Wire copy buttons
+  container.querySelectorAll('button[data-copy]').forEach(btn => {
+    btn.addEventListener('click', (e) => {
+      e.preventDefault();
+      e.stopPropagation();
+      const id = btn.getAttribute('data-copy');
+      const pre = $('copy-' + id);
+      if (pre) copyText(pre.textContent);
+    });
+  });
+}
+
+// Stack-safe scanner that replaces long runs of base64-ish chars with a placeholder.
+function collapseBase64Runs(s, minRun) {
+  if (!s) return s;
+  const isB64 = (cc) =>
+    (cc >= 0x30 && cc <= 0x39) ||  // 0-9
+    (cc >= 0x41 && cc <= 0x5A) ||  // A-Z
+    (cc >= 0x61 && cc <= 0x7A) ||  // a-z
+    cc === 0x2B || cc === 0x2F || cc === 0x3D ||  // + / =
+    cc === 0x5C || cc === 0x0D || cc === 0x0A;    // \\ \r \n
+  const len = s.length;
+  let out = '';
+  let i = 0;
+  while (i < len) {
+    let j = i;
+    while (j < len && isB64(s.charCodeAt(j))) j++;
+    const run = j - i;
+    if (run >= minRun) {
+      out += '⟦base64 (' + run.toLocaleString() + ' chars)⟧';
+    } else if (run > 0) {
+      out += s.substr(i, run);
+    }
+    if (j < len) { out += s.charAt(j); j++; }
+    i = j;
+  }
+  return out;
+}
+
+function renderPrompt() {
+  const c = state.current;
+  const msg = c && c.inputs && c.inputs.parameters && c.inputs.parameters['body/message'];
+  const box = $('prompt-content');
+  if (!msg) { box.textContent = '(no prompt found)'; $('prompt-stats').textContent = ''; return; }
+
+  let text = msg;
+  if ($('prompt-truncate').checked) {
+    // For very large prompts the naive regex /[A-Za-z0-9+/=\\\r\n]{800,}/g
+    // overflows V8's regex stack. Scan manually instead — same effect, O(n).
+    text = collapseBase64Runs(text, 800);
+  }
+
+  const q = $('prompt-search').value.trim();
+  let html = esc(text);
+  if (q) {
+    const re = new RegExp(q.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'gi');
+    html = html.replace(re, (m) => '<mark>' + m + '</mark>');
+  }
+  box.innerHTML = html;
+  box.style.whiteSpace = $('prompt-wrap').checked ? 'pre-wrap' : 'pre';
+  $('prompt-stats').textContent = msg.length.toLocaleString() + ' chars';
+}
+
+function renderOutput() {
+  const c = state.current;
+  const so = c && c.outputs && c.outputs.body && c.outputs.body.structuredOutput;
+  const box = $('output-content');
+  if (!so) { box.textContent = '(no structuredOutput)'; return; }
+  box.innerHTML = highlightJson(so);
+}
+
+function renderRaw() {
+  const c = state.current;
+  if (!c) { $('raw-content').textContent = '(no trace)'; return; }
+  const map = { 'run.json': c.run, 'action.json': c.action, 'inputs.json': c.inputs, 'outputs.json': c.outputs, 'meta.json': c.meta };
+  const v = map[state.rawFile];
+  $('raw-content').innerHTML = v ? highlightJson(v) : '(missing)';
+}
+
+// ================== Flow visualizer ==================
+
+// Icon initials/labels for the small icon box in front of each node
+const FLOW_TYPE_META = {
+  // Containers
+  Foreach:                  { cls: 'container', label: 'FOR' },
+  Until:                    { cls: 'container', label: 'WHL' },
+  If:                       { cls: 'container', label: 'IF'  },
+  Switch:                   { cls: 'container', label: 'SW'  },
+  Scope:                    { cls: 'container', label: 'SCP' },
+  // Agent
+  OpenApiConnection:        { cls: 'connector', label: 'API' },
+  OpenApiConnectionWebhook: { cls: 'connector', label: 'WHK' },
+  ApiConnection:            { cls: 'connector', label: 'API' },
+  ApiConnectionWebhook:     { cls: 'connector', label: 'WHK' },
+  // Variables
+  InitializeVariable:       { cls: 'variable',  label: 'V=' },
+  SetVariable:              { cls: 'variable',  label: 'V→' },
+  AppendToArrayVariable:    { cls: 'variable',  label: 'V+' },
+  IncrementVariable:        { cls: 'variable',  label: 'V↑' },
+  DecrementVariable:        { cls: 'variable',  label: 'V↓' },
+  // Compose / data ops
+  Compose:                  { cls: 'compose',   label: 'CMP' },
+  ParseJson:                { cls: 'parse',     label: '{}' },
+  Select:                   { cls: 'compose',   label: 'SEL' },
+  Filter:                   { cls: 'compose',   label: 'FLT' },
+  Join:                     { cls: 'compose',   label: 'JN' },
+  Query:                    { cls: 'compose',   label: 'Q' },
+  // Control
+  Terminate:                { cls: 'terminate', label: 'END' },
+  Wait:                     { cls: 'container', label: 'WAIT' },
+  Response:                 { cls: 'connector', label: 'RSP' },
+  // Default
+  __default:                { cls: '',           label: '·' }
+};
+
+// Heuristic: actions that should deep-link into the agent Timeline tab
+function isAgentAction(name, def) {
+  // Any action the fetch script recorded as an agent step in this run.
+  if (state.agents && state.agents.some(a => a.name === name)) return true;
+  if (!def) return false;
+  // An AI-agent node is backed by the agent connector...
+  if (def.inputs && def.inputs.host && def.inputs.host.apiId &&
+      /agentnode/i.test(def.inputs.host.apiId)) {
+    return true;
+  }
+  // ...or carries an 'agent-' node id in its metadata.
+  if (def.metadata && def.metadata.nodeId && /^agent-/i.test(def.metadata.nodeId)) {
+    return true;
+  }
+  return false;
+}
+
+function flowIcon(type) {
+  const meta = FLOW_TYPE_META[type] || FLOW_TYPE_META.__default;
+  return '<div class="flow-icon ' + meta.cls + '" title="' + esc(type || 'Unknown') + '">' + esc(meta.label) + '</div>';
+}
+
+// Walk the flow definition to build the static tree:
+//   { name, type, def, kind: 'leaf'|'container'|'if'|'switch'|'foreach'|'until',
+//     children?: node[], elseChildren?: node[], cases?: [{caseName, value, children}], defaultChildren? }
+function buildFlowTreeFromDef(actions) {
+  const out = [];
+  if (!actions) return out;
+  for (const name of Object.keys(actions)) {
+    const def = actions[name];
+    const type = def.type || '';
+    const node = { name, type, def };
+
+    if (type === 'If') {
+      node.kind = 'if';
+      node.children = buildFlowTreeFromDef(def.actions);
+      node.elseChildren = buildFlowTreeFromDef(def.else && def.else.actions);
+    } else if (type === 'Switch') {
+      node.kind = 'switch';
+      node.cases = [];
+      if (def.cases) {
+        for (const cn of Object.keys(def.cases)) {
+          const c = def.cases[cn];
+          node.cases.push({
+            caseName: cn,
+            value: c.case,
+            children: buildFlowTreeFromDef(c.actions)
+          });
+        }
+      }
+      node.defaultChildren = buildFlowTreeFromDef(def.default && def.default.actions);
+    } else if (type === 'Foreach' || type === 'Until') {
+      node.kind = (type === 'Foreach' ? 'foreach' : 'until');
+      node.children = buildFlowTreeFromDef(def.actions);
+    } else if (type === 'Scope') {
+      node.kind = 'container';
+      node.children = buildFlowTreeFromDef(def.actions);
+    } else {
+      node.kind = 'leaf';
+    }
+    out.push(node);
+  }
+  return out;
+}
+
+// Return true if any descendant action (any iteration) executed (non-Skipped)
+function subtreeHasExecuted(node) {
+  if (!node) return false;
+  const rec = state.flowMap[node.name];
+  if (rec && rec.properties) {
+    const s = (rec.properties.status || '').toLowerCase();
+    if (s && s !== 'skipped') return true;
+  }
+  const lists = [node.children, node.elseChildren, node.defaultChildren];
+  for (const l of lists) {
+    if (Array.isArray(l)) {
+      for (const c of l) { if (subtreeHasExecuted(c)) return true; }
+    }
+  }
+  if (node.cases) {
+    for (const c of node.cases) {
+      for (const child of (c.children || [])) { if (subtreeHasExecuted(child)) return true; }
+    }
+  }
+  return false;
+}
+
+// Max repetition count seen anywhere in this subtree (used to infer how many
+// times a Foreach/Until container looped, since the container itself doesn't
+// carry a repetitionCount on the /actions response).
+function subtreeMaxRepCount(node) {
+  if (!node) return 0;
+  let max = state.flowRepCount[node.name] || 0;
+  const lists = [node.children, node.elseChildren, node.defaultChildren];
+  for (const l of lists) {
+    if (Array.isArray(l)) {
+      for (const c of l) { const v = subtreeMaxRepCount(c); if (v > max) max = v; }
+    }
+  }
+  if (node.cases) {
+    for (const c of node.cases) {
+      for (const child of (c.children || [])) { const v = subtreeMaxRepCount(child); if (v > max) max = v; }
+    }
+  }
+  return max;
+}
+
+function fmtDurISO(a, b) {
+  if (!a || !b) return '';
+  const ms = new Date(b) - new Date(a);
+  if (!isFinite(ms) || ms < 0) return '';
+  return fmtMs(ms);
+}
+
+// Choose the right runtime status to display. For container/leaf with an iter
+// override, show that iter's status. Otherwise the overall.
+function statusOf(name, iterIdx) {
+  const rec = state.flowMap[name];
+  if (!rec || !rec.properties) return { status: '', code: '', start: '', end: '', error: null };
+  const p = rec.properties;
+  return {
+    status: p.status || '',
+    code:   p.code   || '',
+    start:  p.startTime,
+    end:    p.endTime,
+    error:  p.error || null
+  };
+}
+
+function renderFlow() {
+  const root = $('flow-tree');
+  const summary = $('flow-summary');
+  const counts  = $('flow-status-counts');
+  const acount  = $('flow-action-count');
+  const badge   = $('badge-flow');
+
+  if (!state.flowActions || !state.flowDef) {
+    badge.textContent = '0';
+    counts.textContent = '';
+    acount.textContent = '';
+    summary.style.display = 'none';
+    root.innerHTML = '<div class="empty"><h3>No flow data for this run</h3>'
+      + '<p>Run <code>pwsh ./fetch-flow-run.ps1 -RunId ' + esc(state.currentRunId || '<id>') + '</code> '
+      + 'to download the full action graph for this run, then click &#x21bb;.</p></div>';
+    $('flow-detail').innerHTML = '<div class="flow-detail-empty">Select an action on the left to see its inputs, outputs, and timing.</div>';
+    return;
+  }
+
+  // Summary tiles
+  const actionsArr = state.flowActions.actions || [];
+  badge.textContent = actionsArr.length;
+  const statusCounts = {};
+  for (const a of actionsArr) {
+    const s = ((a.properties && a.properties.status) || 'unknown').toLowerCase();
+    statusCounts[s] = (statusCounts[s] || 0) + 1;
+  }
+  const cParts = [];
+  if (statusCounts.succeeded) cParts.push('<span class="pill success">' + statusCounts.succeeded + ' ok</span>');
+  if (statusCounts.failed)    cParts.push('<span class="pill danger">' + statusCounts.failed + ' failed</span>');
+  if (statusCounts.skipped)   cParts.push('<span class="pill muted">' + statusCounts.skipped + ' skipped</span>');
+  if (statusCounts.running)   cParts.push('<span class="pill warning">' + statusCounts.running + ' running</span>');
+  if (statusCounts.timedout)  cParts.push('<span class="pill warning">' + statusCounts.timedout + ' timed out</span>');
+  counts.innerHTML = cParts.join(' ');
+  acount.textContent = actionsArr.length + ' actions';
+
+  // Run-level summary tiles
+  const m = state.current && state.current.meta;
+  const runStart = (m && m.runStart) || (state.current && state.current.run && state.current.run.properties && state.current.run.properties.startTime);
+  const runEnd   = (m && m.runEnd)   || (state.current && state.current.run && state.current.run.properties && state.current.run.properties.endTime);
+  const runStatus = (m && m.runStatus) || (state.current && state.current.run && state.current.run.properties && state.current.run.properties.status) || '';
+  let sumHtml = '';
+  sumHtml += '<div class="summary-item"><span class="summary-label">Run status</span><span class="summary-value"><span class="pill ' + statusClass(runStatus) + '">' + esc(runStatus || 'unknown') + '</span></span></div>';
+  sumHtml += '<div class="summary-item"><span class="summary-label">Duration</span><span class="summary-value">' + fmtDur(runStart, runEnd) + '</span></div>';
+  sumHtml += '<div class="summary-item"><span class="summary-label">Actions</span><span class="summary-value">' + actionsArr.length + '</span></div>';
+
+  // Build & render the tree
+  const tree = buildFlowTreeFromDef(state.flowDef.definition && state.flowDef.definition.actions);
+
+  // Find loop containers (Foreach/Until) to summarize iterations
+  const loopContainers = [];
+  (function findLoops(nodes) {
+    if (!Array.isArray(nodes)) return;
+    for (const n of nodes) {
+      if (n.kind === 'foreach' || n.kind === 'until') {
+        const iters = state.flowRepCount[n.name] || subtreeMaxRepCount(n);
+        if (iters > 0) loopContainers.push({ name: n.name, kind: n.kind, iters });
+      }
+      findLoops(n.children);
+      findLoops(n.elseChildren);
+      findLoops(n.defaultChildren);
+      if (n.cases) for (const c of n.cases) findLoops(c.children);
+    }
+  })(tree);
+  if (loopContainers.length > 0) {
+    sumHtml += '<div class="summary-item"><span class="summary-label">Loops</span><span class="summary-value">'
+      + loopContainers.map(l => esc(l.name) + ' (' + l.kind + ') ×' + l.iters).join(', ') + '</span></div>';
+  }
+  if (state.flowDef.displayName) {
+    sumHtml += '<div class="summary-item"><span class="summary-label">Flow</span><span class="summary-value">' + esc(state.flowDef.displayName) + '</span></div>';
+  }
+  summary.innerHTML = sumHtml;
+  summary.style.display = 'flex';
+
+  // Render
+  const html = tree.map(n => renderFlowNode(n, /*loopCtx*/ null)).join('');
+  root.innerHTML = '<ul class="flow-tree-root" style="list-style:none;padding:0;margin:0;display:flex;flex-direction:column;gap:6px;">' + html + '</ul>';
+
+  // Apply filter on rendered tree
+  applyFlowFilter();
+
+  // Wire node clicks
+  root.querySelectorAll('.flow-node[data-name]').forEach(el => {
+    el.addEventListener('click', (e) => {
+      // Don't steal clicks from iter tabs / branch tags
+      if (e.target.closest('button')) return;
+      e.stopPropagation();
+      const name = el.dataset.name;
+      const iter = el.dataset.iter ? parseInt(el.dataset.iter, 10) : null;
+      selectFlowNode(name, iter);
+    });
+  });
+  // Wire iteration-tab buttons
+  root.querySelectorAll('button[data-iter-for]').forEach(btn => {
+    btn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      const container = btn.dataset.iterFor;
+      const idx = parseInt(btn.dataset.iter, 10);
+      state.flowSelectedIters[container] = idx;
+      renderFlow();
+    });
+  });
+
+  // Restore selection
+  if (state.flowSelected) {
+    renderFlowDetail(state.flowSelected.name, state.flowSelected.iter);
+    const sel = root.querySelector('.flow-node[data-name="' + cssEsc(state.flowSelected.name) + '"]');
+    if (sel) sel.classList.add('selected');
+  } else {
+    $('flow-detail').innerHTML = '<div class="flow-detail-empty">Select an action on the left to see its inputs, outputs, and timing.</div>';
+  }
+}
+
+function cssEsc(s) {
+  return String(s).replace(/(["\\])/g, '\\$1');
+}
+
+// Render one node + its subtree. loopCtx is the nearest ancestor Foreach/Until name, if any.
+function renderFlowNode(node, loopCtx) {
+  const st = statusOf(node.name);
+  const sCls = (st.status || 'none').toLowerCase();
+  const dur  = fmtDurISO(st.start, st.end);
+  const isSkipped = sCls === 'skipped';
+  const agent = isAgentAction(node.name, node.def);
+
+  // Iteration context: if this container is a loop, register selected iter
+  const isLoop = (node.kind === 'foreach' || node.kind === 'until');
+  let iterTabsHtml = '';
+  let iterCount = state.flowRepCount[node.name] || 0;
+  // Foreach/Until containers themselves don't carry a repetitionCount on the
+  // /actions response — only their CHILDREN do. Infer the container's
+  // iteration count from the max child count.
+  if (isLoop && iterCount === 0) {
+    iterCount = subtreeMaxRepCount(node);
+    if (iterCount > 0) state.flowRepCount[node.name] = iterCount;
+  }
+  let selIter = state.flowSelectedIters[node.name];
+  if (isLoop && iterCount > 1) {
+    if (selIter == null || selIter < 0 || selIter >= iterCount) {
+      selIter = iterCount - 1; // default to last iteration
+      state.flowSelectedIters[node.name] = selIter;
+    }
+    const tabs = [];
+    tabs.push('<span class="iter-label">Iteration</span>');
+    for (let i = 0; i < iterCount; i++) {
+      tabs.push('<button data-iter-for="' + esc(node.name) + '" data-iter="' + i + '"'
+        + (i === selIter ? ' class="active"' : '') + '>' + (i + 1) + '</button>');
+    }
+    iterTabsHtml = '<div class="iter-tabs">' + tabs.join('') + '</div>';
+  } else if (isLoop && iterCount === 1) {
+    selIter = 0;
+    state.flowSelectedIters[node.name] = 0;
+  }
+  // The effective loop context that propagates down: this loop if it has any iter data,
+  // otherwise the inherited one.
+  const childLoopCtx = (isLoop && iterCount > 0)
+    ? { container: node.name, iter: selIter }
+    : loopCtx;
+
+  // Headline
+  const right = [];
+  if (st.status) right.push('<span class="pill ' + statusClass(st.status) + '">' + esc(st.status) + '</span>');
+  if (dur) right.push('<span class="duration">' + dur + '</span>');
+
+  // Sub-line: type + (loop iter hint) + (error preview)
+  const subBits = [];
+  subBits.push('<span>' + esc(node.type || 'Unknown') + '</span>');
+  if (loopCtx) subBits.push('<span class="muted">in ' + esc(loopCtx.container) + ' #' + (loopCtx.iter + 1) + '</span>');
+  if (agent) subBits.push('<span class="pill info" style="font-size:10px;padding:0 8px;">Agent</span>');
+  if (st.error && st.error.message) {
+    const m = String(st.error.message);
+    subBits.push('<span style="color:var(--danger);overflow:hidden;text-overflow:ellipsis;">' + esc(m.length > 80 ? m.slice(0, 80) + '…' : m) + '</span>');
+  }
+
+  let html = '';
+  html += '<li>';
+  html += '<div class="flow-node status-' + sCls + (isSkipped ? ' skipped' : '') + '" data-name="' + esc(node.name) + '"'
+    + (loopCtx ? ' data-iter="' + loopCtx.iter + '"' : '')
+    + ' data-status="' + sCls + '"'
+    + '>';
+  html += '<span class="twist ' + (node.kind === 'leaf' ? 'no-toggle' : '') + '">' + (node.kind === 'leaf' ? '' : '▾') + '</span>';
+  html += flowIcon(node.type);
+  html += '<div class="meta">';
+  html += '<div class="name">' + esc(node.name) + '</div>';
+  html += '<div class="sub">' + subBits.join(' &nbsp; ') + '</div>';
+  html += '</div>';
+  html += '<div class="right">' + right.join('') + '</div>';
+  html += '</div>';
+
+  // Iteration tabs sit between the container row and its children
+  if (iterTabsHtml) html += iterTabsHtml;
+
+  // Children
+  if (node.kind === 'if') {
+    const trueRan  = (node.children || []).some(subtreeHasExecuted);
+    const falseRan = (node.elseChildren || []).some(subtreeHasExecuted);
+    html += '<div class="branch-header ' + (trueRan ? 'taken' : 'skipped') + '">'
+      + '<span class="branch-tag">If TRUE' + (trueRan ? ' &middot; executed' : ' &middot; skipped') + '</span></div>';
+    html += '<ul class="flow-children branch-children' + (trueRan ? '' : ' skipped') + '">'
+      + (node.children || []).map(c => renderFlowNode(c, childLoopCtx)).join('') + '</ul>';
+    if (node.elseChildren && node.elseChildren.length > 0) {
+      html += '<div class="branch-header ' + (falseRan ? 'taken' : 'skipped') + '">'
+        + '<span class="branch-tag">Else (FALSE)' + (falseRan ? ' &middot; executed' : ' &middot; skipped') + '</span></div>';
+      html += '<ul class="flow-children branch-children' + (falseRan ? '' : ' skipped') + '">'
+        + node.elseChildren.map(c => renderFlowNode(c, childLoopCtx)).join('') + '</ul>';
+    }
+  } else if (node.kind === 'switch') {
+    for (const c of (node.cases || [])) {
+      const ran = (c.children || []).some(subtreeHasExecuted);
+      html += '<div class="case-header ' + (ran ? 'taken' : 'skipped') + '">case '
+        + '<span class="case-value">' + esc(c.value != null ? String(c.value) : c.caseName) + '</span>'
+        + (ran ? ' &middot; executed' : ' &middot; skipped')
+        + '</div>';
+      html += '<ul class="flow-children branch-children' + (ran ? '' : ' skipped') + '">'
+        + (c.children || []).map(child => renderFlowNode(child, childLoopCtx)).join('') + '</ul>';
+    }
+    if (node.defaultChildren && node.defaultChildren.length > 0) {
+      const ran = node.defaultChildren.some(subtreeHasExecuted);
+      html += '<div class="case-header ' + (ran ? 'taken' : 'skipped') + '">default'
+        + (ran ? ' &middot; executed' : ' &middot; skipped') + '</div>';
+      html += '<ul class="flow-children branch-children' + (ran ? '' : ' skipped') + '">'
+        + node.defaultChildren.map(c => renderFlowNode(c, childLoopCtx)).join('') + '</ul>';
+    }
+  } else if (node.children && node.children.length > 0) {
+    html += '<ul class="flow-children">'
+      + node.children.map(c => renderFlowNode(c, childLoopCtx)).join('') + '</ul>';
+  }
+
+  html += '</li>';
+  return html;
+}
+
+// ---- Detail panel ----------------------------------------------------------
+
+async function fetchFlowBody(filename) {
+  if (!state.currentRunId) return null;
+  const key = state.currentRunId + '|' + filename;
+  if (state.flowBodyCache[key] !== undefined) return state.flowBodyCache[key];
+  const url = 'traces/' + encodeURIComponent(state.currentRunId) + '/flow/actions/' + filename + '?_=' + Date.now();
+  try {
+    const r = await fetch(url);
+    if (!r.ok) { state.flowBodyCache[key] = null; return null; }
+    const j = await r.json();
+    state.flowBodyCache[key] = j;
+    return j;
+  } catch {
+    state.flowBodyCache[key] = null;
+    return null;
+  }
+}
+
+function selectFlowNode(name, iterIdx) {
+  state.flowSelected = { name, iter: iterIdx == null ? null : iterIdx };
+  // visually mark selection without a full rerender
+  document.querySelectorAll('#flow-tree .flow-node.selected').forEach(n => n.classList.remove('selected'));
+  const el = document.querySelector('#flow-tree .flow-node[data-name="' + cssEsc(name) + '"]');
+  if (el) el.classList.add('selected');
+  renderFlowDetail(name, iterIdx);
+}
+
+async function renderFlowDetail(name, iterIdx) {
+  const det = $('flow-detail');
+  const rec = state.flowMap[name];
+  if (!rec) {
+    det.innerHTML = '<div class="flow-detail-empty">Action <code>' + esc(name) + '</code> did not run in this trace.</div>';
+    return;
+  }
+  const p = rec.properties || {};
+  const st = (p.status || '').toLowerCase();
+  // The definition entry (may be missing for synthetic actions)
+  const defNode = findDefNode(name);
+  const isAgent = isAgentAction(name, defNode);
+
+  // Detect if there are per-iteration files
+  const iterCount = state.flowRepCount[name] || 0;
+  let useIter = iterIdx;
+  // If user clicked a leaf inside a loop, the click handler passed loopCtx.iter
+  // (the parent loop's iter). For container leaves themselves, default to last iter.
+  if (useIter == null && iterCount > 0) {
+    useIter = (state.flowSelectedIters[name] != null)
+      ? state.flowSelectedIters[name]
+      : (iterCount - 1);
+  }
+  // Even for non-loop leaves, if an ancestor loop iter was passed, prefer that.
+  let inputsFile, outputsFile;
+  if (useIter != null) {
+    const iterStr = String(useIter).padStart(6, '0');
+    inputsFile  = name + '.iter_' + iterStr + '.inputs.json';
+    outputsFile = name + '.iter_' + iterStr + '.outputs.json';
+  } else {
+    inputsFile  = name + '.inputs.json';
+    outputsFile = name + '.outputs.json';
+  }
+
+  // Header + KV + actions
+  let html = '<div class="flow-detail">';
+  html += '<h3>' + flowIcon(rec.properties && defNode ? defNode.type : (p.type || '')) + esc(name)
+    + ' <span class="pill ' + statusClass(p.status) + '">' + esc(p.status || 'unknown') + '</span>';
+  if (p.code && p.code !== 'OK' && p.code !== 'NotSpecified') html += ' <span class="pill muted">' + esc(p.code) + '</span>';
+  html += '</h3>';
+
+  // Iteration switcher inside the detail panel (only for actions with iters)
+  if (iterCount > 1) {
+    const tabs = ['<span class="iter-label">Iteration</span>'];
+    for (let i = 0; i < iterCount; i++) {
+      tabs.push('<button data-detail-iter="' + i + '"' + (i === useIter ? ' class="active"' : '') + '>' + (i + 1) + '</button>');
+    }
+    html += '<div class="iter-tabs">' + tabs.join('') + '</div>';
+  } else if (useIter != null && iterCount === 0) {
+    // Action inside a loop but no per-iter data for THIS action
+    html += '<div class="muted" style="font-size:11px;margin:4px 0 0 0;">Iteration ' + (useIter + 1) + '</div>';
+  }
+
+  // KV block
+  html += '<div class="detail-kv" style="margin-top:10px;">';
+  const kvRows = [
+    ['Type',     (defNode && defNode.type) || (p.type || '—')],
+    ['Started',  fmtDate(p.startTime)],
+    ['Ended',    fmtDate(p.endTime)],
+    ['Duration', fmtDurISO(p.startTime, p.endTime) || '—'],
+    ['Status',   p.status || '—']
+  ];
+  if (p.code)                kvRows.push(['Code', p.code]);
+  if (iterCount)             kvRows.push(['Iterations', String(iterCount)]);
+  if (p.correlation && p.correlation.actionTrackingId)
+    kvRows.push(['Tracking ID', p.correlation.actionTrackingId]);
+  for (const [k, v] of kvRows) {
+    html += '<div class="kv-row"><div class="k">' + esc(k) + '</div><div class="v">' + esc(v || '—') + '</div></div>';
+  }
+  html += '</div>';
+
+  // Quick actions
+  html += '<div class="detail-actions">';
+  if (isAgent) {
+    html += '<button class="pill-btn primary" id="flow-open-timeline">Open agent timeline →</button>';
+  }
+  html += '<button class="pill-btn" id="flow-copy-inputs">Copy inputs</button>';
+  html += '<button class="pill-btn" id="flow-copy-outputs">Copy outputs</button>';
+  html += '</div>';
+
+  // Error
+  if (p.error) {
+    html += '<div class="err-box"><span class="err-code">' + esc(p.error.code || 'Error') + '</span>'
+      + esc(p.error.message || '') + '</div>';
+  }
+
+  // Inputs / outputs (lazy)
+  const typeRaw = (defNode && defNode.type) || p.type || '';
+  const isContainer = /^(Foreach|Until|If|Switch|Scope)$/i.test(typeRaw);
+  html += '<div class="detail-section">'
+    + '<div class="section-head"><span>Inputs</span></div>'
+    + '<pre class="json-block" id="flow-inputs-pre">' + (isContainer ? '(container action — no inputs)' : 'Loading…') + '</pre></div>';
+  html += '<div class="detail-section">'
+    + '<div class="section-head"><span>Outputs</span></div>'
+    + '<pre class="json-block" id="flow-outputs-pre">' + (isContainer ? '(container action — no outputs)' : 'Loading…') + '</pre></div>';
+
+  html += '</div>'; // .flow-detail
+  det.innerHTML = html;
+
+  // Wire detail-pane iter buttons
+  det.querySelectorAll('button[data-detail-iter]').forEach(btn => {
+    btn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      const idx = parseInt(btn.dataset.detailIter, 10);
+      state.flowSelectedIters[name] = idx;
+      renderFlowDetail(name, idx);
+    });
+  });
+
+  // Wire "Open agent timeline" button
+  const openBtn = document.getElementById('flow-open-timeline');
+  if (openBtn) {
+    openBtn.addEventListener('click', async (e) => {
+      e.stopPropagation();
+      await loadAgent(name);
+      switchTab('timeline');
+    });
+  }
+
+  // Lazy fetch + render inputs / outputs (skipped for container actions)
+  const renderPre = async (file, preId) => {
+    const body = await fetchFlowBody(file);
+    const pre = document.getElementById(preId);
+    if (!pre) return;
+    if (body === null) {
+      // Try fallback for actions where iter file doesn't exist
+      if (useIter != null) {
+        const fallback = await fetchFlowBody(preId === 'flow-inputs-pre' ? name + '.inputs.json' : name + '.outputs.json');
+        if (fallback) { pre.innerHTML = highlightJson(fallback); return; }
+      }
+      pre.textContent = '(no ' + (preId.includes('inputs') ? 'inputs' : 'outputs') + ' captured)';
+      return;
+    }
+    pre.innerHTML = highlightJson(body);
+  };
+  if (!isContainer) {
+    renderPre(inputsFile,  'flow-inputs-pre');
+    renderPre(outputsFile, 'flow-outputs-pre');
+  }
+
+  // Wire copy buttons
+  const ci = document.getElementById('flow-copy-inputs');
+  const co = document.getElementById('flow-copy-outputs');
+  if (ci) ci.addEventListener('click', async () => {
+    const body = await fetchFlowBody(inputsFile)
+      || (useIter != null ? await fetchFlowBody(name + '.inputs.json') : null);
+    if (body) copyText(JSON.stringify(body, null, 2));
+  });
+  if (co) co.addEventListener('click', async () => {
+    const body = await fetchFlowBody(outputsFile)
+      || (useIter != null ? await fetchFlowBody(name + '.outputs.json') : null);
+    if (body) copyText(JSON.stringify(body, null, 2));
+  });
+}
+
+function findDefNode(name) {
+  const root = state.flowDef && state.flowDef.definition && state.flowDef.definition.actions;
+  return walkDefForName(root, name);
+}
+function walkDefForName(actions, target) {
+  if (!actions) return null;
+  for (const n of Object.keys(actions)) {
+    if (n === target) return actions[n];
+    const a = actions[n];
+    let r;
+    if (a.actions)               { r = walkDefForName(a.actions, target);              if (r) return r; }
+    if (a.else && a.else.actions){ r = walkDefForName(a.else.actions, target);         if (r) return r; }
+    if (a.cases) {
+      for (const cn of Object.keys(a.cases)) {
+        if (a.cases[cn].actions) { r = walkDefForName(a.cases[cn].actions, target);    if (r) return r; }
+      }
+    }
+    if (a.default && a.default.actions) { r = walkDefForName(a.default.actions, target); if (r) return r; }
+  }
+  return null;
+}
+
+function applyFlowFilter() {
+  const q = ($('flow-filter').value || '').trim().toLowerCase();
+  const hideSkipped = $('flow-hide-skipped').checked;
+  const expandAll   = $('flow-expand-all').checked;
+  const root = $('flow-tree');
+  root.querySelectorAll('.flow-node').forEach(n => {
+    const name = (n.dataset.name || '').toLowerCase();
+    const status = (n.dataset.status || '').toLowerCase();
+    let show = true;
+    if (q && !name.includes(q)) show = false;
+    if (hideSkipped && status === 'skipped') show = false;
+    const li = n.closest('li');
+    if (li) li.style.display = show ? '' : 'none';
+  });
+  // Expand-all toggles the visibility of .flow-children
+  root.querySelectorAll('.flow-children').forEach(ch => {
+    ch.style.display = expandAll ? '' : 'none';
+  });
+}
+
+function collapseSkippedBranches() {
+  const root = $('flow-tree');
+  root.querySelectorAll('.branch-children.skipped').forEach(c => {
+    c.style.display = 'none';
+  });
+}
+
+function switchTab(name) {
+  document.querySelectorAll('.tab').forEach(x => x.classList.remove('active'));
+  document.querySelectorAll('.panel').forEach(x => x.classList.remove('active'));
+  const t = document.querySelector('.tab[data-tab="' + name + '"]');
+  const p = $('panel-' + name);
+  if (t) t.classList.add('active');
+  if (p) p.classList.add('active');
+}
+
+// ---------------- Wiring ----------------
+
+document.querySelectorAll('.tab').forEach(t => {
+  t.addEventListener('click', () => {
+    switchTab(t.dataset.tab);
+  });
+});
+
+$('trace-select').addEventListener('change', e => loadTrace(e.target.value));
+$('agent-select').addEventListener('change', e => loadAgent(e.target.value));
+$('refresh-btn').addEventListener('click', loadIndex);
+$('theme-btn').addEventListener('click', () => {
+  const cur = document.documentElement.getAttribute('data-theme');
+  const next = cur === 'dark' ? 'light' : 'dark';
+  document.documentElement.setAttribute('data-theme', next);
+  localStorage.setItem('trace-viewer-theme', next);
+});
+const savedTheme = localStorage.getItem('trace-viewer-theme');
+if (savedTheme) document.documentElement.setAttribute('data-theme', savedTheme);
+
+['timeline-filter', 'show-thoughts', 'show-tools', 'expand-all'].forEach(id => {
+  $(id).addEventListener('input', renderTimeline);
+  $(id).addEventListener('change', renderTimeline);
+});
+['prompt-wrap', 'prompt-truncate', 'prompt-search'].forEach(id => {
+  $(id).addEventListener('input', renderPrompt);
+  $(id).addEventListener('change', renderPrompt);
+});
+$('copy-prompt').addEventListener('click', () => {
+  const t = state.current && state.current.inputs && state.current.inputs.parameters && state.current.inputs.parameters['body/message'];
+  if (t) copyText(t);
+});
+$('copy-output').addEventListener('click', () => {
+  const so = state.current && state.current.outputs && state.current.outputs.body && state.current.outputs.body.structuredOutput;
+  if (so) copyText(JSON.stringify(so, null, 2));
+});
+
+document.querySelectorAll('.raw-controls button[data-raw]').forEach(b => {
+  b.addEventListener('click', () => {
+    document.querySelectorAll('.raw-controls button[data-raw]').forEach(x => x.classList.remove('active'));
+    b.classList.add('active');
+    state.rawFile = b.dataset.raw;
+    renderRaw();
+  });
+});
+$('copy-raw').addEventListener('click', () => {
+  const c = state.current;
+  if (!c) return;
+  const map = { 'run.json': c.run, 'action.json': c.action, 'inputs.json': c.inputs, 'outputs.json': c.outputs, 'meta.json': c.meta };
+  const v = map[state.rawFile];
+  if (v) copyText(JSON.stringify(v, null, 2));
+});
+
+window.addEventListener('hashchange', () => {
+  const id = location.hash.replace('#', '');
+  if (id && id !== state.currentRunId) loadTrace(id);
+});
+
+// Flow tab controls
+['flow-filter', 'flow-hide-skipped', 'flow-expand-all'].forEach(id => {
+  const el = $(id);
+  if (!el) return;
+  el.addEventListener('input', applyFlowFilter);
+  el.addEventListener('change', applyFlowFilter);
+});
+const collapseSkippedBtn = $('flow-collapse-skipped');
+if (collapseSkippedBtn) collapseSkippedBtn.addEventListener('click', collapseSkippedBranches);
+
+loadIndex();
+</script>
+</body>
+</html>
