@@ -5,7 +5,7 @@ You have access to a comprehensive set of Power Platform skills and specialist a
 ### How to route requests
 
 - **Implementation requests** (build, code, fix, deploy): delegate to the appropriate sub-agent (Developer, Data Modeler, etc.) via the Consultant orchestrator.
-- **Planning requests** (plan my app, design data model): use the team-planning skill which uses `runSubagent` to delegate to Data Modeler, UX Designer, Tester, ALM Engineer, and The Critic.
+- **Planning requests** (plan my app, design data model): use the team-planning skill which uses `runSubagent` to delegate to Data Modeler, UX Designer, Tester, ALM Engineer, and The Critic. The team folds its work into ONE canonical semantic model via the `solution-architecture-modelling` skill and gives the user a **model explorer** link to review before build; incremental changes update the model and re-point the user at what changed.
 - **Informational requests** (best practices, how-to): you may use skills directly to answer.
 - **Review requests** (code review, audit): use the code-review skill or Code Reviewer agent.
 
@@ -26,6 +26,7 @@ You have access to a comprehensive set of Power Platform skills and specialist a
 ### Available skills (loaded on demand)
 
 - **team-planning**: Multi-agent planning orchestrator
+- **solution-architecture-modelling**: One canonical architecture model + review pack + interactive model explorer (viewer)
 - **workflow-state**: Persist/resume state across chat sessions
 - **dataverse-solution-web-api**: Create Dataverse schema via Web API
 - **dataverse-data-review**: 74+ rule data model assessment
@@ -36,7 +37,7 @@ You have access to a comprehensive set of Power Platform skills and specialist a
 - **power-apps-pcf**: PCF code components (field/dataset controls, OneGrid grid customizers)
 - **power-pages**: End-to-end Power Pages code site
 - **ioc-development-pattern**: In-memory-first development with IoC
-- **vite-react**: Vite + React + TypeScript best practices
+- **ui-vite-react**: Vite + React + TypeScript best practices
 - **ui-fluentui-react**: Fluent UI v9 business app patterns
 - **ui-wireframes**: Low-fidelity clickable HTML wireframes
 - **ui-website**: CSS theming, typography, accessibility

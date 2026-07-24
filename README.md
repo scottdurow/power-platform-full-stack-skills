@@ -1,7 +1,5 @@
 # Power Platform Skills for GitHub Copilot
 
-[![CI](https://github.com/scottdurow/power-platform-full-stack-skills/actions/workflows/ci.yml/badge.svg)](https://github.com/scottdurow/power-platform-full-stack-skills/actions/workflows/ci.yml)
-
 **Version: 1.0.3**
 
 Skills and agents that give GitHub Copilot deep knowledge of the Microsoft Power Platform — planning, building, deploying, and testing Power Apps Code Apps, Dataverse schemas, and Power Pages code sites from VS Code.
@@ -139,17 +137,20 @@ graph TB
 
 ## Skills
 
+> **One source of truth — sign-post, don't duplicate.** Each topic's best practices live in exactly **one** owning resource (e.g. model-driven-app form-layout guidance lives only in [`dataverse-solution-web-api/resources/ui-forms.md`](skills/dataverse-solution-web-api/resources/ui-forms.md); the prototype-quality bar lives only in the `solution-architecture-modelling` SKILL). Other skills and agents **link** to it rather than restating it, so there is a single place to update. When you find yourself copying a best-practice list into a second file, replace the copy with a link.
+
 | Skill | Description |
 | ----- | ----------- |
 | **team-planning** | Multi-agent planning orchestrator (Data Modeler, UX Designer, Tester, The Critic) |
 | **workflow-state** | Persists planning/execution state to `.copilot/state/` for resume after chat resets |
+| **solution-architecture-modelling** | Canonical architecture model + review pack (RACI, Mermaid views, prototype, contracts, security, AI governance) with an interactive **model explorer** (viewer) for human review and coding-agent handoff. Its build/test source lives in the repo-root `solution-architecture-modelling/` project; only the dist ships in the skill |
 | **dataverse-solution-web-api** | Creates Dataverse schema (tables, columns, relationships, views, forms) via Web API |
 | **dataverse-data-review** | 74+ rule automated assessment of Dataverse data models |
 | **dataverse-prerequisites** | PAC CLI auth, Azure CLI token, WhoAmI validation, publisher prefix extraction |
 | **power-apps-code-apps** | End-to-end Code App: Plan → Schema → Scaffold → Build → Connect → Deploy |
 | **power-pages** | End-to-end Power Pages code site: creation, auth, data model, Web API, deployment, SEO |
 | **ioc-development-pattern** | Build against in-memory data first, swap to real backends later |
-| **vite-react** | Vite + React + TypeScript best practices and project structure |
+| **ui-vite-react** | Vite + React + TypeScript best practices and project structure |
 | **ui-fluentui-react** | Fluent UI v9 business app patterns: forms, data tables, dialogs, navigation |
 | **ui-wireframes** | Low-fidelity clickable HTML wireframes and Mermaid flow diagrams |
 | **ui-website** | Website design: CSS theming, typography, color palettes, accessibility |
@@ -159,6 +160,19 @@ graph TB
 | **power-apps-declarative-agent** | End-to-end Power Apps Custom MCP App tools for M365 declarative agents: prompt, Dataverse grounding, widget HTML, HITL writes, publish, test, debug |
 | **browser-automation** | Interactive browser automation and visual validation via Playwright MCP |
 | **powerplatform-alm** | Environment strategy, solution architecture, CI/CD pipelines, managed deployments |
+| **copilot-studio-browser** | New Copilot Studio experience via portal/browser automation: design, build, configure, test, publish, monitor, and evaluate agents & workflows live (with screenshots/traces) |
+| **copilot-studio-sdk-agents** | Code-first (`pac copilot`) authoring of agents, agent skills, and Dataverse business skills in the new Copilot Studio experience |
+| **copilot-studio-sdk-workflows** | Code-first authoring of the new Copilot Studio workflows: node graph, Classify router, Agent nodes, HITL, Adaptive Cards + bundled debug visualizer |
+
+### Copilot Studio routing (new experience)
+
+Three skills split by *what* you're doing, not *which* product:
+
+| The request is about… | Skill |
+| --------------------- | ----- |
+| Doing or verifying something **live in the portal** — build, test, publish, monitor, evaluate, **screenshots**, or anything the CLI/API can't do (first-time interactive auth, OAuth consent, portal-only settings) | **copilot-studio-browser** |
+| Authoring an **agent** (or its **agent skill** / **business skill**) **from source** via `pac copilot`, the Dataverse Web API, or the Dataverse MCP | **copilot-studio-sdk-agents** |
+| Authoring a **workflow** graph from source | **copilot-studio-sdk-workflows** |
 
 ## Agents
 
@@ -216,6 +230,19 @@ Or, if you've forked or cloned the repo locally, use a `file:///` path instead:
 No files are copied — VS Code reads skills and agents directly from the source.
 
 > **Prerequisite:** [VS Code](https://code.visualstudio.com/) with GitHub Copilot Chat
+
+### Architecture model viewer (source project)
+
+The `solution-architecture-modelling` skill ships only its runtime **dist** — the self-contained CLI,
+docs, examples, schema, and the prebuilt **model explorer** (`skills/solution-architecture-modelling/viewer-dist.zip` — unzip to a scratch directory before serving).
+Its buildable/testable **source** (the TypeScript engine + React viewer + tests) lives in the repo-root
+[`solution-architecture-modelling/`](solution-architecture-modelling/) project. To rebuild and re-ship the dist:
+
+```bash
+cd solution-architecture-modelling
+npm install
+npm run build:skill   # build engine + viewer, then sync the dist into skills/solution-architecture-modelling/
+```
 
 ## Agent Lifecycle — Fan-out / Fan-in
 
@@ -368,7 +395,7 @@ Which skills each agent uses:
 | **Usability Engineer** | workflow-state |
 | **ALM Engineer** | powerplatform-alm, workflow-state |
 
-Orchestrator skills (loaded by context, not a single agent): **power-apps-code-apps** references team-planning, dataverse-solution-web-api, vite-react, ioc-development-pattern, ui-fluentui-react, dataverse-prerequisites, browser-automation, powerplatform-alm, workflow-state. **power-pages** references team-planning, dataverse-solution-web-api, dataverse-prerequisites, ioc-development-pattern, vite-react, ui-website, browser-automation, workflow-state.
+Orchestrator skills (loaded by context, not a single agent): **power-apps-code-apps** references team-planning, dataverse-solution-web-api, ui-vite-react, ioc-development-pattern, ui-fluentui-react, dataverse-prerequisites, browser-automation, powerplatform-alm, workflow-state. **power-pages** references team-planning, dataverse-solution-web-api, dataverse-prerequisites, ioc-development-pattern, ui-vite-react, ui-website, browser-automation, workflow-state.
 
 ## Credits
 
