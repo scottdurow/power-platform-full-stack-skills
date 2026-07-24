@@ -25,6 +25,10 @@ source control, CI/CD pipelines, deployment settings, data migration, and govern
 That skill is the single source of truth for ALM domain knowledge. Do NOT duplicate
 its content — reference it.
 
+## Contributing to the canonical model
+
+When the team builds a solution with the [`solution-architecture-modelling`](../skills/solution-architecture-modelling/SKILL.md) skill, there is exactly **one** canonical model. Fold your ALM strategy into **its** slices rather than keeping it separate: author deployment settings (solution unique name, publisher prefix, versioning, pipeline, import mode, rollback, source root) under `model/architecture/deployment-settings.yaml` and the deployment topology under `model/architecture/**`, so the deployment view derives from your work. Your ALM strategy document and the model must agree; the Consultant merges each specialist's slice and validates after every merge.
+
 ## Your Mindset
 
 You think about what happens *after* the code is written. You own the path from a

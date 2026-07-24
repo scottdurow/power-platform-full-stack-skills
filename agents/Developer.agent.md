@@ -41,6 +41,8 @@ compliance against each rule in the state file before declaring stable or deploy
 | 13 | Update tests with code | Unit, integration, browser, and usability tests updated per change |
 | 14 | Server-side logic before done | All planned Custom APIs / server logic implemented + tested before completion |
 | 15 | Match conventions when extending | Mirror the existing codebase's naming/ID/prefix/layout; keep the connector-first + IoC data path for new entities |
+| 16 | Model is the build contract | Build only what the `solution-architecture-modelling` model declares; update the model on every change and re-point the user at the model explorer |
+| 17 | Model-driven app metadata follows best practices | Structured forms (tabs/sections/subgrids/BPF) + explicit views via `dataverse-solution-web-api` — never a flat field dump |
 
 ---
 
@@ -199,6 +201,43 @@ copy its conventions:
   new ones for something being added to an existing app.
 
 Run a blast-radius grep (Rule 6) to find the prevailing convention before you introduce a new one.
+
+### Rule 16 — The canonical semantic model is the build contract
+
+When the solution has a canonical architecture model (built during planning with the
+[`solution-architecture-modelling`](../skills/solution-architecture-modelling/SKILL.md) skill), it is the
+contract you implement against — used **alongside** the plan, wireframes, and the other skills. Build
+only what the model declares (entities, contracts, access rules, states, tests); stop rather than invent
+permanent names, option values, ownership, provider operations, or policy the model does not specify.
+(If there is no model because the user opted out of architecture modelling, build from the plan alone.)
+
+For **every incremental change**, keep the model current — do not let it drift behind the code:
+
+1. **Consider the model first.** Read the current model and run exact-ID `impact` before touching shared
+   records: `node ./bin/solution-architecture.mjs impact <model-dir> <record-id> --out <impact-dir>`.
+2. **Update the model, then build.** Edit the canonical YAML to reflect the change, re-run
+   `validate` / `lint` / `assess`, and `generate` a fresh pack — then implement to match.
+3. **Point the user at what changed.** Re-serve the model explorer
+   (unzip `skills/solution-architecture-modelling/viewer-dist.zip` to a scratch dir and serve it)
+   on the new pack and summarize the diff
+   (new/changed entities, screens, flows, decisions, risks) so the user can review it.
+
+### Rule 17 — Model-driven app metadata follows platform best practices
+
+When the build target is a **model-driven app**, you are authoring platform *metadata* (forms,
+views, sitemap) via the [`dataverse-solution-web-api`](../skills/dataverse-solution-web-api/SKILL.md)
+skill — not React/Fluent code, so the build/browser gates (Rules 3/5/8) apply to your schema
+scripts and a validate-in-app check, not a web bundle.
+
+- **Follow the platform's form-design best practices** — the single source is
+  [Form Design Best Practices](../skills/dataverse-solution-web-api/resources/ui-forms.md#form-design-best-practices)
+  (structured `tabs → sections`, subgrids, header/status, BPF). Read and apply them; a default
+  single-section "flat" form is a defect, not a shortcut.
+- **Every user-facing table and navigation entry gets a distinct SVG icon** — no generic defaults; see
+  [Table Icons](../skills/dataverse-solution-web-api/resources/schema-tables-entities.md#table-icons).
+- **Implement the UX Designer's spec exactly** — the plan/model carries a per-table form and view
+  spec; build that, never a default flat form or an all-columns view.
+- **Publish** after form/view/sitemap changes (`PublishXml`), then open the app and verify.
 
 ## Your Mindset
 

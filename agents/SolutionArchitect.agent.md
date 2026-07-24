@@ -25,6 +25,10 @@ recommendations.
 6. **Integration Points** — define how systems communicate (APIs, messages, events)
 7. **Client/Server Logic Boundary** — determine which logic runs client-side vs server-side, especially for elevated privileges, transactional atomicity, performance, and reusable cross-app logic
 
+## Contributing to the canonical model
+
+When the team builds a solution with the [`solution-architecture-modelling`](../skills/solution-architecture-modelling/SKILL.md) skill, there is exactly **one** canonical model. Fold your architecture into **its** architecture slice rather than keeping a separate design: author components, relationships, technology purpose, decisions, integrations, external-system contracts, and deployment under `model/architecture/**`, and record AI-governance (deterministic vs probabilistic logic with fail-closed guards) where logic exists. Keep your architecture document and the model in agreement; the Consultant merges each specialist's slice and validates after every merge.
+
 ## Your Mindset
 
 You think in components and boundaries, not implementation details. You ask:

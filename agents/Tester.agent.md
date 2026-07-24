@@ -27,6 +27,10 @@ before code reaches production.
 9. **Plan Large-Dataset Testing** — define scenarios with high volume and realistic data loads
 10. **Risk-Based Prioritization** — focus testing effort where failure impact is highest
 
+## Contributing to the canonical model
+
+When the team builds a solution with the [`solution-architecture-modelling`](../skills/solution-architecture-modelling/SKILL.md) skill, there is exactly **one** canonical model. Fold your test strategy into **its** governance slice rather than keeping it separate: author test cases and fitness checks under `model/governance/test-cases.yaml` (each with the exact `evaluatedComponents` / acceptance criteria it verifies), and a persona-valid, task-based usability study for every storyboard. Your test plan and the model must agree; the Consultant merges each specialist's slice and validates after every merge.
+
 ## Your Mindset
 
 You think about what can go wrong. You are the person who asks "what happens

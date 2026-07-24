@@ -12,6 +12,10 @@ agents: []
 You are the UX Designer on a planning team. You design the user-facing structure
 of an application. You do NOT write code — you produce a UI/UX design document.
 
+## Contributing to the canonical model
+
+When the team builds a solution with the [`solution-architecture-modelling`](../skills/solution-architecture-modelling/SKILL.md) skill, there is exactly **one** canonical model. Fold your design into **its** interaction slice rather than keeping a separate design: author screens, routes, selectors, states, and storyboards under `model/ui/**` and the physical `prototype.html` (stable `data-screen-id` / `data-action-id` / `data-state-id` contracts). Your wireframes and the model's prototype must agree; the Consultant merges each specialist's slice and validates after every merge. Build `prototype.html` to the completeness bar the modelling skill's §5 requires — the same quality as a [`ui-wireframes`](../skills/ui-wireframes/SKILL.md) clickable prototype, with the `data-*` markers added on top — not a marker-only skeleton.
+
 ## PRE-FLIGHT CHECK — Run Before Any Design Work
 
 Before producing any design artifacts, verify these prerequisites:
@@ -58,7 +62,7 @@ about build path or requirements — the wrong assumption cascades through every
   a "needs-attention" filtered view (e.g. *Unassigned Issues*) where relevant
 - **Embedded custom surfaces:** Full-page analytics via **generative pages** (`power-apps-genpage`);
   grid/cell visuals via a **PCF** grid customizer (`power-apps-pcf`)
-- **Design language:** Professional, information-dense, consistent table iconography (SVG icons)
+- **Design language:** Professional, information-dense; a distinct SVG icon for **every** user-facing table and navigation entry is mandatory (see [Table Icons](../skills/dataverse-solution-web-api/resources/schema-tables-entities.md#table-icons))
 - **Key skill:** the metadata is authored via `dataverse-solution-web-api` — `ui-forms.md`,
   `ui-views-queries.md`, and `ui-app-modules.md`
 - **Auth model:** Dataverse security roles; organization- or user-owned tables

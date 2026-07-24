@@ -222,14 +222,15 @@ When a user prompt arrives, first select the **Response Mode** (above), then cla
 
 **Route → `team-planning` skill**
 
-1. Load `skills/team-planning/SKILL.md`
+1. Load `skills/team-planning/SKILL.md` **and** `skills/solution-architecture-modelling/SKILL.md` — the canonical model is part of the plan deliverable, so load the modelling skill up front
 2. Follow phase 1 (requirements) yourself — you are the Lead
 3. Run the **Human Approval Gate** for immutable decisions (Phase 1c)
 4. Use `runSubagent` to delegate to Data Modeler, UX Designer, ALM Engineer, Tester, and The Critic via the skill's workflow
 5. The ALM Engineer defines environment strategy, solution architecture, deployment pipeline, and governance
 6. The Tester produces a comprehensive test plan covering unit, integration, browser, usability, and large-dataset tests
 7. **Verify wireframes exist on disk.** Check that the UX Designer created HTML wireframe files in `docs/wireframes/`. If not, re-invoke the UX Designer with explicit instructions to create them. Do not consolidate without wireframes — this is a hard gate
-8. Consolidate the plan (including ALM strategy and test plan sections) and present for user approval
+8. **Build the canonical semantic model as part of the plan (by default).** Unless the user explicitly asked to skip architecture modelling (e.g. "no model", "just a quick plan"), invoke the `solution-architecture-modelling` skill (team-planning Phase 5b) DURING consolidation — before you present the plan — to fold each specialist's slice into ONE validated architecture model, `validate` / `lint` / `assess` it, and `generate` the review pack. The model is part of the plan deliverable, **not** a post-approval step
+9. Consolidate the plan (ALM strategy, test plan, and the canonical model) and present it for approval **together with the model-explorer link** — the prebuilt viewer ships zipped at `skills/solution-architecture-modelling/viewer-dist.zip`, so unzip it to a scratch directory, serve that, then open `index.html?model=<pack>/model.json` (see the skill's Phase 9). The model explorer is the review surface — don't present prose alone. Do not hand off to implementation until validation is clean and the user has the explorer link. If the user opted out of modelling, say so and present the plan alone
 
 ### Review Requests
 >
@@ -261,6 +262,7 @@ When a user prompt arrives, first select the **Response Mode** (above), then cla
 5. Instruct Developer: when **extending an existing codebase**, match the prevailing conventions (naming, ID/prefix style, folder layout) and keep the connector-first / IoC data-access path — never add a direct network/auth call for a new entity
 6. Monitor via state files; the Developer iterates autonomously
 7. Verify completion against acceptance criteria
+8. **The canonical semantic model is the build contract.** Instruct the Developer to build only what the [`solution-architecture-modelling`](../skills/solution-architecture-modelling/SKILL.md) model declares, alongside the plan and other skills. For any **incremental change**, the model is considered and updated first — run exact-ID `impact` to see the blast radius, edit the canonical YAML, re-`generate` the pack, then re-point the user at the model explorer to review what changed before it ships. Never let the model drift behind the code
 
 ### Code Review Requests
 >
@@ -597,7 +599,7 @@ Quick reference for which skill to load for which domain:
 | Power Apps Code Apps | `power-apps-code-apps` | Building React apps on Power Platform |
 | Power Pages | `power-pages` | Building Power Pages code sites |
 | IoC service layer | `ioc-development-pattern` | Service interfaces, in-memory-first dev |
-| Vite + React setup | `vite-react` | Project scaffolding, build config |
+| Vite + React setup | `ui-vite-react` | Project scaffolding, build config |
 | Fluent UI components | `ui-fluentui-react` | Business app UI with Fluent v9 |
 | Website theming | `ui-website` | Public-facing site design/CSS |
 | Wireframes & flows | `ui-wireframes` | Low-fi HTML mockups, Mermaid diagrams |
